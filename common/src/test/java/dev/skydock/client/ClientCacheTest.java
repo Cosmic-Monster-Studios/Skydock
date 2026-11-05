@@ -14,6 +14,9 @@ import net.minecraft.world.level.Level;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** The per-world client caches that leaving a world clears. */
@@ -36,5 +39,11 @@ class ClientCacheTest {
         ClientCargo.clear();
         assertEquals(0, ClientCargo.profile().reputation); assertNull(ClientCargo.pad(4));
         assertEquals(CargoRanks.defaults(), ClientCargo.ranks()); assertTrue(ClientCargo.shop().isEmpty());
+    }
+
+    @Test void perShipClientStateIsPrunedAndCleared() {
+        Map<UUID, Integer> blink = ClientShipState.map(); UUID kept = UUID.randomUUID(), gone = UUID.randomUUID(); blink.put(kept, 1); blink.put(gone, 2);
+        ClientShipState.retain(Set.of(kept)); assertEquals(Set.of(kept), blink.keySet());
+        ClientShipState.clear(); assertTrue(blink.isEmpty());
     }
 }

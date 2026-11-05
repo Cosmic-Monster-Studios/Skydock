@@ -33,6 +33,8 @@ public final class SkydockBlocks {
     public static final TagKey<Block> DECORATIONS = TagKey.create(Registries.BLOCK, Skydock.id("decorations"));
     public static final Map<DockTier, RegistrySupplier<DockControllerBlock>> DOCKS = new EnumMap<>(DockTier.class);
     public static final List<RegistrySupplier<Item>> ALL_ITEMS = new ArrayList<>();
+    /** Every block whose moving pieces a part renderer draws; they share {@link #PART_ENTITY}. */
+    public static final List<RegistrySupplier<? extends Block>> PART_BLOCKS = new ArrayList<>();
     static { for (DockTier tier : DockTier.values()) DOCKS.put(tier, register(tier.key() + "_dock_controller", () -> new DockControllerBlock(tier))); }
     public static final RegistrySupplier<DeviceBlock> HELM = register("helm", () -> new DeviceBlock(DeviceBlock.Kind.HELM, props().strength(3)));
     public static final RegistrySupplier<LiftCellBlock> LIFT_CELL = register("lift_cell", () -> new LiftCellBlock(BlockBehaviour.Properties.of().strength(1).sound(SoundType.WOOL).noOcclusion()));
@@ -51,6 +53,8 @@ public final class SkydockBlocks {
             BlockEntityType.Builder.of(DockBlockEntity::new, DOCKS.values().stream().map(Supplier::get).toArray(Block[]::new)).build(null));
     public static final RegistrySupplier<BlockEntityType<EngineBlockEntity>> ENGINE_ENTITY = ENTITIES.register("engine", () ->
             BlockEntityType.Builder.of(EngineBlockEntity::new, ENGINE.get(), ENGINE_REINFORCED.get(), ENGINE_TURBINE.get(), ENGINE_AETHER.get()).build(null));
+    public static final RegistrySupplier<BlockEntityType<PartBlockEntity>> PART_ENTITY = ENTITIES.register("part", () ->
+            BlockEntityType.Builder.of(PartBlockEntity::new, PART_BLOCKS.stream().map(Supplier::get).toArray(Block[]::new)).build(null));
     public static final RegistrySupplier<MenuType<DockMenu>> DOCK_MENU = MENUS.register("dock", () -> MenuRegistry.ofExtended(DockMenu::new));
     public static final RegistrySupplier<MenuType<DeviceMenu>> DEVICE_MENU = MENUS.register("device", () -> MenuRegistry.ofExtended(DeviceMenu::new));
     public static final RegistrySupplier<MenuType<EngineMenu>> ENGINE_MENU = MENUS.register("engine", () -> new MenuType<>(EngineMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
@@ -80,6 +84,16 @@ public final class SkydockBlocks {
         RegistrySupplier<T> block = BLOCKS.register(id, factory);
         ALL_ITEMS.add(ITEMS.register(id, () -> new BlockItem(block.get(), new Item.Properties())));
         return block;
+    }
+    /** An animated part: a block with an item that a part renderer draws through {@link #PART_ENTITY}. */
+    private static <T extends Block> RegistrySupplier<T> part(String id, Supplier<T> factory) {
+        RegistrySupplier<T> block = register(id, factory);
+        PART_BLOCKS.add(block);
+        return block;
+    }
+    /** A hidden piece a part renderer draws: no item, no loot, no collision, never placed. */
+    public static RegistrySupplier<Block> piece(String id) {
+        return BLOCKS.register(id, () -> new Block(BlockBehaviour.Properties.of().noLootTable().noOcclusion().noCollission()));
     }
     public static void init() {
         BLOCKS.register(); ITEMS.register(); ENTITIES.register(); ENTITY_TYPES.register(); MENUS.register(); TABS.register();

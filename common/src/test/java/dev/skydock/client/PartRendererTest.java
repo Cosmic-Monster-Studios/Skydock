@@ -1,0 +1,47 @@
+package dev.skydock.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.skydock.block.EngineTier;
+import dev.skydock.ship.Ship;
+import dev.skydock.ship.ShipPose;
+import dev.skydock.ship.Telegraph;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** The part renderer's context, its facing helper and the hull pass's caps. */
+class PartRendererTest {
+    @BeforeAll static void boot() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
+
+    @Test void anIdleContextIsAParkedShip() {
+        PartContext c = PartContext.idle(BlockPos.ZERO, Blocks.STONE.defaultBlockState(), 100, .25f, 0, 0, 3);
+        assertNull(c.ship()); assertEquals(Telegraph.STOP, c.telegraph()); assertEquals(0, c.output()); assertFalse(c.powered()); assertFalse(c.fuelled());
+        assertNull(c.bestTier()); assertEquals(Vec3.ZERO, c.airflow()); assertEquals(100.25, c.time(), 1e-6);
+    }
+    @Test void aboardTheContextReadsTheDriveAndTurnsAirflowIntoTheNorthFrame() {
+        Ship s = new Ship(); s.pose = new ShipPose(0, 80, 0, 90); s.velocity = new Vec3(.5, 0, 0);
+        s.telegraph = Telegraph.HALF; s.output = .5; s.powered = true; s.bestTier = EngineTier.AETHER; s.endurance = 300;
+        PartContext c = PartContext.aboard(s, BlockPos.ZERO, Blocks.STONE.defaultBlockState(), 0, 10, 0, 1, 0, 5);
+        assertEquals(Telegraph.HALF, c.telegraph()); assertTrue(c.fuelled()); assertEquals(EngineTier.AETHER, c.bestTier()); assertEquals(10, c.speed(), 1e-9);
+        assertEquals(0, c.airflow().x, 1e-9); assertEquals(-.5, c.airflow().z, 1e-9, "an east-facing ship flying east moves bow-first: -Z in the north frame");
+    }
+    @Test void piecesAuthoredNorthTurnWithTheirFacing() {
+        for (var c : new Object[][] {{Direction.NORTH, .5f, 0f}, {Direction.EAST, 1f, .5f}, {Direction.SOUTH, .5f, 1f}, {Direction.WEST, 0f, .5f}}) {
+            PoseStack poses = new PoseStack(); ShipPartRenderers.faceNorthFrame(poses, (Direction) c[0]);
+            Vector3f p = poses.last().pose().transformPosition(new Vector3f(.5f, 0, 0));
+            assertEquals((float) c[1], p.x, 1e-5, c[0] + " x"); assertEquals((float) c[2], p.z, 1e-5, c[0] + " z");
+        }
+    }
+    @Test void thePartPassDrawsABoundedSet() {
+        assertEquals(200, ShipRenderer.MAX_PART_DRAWS); assertEquals(512, ShipRenderer.MAX_PART_CELLS);
+        assertEquals(50, ShipRenderer.partBudget(150, 80)); assertEquals(0, ShipRenderer.partBudget(200, 5));
+        assertEquals(10, ShipRenderer.partBudget(0, 10)); assertEquals(0, ShipRenderer.partBudget(250, 3));
+    }
+}

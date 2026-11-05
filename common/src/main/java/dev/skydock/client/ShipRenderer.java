@@ -24,17 +24,23 @@ import java.util.concurrent.CompletableFuture;
 
 public final class ShipRenderer {
     /** Uploaded geometry for one published hull; {@code ship} is the exact snapshot it was built from. */
-    private record Mesh(Ship ship, List<Layer> layers, List<BlockPos> dynamic, Map<BlockPos, BlockEntity> entities) implements AutoCloseable {
+    private record Mesh(Ship ship, List<Layer> layers, List<BlockPos> dynamic, Map<BlockPos, BlockEntity> entities, List<BlockPos> partCells, double reach) implements AutoCloseable {
         @Override public void close() { layers.forEach(layer -> layer.buffer.close()); }
     }
     private record Layer(RenderType type, VertexBuffer buffer) {}
     /** Tessellated off the render thread; uploaded, or discarded, on it. */
-    private record Built(Ship ship, List<BuiltLayer> layers, List<BlockPos> dynamic) {
+    private record Built(Ship ship, List<BuiltLayer> layers, List<BlockPos> dynamic, List<BlockPos> partCells, double reach) {
         void discard() { layers.forEach(BuiltLayer::close); }
     }
     private record BuiltLayer(RenderType type, ByteBufferBuilder bytes, MeshData data) {
         void close() { data.close(); bytes.close(); }
     }
+    /** Part cells the hull pass draws per frame across all ships, nearest ship first; the rest show only their static base. */
+    static final int MAX_PART_DRAWS = 200;
+    /** Part cells one mesh keeps; later ones keep only their static base. */
+    static final int MAX_PART_CELLS = 512;
+    /** How many of a ship's {@code cells} may still draw this frame, after {@code drawnSoFar} others. */
+    static int partBudget(int drawnSoFar, int cells) { return Math.clamp(MAX_PART_DRAWS - drawnSoFar, 0, cells); }
     private static final Map<UUID, Mesh> meshes = new HashMap<>();
     private static final Map<UUID, CompletableFuture<Built>> building = new HashMap<>();
     private static final Map<BlockPos, dev.skydock.data.DockFrame> docks = new HashMap<>();
@@ -97,11 +103,17 @@ public final class ShipRenderer {
         Minecraft mc = Minecraft.getInstance();
         Map<RenderType, List<BlockPos>> byType = new LinkedHashMap<>();
         Set<BlockPos> dynamic = new LinkedHashSet<>();
+        List<BlockPos> partCells = new ArrayList<>();
+        double reach = 0;
         for (var entry : view.blocks().entrySet()) {
             BlockState state = entry.getValue(); if (state.isAir()) continue;
-            RenderType layer = ItemBlockRenderTypes.getChunkRenderType(state);
-            if (state.getRenderShape() == RenderShape.ENTITYBLOCK_ANIMATED || layer == RenderType.translucent()) dynamic.add(entry.getKey());
-            else if (state.getRenderShape() == RenderShape.MODEL) byType.computeIfAbsent(layer, key -> new ArrayList<>()).add(entry.getKey());
+            ShipRenderLayers.Classified classified = ShipRenderLayers.classify(state);
+            if (classified.inStaticMesh()) byType.computeIfAbsent(classified.layer(), key -> new ArrayList<>()).add(entry.getKey());
+            else if (state.getRenderShape() == RenderShape.ENTITYBLOCK_ANIMATED || classified.layer() == RenderType.translucent()) dynamic.add(entry.getKey());
+            if (classified.hasPartRenderer() && partCells.size() < MAX_PART_CELLS) {
+                partCells.add(entry.getKey());
+                reach = Math.max(reach, ShipPartRenderers.get(state).reach(state));
+            }
         }
         List<BuiltLayer> layers = new ArrayList<>();
         RandomSource random = RandomSource.create();
@@ -120,7 +132,7 @@ public final class ShipRenderer {
                 if (data == null) bytes.close(); else layers.add(new BuiltLayer(entry.getKey(), bytes, data));
             } catch (RuntimeException ex) { bytes.close(); layers.forEach(BuiltLayer::close); throw ex; }
         }
-        return new Built(ship, layers, List.copyOf(dynamic));
+        return new Built(ship, layers, List.copyOf(dynamic), List.copyOf(partCells), reach);
     }
     private static Mesh upload(Minecraft mc, Built built) {
         List<Layer> layers = new ArrayList<>();
@@ -130,11 +142,11 @@ public final class ShipRenderer {
             finally { layer.bytes().close(); }
             layers.add(new Layer(layer.type(), vertex));
         }
-        // Only block entities with a renderer need an instance and a per-frame pass; the rest are in the static mesh.
+        // Only block entities with a renderer need an instance and a per-frame pass; the rest are in the static mesh. Part cells draw through their part renderer instead.
         Ship ship = built.ship();
         Set<BlockPos> dynamic = new LinkedHashSet<>(built.dynamic());
         Map<BlockPos, BlockEntity> entities = new HashMap<>();
-        for (var entry : ship.blocks.entrySet()) if (entry.getValue().getBlock() instanceof net.minecraft.world.level.block.EntityBlock block) {
+        for (var entry : ship.blocks.entrySet()) if (entry.getValue().getBlock() instanceof net.minecraft.world.level.block.EntityBlock block && ShipPartRenderers.get(entry.getValue()) == null) {
             BlockEntity be = block.newBlockEntity(entry.getKey(), entry.getValue());
             if (be == null) continue;
             be.setLevel(mc.level);
@@ -143,14 +155,19 @@ public final class ShipRenderer {
             entities.put(entry.getKey(), be);
             dynamic.add(entry.getKey());
         }
-        return new Mesh(ship, layers, List.copyOf(dynamic), entities);
+        return new Mesh(ship, layers, List.copyOf(dynamic), entities, built.partCells(), built.reach());
     }
     public static void render(Matrix4f viewMatrix, Matrix4f projection, Camera camera, Frustum frustum, float partialTick) {
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return;
         Vec3 eye = camera.getPosition();
-        for (Ship ship : SkydockClient.SHIPS.values()) {
+        List<Ship> ships = new ArrayList<>(SkydockClient.SHIPS.values());
+        ships.sort(Comparator.comparingDouble(ship -> ship.bounds().distanceToSqr(eye)));
+        float night = ShipPartRenderers.night(mc.level, partialTick);
+        int drawn = 0;
+        for (Ship ship : ships) {
             if (!ship.dimension.equals(mc.level.dimension()) || ship.bounds().distanceToSqr(eye) > 256 * 256) continue;
-            if (frustum != null && !frustum.isVisible(ship.hullWorldBounds().inflate(2))) continue;
+            Mesh shown = meshes.get(ship.id);
+            if (frustum != null && !frustum.isVisible(ship.hullWorldBounds().inflate(Math.max(2, shown == null ? 0 : shown.reach)))) continue;
             Mesh mesh = mesh(mc, ship);
             if (mesh == null) continue;
             ShipPose a = ship.previousPose, b = ship.pose;
@@ -162,7 +179,7 @@ public final class ShipRenderer {
                 var shader = RenderSystem.getShader(); if (shader.CHUNK_OFFSET != null) shader.CHUNK_OFFSET.set(0.0f, 0.0f, 0.0f);
                 layer.buffer.bind(); layer.buffer.drawWithShader(model, projection, shader); VertexBuffer.unbind(); layer.type.clearRenderState();
             }
-            if (mesh.dynamic.isEmpty()) continue;
+            if (mesh.dynamic.isEmpty() && mesh.partCells.isEmpty()) continue;
             // Buffered entity layers already receive the camera view matrix from Minecraft.
             PoseStack poses = new PoseStack(); poses.translate(x - eye.x, y - eye.y, z - eye.z); poses.mulPose(Axis.YP.rotationDegrees(-yaw));
             MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
@@ -178,10 +195,26 @@ public final class ShipRenderer {
                 int light = LevelRenderer.getLightColor(mc.level, BlockPos.containing(transform.toWorld(new Vec3(p.getX() + .5 - cx, p.getY() + .5, p.getZ() + .5 - cz))));
                 if (be != null) mc.getBlockEntityRenderDispatcher().renderItem(be, poses, buffers, light, OverlayTexture.NO_OVERLAY);
                 BlockState state = source.state(p);
-                if (be == null && (state.getRenderShape() == RenderShape.ENTITYBLOCK_ANIMATED || ItemBlockRenderTypes.getChunkRenderType(state) == RenderType.translucent()))
+                if (be == null && ShipPartRenderers.get(state) == null && (state.getRenderShape() == RenderShape.ENTITYBLOCK_ANIMATED || ItemBlockRenderTypes.getChunkRenderType(state) == RenderType.translucent()))
                     mc.getBlockRenderer().renderSingleBlock(state, poses, buffers, light, OverlayTexture.NO_OVERLAY);
                 poses.popPose();
             }
+            int budget = partBudget(drawn, mesh.partCells.size()), used = 0;
+            for (BlockPos p : mesh.partCells) {
+                if (used == budget) break;
+                BlockState state = source.state(p);
+                ShipPartRenderer renderer = ShipPartRenderers.get(state);
+                if (renderer == null) continue;
+                Vec3 world = transform.toWorld(new Vec3(p.getX() + .5 - cx, p.getY() + .5, p.getZ() + .5 - cz));
+                double distance = world.distanceTo(eye);
+                if (distance > renderer.range()) continue;
+                poses.pushPose(); poses.translate(p.getX() - cx, p.getY(), p.getZ() - cz);
+                int light = LevelRenderer.getLightColor(mc.level, BlockPos.containing(world));
+                renderer.render(PartContext.aboard(ship, p, state, partialTick, mc.level.getGameTime(), partialTick, night, light, distance), poses, buffers);
+                poses.popPose();
+                used++;
+            }
+            drawn += used;
             buffers.endBatch();
         }
         PoseStack outlines = new PoseStack(); outlines.translate(-eye.x, -eye.y, -eye.z);

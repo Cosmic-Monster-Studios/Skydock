@@ -126,11 +126,11 @@ public final class DockPreviewRenderer implements AutoCloseable {
             minY = Math.min(minY, block.pos().getY()); maxBlockY = Math.max(maxBlockY, block.pos().getY());
             minZ = Math.min(minZ, block.pos().getZ()); maxZ = Math.max(maxZ, block.pos().getZ());
             maxY = Math.max(maxY, block.pos().getY() + 1);
-            RenderType layer = ItemBlockRenderTypes.getChunkRenderType(block.state());
-            if (block.state().getRenderShape() == RenderShape.ENTITYBLOCK_ANIMATED || layer == RenderType.translucent())
+            ShipRenderLayers.Classified classified = ShipRenderLayers.classify(block.state());
+            if (classified.inStaticMesh())
+                byType.computeIfAbsent(classified.layer(), ignored -> new ArrayList<>()).add(block);
+            else if (block.state().getRenderShape() == RenderShape.ENTITYBLOCK_ANIMATED || classified.layer() == RenderType.translucent())
                 dynamic.add(new Dynamic(block.pos(), block.state()));
-            else if (block.state().getRenderShape() == RenderShape.MODEL)
-                byType.computeIfAbsent(layer, ignored -> new ArrayList<>()).add(block);
         }
         PreviewView view = new PreviewView(Map.copyOf(states), maxY);
         List<Layer> layers = new ArrayList<>();

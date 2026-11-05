@@ -1,0 +1,31 @@
+package dev.skydock.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
+import dev.skydock.block.SkydockBlocks;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import java.util.IdentityHashMap;
+import java.util.Map;
+
+/** The part renderer of each animated block, filled from registry callbacks before any world loads; the hull mesher only reads it. */
+public final class ShipPartRenderers {
+    private static final Map<Block, ShipPartRenderer> RENDERERS = new IdentityHashMap<>();
+    private ShipPartRenderers() {}
+
+    public static void register(Block block, ShipPartRenderer renderer) { RENDERERS.put(block, renderer); }
+    /** Null when the block has no part renderer. */
+    public static ShipPartRenderer get(BlockState state) { return RENDERERS.get(state.getBlock()); }
+    /** Turns a north-authored piece to its block's facing about the cell centre, as the blockstate {@code y} rotations do. */
+    public static void faceNorthFrame(PoseStack poses, Direction facing) {
+        poses.translate(.5, 0, .5); poses.mulPose(Axis.YP.rotationDegrees(180 - facing.toYRot())); poses.translate(-.5, 0, -.5);
+    }
+    /** 0 by day, 1 by night. */
+    public static float night(ClientLevel level, float partial) { return Math.clamp((1 - level.getSkyDarken(partial)) / .8f, 0, 1); }
+    public static void init() {
+        SkydockBlocks.PART_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
+    }
+}

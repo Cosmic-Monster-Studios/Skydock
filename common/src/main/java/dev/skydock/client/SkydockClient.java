@@ -54,6 +54,7 @@ public final class SkydockClient {
         SkydockBlocks.TERMINAL_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, TerminalScreen::new));
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(SkydockBlocks.POD, PodEntityRenderer::new);
         SkydockBlocks.CRATE_ENTITY.listen(type -> dev.architectury.registry.client.rendering.BlockEntityRendererRegistry.register(type, CrateRenderer::new));
+        ShipPartRenderers.init();
         KeyMappingRegistry.register(RELEASE);
         KeyMappingRegistry.register(CRUISE);
         KeyMappingRegistry.register(ALTITUDE_HOLD);
@@ -114,7 +115,7 @@ public final class SkydockClient {
     private static void tick(Minecraft mc) {
         if (mc.level == null || mc.player == null) {
             // Every per-world client cache goes on disconnect, so nothing from this world shows in the next.
-            if (inWorld) { SHIPS.clear(); levelShips = null; pending.clear(); pendingDeltas.clear(); stale.clear(); motions.clear(); ShipRenderer.clear(); DockView.clear(); ClientCargo.clear(); ShipCamera.reset(); }
+            if (inWorld) { SHIPS.clear(); levelShips = null; pending.clear(); pendingDeltas.clear(); stale.clear(); motions.clear(); ShipRenderer.clear(); ClientShipState.clear(); DockView.clear(); ClientCargo.clear(); ShipCamera.reset(); }
             carriedYaw = 0;
             inWorld = false; return;
         }
@@ -168,7 +169,7 @@ public final class SkydockClient {
         }
         if (data.getString("Kind").equals("manifest")) {
             Set<UUID> active = new HashSet<>(); for (Tag e : data.getList("Ships", Tag.TAG_COMPOUND)) active.add(((CompoundTag) e).getUUID("Id"));
-            SHIPS.keySet().retainAll(active); levelShips = null; pending.keySet().retainAll(active); pendingDeltas.keySet().retainAll(active); stale.retainAll(active); motions.keySet().retainAll(active); ShipRenderer.retain(active); return;
+            SHIPS.keySet().retainAll(active); levelShips = null; pending.keySet().retainAll(active); pendingDeltas.keySet().retainAll(active); stale.retainAll(active); motions.keySet().retainAll(active); ShipRenderer.retain(active); ClientShipState.retain(active); return;
         }
         UUID id = data.getUUID("Id");
         if (data.getString("Kind").equals("blocks")) {
