@@ -2,6 +2,8 @@ package dev.skydock.client;
 
 import dev.skydock.block.DeviceBlock;
 import dev.skydock.menu.DeviceMenu;
+import dev.skydock.ship.DriveTelemetry;
+import dev.skydock.ship.Telegraph;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -56,8 +58,17 @@ public final class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
             case CLAMP -> new String[] { I18n.get((flags & 1) != 0 ? "gui.skydock.clamp_state_secured" : "gui.skydock.clamp_state_released"), I18n.get("gui.skydock.clamp_note1"), I18n.get("gui.skydock.clamp_note2") };
             case SEAT -> new String[] { I18n.get((flags & 32) != 0 ? "gui.skydock.seat_seated" : (flags & 16) != 0 ? "gui.skydock.seat_occupied" : "gui.skydock.seat_available"), I18n.get("gui.skydock.seat_note1"), I18n.get("gui.skydock.seat_note2", SkydockClient.releaseKey()) };
             case LIFT -> new String[] { I18n.get(menu.amount() == 1 ? "gui.skydock.lift_one" : "gui.skydock.lift_many", menu.amount()), I18n.get("gui.skydock.lift_cluster", String.format(java.util.Locale.ROOT, "%.0f", menu.value())), I18n.get("gui.skydock.lift_note") };
+            case TELEGRAPH -> telegraphLines(flags);
             case BALLAST -> new String[] { I18n.get("gui.skydock.ballast_mass", String.format(java.util.Locale.ROOT, "%.0f", menu.value())), I18n.get("gui.skydock.ballast_note1"), I18n.get("gui.skydock.ballast_note2") };
         };
+    }
+    private String[] telegraphLines(int flags) {
+        if (menu.view.ship() == null) return new String[] { I18n.get("gui.skydock.telegraph_setting", I18n.get(Telegraph.key(Telegraph.STOP))), I18n.get("gui.skydock.telegraph_docked") };
+        int endurance = (int) Math.round(menu.value());
+        return new String[] { I18n.get("gui.skydock.telegraph_setting", I18n.get(Telegraph.key(menu.amount() - 1))),
+                I18n.get("gui.skydock.telegraph_output", Math.round(menu.speed())),
+                endurance == DriveTelemetry.NO_ENGINES ? I18n.get("gui.skydock.telegraph_no_engines") : I18n.get("gui.skydock.telegraph_endurance", GaugeCluster.clock(endurance)),
+                I18n.get("gui.skydock.telegraph_note") };
     }
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) { super.render(g, mouseX, mouseY, partialTick); renderTooltip(g, mouseX, mouseY); }
 }

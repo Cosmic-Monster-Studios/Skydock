@@ -92,7 +92,7 @@ public final class ShipInteractions {
             if (player.containerMenu != before) menus.put(player.getUUID(), new RemoteMenu(ship.id, local.immutable(), state, player.containerMenu));
             return;
         }
-        if (activate(player, ship, local, kind)) return;
+        if (activate(player, ship, local, kind, hit.localHit.getLocation())) return;
         openRemoteBlockMenu(player, ship, local, state, hit.localHit);
     }
     private static DeviceBlock.Kind deviceKind(BlockState state) {
@@ -101,9 +101,12 @@ public final class ShipInteractions {
         if (state.is(SkydockBlocks.SEAT.get())) return DeviceBlock.Kind.SEAT;
         if (state.is(SkydockBlocks.LIFT_CELLS)) return DeviceBlock.Kind.LIFT;
         if (state.is(SkydockBlocks.BALLAST.get())) return DeviceBlock.Kind.BALLAST;
+        if (state.is(SkydockBlocks.ENGINE_TELEGRAPH.get())) return DeviceBlock.Kind.TELEGRAPH;
         return null;
     }
-    private static boolean activate(ServerPlayer player, Ship ship, BlockPos local, DeviceBlock.Kind kind) {
+    /** {@code hitLocation} is where the use struck the block in the ship's frame; null for a use from a menu. */
+    private static boolean activate(ServerPlayer player, Ship ship, BlockPos local, DeviceBlock.Kind kind, Vec3 hitLocation) {
+        if (kind == DeviceBlock.Kind.TELEGRAPH) return ringTelegraph(player, ship, local, hitLocation);
         if (kind == DeviceBlock.Kind.HELM) {
             if (player.getUUID().equals(ship.pilot)) { ShipManager.release(player); return true; }
             if (ship.pilot != null) { ShipManager.tell(player, "message.skydock.helm_occupied"); return true; }
@@ -128,13 +131,25 @@ public final class ShipInteractions {
         }
         return kind == DeviceBlock.Kind.LIFT || kind == DeviceBlock.Kind.BALLAST;
     }
+    /** Any permitted crew member rings the telegraph from anywhere aboard: the upper half of the block ahead, the lower half astern. Always handled. */
+    private static boolean ringTelegraph(ServerPlayer player, Ship ship, BlockPos local, Vec3 hitLocation) {
+        MinecraftServer server = player.getServer();
+        if (hitLocation == null || server == null) return true;
+        if (!Telegraph.ready(server.overworld().getGameTime(), ship.telegraphTick, 4)) return true;
+        // Only a ship at STOP is ever refused, so the block can always ring back toward STOP.
+        String refusal = Telegraph.refusal(ship.moored, ship.engines, ship.telegraph);
+        if (refusal != null) { ShipManager.tell(player, refusal); return true; }
+        ShipManager.stepTelegraph(server, ship, Telegraph.blockDelta(hitLocation.y - local.getY()), ship.blockToWorld(Vec3.atCenterOf(local)));
+        player.displayClientMessage(Component.translatable("message.skydock.telegraph_rung", Component.translatable(Telegraph.key(ship.telegraph))), true);
+        return true;
+    }
     public static boolean activateFromMenu(ServerPlayer player, UUID shipId, BlockPos local, DeviceBlock.Kind expected) {
         Ship ship = ShipManager.get(player.getServer(), shipId);
         if (ship == null || !ship.phase.equals("active") || !ship.dimension.equals(player.level().dimension()) || !ShipManager.permitted(player, ship)
                 || player.position().distanceToSqr(ship.blockToWorld(Vec3.atCenterOf(local))) >= 64) return false;
         ShipManager.wake(player.getServer(), ship);
         if (deviceKind(ship.state(local)) != expected) return false;
-        return activate(player, ship, local, expected);
+        return activate(player, ship, local, expected, null);
     }
     private static void openRemoteBlockMenu(ServerPlayer player, Ship ship, BlockPos local, BlockState state, BlockHitResult localHit) {
         ServerLevel yard = player.getServer().getLevel(ShipManager.SHIPYARD);

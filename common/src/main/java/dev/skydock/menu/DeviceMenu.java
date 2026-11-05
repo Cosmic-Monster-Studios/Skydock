@@ -49,10 +49,15 @@ public final class DeviceMenu extends AbstractContainerMenu {
         int flags = (ship.moored ? 1 : 0) | (ship.cruise ? 2 : 0) | (ship.pilot != null ? 4 : 0)
                 | (player.getUUID().equals(ship.pilot) ? 8 : 0) | (ship.seated.containsValue(local) ? 16 : 0)
                 | (local.equals(ship.seated.get(player.getUUID())) ? 32 : 0);
-        int amount = kind == DeviceBlock.Kind.LIFT ? LiftCellBlock.clusterSize(new ShipBlockView(ship), local) : ship.blocks.size();
+        int amount = switch (kind) {
+            case LIFT -> LiftCellBlock.clusterSize(new ShipBlockView(ship), local);
+            case TELEGRAPH -> ship.telegraph + 1;
+            default -> ship.blocks.size();
+        };
         double value = switch (kind) {
             case LIFT -> amount * MassTable.liftPerCell();
             case BALLAST -> MassTable.mass(ship.state(local));
+            case TELEGRAPH -> ship.endurance;
             default -> ship.velocity.length() * 20;
         };
         View view = new View(kind, local.immutable(), ship.id, amount, value, flags);
@@ -81,12 +86,17 @@ public final class DeviceMenu extends AbstractContainerMenu {
             int flags = (ship.moored ? 1 : 0) | (ship.cruise ? 2 : 0) | (ship.pilot != null ? 4 : 0)
                     | (player.getUUID().equals(ship.pilot) ? 8 : 0) | (ship.seated.containsValue(local) ? 16 : 0)
                     | (local.equals(ship.seated.get(player.getUUID())) ? 32 : 0);
-            int amount = kind == DeviceBlock.Kind.LIFT ? LiftCellBlock.clusterSize(new ShipBlockView(ship), local) : ship.blocks.size();
+            int amount = switch (kind) {
+                case LIFT -> LiftCellBlock.clusterSize(new ShipBlockView(ship), local);
+                case TELEGRAPH -> ship.telegraph + 1;
+                default -> ship.blocks.size();
+            };
             double value = switch (kind) {
-                case LIFT -> amount * MassTable.liftPerCell(); case BALLAST -> MassTable.mass(ship.state(local)); default -> 0;
+                case LIFT -> amount * MassTable.liftPerCell(); case BALLAST -> MassTable.mass(ship.state(local)); case TELEGRAPH -> ship.endurance; default -> 0;
             };
             int measured = encode(value);
-            return new int[] { flags, amount, measured & 0xffff, measured >>> 16, encode(ship.velocity.length() * 20) };
+            // The telegraph reads engine output in percent where the other devices read speed.
+            return new int[] { flags, amount, measured & 0xffff, measured >>> 16, encode(kind == DeviceBlock.Kind.TELEGRAPH ? ship.output * 100 : ship.velocity.length() * 20) };
         });
     }
     /** Menu sync reads every slot twice a tick, and a lift cluster is a flood fill, so compute all five once per tick. */
@@ -105,7 +115,7 @@ public final class DeviceMenu extends AbstractContainerMenu {
     private static Component title(DeviceBlock.Kind kind) {
         return Component.translatable(switch (kind) {
             case HELM -> "block.skydock.helm"; case CLAMP -> "block.skydock.mooring_clamp"; case SEAT -> "block.skydock.seat";
-            case LIFT -> "block.skydock.lift_cell"; case BALLAST -> "block.skydock.ballast";
+            case LIFT -> "block.skydock.lift_cell"; case BALLAST -> "block.skydock.ballast"; case TELEGRAPH -> "block.skydock.engine_telegraph";
         });
     }
     @Override public ItemStack quickMoveStack(Player player, int index) { return ItemStack.EMPTY; }
@@ -118,7 +128,7 @@ public final class DeviceMenu extends AbstractContainerMenu {
         return switch (kind) {
             case HELM -> state.is(SkydockBlocks.HELM.get()); case CLAMP -> state.is(SkydockBlocks.CLAMP.get());
             case SEAT -> state.is(SkydockBlocks.SEAT.get()); case LIFT -> state.is(SkydockBlocks.LIFT_CELLS);
-            case BALLAST -> state.is(SkydockBlocks.BALLAST.get());
+            case BALLAST -> state.is(SkydockBlocks.BALLAST.get()); case TELEGRAPH -> state.is(SkydockBlocks.ENGINE_TELEGRAPH.get());
         };
     }
     @Override public boolean clickMenuButton(Player player, int button) {

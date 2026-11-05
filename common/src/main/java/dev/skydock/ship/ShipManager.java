@@ -635,9 +635,24 @@ public final class ShipManager {
         if (changed) { ring(server, ship, bellAt); ShipNetwork.syncPose(server, ship); }
         return changed;
     }
+    /** Most engine telegraph blocks that answer a ring. */
+    private static final int MAX_ANSWERING_BELLS = 8;
+    private static final double BELL_SPACING_SQ = 16;
+    /** Rings the bell at {@code bellAt}, then at each engine telegraph block aboard (up to eight, none within 4 blocks of the first) and in the pilot's ear. */
     private static void ring(MinecraftServer server, Ship ship, Vec3 bellAt) {
         ServerLevel level = server.getLevel(ship.dimension);
-        if (level != null) ShipCues.telegraphBell(level, bellAt);
+        if (level == null) return;
+        ShipCues.telegraphBell(level, bellAt);
+        int answering = 0;
+        for (var entry : ship.blocks.entrySet()) {
+            if (answering == MAX_ANSWERING_BELLS) break;
+            if (!entry.getValue().is(SkydockBlocks.ENGINE_TELEGRAPH.get())) continue;
+            Vec3 at = ship.blockToWorld(Vec3.atCenterOf(entry.getKey()));
+            if (at.distanceToSqr(bellAt) <= BELL_SPACING_SQ) continue;
+            ShipCues.telegraphBell(level, at); answering++;
+        }
+        ServerPlayer pilot = ship.pilot == null ? null : server.getPlayerList().getPlayer(ship.pilot);
+        if (pilot != null && pilot.level() == level && pilot.getEyePosition().distanceToSqr(bellAt) > BELL_SPACING_SQ) ShipCues.telegraphBell(level, pilot.getEyePosition());
     }
     /** The pilot rings the telegraph one step up or down; other deltas, non-pilots and steps within two ticks of the last are ignored. */
     public static void telegraph(ServerPlayer player, int delta) {

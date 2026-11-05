@@ -1,0 +1,24 @@
+{
+  "key": {
+    "K": {
+      "item": "minecraft:clock"
+    },
+    "L": {
+      "item": "minecraft:lever"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " K ",
+    "CLC",
+    "CCC"
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:engine_telegraph",
+    "count": 1
+  }
+}

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import dev.skydock.block.SkydockBlocks;
+import dev.skydock.client.part.EngineTelegraphRenderer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
@@ -26,6 +27,7 @@ public final class ShipPartRenderers {
     /** 0 by day, 1 by night. */
     public static float night(ClientLevel level, float partial) { return Math.clamp((1 - level.getSkyDarken(partial)) / .8f, 0, 1); }
     public static void init() {
+        SkydockBlocks.ENGINE_TELEGRAPH.listen(block -> register(block, new EngineTelegraphRenderer()));
         SkydockBlocks.PART_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
     }
 }

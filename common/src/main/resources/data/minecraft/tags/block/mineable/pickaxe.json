@@ -12,6 +12,7 @@
     "skydock:engine_aether",
     "skydock:ballast",
     "skydock:mooring_clamp",
+    "skydock:engine_telegraph",
     "skydock:brass_lantern",
     "skydock:cargo_pod",
     "skydock:cargo_terminal"

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "skydock:block/engine_telegraph"
+    },
+    "facing=east": {
+      "model": "skydock:block/engine_telegraph",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "skydock:block/engine_telegraph",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "skydock:block/engine_telegraph",
+      "y": 270
+    }
+  }
+}
