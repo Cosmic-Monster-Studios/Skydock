@@ -24,8 +24,11 @@ public final class GaugeCluster {
 
     static int[] origin(int guiWidth, int guiHeight, boolean sidebar, int panelBottom) {
         if (!sidebar) return new int[] {guiWidth - W - MARGIN, (guiHeight - H) / 2};
-        return new int[] {MARGIN, Math.max(MARGIN, Math.min(panelBottom + 4, guiHeight - H - 48))};
+        int lowest = lowestY(guiHeight);
+        return new int[] {MARGIN, panelBottom + 4 <= lowest ? panelBottom + 4 : Math.max(MARGIN, lowest)};
     }
+    /** The lowest the cluster may start and still clear the chat margin. */
+    static int lowestY(int guiHeight) { return guiHeight - H - 48; }
     /** The sidebar vanilla would draw: the player's team colour slot first, else the plain sidebar. */
     static boolean sidebarShown(Scoreboard scoreboard, PlayerTeam team) {
         DisplaySlot slot = team == null ? null : DisplaySlot.teamColorToSlot(team.getColor());

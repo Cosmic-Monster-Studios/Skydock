@@ -23,7 +23,7 @@ public final class HudStatus {
     public interface Alerts { Optional<Alert> alert(View view); }
     record Provider(int priority, boolean exclusive, Lines lines) {}
 
-    public static final int MAX_LINES = 6;
+    public static final int MAX_LINES = 6, ROW = 13;
     public static final int COLLISION = 400, PIRATE = 300, LOW_FUEL = 200, RAMP = 150, LANDED = 100;
     public static final int AMBER = 0xFFE8A63A, RED = 0xFFD9573B, TEAL = 0xFF4FA89C;
     private static final Map<Slot, List<Provider>> PROVIDERS = new EnumMap<>(Slot.class);
@@ -41,6 +41,10 @@ public final class HudStatus {
     /** Where this frame's text panel ends, so the gauges can sit below it. */
     static int providerCount(Slot slot) { return PROVIDERS.getOrDefault(slot, List.of()).size(); }
     static int panelBottom() { return panelBottom; }
+    /** How many panel lines leave room for the left-hand gauge cluster below them; the panel drops lines on short screens. */
+    static int maxLinesAbove(int guiHeight) {
+        return Math.clamp(Math.floorDiv(GaugeCluster.lowestY(guiHeight) - 4 - 14, ROW), 0, MAX_LINES);
+    }
     static int wrapWidth(int guiWidth, boolean clusterRight) { return guiWidth - 28 - (clusterRight ? 112 : 0); }
 
     static List<String> slotLines(List<Provider> providers, View view) {
@@ -98,14 +102,14 @@ public final class HudStatus {
             slots.put(slot, wrap(mc.font, parts, slot == Slot.HINTS ? "   " : "  |  ", width));
         }
         Set<String> hints = new HashSet<>(slots.get(Slot.HINTS));
-        List<String> lines = compose(slots, MAX_LINES);
-        panelBottom = lines.isEmpty() ? 8 : 14 + lines.size() * 13;
+        List<String> lines = compose(slots, sidebar ? maxLinesAbove(graphics.guiHeight()) : MAX_LINES);
+        panelBottom = lines.isEmpty() ? 8 : 14 + lines.size() * ROW;
         if (!lines.isEmpty()) {
             int textWidth = 0;
             for (String line : lines) textWidth = Math.max(textWidth, mc.font.width(line));
             graphics.fill(8, 8, textWidth + 20, panelBottom, 0xCC101E28);
             int y = 14;
-            for (String line : lines) { graphics.drawString(mc.font, line, 14, y, hints.contains(line) ? 0xFFE3E6E8 : 0xFF9AE4D2); y += 13; }
+            for (String line : lines) { graphics.drawString(mc.font, line, 14, y, hints.contains(line) ? 0xFFE3E6E8 : 0xFF9AE4D2); y += ROW; }
         }
         GaugeCluster.render(graphics, mc, ship, role, currentAlert(view));
     }

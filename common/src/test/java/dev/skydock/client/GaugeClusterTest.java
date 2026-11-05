@@ -22,7 +22,25 @@ class GaugeClusterTest {
     @Test void theClusterSitsCentredAtTheRightEdge() { assertArrayEquals(new int[] {750, 176}, GaugeCluster.origin(854, 480, false, 60)); }
     @Test void aSidebarMovesItLeftBelowThePanel() {
         assertArrayEquals(new int[] {8, 64}, GaugeCluster.origin(854, 480, true, 60));
-        assertArrayEquals(new int[] {8, 304}, GaugeCluster.origin(854, 480, true, 400), "kept clear of the chat");
+        assertArrayEquals(new int[] {8, 304}, GaugeCluster.origin(854, 480, true, 400), "a panel that cannot fit leaves the cluster at the chat margin; the render drops lines first");
+        assertArrayEquals(new int[] {750, 176}, GaugeCluster.origin(854, 480, false, 400), "the right edge ignores the panel");
+    }
+    @Test void aShortScreenCutsThePanelSoTheClusterFitsBelowIt() {
+        int lines = HudStatus.maxLinesAbove(246), bottom = 14 + lines * HudStatus.ROW;
+        assertTrue(lines < HudStatus.MAX_LINES);
+        assertEquals(bottom + 4, GaugeCluster.origin(325, 246, true, bottom)[1]);
+        assertTrue(GaugeCluster.origin(325, 246, true, bottom)[1] + GaugeCluster.H <= 246 - 48, "clear of the chat");
+        assertTrue(14 + (lines + 1) * HudStatus.ROW + 4 > GaugeCluster.lowestY(246), "one more line would not fit");
+    }
+    @Test void theClusterNeverRisesOverThePanelOnTheLeft() {
+        for (int h = 100; h <= 1000; h += 7) {
+            int lines = HudStatus.maxLinesAbove(h), bottom = lines == 0 ? 8 : 14 + lines * HudStatus.ROW;
+            assertTrue(GaugeCluster.origin(854, h, true, bottom)[1] >= bottom + 4 || bottom + 4 > GaugeCluster.lowestY(h), "height " + h);
+            assertTrue(GaugeCluster.origin(854, h, true, bottom)[1] >= GaugeCluster.MARGIN);
+        }
+        assertEquals(6, HudStatus.maxLinesAbove(985));
+        assertEquals(0, HudStatus.maxLinesAbove(150));
+        assertArrayEquals(new int[] {8, 8}, GaugeCluster.origin(854, 150, true, 8));
     }
     @Test void aTeamColouredSidebarAlsoMovesTheCluster() {
         Scoreboard board = new Scoreboard(); PlayerTeam red = board.addPlayerTeam("red"); red.setColor(ChatFormatting.RED);

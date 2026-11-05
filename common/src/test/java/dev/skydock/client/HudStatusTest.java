@@ -21,6 +21,14 @@ class HudStatusTest {
         lines.put(OBSTRUCTION, List.of("blocked"));
         assertEquals(List.of("b1", "b2", "cargo", "holds", "blocked", "h1"), HudStatus.compose(lines, 6));
     }
+    @Test void aShortScreenDropsTheTitleThenTheTailOfThePanel() {
+        EnumMap<HudStatus.Slot, List<String>> lines = new EnumMap<>(HudStatus.Slot.class);
+        lines.put(TITLE, List.of("title")); lines.put(HOLDS, List.of("a", "b")); lines.put(HINTS, List.of("h1", "h2", "h3"));
+        assertEquals(List.of("a", "b", "h1", "h2", "h3"), HudStatus.compose(lines, 5));
+        assertEquals(List.of("a", "b", "h1"), HudStatus.compose(lines, 3));
+        assertEquals(List.of(), HudStatus.compose(lines, 0));
+        assertEquals(4, HudStatus.maxLinesAbove(246));
+    }
     @Test void anExclusiveProviderReplacesItsSlot() {
         var base = new HudStatus.Provider(0, false, v -> List.of("berth"));
         assertEquals(List.of("lap 2/3"), HudStatus.slotLines(List.of(base, new HudStatus.Provider(100, true, v -> List.of("lap 2/3"))), VIEW));
