@@ -37,13 +37,13 @@ public final class Ship {
     public double appliedThrottle, appliedClimb, yawVelocity;
     public boolean cruise;
     public double cruiseSpeed;
-    /** The telegraph step (saved): written by the helm packet and cleared by a collision. */
+    /** The telegraph step (saved): written by the helm packet; physics returns it to STOP on a collision, at a mooring and when the engines run dry. */
     public int telegraph;
     /** Transient: the engine output fraction, written by physics. */
     public double output;
     /** Transient: whether any engine is burning, written by physics. */
     public boolean powered;
-    /** Transient: the best engine tier aboard, written by {@code ShipManager.refresh}. */
+    /** Transient: the best tier among the engines that burned this tick, null when none did; written by physics. */
     public dev.skydock.block.EngineTier bestTier;
     /** Transient: full-load fuel seconds, written by {@code ShipManager.refresh}. */
     public int endurance = DriveTelemetry.NO_ENGINES;

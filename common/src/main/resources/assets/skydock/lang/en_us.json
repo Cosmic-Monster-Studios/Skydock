@@ -112,6 +112,7 @@
   "message.skydock.clamp_secured": "Mooring clamp secured.",
   "message.skydock.clamp_released": "Mooring clamp released.",
   "message.skydock.cruise_no_fuel": "Cruise disengaged: engines need fuel.",
+  "message.skydock.telegraph_no_fuel": "Telegraph rung to STOP: the engines are out of fuel.",
   "message.skydock.hull_breached": "Hull breached: %s blocks lost in the collision.",
   "message.skydock.hull_breached_one": "Hull breached: 1 block lost in the collision.",
   "status.skydock.ready": "Ready.",

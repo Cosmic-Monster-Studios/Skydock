@@ -13,7 +13,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class ShipPhysics {
     public static void step(MinecraftServer server, ServerLevel world, Ship ship) {
-        if (ship.moored) { ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.cruise = false; ship.appliedThrottle = ship.appliedClimb = 0; return; }
+        if (ship.moored) { idle(ship); return; }
         Vec3 forward = ShipPose.rotate(new Vec3(0, 0, -1), ship.pose.yaw());
         double inertia = FlightDynamics.inertia(ship.mass);
         // Holds drive local copies of the pilot's inputs; the raw input fields stay the pilot's.
@@ -26,30 +26,35 @@ public final class ShipPhysics {
             ship.headingLock = Mth.positiveModulo(ship.headingLock + ship.steering * 1.5, 360);
             steeringInput = FlightDynamics.headingSteer(ship.headingLock, ship.pose.yaw(), ship.yawVelocity);
         }
+        double cruiseRequested = ship.cruise ? FlightDynamics.cruiseThrottle(ship.velocity.dot(forward), ship.cruiseSpeed) * inertia : 0;
+        double demand = Telegraph.demand(ship.cruise, cruiseRequested, ship.throttle, ship.telegraph);
+        boolean flank = Telegraph.flank(ship.cruise, ship.throttle, ship.telegraph);
         EngineTier poweredTier = null;
         double poweredThrust = 0;
-        if (ship.cruise || Math.abs(ship.throttle) > .001 || Math.abs(ship.appliedThrottle) > .001 || Math.abs(steeringInput) > .01) {
+        boolean gate = burnGate(ship.cruise, ship.throttle, ship.appliedThrottle, steeringInput, demand);
+        if (gate) {
             ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
-            double load = FlightDynamics.effectiveLoad(ship.appliedThrottle, steeringInput, ship.throttle, ship.cruise);
+            double load = burnLoad(ship.appliedThrottle, steeringInput, demand, ship.cruise, flank);
             for (BlockPos p : ship.enginePositions()) if (yard.getBlockEntity(ship.yard.offset(p)) instanceof EngineBlockEntity engine && engine.burn(load)) {
                 EngineTier tier = engine.tier();
                 poweredThrust += tier.thrustMultiplier;
                 if (poweredTier == null || tier.ordinal() > poweredTier.ordinal()) poweredTier = tier;
             }
         }
-        boolean powered = poweredTier != null;
+        if (settleDrive(ship, gate, poweredTier)) tellFlyer(server, ship, "message.skydock.telegraph_no_fuel");
+        boolean powered = ship.powered;
         if (ship.cruise && !powered) {
             ship.cruise = false;
-            // The pilot may be a teammate rather than the owner; tell whoever is flying.
-            var pilot = server.getPlayerList().getPlayer(ship.pilot != null ? ship.pilot : ship.owner);
-            if (pilot != null) ShipManager.tell(pilot, "message.skydock.cruise_no_fuel");
+            tellFlyer(server, ship, "message.skydock.cruise_no_fuel");
         }
-        double speedLimit = powered ? poweredTier.maxSpeed : FlightDynamics.MAX_SPEED;
+        double speedLimit = powered ? poweredTier.maxSpeed * (flank ? Telegraph.FLANK_SPEED : 1) : FlightDynamics.MAX_SPEED;
         if (ship.cruise) ship.cruiseSpeed = Math.clamp(ship.cruiseSpeed + ship.throttle * .006, -speedLimit, speedLimit);
-        double requested = ship.cruise ? FlightDynamics.cruiseThrottle(ship.velocity.dot(forward), ship.cruiseSpeed) * inertia : ship.throttle;
+        // Re-read with the trimmed cruise speed, so cruise keeps its exact controller.
+        double requested = Telegraph.demand(ship.cruise,
+                ship.cruise ? FlightDynamics.cruiseThrottle(ship.velocity.dot(forward), ship.cruiseSpeed) * inertia : 0, ship.throttle, ship.telegraph);
         ship.appliedThrottle = FlightDynamics.approach(ship.appliedThrottle, Math.clamp(requested, -1, 1), .1);
         ship.appliedClimb = FlightDynamics.approach(ship.appliedClimb, climbInput, .12);
-        double thrust = powered ? ship.appliedThrottle * FlightDynamics.ACCELERATION * poweredThrust / inertia : 0;
+        double thrust = powered ? ship.appliedThrottle * FlightDynamics.ACCELERATION * poweredThrust * (flank ? Telegraph.FLANK_THRUST : 1) / inertia : 0;
         Vec3 lateral = new Vec3(ship.velocity.x, 0, ship.velocity.z).subtract(forward.scale(ship.velocity.dot(forward)));
         Vec3 velocity = ship.velocity.multiply(.97, .9, .97).subtract(lateral.scale(.12)).add(forward.scale(thrust));
         double buoyancy = ship.mass <= 0 ? 0 : (ship.lift - ship.mass) / ship.mass;
@@ -62,6 +67,7 @@ public final class ShipPhysics {
         double desiredTurn = powered ? steeringInput * FlightDynamics.turnRate(ship.mass, hullLength) : 0;
         ship.yawVelocity = FlightDynamics.approach(ship.yawVelocity, desiredTurn, desiredTurn == 0 ? .28 : .18);
         double turn = ship.yawVelocity;
+        ship.output = powered ? Math.clamp(ship.appliedThrottle, -1, 1) : 0;
         // A hovering hull cannot move into terrain, so skip the full-envelope collision scan.
         if (velocity.lengthSqr() < 1e-8 && Math.abs(turn) < 1e-6) { ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.blocked = false; return; }
         AABB hull = ship.hullBounds();
@@ -88,6 +94,7 @@ public final class ShipPhysics {
             if (!clear && collides(world, ship, next, terrain == Terrain.SOLID, neighbors, inside)) {
                 Vec3 impact = velocity;
                 ship.blocked = true; velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.cruise = false; ship.appliedThrottle = 0;
+                ship.telegraph = Telegraph.STOP;
                 ship.holdAltitude = ship.headingLock = Double.NaN;
                 ShipDamage.impact(server, world, ship, next, impact, turn, neighbors);
                 break;
@@ -95,6 +102,32 @@ public final class ShipPhysics {
             ship.pose = next;
         }
         ship.velocity = velocity;
+    }
+    /** A moored ship rests: no motion, no cruise, the telegraph at STOP and the engines idle. */
+    static void idle(Ship ship) {
+        ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.cruise = false; ship.telegraph = Telegraph.STOP;
+        ship.appliedThrottle = ship.appliedClimb = ship.output = 0; ship.powered = false; ship.bestTier = null;
+    }
+    /** Whether the engines are asked to burn this tick: cruise, held input, residual throttle, steering or a telegraph demand. */
+    static boolean burnGate(boolean cruise, float throttle, double appliedThrottle, double steeringInput, double demand) {
+        return cruise || Math.abs(throttle) > .001 || Math.abs(appliedThrottle) > .001 || Math.abs(steeringInput) > .01 || Math.abs(demand) > .001;
+    }
+    /** Fuel load per engine for the tick; FLANK burns {@link Telegraph#FLANK_FUEL} times as much. */
+    static double burnLoad(double appliedThrottle, double steeringInput, double demand, boolean cruise, boolean flank) {
+        return FlightDynamics.effectiveLoad(appliedThrottle, steeringInput, demand, cruise) * (flank ? Telegraph.FLANK_FUEL : 1);
+    }
+    /** Records which engines burned, and rings a driven telegraph back to STOP when they ran dry; true when the flyer must be told. */
+    static boolean settleDrive(Ship ship, boolean gate, EngineTier poweredTier) {
+        ship.powered = poweredTier != null;
+        ship.bestTier = poweredTier;
+        if (!Telegraph.runsDry(gate, ship.engines, ship.telegraph, ship.powered)) return false;
+        ship.telegraph = Telegraph.STOP;
+        return true;
+    }
+    /** Tells whoever is flying, the pilot (who may be a teammate) or else the owner. */
+    private static void tellFlyer(MinecraftServer server, Ship ship, String key) {
+        var flyer = server.getPlayerList().getPlayer(ship.pilot != null ? ship.pilot : ship.owner);
+        if (flyer != null) ShipManager.tell(flyer, key);
     }
     private enum Terrain { EMPTY, SOLID, UNLOADED }
     /** Classifies the chunk sections under a box without touching individual blocks; open sky is the common case. */
