@@ -60,6 +60,8 @@ public final class SkydockClient {
         KeyMappingRegistry.register(ALTITUDE_HOLD);
         KeyMappingRegistry.register(HEADING_LOCK);
         ShipCamera.init();
+        HelmKeys.init();
+        ScrollInput.init();
         ClientTickEvent.CLIENT_PRE.register(SkydockClient::tick);
         ClientTickEvent.CLIENT_POST.register(SkydockClient::moveShips);
         ClientGuiEvent.RENDER_HUD.register((graphics, delta) -> {
@@ -177,6 +179,7 @@ public final class SkydockClient {
         boolean piloting = piloted() != null;
         if (mc.screen == null && ALTITUDE_HOLD.consumeClick() && piloting) ShipNetwork.input(5, 0, 0, 0);
         if (mc.screen == null && HEADING_LOCK.consumeClick() && piloting) ShipNetwork.input(6, 0, 0, 0);
+        HelmKeys.tick(mc);
         ShipCamera.tick(mc);
         Ship pilot = piloted();
         if (pilot != null && tick % 2 == 0) {

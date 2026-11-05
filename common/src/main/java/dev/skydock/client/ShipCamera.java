@@ -1,8 +1,6 @@
 package dev.skydock.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import dev.architectury.event.EventResult;
-import dev.architectury.event.events.client.ClientRawInputEvent;
 import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
 import dev.skydock.ship.Ship;
 import dev.skydock.ship.ShipPose;
@@ -35,12 +33,9 @@ public final class ShipCamera {
     public static void init() {
         KeyMappingRegistry.register(ZOOM_IN);
         KeyMappingRegistry.register(ZOOM_OUT);
-        ClientRawInputEvent.MOUSE_SCROLLED.register((mc, amountX, amountY) -> {
-            if (amountY == 0 || !active()) return EventResult.pass();
-            zoom = ShipCameraFraming.zoom(zoom, amountY);
-            return EventResult.interruptFalse();
-        });
     }
+    /** Zooms the ship view by wheel notches; positive zooms in. */
+    static void zoomBy(double notches) { zoom = ShipCameraFraming.zoom(zoom, notches); }
     /** Drops the framing of the last ship, for leaving a world; the zoom is the player's preference and stays. */
     static void reset() { framed = null; wanted = shown = 0; recovering = false; lastFrame = 0; }
     static void tick(Minecraft mc) {

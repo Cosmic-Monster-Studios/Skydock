@@ -113,6 +113,7 @@ public final class ShipInteractions {
             if (player.getAbilities().flying) { player.getAbilities().flying = false; player.onUpdateAbilities(); }
             ShipManager.tell(player, Component.translatable("message.skydock.helm_engaged", Component.keybind("key.forward"), Component.keybind("key.back"),
                     Component.keybind("key.left"), Component.keybind("key.right"), Component.keybind("key.jump"), Component.keybind("key.sneak"),
+                    Component.keybind("key.skydock.telegraph_ahead"), Component.keybind("key.skydock.telegraph_astern"),
                     Component.keybind("key.skydock.cruise"), Component.keybind("key.skydock.release"))); return true;
         }
         if (kind == DeviceBlock.Kind.CLAMP) {
