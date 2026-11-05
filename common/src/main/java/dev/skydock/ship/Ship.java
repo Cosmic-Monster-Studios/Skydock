@@ -37,6 +37,20 @@ public final class Ship {
     public double appliedThrottle, appliedClimb, yawVelocity;
     public boolean cruise;
     public double cruiseSpeed;
+    /** The telegraph step (saved): written by the helm packet and cleared by a collision. */
+    public int telegraph;
+    /** Transient: the engine output fraction, written by physics. */
+    public double output;
+    /** Transient: whether any engine is burning, written by physics. */
+    public boolean powered;
+    /** Transient: the best engine tier aboard, written by {@code ShipManager.refresh}. */
+    public dev.skydock.block.EngineTier bestTier;
+    /** Transient: full-load fuel seconds, written by {@code ShipManager.refresh}. */
+    public int endurance = DriveTelemetry.NO_ENGINES;
+    /** Transient: the autopilot mode, written by the pose packet. */
+    public int autopilotMode;
+    /** Transient: the tick of the last telegraph change, written by the helm packet. */
+    public long telegraphTick = Long.MIN_VALUE / 2;
     /** Altitude and heading targets of the navigation holds; NaN when off. */
     public double holdAltitude = Double.NaN, headingLock = Double.NaN;
     public Vec3 pilotAnchor;
@@ -218,6 +232,7 @@ public final class Ship {
         Vec3 center = center(); tag.putDouble("PivotX", center.x); tag.putDouble("PivotZ", center.z);
         tag.putDouble("Vx", velocity.x); tag.putDouble("Vy", velocity.y); tag.putDouble("Vz", velocity.z);
         tag.putDouble("YawVelocity", yawVelocity); tag.putBoolean("Cruise", cruise); tag.putDouble("CruiseSpeed", cruiseSpeed);
+        if (telegraph != Telegraph.STOP) tag.putInt("Telegraph", telegraph);
         if (!Double.isNaN(holdAltitude)) tag.putDouble("HoldAltitude", holdAltitude);
         if (!Double.isNaN(headingLock)) tag.putDouble("HeadingLock", headingLock);
         tag.putDouble("Mass", mass); tag.putDouble("Lift", lift); tag.putBoolean("Moored", moored);
@@ -300,6 +315,7 @@ public final class Ship {
         ship.velocity = new Vec3(tag.getDouble("Vx"), tag.getDouble("Vy"), tag.getDouble("Vz"));
         ship.yawVelocity = tag.getDouble("YawVelocity"); ship.cruise = tag.getBoolean("Cruise");
         ship.cruiseSpeed = Math.clamp(tag.getDouble("CruiseSpeed"), -FlightDynamics.MAX_TIER_SPEED, FlightDynamics.MAX_TIER_SPEED);
+        ship.telegraph = Telegraph.clamp(tag.getInt("Telegraph"));
         ship.holdAltitude = tag.contains("HoldAltitude") ? tag.getDouble("HoldAltitude") : Double.NaN;
         ship.headingLock = tag.contains("HeadingLock") ? tag.getDouble("HeadingLock") : Double.NaN;
         ship.mass = tag.getDouble("Mass"); ship.lift = tag.getDouble("Lift"); ship.moored = tag.getBoolean("Moored");

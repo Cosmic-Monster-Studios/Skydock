@@ -682,7 +682,7 @@ public final class ShipManager {
             ShipDamage.ram(level, ship);
             if (yard != null && tick % 10 == 0) returnLoose(yard, level, ship);
             if (tick % 2 == 0) ShipNetwork.syncPose(server, ship, false);
-            SavedState state = new SavedState(ship.pose, ship.velocity, ship.phase, ship.moored, ship.cruise, ship.pilot, ship.seated.size(), ship.revision, ship.mass, ship.lift, ship.holdAltitude, ship.headingLock, ship.cruiseSpeed);
+            SavedState state = new SavedState(ship.pose, ship.velocity, ship.phase, ship.moored, ship.cruise, ship.pilot, ship.seated.size(), ship.revision, ship.mass, ship.lift, ship.holdAltitude, ship.headingLock, ship.cruiseSpeed, ship.telegraph);
             if (!state.equals(ship.savedState)) { ship.savedState = state; changed = true; }
         }
         // Region tickets load chunks, but an empty dimension otherwise stops BE ticks after 300 ticks.
@@ -691,7 +691,7 @@ public final class ShipManager {
         if (tick % 20 == 0) ShipNetwork.syncPlayers(server);
         if (changed) data.setDirty();
     }
-    private record SavedState(ShipPose pose, Vec3 velocity, String phase, boolean moored, boolean cruise, UUID pilot, int seated, int revision, double mass, double lift, double holdAltitude, double headingLock, double cruiseSpeed) {}
+    private record SavedState(ShipPose pose, Vec3 velocity, String phase, boolean moored, boolean cruise, UUID pilot, int seated, int revision, double mass, double lift, double holdAltitude, double headingLock, double cruiseSpeed, int telegraph) {}
     private static boolean playerWithin(MinecraftServer server, ResourceKey<Level> dimension, AABB box, double range) {
         for (ServerPlayer player : server.getPlayerList().getPlayers())
             if (player.level().dimension().equals(dimension) && box.distanceToSqr(player.position()) <= range * range) return true;
@@ -740,7 +740,7 @@ public final class ShipManager {
             }
             return;
         }
-        ship.mass = 0; ship.cells = 0; ship.engines = 0; boolean changed = false;
+        ship.mass = 0; ship.cells = 0; ship.engines = 0; boolean changed = false; double fuelTicks = 0;
         for (var entry : ship.blocks.entrySet()) {
             BlockPos worldPos = ship.yard.offset(entry.getKey());
             BlockState now = yard.getBlockState(worldPos);
@@ -756,9 +756,13 @@ public final class ShipManager {
             if (now.isAir()) continue;
             ship.mass += MassTable.mass(now);
             if (now.is(SkydockBlocks.LIFT_CELLS) && !now.is(SkydockBlocks.DECORATIONS)) ship.cells++;
-            if (now.is(SkydockBlocks.ENGINES)) ship.engines++;
+            if (now.is(SkydockBlocks.ENGINES)) {
+                ship.engines++;
+                if (yard.getBlockEntity(worldPos) instanceof EngineBlockEntity engine) fuelTicks += engine.fuelTicks();
+            }
         }
         ship.lift = ship.cells * MassTable.liftPerCell();
+        ship.endurance = DriveTelemetry.endurance(fuelTicks, ship.engines);
         // syncPlayers later this tick resends only hulls whose revision moved; resync would resend every hull.
         if (changed) ship.revision++;
     }

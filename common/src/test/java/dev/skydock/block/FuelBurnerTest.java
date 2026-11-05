@@ -50,4 +50,8 @@ class FuelBurnerTest {
         CompoundTag out = new CompoundTag(); FuelBurner.load(both).save(out);
         assertEquals(12.5, out.getDouble("Fuel"), 0);
     }
+    @Test void fuelItemsCountAtTheirTierEfficiency() {
+        assertEquals(1600, EngineBlockEntity.itemTicks(1600, 1.0)); assertEquals(2560, EngineBlockEntity.itemTicks(1600, 1.6));
+        assertEquals(0, EngineBlockEntity.itemTicks(-5, 1.6));
+    }
 }

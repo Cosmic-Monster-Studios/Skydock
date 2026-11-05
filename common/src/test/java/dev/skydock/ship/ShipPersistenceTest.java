@@ -110,6 +110,20 @@ class ShipPersistenceTest {
         assertEquals(255, loaded.headingLock, 1e-9);
     }
 
+    @Test void legacyShipsReadTelegraphStop() {
+        CompoundTag saved = hull().save(registries, true);
+        assertFalse(saved.contains("Telegraph"), "STOP is not written");
+        assertEquals(Telegraph.STOP, Ship.loadPersisted(saved, registries).telegraph);
+    }
+    @Test void telegraphRoundTripsAndClampsOnLoad() {
+        Ship ship = hull(); ship.telegraph = Telegraph.ASTERN;
+        assertEquals(Telegraph.ASTERN, Ship.loadPersisted(ship.save(registries, true), registries).telegraph);
+        CompoundTag bad = hull().save(registries, true);
+        bad.putInt("Telegraph", 9); assertEquals(Telegraph.FLANK, Ship.loadPersisted(bad, registries).telegraph);
+        bad.putInt("Telegraph", -7); assertEquals(Telegraph.ASTERN, Ship.loadPersisted(bad, registries).telegraph);
+        bad.putString("Telegraph", "half"); assertEquals(Telegraph.STOP, Ship.loadPersisted(bad, registries).telegraph, "a wrong type reads STOP, never throws");
+    }
+
     @Test void legacyShipBlueprintIsItsCurrentHull() {
         Ship source = hull();
         source.blocks.put(new BlockPos(9, 5, 5), Blocks.AIR.defaultBlockState());

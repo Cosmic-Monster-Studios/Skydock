@@ -23,13 +23,20 @@ public final class EngineBlockEntity extends BlockEntity implements Container, M
         return burned;
     }
     public int burnTicks() { return fuel.remainingTicks(); }
+    /** Ticks of full-load burning left: the lit fuel plus every fuel item in the slots, at this engine's efficiency. */
+    public double fuelTicks() {
+        double total = fuel.remaining;
+        for (ItemStack stack : items) total += (double) itemTicks(FuelRegistry.get(stack), tier().fuelEfficiency) * stack.getCount();
+        return total;
+    }
+    static int itemTicks(int burnTime, double efficiency) { return Math.max(0, (int) Math.round(burnTime * efficiency)); }
     private int nextFuel() {
         for (int i = 0; i < items.size(); i++) {
             ItemStack stack = items.get(i); int time = FuelRegistry.get(stack);
             if (time > 0) {
                 ItemStack remainder = stack.getItem().hasCraftingRemainingItem() ? new ItemStack(stack.getItem().getCraftingRemainingItem()) : ItemStack.EMPTY;
                 stack.shrink(1); if (stack.isEmpty()) items.set(i, remainder);
-                return Math.max(0, (int) Math.round(time * tier().fuelEfficiency));
+                return itemTicks(time, tier().fuelEfficiency);
             }
         }
         return 0;

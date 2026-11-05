@@ -51,6 +51,7 @@ class ShipPersistenceFuzzTest {
         s.pose = new ShipPose(d.getAsDouble(), d.getAsDouble(), d.getAsDouble(), d.getAsDouble()); s.previousPose = s.pose;
         s.velocity = new Vec3(d.getAsDouble(), d.getAsDouble(), d.getAsDouble()); s.yawVelocity = d.getAsDouble();
         s.cruise = r.nextBoolean(); s.cruiseSpeed = (r.nextDouble() * 2 - 1) * FlightDynamics.MAX_TIER_SPEED;
+        s.telegraph = r.nextInt(6) - 1;
         s.holdAltitude = r.nextBoolean() ? Double.NaN : d.getAsDouble(); s.headingLock = r.nextBoolean() ? Double.NaN : d.getAsDouble();
         s.mass = d.getAsDouble(); s.lift = d.getAsDouble(); s.moored = r.nextBoolean(); s.blocked = r.nextBoolean();
         s.revision = Fuzz.edgyInt(r); s.cells = Fuzz.edgyInt(r); s.engines = Fuzz.edgyInt(r); s.phase = Fuzz.pick(r, "active", "transfer", "dormant", "");
@@ -75,6 +76,7 @@ class ShipPersistenceFuzzTest {
         same(a.pose, b.pose, "pose"); same(b.pose, b.previousPose, "previous pose starts at the pose"); same(a.center(), b.center(), "pivot");
         same(a.velocity, b.velocity, "velocity"); same(a.yawVelocity, b.yawVelocity, "yaw velocity"); assertEquals(a.cruise, b.cruise);
         same(Math.clamp(a.cruiseSpeed, -FlightDynamics.MAX_TIER_SPEED, FlightDynamics.MAX_TIER_SPEED), b.cruiseSpeed, "cruise speed");
+        assertEquals(a.telegraph, b.telegraph, "telegraph");
         same(a.holdAltitude, b.holdAltitude, "hold altitude"); same(a.headingLock, b.headingLock, "heading lock");
         same(a.mass, b.mass, "mass"); same(a.lift, b.lift, "lift"); assertEquals(a.moored, b.moored); assertEquals(a.blocked, b.blocked);
         assertEquals(a.revision, b.revision); assertEquals(a.cells, b.cells); assertEquals(a.engines, b.engines); assertEquals(a.phase, b.phase);
