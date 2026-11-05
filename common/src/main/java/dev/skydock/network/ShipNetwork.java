@@ -21,6 +21,7 @@ import java.util.*;
 import java.util.function.Consumer;
 
 public final class ShipNetwork {
+    public static final int CONTROL = 0, USE = 1, RELEASE = 2, HELLO = 3, CRUISE = 4, ALTITUDE_HOLD = 5, HEADING_LOCK = 6, TELEGRAPH = 7, SLIDE = 8, FIRE = 9, GLIDE = 10;
     public static Consumer<CompoundTag> clientReceiver = tag -> {};
     public static Consumer<ShipState> poseReceiver = state -> {};
     private static final Map<UUID, Map<UUID, Integer>> sent = new HashMap<>();
@@ -103,19 +104,20 @@ public final class ShipNetwork {
         NetworkManager.registerReceiver(NetworkManager.Side.C2S, Input.TYPE, Input.CODEC, (packet, context) -> context.queue(() -> {
             if (!(context.getPlayer() instanceof ServerPlayer player) || !player.isAlive() || player.isSpectator()) return;
             switch (packet.action) {
-                case 0 -> ShipManager.control(player, packet.thrust, packet.yaw, packet.vertical);
-                case 1 -> ShipInteractions.useFromLook(player);
-                case 2 -> ShipManager.release(player);
-                case 3 -> {
+                case CONTROL -> ShipManager.control(player, packet.thrust, packet.yaw, packet.vertical);
+                case USE -> ShipInteractions.useFromLook(player);
+                case RELEASE -> ShipManager.release(player);
+                case HELLO -> {
                     // The client says hello once per world join; a flood of them must not resend every hull.
                     long now = player.serverLevel().getGameTime();
                     Long last = hellos.put(player.getUUID(), now);
                     if (last != null && now - last < 40) return;
                     ShipManager.prepareBoarding(player); sent.remove(player.getUUID()); syncPlayer(player);
                 }
-                case 4 -> ShipManager.toggleCruise(player);
-                case 5 -> ShipManager.toggleAltitudeHold(player);
-                case 6 -> ShipManager.toggleHeadingLock(player);
+                case CRUISE -> ShipManager.toggleCruise(player);
+                case ALTITUDE_HOLD -> ShipManager.toggleAltitudeHold(player);
+                case HEADING_LOCK -> ShipManager.toggleHeadingLock(player);
+                case TELEGRAPH -> ShipManager.telegraph(player, (int) Math.signum(packet.yaw));
             }
         }));
     }

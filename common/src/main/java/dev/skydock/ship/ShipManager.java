@@ -446,7 +446,7 @@ public final class ShipManager {
         float turn = (float) Mth.wrapDegrees(spot.yaw() - old.yaw());
         for (Entity e : cargo) { e.setPos(spot.toWorld(old.toLocal(e.position()))); e.setYRot(e.getYRot() + turn); e.setDeltaMovement(Vec3.ZERO); e.fallDistance = 0; attachment(e).attach(ship.id); }
         ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.appliedThrottle = ship.appliedClimb = 0;
-        ship.throttle = ship.steering = ship.climb = 0; ship.cruise = false; ship.cruiseSpeed = 0;
+        ship.throttle = ship.steering = ship.climb = 0; ship.cruise = false; ship.cruiseSpeed = 0; ship.telegraph = Telegraph.STOP;
         ship.holdAltitude = Double.NaN; ship.headingLock = Double.NaN; ship.moored = true; ship.blocked = false; ship.idleTicks = 0;
         long tick = server.overworld().getGameTime();
         ship.history.accept(tick, ship.pose, ship.velocity, ship.yawVelocity);
@@ -616,6 +616,7 @@ public final class ShipManager {
             double speed = ship.velocity.dot(ShipPose.rotate(new Vec3(0, 0, -1), ship.pose.yaw()));
             double speedLimit = ShipPhysics.installedMaxSpeed(ship);
             ship.cruiseSpeed = Math.abs(speed) < .03 ? .18 : Math.clamp(speed, -speedLimit, speedLimit);
+            ship.telegraph = Telegraph.STOP;
             ship.cruise = true;
             tell(player, Component.translatable("message.skydock.cruise_engaged", Component.keybind("key.forward"), Component.keybind("key.back"),
                     Component.keybind("key.skydock.release"), Component.keybind("key.skydock.cruise")));
@@ -623,6 +624,41 @@ public final class ShipManager {
         ShipNetwork.syncPose(player.getServer(), ship);
     }
     private static Ship piloting(ServerPlayer player) { return ships(player.level()).stream().filter(s -> player.getUUID().equals(s.pilot)).findFirst().orElse(null); }
+    /**
+     * Steps the telegraph one notch, from the nearest step when cruising (which it turns off). Returns whether anything changed and, if so,
+     * rings the bell at {@code bellAt} and resyncs the pose.
+     */
+    public static boolean stepTelegraph(MinecraftServer server, Ship ship, int delta, Vec3 bellAt) {
+        int step = Telegraph.next(ship.cruise, ship.cruiseSpeed / ShipPhysics.installedMaxSpeed(ship), ship.telegraph, delta);
+        boolean changed = ship.cruise || step != ship.telegraph;
+        ship.cruise = false; ship.telegraph = step; ship.telegraphTick = server.overworld().getGameTime();
+        if (changed) { ring(server, ship, bellAt); ShipNetwork.syncPose(server, ship); }
+        return changed;
+    }
+    private static void ring(MinecraftServer server, Ship ship, Vec3 bellAt) {
+        ServerLevel level = server.getLevel(ship.dimension);
+        if (level != null) ShipCues.telegraphBell(level, bellAt);
+    }
+    /** The pilot rings the telegraph one step up or down; other deltas, non-pilots and steps within two ticks of the last are ignored. */
+    public static void telegraph(ServerPlayer player, int delta) {
+        Ship ship = piloting(player); MinecraftServer server = player.getServer();
+        if ((delta != 1 && delta != -1) || ship == null || server == null) return;
+        if (!Telegraph.ready(server.overworld().getGameTime(), ship.telegraphTick, 2)) return;
+        String refusal = Telegraph.refusal(ship.moored, ship.engines, ship.telegraph);
+        if (refusal != null) { tell(player, refusal); return; }
+        stepTelegraph(server, ship, delta, player.getEyePosition());
+    }
+    /** The pilot sets the telegraph to a named step; only STOP is allowed when the ship cannot be driven. */
+    public static void setTelegraph(ServerPlayer player, int step) {
+        Ship ship = piloting(player); MinecraftServer server = player.getServer();
+        if (ship == null || server == null) { tell(player, "message.skydock.hold_helm"); return; }
+        if (step != Telegraph.STOP) {
+            String refusal = Telegraph.refusal(ship.moored, ship.engines, Telegraph.STOP);
+            if (refusal != null) { tell(player, refusal); return; }
+        }
+        ship.cruise = false; ship.telegraph = Telegraph.clamp(step); ship.telegraphTick = server.overworld().getGameTime();
+        ring(server, ship, player.getEyePosition()); ShipNetwork.syncPose(server, ship);
+    }
     public static void toggleAltitudeHold(ServerPlayer player) {
         Ship ship = piloting(player); if (ship == null) { tell(player, "message.skydock.hold_helm"); return; }
         if (Double.isNaN(ship.holdAltitude)) { ship.holdAltitude = ship.pose.y(); tell(player, "message.skydock.altitude_hold_on", String.format(java.util.Locale.ROOT, "%.0f", ship.holdAltitude)); }
@@ -656,11 +692,11 @@ public final class ShipManager {
                     forceTickets(server, ship); refresh(server, ship);
                     // An unattended cruising ship would fly on for ever, loading chunks as it goes.
                     ship.unattendedTicks = ShipSleep.nextUnattended(playerWithin(server, ship.dimension, ship.hullWorldBounds(), ShipSleep.ATTEND_RANGE), ship.unattendedTicks);
-                    if (ship.cruise && ShipSleep.cruiseLapses(false, false, ship.unattendedTicks)) ship.cruise = false;
+                    ShipSleep.lapseDrive(ship, false, false, ship.unattendedTicks);
                     boolean crewed = ship.pilot != null || !ship.seated.isEmpty() || BOARDING.values().stream().anyMatch(b -> b.ship.equals(ship.id));
                     // A sunk hull lying on the ground can fall no further. Only a ship that would otherwise sink is probed.
                     boolean grounded = !ship.moored && ship.lift < ship.mass && ShipPhysics.grounded(level, ship);
-                    boolean restful = ShipSleep.restful(crewed, ship.cruise, ship.velocity.lengthSqr(), ship.moored, ship.lift, ship.mass, grounded);
+                    boolean restful = ShipSleep.restful(crewed, ship.cruise, ship.telegraph != Telegraph.STOP || ship.autopilotMode != 0, ship.velocity.lengthSqr(), ship.moored, ship.lift, ship.mass, grounded);
                     ship.idleTicks = ShipSleep.nextIdle(restful, near, ship.idleTicks);
                     if (ShipSleep.sleeps(restful, near, ship.idleTicks)) { releaseTickets(server, ship); ship.dormant = true; }
                 }
@@ -670,7 +706,7 @@ public final class ShipManager {
             ship.previousPose = ship.pose;
             if (ship.pilot != null) {
                 ServerPlayer pilot = server.getPlayerList().getPlayer(ship.pilot);
-                if (pilot == null && ship.cruise && ShipSleep.cruiseLapses(true, crewAboard(server, ship, null), ship.unattendedTicks)) ship.cruise = false;
+                if (pilot == null && (ship.cruise || ship.telegraph != Telegraph.STOP)) ShipSleep.lapseDrive(ship, true, crewAboard(server, ship, null), ship.unattendedTicks);
                 if (pilot == null || !pilot.isAlive() || !permitted(pilot, ship) || pilot.level() != level || ship.pilotHelm == null ||
                         pilot.position().distanceToSqr(ship.blockToWorld(Vec3.atCenterOf(ship.pilotHelm))) > 36) ship.pilot = null;
             }
@@ -714,7 +750,7 @@ public final class ShipManager {
         ShipAttachment attached = attachment(player); UUID id = player.getUUID();
         for (Ship ship : data.ships.values()) {
             boolean rode = id.equals(ship.pilot) || ship.seated.containsKey(id) || attached.is(ship.id);
-            if (ship.cruise && ShipSleep.cruiseLapses(rode, crewAboard(server, ship, id), 0)) ship.cruise = false;
+            if ((ship.cruise || ship.telegraph != Telegraph.STOP) && rode) ShipSleep.lapseDrive(ship, true, crewAboard(server, ship, id), 0);
         }
     }
     /** Call before touching a ship's shipyard blocks: a dormant ship holds no chunk tickets, so reading them would load chunks synchronously. */
@@ -762,6 +798,7 @@ public final class ShipManager {
             }
         }
         ship.lift = ship.cells * MassTable.liftPerCell();
+        if (ship.engines == 0) ship.telegraph = Telegraph.STOP;
         ship.endurance = DriveTelemetry.endurance(fuelTicks, ship.engines);
         // syncPlayers later this tick resends only hulls whose revision moved; resync would resend every hull.
         if (changed) ship.revision++;

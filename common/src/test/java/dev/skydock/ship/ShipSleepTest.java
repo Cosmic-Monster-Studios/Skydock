@@ -4,20 +4,20 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShipSleepTest {
-    @Test void parkedMooredShipRests() { assertTrue(ShipSleep.restful(false, false, 0, true, 0, 5000, false)); }
-    @Test void hoveringShipWithLiftRests() { assertTrue(ShipSleep.restful(false, false, 0, false, 6000, 5000, false)); }
-    @Test void sinkingShipNeverRests() { assertFalse(ShipSleep.restful(false, false, 0, false, 4000, 5000, false)); }
-    @Test void sunkShipLyingOnTerrainRests() { assertTrue(ShipSleep.restful(false, false, 0, false, 4000, 5000, true)); }
+    @Test void parkedMooredShipRests() { assertTrue(ShipSleep.restful(false, false, false, 0, true, 0, 5000, false)); }
+    @Test void hoveringShipWithLiftRests() { assertTrue(ShipSleep.restful(false, false, false, 0, false, 6000, 5000, false)); }
+    @Test void sinkingShipNeverRests() { assertFalse(ShipSleep.restful(false, false, false, 0, false, 4000, 5000, false)); }
+    @Test void sunkShipLyingOnTerrainRests() { assertTrue(ShipSleep.restful(false, false, false, 0, false, 4000, 5000, true)); }
     @Test void groundedShipStillNeedsNoCrewNoCruiseAndNoMotion() {
-        assertFalse(ShipSleep.restful(true, false, 0, false, 0, 5000, true), "crew aboard a wreck keep it awake");
-        assertFalse(ShipSleep.restful(false, true, 0, false, 0, 5000, true));
-        assertFalse(ShipSleep.restful(false, false, 1e-4, false, 0, 5000, true), "still sliding");
+        assertFalse(ShipSleep.restful(true, false, false, 0, false, 0, 5000, true), "crew aboard a wreck keep it awake");
+        assertFalse(ShipSleep.restful(false, true, false, 0, false, 0, 5000, true));
+        assertFalse(ShipSleep.restful(false, false, false, 1e-4, false, 0, 5000, true), "still sliding");
     }
     @Test void movingOrCruisingShipNeverRests() {
-        assertFalse(ShipSleep.restful(false, false, 1e-4, true, 0, 5000, false));
-        assertFalse(ShipSleep.restful(false, true, 0, true, 0, 5000, false));
+        assertFalse(ShipSleep.restful(false, false, false, 1e-4, true, 0, 5000, false));
+        assertFalse(ShipSleep.restful(false, true, false, 0, true, 0, 5000, false));
     }
-    @Test void boardingOrCrewKeepsAShipAwake() { assertFalse(ShipSleep.restful(true, false, 0, true, 0, 5000, false)); }
+    @Test void boardingOrCrewKeepsAShipAwake() { assertFalse(ShipSleep.restful(true, false, false, 0, true, 0, 5000, false)); }
     @Test void sleepsOnlyAfterThirtyIdleSecondsWithNobodyNear() {
         assertFalse(ShipSleep.sleeps(true, false, 599));
         assertTrue(ShipSleep.sleeps(true, false, 600));
@@ -60,5 +60,15 @@ class ShipSleepTest {
         assertFalse(ShipSleep.stirring(0, Long.MIN_VALUE, true), "awake since it loaded");
         assertFalse(ShipSleep.stirring(Long.MAX_VALUE, Long.MIN_VALUE, true));
         assertTrue(ShipSleep.stirring(0, Long.MIN_VALUE, false));
+    }
+    @Test void aDrivenShipNeverRests() { assertFalse(ShipSleep.restful(false, false, true, 0, true, 0, 5000, false)); }
+    @Test void theTelegraphLapsesByTheCruiseRules() {
+        Ship ship = new Ship(); ship.telegraph = Telegraph.HALF;
+        assertFalse(ShipSleep.lapseDrive(ship, false, false, 580)); assertEquals(Telegraph.HALF, ship.telegraph);
+        assertTrue(ShipSleep.lapseDrive(ship, false, false, 600)); assertEquals(Telegraph.STOP, ship.telegraph, "thirty unattended seconds");
+        ship.telegraph = Telegraph.SLOW;
+        assertFalse(ShipSleep.lapseDrive(ship, true, true, 0), "other crew aboard keep it going");
+        assertTrue(ShipSleep.lapseDrive(ship, true, false, 0)); assertEquals(Telegraph.STOP, ship.telegraph, "the last rider left the game");
+        ship.cruise = true; assertTrue(ShipSleep.lapseDrive(ship, true, false, 0)); assertFalse(ship.cruise);
     }
 }

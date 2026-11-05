@@ -50,7 +50,7 @@ Use the helm, mooring clamp, and crew seat normally for their quick action. Snea
 
 At the helm, **W/S** applies forward or reverse thrust, **A/D** turns, and **Space/Shift** climbs or descends. Press **C** for cruise and **R** to release the helm while remaining in first-person. During cruise, **W/S** changes speed and **A/D** steers; press **C** anywhere aboard to stop cruising. **H** toggles altitude hold (Space/Shift then move the target height) and **J** toggles heading lock (the heading snaps to 15° and A/D move it); both persist after you release the helm and switch off on a collision. The HUD shows your compass heading and the distance, bearing, height difference and yaw error to your berth. A crew seat can be used to sit and **R** gets up.
 
-The mooring clamp can secure a ship only within five blocks of its reserved berth. Securing it stops movement and cruise.
+The mooring clamp can secure a ship only within five blocks of its reserved berth. Securing it stops movement, cruise and the telegraph.
 
 ## Repair
 

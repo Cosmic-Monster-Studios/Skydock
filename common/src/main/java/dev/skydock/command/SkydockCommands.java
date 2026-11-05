@@ -65,6 +65,14 @@ public final class SkydockCommands {
         }));
         root.then(literal("release").executes(ctx -> { ShipManager.release(ctx.getSource().getPlayerOrException()); return 1; }));
         root.then(literal("cruise").executes(ctx -> { ShipManager.toggleCruise(ctx.getSource().getPlayerOrException()); return 1; }));
+        root.then(literal("telegraph").then(argument("step", StringArgumentType.word())
+                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(java.util.List.of("astern", "stop", "slow", "half", "full", "flank"), builder))
+                .executes(ctx -> {
+                    String name = StringArgumentType.getString(ctx, "step");
+                    int step = Telegraph.parse(name);
+                    if (step == -2) { ctx.getSource().sendFailure(Component.translatable("message.skydock.telegraph_unknown", name)); return 0; }
+                    ShipManager.setTelegraph(ctx.getSource().getPlayerOrException(), step); return 1;
+                })));
         root.then(literal("control").then(argument("thrust", FloatArgumentType.floatArg(-1, 1)).then(argument("yaw", FloatArgumentType.floatArg(-1, 1)).then(argument("climb", FloatArgumentType.floatArg(-1, 1)).executes(ctx -> {
             ShipManager.control(ctx.getSource().getPlayerOrException(), FloatArgumentType.getFloat(ctx, "thrust"), FloatArgumentType.getFloat(ctx, "yaw"), FloatArgumentType.getFloat(ctx, "climb")); return 1;
         })))));
@@ -75,9 +83,9 @@ public final class SkydockCommands {
                     .filter(ship -> viewer == null || ctx.getSource().hasPermission(2) || ShipManager.permitted(viewer, ship)).toList();
             ctx.getSource().sendSuccess(() -> Component.literal("Skydock ships: " + ships.size()), false);
             for (Ship ship : ships) ctx.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-                    "%s | %s | blocks=%d mass=%.0f lift=%.0f | pose=%.3f,%.3f,%.3f yaw=%.3f | velocity=%.3f,%.3f,%.3f | yard=%s | cruise=%s target=%.3f turn=%.3f | moored=%s blocked=%s pilot=%s",
+                    "%s | %s | blocks=%d mass=%.0f lift=%.0f | pose=%.3f,%.3f,%.3f yaw=%.3f | velocity=%.3f,%.3f,%.3f | yard=%s | cruise=%s target=%.3f turn=%.3f | moored=%s blocked=%s pilot=%s | telegraph=%d output=%.2f powered=%s endurance=%d",
                     ship.id, ship.tier, ship.blocks.size(), ship.mass, ship.lift, ship.pose.x(), ship.pose.y(), ship.pose.z(), ship.pose.yaw(),
-                    ship.velocity.x, ship.velocity.y, ship.velocity.z, ship.yard.toShortString(), ship.cruise, ship.cruiseSpeed, ship.yawVelocity, ship.moored, ship.blocked, ship.pilot)), false);
+                    ship.velocity.x, ship.velocity.y, ship.velocity.z, ship.yard.toShortString(), ship.cruise, ship.cruiseSpeed, ship.yawVelocity, ship.moored, ship.blocked, ship.pilot, ship.telegraph, ship.output, ship.powered, ship.endurance)), false);
             return ships.size();
         }));
         root.then(literal("blueprint").requires(source -> source.hasPermission(2)).then(literal("export")

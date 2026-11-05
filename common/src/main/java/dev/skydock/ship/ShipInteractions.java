@@ -118,7 +118,7 @@ public final class ShipInteractions {
         if (kind == DeviceBlock.Kind.CLAMP) {
             ShipPose berth = Ship.berthPose(ship.berthFrame(), BlockPos.ZERO, ship.center());
             if (new Vec3(berth.x(), berth.y(), berth.z()).distanceToSqr(new Vec3(ship.pose.x(), ship.pose.y(), ship.pose.z())) > 25) { ShipManager.tell(player, "message.skydock.clamp_too_far"); return true; }
-            ship.moored = !ship.moored; ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.cruise = false; ShipManager.tell(player, ship.moored ? "message.skydock.clamp_secured" : "message.skydock.clamp_released"); return true;
+            ship.moored = !ship.moored; ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.cruise = false; ship.telegraph = Telegraph.STOP; ShipManager.tell(player, ship.moored ? "message.skydock.clamp_secured" : "message.skydock.clamp_released"); return true;
         }
         if (kind == DeviceBlock.Kind.SEAT) {
             if (local.equals(ship.seated.get(player.getUUID()))) { ship.seated.remove(player.getUUID()); ShipManager.tell(player, "message.skydock.seat_stand"); return true; }
