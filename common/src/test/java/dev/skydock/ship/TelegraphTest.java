@@ -58,6 +58,10 @@ class TelegraphTest {
         assertNull(refusal(false, 0, SLOW), "ringing back toward STOP is never refused");
         assertNull(refusal(true, 2, ASTERN));
     }
+    @Test void aPlayerHearsARefusalOnceASecond() {
+        assertEquals(20, REFUSAL_GAP);
+        assertFalse(ready(119, 100, REFUSAL_GAP)); assertTrue(ready(120, 100, REFUSAL_GAP));
+    }
     @Test void rateLimitsCountWholeTicks() {
         assertTrue(ready(10, 8, 2)); assertFalse(ready(10, 9, 2)); assertFalse(ready(10, 7, 4)); assertTrue(ready(10, 6, 4));
         assertTrue(ready(0, Long.MIN_VALUE / 2, 4), "a ship that never rang is ready");

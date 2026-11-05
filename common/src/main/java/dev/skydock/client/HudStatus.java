@@ -29,6 +29,7 @@ public final class HudStatus {
     private static final Map<Slot, List<Provider>> PROVIDERS = new EnumMap<>(Slot.class);
     private static final List<Alerts> ALERTS = new ArrayList<>();
     private static int panelBottom = 8;
+    private static boolean defaultsRegistered;
     private HudStatus() {}
 
     /** Adds lines to a slot; the highest priority comes first, and an exclusive provider with lines replaces the rest of its slot. */
@@ -38,6 +39,7 @@ public final class HudStatus {
     public static void alert(Alerts alerts) { ALERTS.add(alerts); }
     public static Optional<Alert> currentAlert(View view) { return highest(ALERTS, view); }
     /** Where this frame's text panel ends, so the gauges can sit below it. */
+    static int providerCount(Slot slot) { return PROVIDERS.getOrDefault(slot, List.of()).size(); }
     static int panelBottom() { return panelBottom; }
     static int wrapWidth(int guiWidth, boolean clusterRight) { return guiWidth - 28 - (clusterRight ? 112 : 0); }
 
@@ -110,7 +112,8 @@ public final class HudStatus {
 
     private static boolean crew(View view) { return view.role() != Role.ABOARD; }
     public static void registerDefaults() {
-        if (!PROVIDERS.isEmpty()) return;
+        if (defaultsRegistered) return;
+        defaultsRegistered = true;
         register(Slot.TITLE, 0, false, v -> List.of(I18n.get("hud.skydock.title")));
         register(Slot.BERTH, 0, false, v -> {
             if (!crew(v)) return List.of();

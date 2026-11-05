@@ -91,6 +91,7 @@
   "message.skydock.helm_no_dock": "Build this helm inside a dock envelope before launching.",
   "message.skydock.helm_many_docks": "Several dock envelopes cover this helm. Use the intended dock controller.",
   "message.skydock.helm_released": "Helm released.",
+  "message.skydock.helm_released_telegraph": "Helm released. The engines stay rung to %s; ring back to STOP at the helm or at an engine telegraph block aboard.",
   "message.skydock.cruise_board": "Board your ship to operate cruise control.",
   "message.skydock.hold_helm": "Take the helm to use altitude hold or heading lock.",
   "message.skydock.altitude_hold_on": "Altitude hold on at %s. Space and Shift move the target.",

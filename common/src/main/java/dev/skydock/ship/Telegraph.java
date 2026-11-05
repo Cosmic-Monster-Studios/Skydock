@@ -8,6 +8,8 @@ public final class Telegraph {
     public static final double FLANK_SPEED = 1.1, FLANK_THRUST = 1.25, FLANK_FUEL = 2.0;
     private static final double[] POWER = {-.5, 0, .25, .5, 1, 1};
     private static final String[] NAMES = {"astern", "stop", "slow", "half", "full", "flank"};
+    /** Ticks between two refusal lines to one player. */
+    public static final int REFUSAL_GAP = 20;
     private Telegraph() {}
     public static int clamp(int step) { return Math.clamp(step, ASTERN, FLANK); }
     public static double power(int step) { return POWER[clamp(step) + 1]; }

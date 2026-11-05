@@ -37,7 +37,7 @@ public final class SkydockBlocks {
     public static final List<RegistrySupplier<? extends Block>> PART_BLOCKS = new ArrayList<>();
     static { for (DockTier tier : DockTier.values()) DOCKS.put(tier, register(tier.key() + "_dock_controller", () -> new DockControllerBlock(tier))); }
     public static final RegistrySupplier<DeviceBlock> HELM = register("helm", () -> new DeviceBlock(DeviceBlock.Kind.HELM, props().strength(3)));
-    public static final RegistrySupplier<DeviceBlock> ENGINE_TELEGRAPH = part("engine_telegraph", () -> new DeviceBlock(DeviceBlock.Kind.TELEGRAPH, props().strength(3)));
+    public static final RegistrySupplier<DeviceBlock> ENGINE_TELEGRAPH = part("engine_telegraph", () -> new PartDeviceBlock(DeviceBlock.Kind.TELEGRAPH, props().strength(3)));
     public static final RegistrySupplier<Block> ENGINE_TELEGRAPH_LEVER = piece("engine_telegraph_lever");
     public static final RegistrySupplier<Block> ENGINE_TELEGRAPH_POINTER = piece("engine_telegraph_pointer");
     public static final RegistrySupplier<InstrumentPanelBlock> INSTRUMENT_PANEL = part("instrument_panel", () -> new InstrumentPanelBlock(props().strength(2)));

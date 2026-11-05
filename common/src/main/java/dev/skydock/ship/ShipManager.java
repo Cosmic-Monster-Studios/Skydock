@@ -32,6 +32,8 @@ public final class ShipManager {
     /** Active ships per level. Entity collision asks for these on every move, so the list is kept until the fleet changes. */
     private static final Map<Level, List<Ship>> ACTIVE = new IdentityHashMap<>();
     private static final Map<GlobalPos, Long> LAST_TRANSFER = new HashMap<>();
+    /** The game tick each player was last told why the telegraph refused, so a spun wheel answers once a second. */
+    private static final Map<UUID, Long> LAST_REFUSAL = new HashMap<>();
     public static Collection<Ship> ships(Level level) {
         if (level.isClientSide) return ClientShipAccess.ships(level);
         ShipSavedData data = SERVERS.get(level.getServer());
@@ -142,7 +144,7 @@ public final class ShipManager {
             if (held.contains(container) || container instanceof CompoundContainer both && held.stream().anyMatch(both::contains)) return true;
         return false;
     }
-    public static void stop(MinecraftServer server) { SERVERS.remove(server); WORLD_TICKETS.clear(); BOARDING.clear(); JOINED.clear(); LAST_TRANSFER.clear(); fleetChanged(); ShipDamage.clear(); ShipInteractions.clear(); }
+    public static void stop(MinecraftServer server) { SERVERS.remove(server); WORLD_TICKETS.clear(); BOARDING.clear(); JOINED.clear(); LAST_TRANSFER.clear(); LAST_REFUSAL.clear(); fleetChanged(); ShipDamage.clear(); ShipInteractions.clear(); }
     /** Launch and redock each flush the journal and chunks to disk, so one berth cannot be cycled every tick. */
     private static boolean settling(ServerPlayer player, BlockPos pos) {
         Long last = LAST_TRANSFER.get(GlobalPos.of(player.level().dimension(), pos));
@@ -599,6 +601,7 @@ public final class ShipManager {
             if (player.getUUID().equals(ship.pilot)) {
                 ship.pilot = null; ship.pilotAnchor = null; ship.throttle = ship.steering = ship.climb = 0;
                 if (ship.cruise) tell(player, Component.translatable("message.skydock.helm_released_cruise", Component.keybind("key.skydock.cruise")));
+                else if (ship.telegraph != Telegraph.STOP) tell(player, Component.translatable("message.skydock.helm_released_telegraph", Component.translatable(Telegraph.key(ship.telegraph))));
                 else tell(player, "message.skydock.helm_released");
             }
             ship.seated.remove(player.getUUID());
@@ -660,8 +663,12 @@ public final class ShipManager {
         if ((delta != 1 && delta != -1) || ship == null || server == null) return;
         if (!Telegraph.ready(server.overworld().getGameTime(), ship.telegraphTick, 2)) return;
         String refusal = Telegraph.refusal(ship.moored, ship.engines, ship.telegraph);
-        if (refusal != null) { tell(player, refusal); return; }
+        if (refusal != null) { refuse(player, refusal, server.overworld().getGameTime()); return; }
         stepTelegraph(server, ship, delta, player.getEyePosition());
+    }
+    private static void refuse(ServerPlayer player, String key, long now) {
+        if (!Telegraph.ready(now, LAST_REFUSAL.getOrDefault(player.getUUID(), Long.MIN_VALUE / 2), Telegraph.REFUSAL_GAP)) return;
+        LAST_REFUSAL.put(player.getUUID(), now); tell(player, key);
     }
     /** The pilot sets the telegraph to a named step; only STOP is allowed when the ship cannot be driven. */
     public static void setTelegraph(ServerPlayer player, int step) {
@@ -761,6 +768,7 @@ public final class ShipManager {
      * shutdown are not leaving the ship: cruise is saved as it was.
      */
     public static void playerLeft(ServerPlayer player) {
+        LAST_REFUSAL.remove(player.getUUID());
         MinecraftServer server = player.getServer(); ShipSavedData data = server == null || !server.isRunning() ? null : SERVERS.get(server); if (data == null) return;
         ShipAttachment attached = attachment(player); UUID id = player.getUUID();
         for (Ship ship : data.ships.values()) {

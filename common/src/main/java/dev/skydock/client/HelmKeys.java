@@ -1,12 +1,12 @@
 package dev.skydock.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import dev.skydock.network.ShipNetwork;
 import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
+import dev.skydock.network.ShipNetwork;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 
-/** The Up and Down arrow keys ring the engine telegraph, and sends the pilot's queued wheel notches to the server. */
+/** The Up and Down arrow keys ring the engine telegraph, and this class sends the pilot's queued wheel and key steps to the server. */
 public final class HelmKeys {
     static final KeyMapping TELEGRAPH_AHEAD = new KeyMapping("key.skydock.telegraph_ahead", InputConstants.KEY_UP, "key.categories.skydock");
     static final KeyMapping TELEGRAPH_ASTERN = new KeyMapping("key.skydock.telegraph_astern", InputConstants.KEY_DOWN, "key.categories.skydock");

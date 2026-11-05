@@ -27,6 +27,15 @@ class HudStatusTest {
         assertEquals(List.of("berth"), HudStatus.slotLines(List.of(base, new HudStatus.Provider(100, true, v -> List.of())), VIEW), "an idle exclusive provider yields");
         assertEquals(List.of("b", "a"), HudStatus.slotLines(List.of(new HudStatus.Provider(0, false, v -> List.of("a")), new HudStatus.Provider(50, false, v -> List.of("b"))), VIEW));
     }
+    @Test void defaultsRegisterOnceWhateverElseIsRegistered() {
+        HudStatus.register(TITLE, 100, false, v -> List.of("plan 2"));
+        HudStatus.registerDefaults();
+        int titles = HudStatus.providerCount(TITLE);
+        assertTrue(titles >= 2, "the default title joins the earlier provider");
+        assertTrue(HudStatus.providerCount(BERTH) >= 1 && HudStatus.providerCount(HOLDS) >= 1);
+        HudStatus.registerDefaults();
+        assertEquals(titles, HudStatus.providerCount(TITLE), "a second call adds nothing");
+    }
     @Test void theHighestAlertWins() {
         HudStatus.Alerts landed = v -> Optional.of(new HudStatus.Alert(HudStatus.LANDED, "landed", HudStatus.AMBER)), none = v -> Optional.empty(),
                 collision = v -> Optional.of(new HudStatus.Alert(HudStatus.COLLISION, "terrain", HudStatus.RED));

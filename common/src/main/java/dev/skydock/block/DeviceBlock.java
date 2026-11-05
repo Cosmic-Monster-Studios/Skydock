@@ -10,16 +10,14 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
-public final class DeviceBlock extends HorizontalDirectionalBlock implements EntityBlock {
-    /** {@code animated} kinds carry a {@link PartBlockEntity} so a part renderer can draw them. */
+public class DeviceBlock extends HorizontalDirectionalBlock {
+    /** {@code animated} kinds are built as {@link PartDeviceBlock}s and carry a {@link PartBlockEntity} so a part renderer can draw them. */
     public enum Kind {
         HELM(false), CLAMP(false), SEAT(false), LIFT(false), BALLAST(false), TELEGRAPH(true);
         public final boolean animated;
@@ -41,7 +39,6 @@ public final class DeviceBlock extends HorizontalDirectionalBlock implements Ent
             default -> super.getShape(state, level, pos, context);
         };
     }
-    @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return kind.animated ? new PartBlockEntity(pos, state) : null; }
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer sp) {
             if (player.isShiftKeyDown()) DeviceMenu.openGround(sp, pos, kind, 1, kind == Kind.BALLAST ? MassTable.mass(state) : 0);
