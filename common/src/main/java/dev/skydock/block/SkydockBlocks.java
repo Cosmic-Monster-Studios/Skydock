@@ -40,6 +40,8 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<DeviceBlock> ENGINE_TELEGRAPH = part("engine_telegraph", () -> new DeviceBlock(DeviceBlock.Kind.TELEGRAPH, props().strength(3)));
     public static final RegistrySupplier<Block> ENGINE_TELEGRAPH_LEVER = piece("engine_telegraph_lever");
     public static final RegistrySupplier<Block> ENGINE_TELEGRAPH_POINTER = piece("engine_telegraph_pointer");
+    public static final RegistrySupplier<InstrumentPanelBlock> INSTRUMENT_PANEL = part("instrument_panel", () -> new InstrumentPanelBlock(props().strength(2)));
+    public static final RegistrySupplier<Block> INSTRUMENT_PANEL_NEEDLE = piece("instrument_panel_needle");
     public static final RegistrySupplier<LiftCellBlock> LIFT_CELL = register("lift_cell", () -> new LiftCellBlock(BlockBehaviour.Properties.of().strength(1).sound(SoundType.WOOL).noOcclusion()));
     public static final RegistrySupplier<EngineBlock> ENGINE = register("engine", () -> new EngineBlock(EngineTier.BRASS));
     public static final RegistrySupplier<EngineBlock> ENGINE_REINFORCED = register("engine_reinforced", () -> new EngineBlock(EngineTier.COMPOUND));

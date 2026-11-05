@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "skydock:block/instrument_panel"
+    },
+    "facing=east": {
+      "model": "skydock:block/instrument_panel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "skydock:block/instrument_panel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "skydock:block/instrument_panel",
+      "y": 270
+    }
+  }
+}

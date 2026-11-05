@@ -31,6 +31,8 @@
   "block.skydock.engine_telegraph": "Engine Telegraph",
   "block.skydock.engine_telegraph_lever": "Engine Telegraph Lever",
   "block.skydock.engine_telegraph_pointer": "Engine Telegraph Pointer",
+  "block.skydock.instrument_panel": "Instrument Panel",
+  "block.skydock.instrument_panel_needle": "Instrument Panel Needle",
   "block.skydock.mooring_clamp": "Mooring Clamp",
   "block.skydock.cargo_pod": "Cargo Pod",
   "block.skydock.cargo_terminal": "Cargo Terminal",

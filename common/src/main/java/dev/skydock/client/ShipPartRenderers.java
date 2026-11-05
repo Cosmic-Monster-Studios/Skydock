@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import dev.skydock.block.SkydockBlocks;
 import dev.skydock.client.part.EngineTelegraphRenderer;
+import dev.skydock.client.part.InstrumentPanelRenderer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
@@ -28,6 +29,7 @@ public final class ShipPartRenderers {
     public static float night(ClientLevel level, float partial) { return Math.clamp((1 - level.getSkyDarken(partial)) / .8f, 0, 1); }
     public static void init() {
         SkydockBlocks.ENGINE_TELEGRAPH.listen(block -> register(block, new EngineTelegraphRenderer()));
+        SkydockBlocks.INSTRUMENT_PANEL.listen(block -> register(block, new InstrumentPanelRenderer()));
         SkydockBlocks.PART_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
     }
 }

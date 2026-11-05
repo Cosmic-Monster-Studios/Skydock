@@ -1,0 +1,26 @@
+{
+  "key": {
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "K": {
+      "item": "minecraft:clock"
+    },
+    "M": {
+      "item": "minecraft:compass"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GKG",
+    "CMC"
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:instrument_panel",
+    "count": 1
+  }
+}
