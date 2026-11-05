@@ -1,5 +1,8 @@
 package dev.skydock.network;
 
+import dev.skydock.block.EngineTier;
+import dev.skydock.ship.Ship;
+import dev.skydock.ship.Telegraph;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -9,9 +12,10 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShipStateTest {
-    private static ShipState state(UUID pilot, Vec3 anchor, Map<UUID, BlockPos> seated) {
+    private static ShipState state(UUID pilot, Vec3 anchor, Map<UUID, BlockPos> seated) { return state(pilot, anchor, seated, ShipState.Drive.NONE); }
+    private static ShipState state(UUID pilot, Vec3 anchor, Map<UUID, BlockPos> seated, ShipState.Drive drive) {
         return new ShipState(UUID.randomUUID(), 123456L, 100.25, 80.5, -300.125, 271.5, new Vec3(.25, -.5, 1.5), 1.25,
-                true, 0.75, false, true, pilot, anchor, seated, 640, 700.5, Double.NaN, Double.NaN);
+                true, 0.75, false, true, pilot, anchor, seated, 640, 700.5, Double.NaN, Double.NaN, drive);
     }
     private static ShipState roundTrip(ShipState state) {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
@@ -25,7 +29,7 @@ class ShipStateTest {
         seated.put(UUID.randomUUID(), new BlockPos(3, 4, 5)); seated.put(UUID.randomUUID(), new BlockPos(-1, 2, 9));
         ShipState state = state(UUID.randomUUID(), new Vec3(2.5, 1, 4.5), seated);
         assertEquals(state, roundTrip(state));
-        ShipState held = new ShipState(state.id(), 7, 1, 2, 3, 4, Vec3.ZERO, 0, false, 0, true, false, null, null, Map.of(), 1, 2, 96.5, 45);
+        ShipState held = new ShipState(state.id(), 7, 1, 2, 3, 4, Vec3.ZERO, 0, false, 0, true, false, null, null, Map.of(), 1, 2, 96.5, 45, ShipState.Drive.NONE);
         assertEquals(held, roundTrip(held));
     }
     @Test void roundTripsWithoutPilot() {
@@ -36,12 +40,36 @@ class ShipStateTest {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         ShipState.CODEC.encode(buf, state(UUID.randomUUID(), new Vec3(2.5, 1, 4.5), Map.of()));
         assertTrue(buf.readableBytes() <= 128, "pose packet is " + buf.readableBytes() + " bytes");
+        assertEquals(121, buf.readableBytes(), "F1 adds four bytes to the 117-byte fixture");
     }
     @Test void sameMotionIgnoresOnlyTheTick() {
         ShipState a = state(null, null, Map.of());
         assertTrue(a.sameMotion(new ShipState(a.id(), a.tick() + 20, a.x(), a.y(), a.z(), a.yaw(), a.velocity(), a.yawVelocity(), a.cruise(),
-                a.cruiseSpeed(), a.moored(), a.blocked(), null, null, Map.of(), a.mass(), a.lift(), Double.NaN, Double.NaN)));
+                a.cruiseSpeed(), a.moored(), a.blocked(), null, null, Map.of(), a.mass(), a.lift(), Double.NaN, Double.NaN, ShipState.Drive.NONE)));
         assertFalse(a.sameMotion(new ShipState(a.id(), a.tick(), a.x() + 1, a.y(), a.z(), a.yaw(), a.velocity(), a.yawVelocity(), a.cruise(),
-                a.cruiseSpeed(), a.moored(), a.blocked(), null, null, Map.of(), a.mass(), a.lift(), Double.NaN, Double.NaN)));
+                a.cruiseSpeed(), a.moored(), a.blocked(), null, null, Map.of(), a.mass(), a.lift(), Double.NaN, Double.NaN, ShipState.Drive.NONE)));
+    }
+    @Test void driveRoundTripsEveryTelegraphTierAndMode() {
+        for (int telegraph = -1; telegraph <= 4; telegraph++) for (int tier = -1; tier <= 3; tier++) for (int mode = 0; mode <= 3; mode++)
+            for (double output : new double[] {-1, -64 / 127.0, 0, 38 / 127.0, 1}) for (int endurance : new int[] {0, 1200, 65_534, 65_535}) {
+                ShipState s = state(null, null, Map.of(), new ShipState.Drive(telegraph, tier >= 0, tier, mode, output, endurance));
+                assertEquals(s, roundTrip(s), s.drive().toString());
+            }
+    }
+    private static ShipState withDrive(ShipState a, ShipState.Drive drive) {
+        return new ShipState(a.id(), a.tick(), a.x(), a.y(), a.z(), a.yaw(), a.velocity(), a.yawVelocity(), a.cruise(), a.cruiseSpeed(), a.moored(), a.blocked(),
+                null, null, Map.of(), a.mass(), a.lift(), Double.NaN, Double.NaN, drive);
+    }
+    @Test void sameMotionComparesTheDrive() {
+        ShipState a = state(null, null, Map.of());
+        assertFalse(a.sameMotion(withDrive(a, new ShipState.Drive(1, false, -1, 0, 0, 65535))), "only the drive differs");
+        assertTrue(a.sameMotion(withDrive(a, ShipState.Drive.NONE)));
+    }
+    @Test void theDriveIsQuantisedSoItRoundTripsExactly() {
+        Ship ship = new Ship(); ship.telegraph = Telegraph.HALF; ship.output = .3; ship.powered = true; ship.bestTier = EngineTier.TURBINE; ship.endurance = 900;
+        assertEquals(new ShipState.Drive(Telegraph.HALF, true, 2, 0, 38 / 127.0, 900), ShipState.Drive.of(ship));
+        Ship client = new Ship(); ShipState.Drive.of(ship).apply(client);
+        assertEquals(Telegraph.HALF, client.telegraph); assertTrue(client.powered); assertEquals(EngineTier.TURBINE, client.bestTier); assertEquals(900, client.endurance);
+        ship.powered = false; assertEquals(-1, ShipState.Drive.of(ship).bestTier(), "a tier means something only while POWERED");
     }
 }
