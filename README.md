@@ -363,6 +363,16 @@ A wreck's loot chest is filled from the ordinary loot table `data/skydock/loot_t
 
 This portable JSON reload system stands in for a direct NeoForge data-map dependency, keeping the mass interface usable by a future Fabric adapter. The block tags `skydock:not_ship` and `skydock:forbidden` control exclusion and immovable content; the five cargo crates, both Mooring Posts and the five harbour blocks, and the Start and Ring Gates are forbidden, and a launch refused for a forbidden block names it. Blocks in `skydock:skids` are landing skids. Waterlogged blocks and fluids must be drained before launch. Any hull block in `#minecraft:climbable` can be climbed in flight. Any block in `#skydock:pod_nets` catches pods. Datapacks may add blocks to `#skydock:cannons` and `#skydock:armour`, which the dock screen counts as Guns and Armour; only the Aether Cannon can be manned or fired, and only blocks with dents absorb shots.
 
+### Pilot attributes
+
+Skydock adds three player attributes that skill, class or gear mods can grant with ordinary attribute modifiers. The server reads them from whoever is piloting a ship each tick; with no pilot, or the pilot offline, all three count as 1.0. Each defaults to 1.0 and is capped to 0.1–4.0.
+
+| Attribute | Effect |
+| --- | --- |
+| `skydock:ship_speed` | Multiplies the powered speed limit and engine thrust. |
+| `skydock:ship_turn_rate` | Multiplies the turn rate. |
+| `skydock:ship_fuel_efficiency` | Divides the fuel burned: 1.25 burns 20 % less, 2.0 burns half. |
+
 ## Architecture and compatibility
 
 No player is ever in the shipyard, so vanilla never random-ticks it; the only random ticks a launched hull gets are the ship-garden pass on its tagged crop cells.
