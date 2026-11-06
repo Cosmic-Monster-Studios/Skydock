@@ -23,7 +23,9 @@ for(let mask=0;mask<64;mask++)model('lift_cell_'+mask,()=>{
   for(const e of original.elements){const face=Object.values(e.faces).find(f=>f.texture);let mat=(original.textures[face.texture.slice(1)]||'canvas').split('/').pop();if(mat==='wood')mat='leather';if(e.name.startsWith('Envelope')&&!(mask&8)&&e.to[1]<=4)mat='teal';box(e.name,mat,e.from,e.to,e.rotation?[e.rotation.axis==='x'?e.rotation.angle:0,e.rotation.axis==='y'?e.rotation.angle:0,e.rotation.axis==='z'?e.rotation.angle:0]:undefined,e.rotation?.origin);}
   for(const [bit,side]of [[32,'north'],[16,'south']])if(!(mask&bit)){
     for(let y=0;y<16;y+=2){const shell=original.elements.filter(e=>e.name.startsWith('Envelope')&&e.from[1]<=y&&e.to[1]>y&&e.from[0]<9&&e.to[0]>7);if(!shell.length)continue;const z=side==='north'?Math.min(...shell.map(e=>e.from[2])):Math.max(...shell.map(e=>e.to[2]));box('Exterior brass suspension band','brass',[7.3,y,side==='north'?z-.04:z-.16],[8.7,y+2,side==='north'?z+.16:z+.04]);}
-    const z=side==='north'?-.12:15.88;box('Suspension buckle','brass',[6.5,6.5,z],[9.5,9.5,z+.24]);box('Buckle inset','teal',[7,7,side==='north'?z-.04:z+.24],[9,9,side==='north'?z:z+.28]);
+    const at=y=>{const shell=original.elements.filter(e=>e.name.startsWith('Envelope')&&e.from[1]<=y&&e.to[1]>y&&e.from[0]<9&&e.to[0]>7);return side==='north'?Math.min(...shell.map(e=>e.from[2])):Math.max(...shell.map(e=>e.to[2]));};
+    // The buckle sits on the band where the canvas is at mid-height, not on the block face, so a rounded edge cell never leaves it floating.
+    const surface=side==='north'?Math.min(at(6),at(8)):Math.max(at(6),at(8)),z=surface-.12;box('Suspension buckle','brass',[6.5,6.5,z],[9.5,9.5,z+.24]);box('Buckle inset','teal',[7,7,side==='north'?z-.04:z+.24],[9,9,side==='north'?z:z+.28]);
   }
 });
 Object.assign(models,detailedEngines,detailedDocks,detailedFittings,partsHelm); models.helm=detailedHelm;
