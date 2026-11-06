@@ -29,23 +29,30 @@ public final class AssemblyJob {
     public final List<Cell> cells;
     public final List<ItemStack> escrow;
     public final List<ItemStack> spent;
+    /** Started by a Creative player: blocks are placed without spending escrow, and nothing is refunded. */
+    public final boolean free;
     public int placed;
     public long lastStep;
 
     public AssemblyJob(ResourceLocation pattern, boolean decorations, List<ShipPattern.Block> blocks, List<ItemStack> escrow) {
+        this(pattern, decorations, blocks, escrow, false);
+    }
+
+    public AssemblyJob(ResourceLocation pattern, boolean decorations, List<ShipPattern.Block> blocks, List<ItemStack> escrow, boolean free) {
         this(UUID.randomUUID(), pattern, decorations,
                 blocks.stream().map(cell -> new Cell(cell.pos(), cell.state(), cell.decoration())).toList(),
-                new ArrayList<>(escrow), new ArrayList<>(), 0, 0);
+                new ArrayList<>(escrow), new ArrayList<>(), free, 0, 0);
     }
 
     private AssemblyJob(UUID id, ResourceLocation pattern, boolean decorations, List<Cell> cells,
-                        List<ItemStack> escrow, List<ItemStack> spent, int placed, long lastStep) {
+                        List<ItemStack> escrow, List<ItemStack> spent, boolean free, int placed, long lastStep) {
         this.id = id;
         this.pattern = pattern;
         this.decorations = decorations;
         this.cells = List.copyOf(cells);
         this.escrow = escrow;
         this.spent = spent;
+        this.free = free;
         this.placed = Math.clamp(placed, 0, cells.size());
         this.lastStep = lastStep;
     }
@@ -54,6 +61,7 @@ public final class AssemblyJob {
     public boolean complete() { return placed >= cells.size(); }
 
     public boolean spend(Item item) {
+        if (free) return true;
         for (int i = 0; i < escrow.size(); i++) {
             ItemStack stack = escrow.get(i);
             if (!stack.is(item)) continue;
@@ -75,6 +83,7 @@ public final class AssemblyJob {
         tag.putUUID("Id", id);
         tag.putString("Pattern", pattern.toString());
         tag.putBoolean("Decorations", decorations);
+        tag.putBoolean("Free", free);
         tag.putInt("Placed", placed);
         tag.putLong("LastStep", lastStep);
         ListTag cellTags = new ListTag();
@@ -104,7 +113,7 @@ public final class AssemblyJob {
         List<ItemStack> items = loadStacks(tag.getList("Escrow", Tag.TAG_COMPOUND), registries);
         List<ItemStack> spent = loadStacks(tag.getList("Spent", Tag.TAG_COMPOUND), registries);
         return new AssemblyJob(id, pattern, tag.getBoolean("Decorations"), cells, items, spent,
-                tag.getInt("Placed"), tag.getLong("LastStep"));
+                tag.getBoolean("Free"), tag.getInt("Placed"), tag.getLong("LastStep"));
     }
 
     private static ListTag saveStacks(List<ItemStack> stacks, HolderLookup.Provider registries) {

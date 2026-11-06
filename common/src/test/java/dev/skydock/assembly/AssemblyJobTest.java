@@ -63,6 +63,22 @@ class AssemblyJobTest {
         assertEquals(1022, restored.escrow.stream().mapToInt(ItemStack::getCount).sum());
     }
 
+    /** A Creative player's build places every block without escrow, keeps that through a save, and leaves nothing to refund. */
+    @Test void freeJobSpendsNothingAndSurvivesTheJournal() {
+        List<ShipPattern.Block> cells = List.of(new ShipPattern.Block(new BlockPos(0, 1, 0), Blocks.OAK_PLANKS.defaultBlockState(), false));
+        AssemblyJob job = new AssemblyJob(net.minecraft.resources.ResourceLocation.parse("skydock:test"), false, cells, List.of(), true);
+        assertTrue(job.spend(Blocks.OAK_PLANKS.asItem()));
+        assertTrue(job.spent.isEmpty(), "a free build has nothing to refund on cancel");
+
+        HolderLookup.Provider registries = HolderLookup.Provider.create(Stream.of(
+                BuiltInRegistries.BLOCK.asLookup(), BuiltInRegistries.ITEM.asLookup()));
+        AssemblyJob restored = AssemblyJob.load(job.save(registries), registries);
+        assertTrue(restored.free);
+        assertTrue(restored.spend(Blocks.IRON_BLOCK.asItem()));
+        org.junit.jupiter.api.Assertions.assertFalse(new AssemblyJob(job.pattern, false, cells, List.of()).spend(Blocks.OAK_PLANKS.asItem()),
+                "a paid build with no escrow still cannot place a block");
+    }
+
     /** A job whose pattern vanished in a reload is cancelled (and refunded) rather than built from a stale plan. */
     @Test void missingPatternCancelsAssembly() {
         var kept = net.minecraft.resources.ResourceLocation.parse("skydock:scout_cutter");

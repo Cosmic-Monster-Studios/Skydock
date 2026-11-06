@@ -179,7 +179,7 @@ public final class DockNetwork {
         Map<Item, Integer> available = AssemblyInventory.available(player.serverLevel(), dock.getBlockPos());
         AssemblyManager.Check space = AssemblyManager.validate(player.serverLevel(), dock, pattern, decorations);
         if (space.clear() && (dock.assemblyComplete() || dock.manualHull())) dock.clearHullMarker("status.skydock.ready");
-        boolean resources = cost.entrySet().stream().allMatch(entry -> available.getOrDefault(entry.getKey(), 0) >= entry.getValue());
+        boolean resources = player.isCreative() || cost.entrySet().stream().allMatch(entry -> available.getOrDefault(entry.getKey(), 0) >= entry.getValue());
         CompoundTag root = new CompoundTag();
         root.putInt("Container", menu.containerId);
         root.putLong("Dock", dock.getBlockPos().asLong());

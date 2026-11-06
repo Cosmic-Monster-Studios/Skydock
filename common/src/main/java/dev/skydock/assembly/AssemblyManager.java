@@ -122,7 +122,9 @@ public final class AssemblyManager {
         if (!dev.skydock.cargo.Shop.visible(player, pattern)) { dock.setStatus("status.skydock.pattern_locked"); ShipManager.tell(player, dock.status()); return false; }
         Check check = validate(level, dock, pattern, dock.decorations());
         if (!check.clear()) { dock.setStatus(check.message()); ShipManager.tell(player, check.message()); return false; }
-        Map<Item, Integer> cost = pattern.cost(dock.decorations());
+        // A Creative player builds for free; everyone else pays the full cost from the chests.
+        boolean free = player.isCreative();
+        Map<Item, Integer> cost = free ? Map.of() : pattern.cost(dock.decorations());
         Map<Item, Integer> available = AssemblyInventory.available(level, dock.getBlockPos());
         for (Map.Entry<Item, Integer> requirement : cost.entrySet()) if (available.getOrDefault(requirement.getKey(), 0) < requirement.getValue()) {
             dock.setStatus("status.skydock.resources_missing");
@@ -135,7 +137,7 @@ public final class AssemblyManager {
             ShipManager.tell(player, dock.status());
             return false;
         }
-        dock.beginAssembly(new AssemblyJob(pattern.id(), dock.decorations(), pattern.included(dock.decorations()), escrow));
+        dock.beginAssembly(new AssemblyJob(pattern.id(), dock.decorations(), pattern.included(dock.decorations()), escrow, free));
         register(level, dock);
         ShipManager.tell(player, "message.skydock.assembly_started", Component.translatable(pattern.name()));
         return true;
