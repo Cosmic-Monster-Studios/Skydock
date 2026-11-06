@@ -21,8 +21,8 @@ import java.util.function.BiConsumer;
  * so one level of light is enough.
  */
 final class HullLighting {
-    /** How far from an unlit floor a lantern may stand, so it lands against a wall rather than mid-room. */
-    private static final int SEARCH = 4;
+    /** How far from an unlit floor a lantern may stand, so it can reach a corner rather than stand mid-room. */
+    private static final int SEARCH = 6;
 
     private HullLighting() {}
 
@@ -32,12 +32,13 @@ final class HullLighting {
         for (BlockPos floor : darkFloors(cells)) {
             if (lit.contains(floor) || cells.containsKey(floor)) continue;
             BlockPos best = null;
-            long bestScore = -1;
+            long bestScore = Long.MIN_VALUE;
             for (BlockPos candidate : near(cells, floor)) {
                 if (!spawnable(cells, candidate)) continue;
                 Set<BlockPos> reach = reach(cells, candidate, lantern.getLightEmission());
                 long gained = reach.stream().filter(pos -> !lit.contains(pos) && spawnable(cells, pos)).count();
-                long score = gained * 8 + walls(cells, candidate);
+                // Out of the way first (never a doorway, a corridor or the floor in front of an opening), then a corner, then the most floor lit.
+                long score = (inTheWay(cells, candidate) ? 0 : 1L << 40) + (corner(cells, candidate) ? 1L << 30 : walls(cells, candidate) * (1L << 20)) + gained;
                 if (score > bestScore) { bestScore = score; best = candidate; }
             }
             if (best == null) best = floor;
@@ -111,6 +112,26 @@ final class HullLighting {
             frontier = next;
         }
         return seen;
+    }
+
+    /** Walls on two sides that meet, rather than face each other. */
+    private static boolean corner(Map<BlockPos, BlockState> cells, BlockPos pos) {
+        boolean northSouth = blocks(cells, pos.north()) || blocks(cells, pos.south()), eastWest = blocks(cells, pos.east()) || blocks(cells, pos.west());
+        return northSouth && eastWest && !narrow(cells, pos);
+    }
+
+    /** In a one-wide gap (walls on opposite sides), or right beside one, where a lantern would block the way through. */
+    static boolean inTheWay(Map<BlockPos, BlockState> cells, BlockPos pos) {
+        if (narrow(cells, pos)) return true;
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos next = pos.relative(direction);
+            if (!blocks(cells, next) && !blocks(cells, next.above()) && narrow(cells, next)) return true;
+        }
+        return false;
+    }
+
+    private static boolean narrow(Map<BlockPos, BlockState> cells, BlockPos pos) {
+        return blocks(cells, pos.north()) && blocks(cells, pos.south()) || blocks(cells, pos.east()) && blocks(cells, pos.west());
     }
 
     private static int walls(Map<BlockPos, BlockState> cells, BlockPos pos) {

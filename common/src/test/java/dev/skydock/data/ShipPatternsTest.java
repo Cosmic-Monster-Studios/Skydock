@@ -70,6 +70,24 @@ class ShipPatternsTest {
         assertEquals(List.of(), HullLighting.darkFloors(room));
     }
 
+    /** A lantern never stands in a doorway or on the floor just inside one, where it would block the way through. */
+    @Test void lanternsStayOutOfDoorways() {
+        // Two 5 x 5 rooms joined by a one-wide door in the wall between them.
+        Map<BlockPos, BlockState> rooms = new HashMap<>();
+        for (int x = 0; x <= 12; x++) for (int y = 0; y <= 4; y++) for (int z = 0; z <= 6; z++)
+            if (x == 0 || x == 6 || x == 12 || y == 0 || y == 4 || z == 0 || z == 6) rooms.put(new BlockPos(x, y, z), Blocks.OAK_PLANKS.defaultBlockState());
+        rooms.remove(new BlockPos(6, 1, 3)); rooms.remove(new BlockPos(6, 2, 3));
+        List<BlockPos> placed = new java.util.ArrayList<>();
+        HullLighting.light(rooms, Blocks.LANTERN.defaultBlockState(), (pos, state) -> { rooms.put(pos, state); placed.add(pos); });
+        assertFalse(placed.isEmpty());
+        for (BlockPos lantern : placed) {
+            assertNotEquals(new BlockPos(6, 1, 3), lantern, "in the doorway");
+            assertNotEquals(new BlockPos(5, 1, 3), lantern, "in front of the doorway");
+            assertNotEquals(new BlockPos(7, 1, 3), lantern, "in front of the doorway");
+        }
+        assertEquals(List.of(), HullLighting.darkFloors(rooms));
+    }
+
     @Test void catalogHasThreeStableAndDistinctChoicesPerTier() {
         List<ShipPattern> catalog = catalog();
         assertEquals(12, catalog.size());

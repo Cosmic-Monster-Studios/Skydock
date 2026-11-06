@@ -14,6 +14,8 @@ import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
+import java.util.ArrayDeque;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -32,6 +34,7 @@ public final class ShipRenderView implements BlockAndTintGetter {
     private final Biome biome;
     private final ShipPose.Transform transform;
     private final Vec3 center;
+    private Map<BlockPos, Integer> blockLight;
 
     /** Call on the render thread; the result can then be read from any thread. */
     public ShipRenderView(Ship ship, ClientLevel level) {
@@ -54,5 +57,29 @@ public final class ShipRenderView implements BlockAndTintGetter {
         Vec3 world = transform.toWorld(new Vec3(p.getX() + .5 - center.x, 0, p.getZ() + .5 - center.z));
         return resolver.getColor(biome, world.x, world.z);
     }
-    @Override public int getBrightness(LightLayer layer, BlockPos p) { return layer == LightLayer.SKY ? 15 : getBlockState(p).getLightEmission(); }
+    @Override public int getBrightness(LightLayer layer, BlockPos p) { return layer == LightLayer.SKY ? 15 : blockLight().getOrDefault(p, 0); }
+
+    /** Block light spread from the hull's own light sources, so a lantern lights the hold around it; worked out on first use, off the render thread. */
+    private Map<BlockPos, Integer> blockLight() {
+        if (blockLight != null) return blockLight;
+        Map<BlockPos, Integer> light = new HashMap<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        for (Map.Entry<BlockPos, BlockState> cell : blocks.entrySet()) {
+            int glow = cell.getValue().getLightEmission();
+            if (glow > 0 && glow > light.getOrDefault(cell.getKey(), 0)) { light.put(cell.getKey(), glow); queue.add(cell.getKey()); }
+        }
+        while (!queue.isEmpty()) {
+            BlockPos pos = queue.poll();
+            int here = light.get(pos);
+            for (Direction direction : Direction.values()) {
+                BlockPos next = pos.relative(direction);
+                int opacity = getBlockState(next).getLightBlock(this, next);
+                int there = here - Math.max(1, opacity);
+                if (opacity >= 15 || there <= light.getOrDefault(next, 0)) continue;
+                light.put(next, there);
+                queue.add(next);
+            }
+        }
+        return blockLight = light;
+    }
 }
