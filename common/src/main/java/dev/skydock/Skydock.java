@@ -29,6 +29,7 @@ public final class Skydock {
 
     public static void init() {
         SkydockBlocks.init();
+        dev.skydock.ship.PilotAttributes.init();
         dev.skydock.ship.ShipDamage.init();
         dev.skydock.pirate.PirateDirector.init();
         dev.skydock.gun.GunRules.init();

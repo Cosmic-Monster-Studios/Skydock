@@ -27,6 +27,8 @@ public final class FlightDynamics {
     public static double turnRate(double mass, double hullLength) {
         return Math.clamp(1.8 / Math.max(1, Math.sqrt(mass / 20000) * Math.max(1, hullLength / 48)), .45, 1.8);
     }
+    /** {@link #turnRate(double, double)} scaled by a pilot's turn-rate bonus, applied past the clamp so it shows on every hull. */
+    public static double turnRate(double mass, double hullLength, double multiplier) { return turnRate(mass, hullLength) * multiplier; }
     /** Climb input that holds an altitude: proportional to the error, damped by vertical speed. */
     public static double holdClimb(double targetY, double y, double vy) { return Math.clamp(.6 * (targetY - y) - 4 * vy, -1, 1); }
     /** Moves an altitude-hold target by the climb input (.15 blocks/tick), never more than 8 blocks from the ship so it cannot wind up out of reach. */

@@ -40,6 +40,7 @@ public final class ShipPhysics {
         double airflow = Handling.airflow(ship.velocity.horizontalDistance());
         // The heading lock sizes its steering by last tick's live turn jets; the turn itself uses this tick's (below).
         double lockTurnFactor = Handling.turnFactor(handling.fins(), airflow, ship.nozzles.turnSide());
+        PilotAttributes.Bonus bonus = PilotAttributes.Bonus.of(server, ship);
         // Holds drive local copies of the pilot's inputs; the raw input fields stay the pilot's.
         double climbInput = ship.climb, steeringInput = ship.steering;
         if (!Double.isNaN(ship.holdAltitude)) {
@@ -48,7 +49,7 @@ public final class ShipPhysics {
         }
         if (!Double.isNaN(ship.headingLock)) {
             ship.headingLock = Mth.positiveModulo(ship.headingLock + ship.steering * 1.5, 360);
-            steeringInput = FlightDynamics.headingSteer(ship.headingLock, ship.pose.yaw(), ship.yawVelocity) / lockTurnFactor;
+            steeringInput = FlightDynamics.headingSteer(ship.headingLock, ship.pose.yaw(), ship.yawVelocity) / (lockTurnFactor * bonus.turnRate());
         }
         double cruiseRequested = ship.cruise ? FlightDynamics.cruiseThrottle(ship.velocity.dot(forward), ship.cruiseSpeed) * inertia : 0;
         double demand = Telegraph.demand(ship.cruise, cruiseRequested, ship.throttle, ship.telegraph);
@@ -73,8 +74,8 @@ public final class ShipPhysics {
             double[] networkLoads = networkLoads(networkNozzles, ship.appliedThrottle, steeringInput, demand, ship.cruise, flank, nozzleClimb, ship.slide);
             Map<BlockPos, Burner> burners = new LinkedHashMap<>();
             for (BlockPos p : ship.enginePositions()) if (yard.getBlockEntity(ship.yard.offset(p)) instanceof Burner burner) burners.put(p, burner);
-            // Old engines and engines on no network burn the plain load; the rest their network's.
-            ToDoubleFunction<BlockPos> loads = p -> { int i = nets.networkOf(p); return i < 0 ? load : networkLoads[i]; };
+            // Old engines and engines on no network burn the plain load; the rest their network's. Either is eased by the pilot's fuel efficiency.
+            ToDoubleFunction<BlockPos> loads = p -> { int i = nets.networkOf(p); return pilotLoad(i < 0 ? load : networkLoads[i], bonus); };
             // A landed ship too heavy to fly opened the gate only to hover off: nothing but its lift networks burns unless they can.
             Burned burned = Touchdown.thrustAllowed(ship.landed, buoyancy) ? burnAll(burners, loads, FuelStores.of(yard, ship))
                     : burnFromGround(burners, loads, FuelStores.of(yard, ship), p -> { int i = nets.networkOf(p); return i >= 0 && networkNozzles.get(i).lift() > 0; },
@@ -93,7 +94,7 @@ public final class ShipPhysics {
             ship.cruise = false;
             tellFlyer(server, ship, Touchdown.thrustAllowed(ship.landed, buoyancy) ? "message.skydock.cruise_no_fuel" : "message.skydock.cruise_overweight");
         }
-        double speedLimit = powered ? poweredSpeed * (flank ? Telegraph.FLANK_SPEED : 1) : FlightDynamics.MAX_SPEED;
+        double speedLimit = powered ? speedLimit(poweredSpeed, flank, bonus) : FlightDynamics.MAX_SPEED;
         if (ship.cruise) ship.cruiseSpeed = Math.clamp(ship.cruiseSpeed + ship.throttle * .006, -speedLimit, speedLimit);
         // Re-read with the trimmed cruise speed, so cruise keeps its exact controller.
         double requested = Telegraph.demand(ship.cruise,
@@ -102,7 +103,7 @@ public final class ShipPhysics {
         ship.appliedClimb = FlightDynamics.approach(ship.appliedClimb, climbInput, .12);
         // The gate let a landed heavy ship burn to hover off; if its live lift jets cannot hover it this tick, it still may not move.
         boolean stayPut = landedHold(ship.landed, buoyancy, ship.nozzles.lift(), powered);
-        double thrust = powered && !stayPut ? ship.appliedThrottle * FlightDynamics.ACCELERATION * poweredThrust * (flank ? Telegraph.FLANK_THRUST : 1) / inertia : 0;
+        double thrust = powered && !stayPut ? ship.appliedThrottle * FlightDynamics.ACCELERATION * poweredThrust * (flank ? Telegraph.FLANK_THRUST : 1) * bonus.speed() / inertia : 0;
         Vec3 lateral = new Vec3(ship.velocity.x, 0, ship.velocity.z).subtract(forward.scale(ship.velocity.dot(forward)));
         double push = stayPut ? 0 : Handling.slidePush(powered, ship.nozzles.slideSide(), ship.slide, inertia);
         Vec3 right = ShipPose.rotate(new Vec3(1, 0, 0), ship.pose.yaw());
@@ -116,7 +117,7 @@ public final class ShipPhysics {
         }
         double hullLength = Math.max(ship.hullBounds().getXsize(), ship.hullBounds().getZsize());
         double turnFactor = Handling.turnFactor(handling.fins(), airflow, ship.nozzles.turnSide());
-        ship.yawVelocity = turnStep(ship.yawVelocity, steeringInput, powered, FlightDynamics.turnRate(ship.mass, hullLength), turnFactor, handling.authority());
+        ship.yawVelocity = turnStep(ship.yawVelocity, steeringInput, powered, FlightDynamics.turnRate(ship.mass, hullLength, bonus.turnRate()), turnFactor, handling.authority());
         double turn = ship.yawVelocity;
         if (Touchdown.probes(ship.landed, velocity, turn)) ship.landed = Touchdown.stillLanded(skidClearances(world, ship, ship.pose));
         ship.output = powered ? Math.clamp(ship.appliedThrottle, -1, 1) : 0;
@@ -298,6 +299,12 @@ public final class ShipPhysics {
     /** Fuel load per engine for the tick; FLANK burns {@link Telegraph#FLANK_FUEL} times as much. */
     static double burnLoad(double appliedThrottle, double steeringInput, double demand, boolean cruise, boolean flank) {
         return FlightDynamics.effectiveLoad(appliedThrottle, steeringInput, demand, cruise) * (flank ? Telegraph.FLANK_FUEL : 1);
+    }
+    /** An engine's fuel load divided by the pilot's fuel efficiency. */
+    static double pilotLoad(double load, PilotAttributes.Bonus bonus) { return load / bonus.fuelEfficiency(); }
+    /** The powered speed limit: the best burning engine's top speed, raised at FLANK and scaled by the pilot's speed bonus. */
+    static double speedLimit(double poweredSpeed, boolean flank, PilotAttributes.Bonus bonus) {
+        return poweredSpeed * (flank ? Telegraph.FLANK_SPEED : 1) * bonus.speed();
     }
     /** As the five-argument load, raised to the jets' load while the engine's jets are {@code vectored} (in use). */
     static double burnLoad(double appliedThrottle, double steeringInput, double demand, boolean cruise, boolean flank, boolean vectored, double climb, double slide) {
