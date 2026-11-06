@@ -729,8 +729,18 @@ public final class ShipPatterns {
             fill(x, y, z, x + rowsX * 2 - 1, y + rowsX * 2 - 1, z + rowsZ * 2 - 1, palette.lift());
         }
         private ShipPattern pattern(String id, String name, String description) {
+            lightDarkFloors();
             resolveNeighborStates();
             return new ShipPattern(Skydock.id(id), name, description, tier, List.copyOf(cells.values()));
+        }
+        /** Structural lanterns light every covered floor, so the decoration toggle never leaves a dark hold for mobs. */
+        private void lightDarkFloors() {
+            Map<BlockPos, BlockState> structure = new java.util.HashMap<>();
+            for (ShipPattern.Block cell : cells.values()) if (!cell.decoration()) structure.put(cell.pos(), cell.state());
+            HullLighting.light(structure, palette.lantern(), (pos, state) -> {
+                structure.put(pos, state);
+                cells.put(pos, new ShipPattern.Block(pos, state, false));      // over a decoration, if one stood there
+            });
         }
         private void resolveNeighborStates() {
             for (Map.Entry<BlockPos, ShipPattern.Block> entry : cells.entrySet()) {

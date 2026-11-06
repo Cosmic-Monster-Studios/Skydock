@@ -16,6 +16,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ambient.AmbientCreature;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
@@ -105,10 +109,15 @@ public final class AssemblyManager {
         return new Check(true, "status.skydock.space_clear");
     }
 
-    /** Things that can move out of the way on their own, so a running assembly waits for them rather than failing. */
+    /**
+     * Things that can move out of the way on their own, so a running assembly waits for them rather than failing. Monsters
+     * and bats that spawned in the half-built hull's dark are removed instead, so they never stall it.
+     */
     private static String occupant(ServerLevel level, AABB footprint) {
-        if (!level.getEntities((Entity) null, footprint, entity -> !entity.isSpectator()).isEmpty())
+        for (Entity entity : level.getEntities((Entity) null, footprint, entity -> !entity.isSpectator())) {
+            if (entity instanceof Mob mob && clearable(mob.getClass(), mob.isPersistenceRequired(), mob.hasCustomName())) { mob.discard(); continue; }
             return "error.skydock.assembly_entities";
+        }
         for (Ship ship : ShipManager.ships(level)) if (ship.pose.toWorld(ship.hullBounds()).intersects(footprint))
             return "error.skydock.assembly_ship";
         return null;
@@ -237,6 +246,32 @@ public final class AssemblyManager {
         dock.finishAssembly(reason);
         unregister(level, dock);
         AssemblyInventory.refund(level, dock.getBlockPos(), refund);
+    }
+
+    /** A wild monster or bat that would despawn anyway; a named, tamed-for-keeps or otherwise persistent mob still pauses the build. */
+    static boolean clearable(Class<?> type, boolean persistent, boolean named) {
+        return Mob.class.isAssignableFrom(type) && (Enemy.class.isAssignableFrom(type) || AmbientCreature.class.isAssignableFrom(type))
+                && !persistent && !named;
+    }
+
+    /** Natural spawns inside a running assembly's footprint are refused; eggs, commands, buckets, dispensers and breeding still work. */
+    public static boolean suppressesSpawns(ServerLevel level, double x, double y, double z, MobSpawnType type) {
+        if (playerDriven(type)) return false;
+        Map<BlockPos, DockBlockEntity> docks = ACTIVE.get(level);
+        if (docks == null) return false;
+        for (DockBlockEntity dock : docks.values()) {
+            AssemblyJob job = dock.assemblyJob();
+            if (job != null && level.getBlockEntity(dock.getBlockPos()) == dock
+                    && dock.frame().toWorld(selected(dock).bounds(job.decorations)).inflate(.5).contains(x, y, z)) return true;
+        }
+        return false;
+    }
+
+    static boolean playerDriven(MobSpawnType type) {
+        return switch (type) {
+            case SPAWN_EGG, COMMAND, BUCKET, DISPENSER, BREEDING, CONVERSION -> true;
+            default -> false;
+        };
     }
 
     public static boolean protects(ServerLevel level, BlockPos pos) {

@@ -79,6 +79,24 @@ class AssemblyJobTest {
                 "a paid build with no escrow still cannot place a block");
     }
 
+    /** Wild monsters and bats that spawn in a half-built hull are cleared; anyone's pet, villager or named mob still pauses the build. */
+    @Test void onlyWildMonstersAndBatsAreClearedFromTheFootprint() {
+        assertTrue(AssemblyManager.clearable(net.minecraft.world.entity.monster.Zombie.class, false, false));
+        assertTrue(AssemblyManager.clearable(net.minecraft.world.entity.monster.Spider.class, false, false));
+        assertTrue(AssemblyManager.clearable(net.minecraft.world.entity.ambient.Bat.class, false, false));
+        org.junit.jupiter.api.Assertions.assertFalse(AssemblyManager.clearable(net.minecraft.world.entity.monster.Zombie.class, true, false), "a persistent zombie");
+        org.junit.jupiter.api.Assertions.assertFalse(AssemblyManager.clearable(net.minecraft.world.entity.monster.Zombie.class, false, true), "a named zombie");
+        org.junit.jupiter.api.Assertions.assertFalse(AssemblyManager.clearable(net.minecraft.world.entity.animal.Wolf.class, false, false));
+        org.junit.jupiter.api.Assertions.assertFalse(AssemblyManager.clearable(net.minecraft.world.entity.npc.Villager.class, false, false));
+        org.junit.jupiter.api.Assertions.assertFalse(AssemblyManager.clearable(net.minecraft.world.entity.player.Player.class, false, false));
+    }
+
+    @Test void playerDrivenSpawnsAreNeverRefused() {
+        for (var type : net.minecraft.world.entity.MobSpawnType.values())
+            assertEquals(java.util.Set.of("SPAWN_EGG", "COMMAND", "BUCKET", "DISPENSER", "BREEDING", "CONVERSION").contains(type.name()),
+                    AssemblyManager.playerDriven(type), type.name());
+    }
+
     /** A job whose pattern vanished in a reload is cancelled (and refunded) rather than built from a stale plan. */
     @Test void missingPatternCancelsAssembly() {
         var kept = net.minecraft.resources.ResourceLocation.parse("skydock:scout_cutter");

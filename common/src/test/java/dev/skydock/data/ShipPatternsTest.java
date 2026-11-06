@@ -47,6 +47,29 @@ class ShipPatternsTest {
 
     private static List<ShipPattern> catalog() { return ShipPatterns.createTestCatalog(); }
 
+    /** A dark hold spawns mobs that stall an assembly and wait for the crew after a redock; lanterns that stay without decorations light it. */
+    @Test void everyCoveredFloorIsLitEvenWithoutDecorations() {
+        for (ShipPattern pattern : catalog()) {
+            Map<BlockPos, BlockState> structure = new HashMap<>();
+            for (ShipPattern.Block cell : pattern.included(false)) structure.put(cell.pos(), cell.state());
+            assertEquals(List.of(), HullLighting.darkFloors(structure), pattern.id() + " has unlit covered floors");
+        }
+    }
+
+    @Test void anEnclosedRoomGetsOneLanternAgainstAWall() {
+        Map<BlockPos, BlockState> room = new HashMap<>();
+        for (int x = 0; x <= 6; x++) for (int y = 0; y <= 4; y++) for (int z = 0; z <= 6; z++)
+            if (x == 0 || x == 6 || y == 0 || y == 4 || z == 0 || z == 6) room.put(new BlockPos(x, y, z), Blocks.OAK_PLANKS.defaultBlockState());
+        assertEquals(25, HullLighting.darkFloors(room).size(), "the whole 5 x 5 floor is dark");
+        List<BlockPos> placed = new java.util.ArrayList<>();
+        HullLighting.light(room, Blocks.LANTERN.defaultBlockState(), (pos, state) -> { room.put(pos, state); placed.add(pos); });
+        assertEquals(1, placed.size());
+        assertEquals(1, placed.getFirst().getY(), "it stands on the floor");
+        assertTrue(placed.getFirst().getX() == 1 || placed.getFirst().getX() == 5 || placed.getFirst().getZ() == 1 || placed.getFirst().getZ() == 5,
+                "it stands against a wall, out of the way: " + placed.getFirst());
+        assertEquals(List.of(), HullLighting.darkFloors(room));
+    }
+
     @Test void catalogHasThreeStableAndDistinctChoicesPerTier() {
         List<ShipPattern> catalog = catalog();
         assertEquals(12, catalog.size());
