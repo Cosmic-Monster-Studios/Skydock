@@ -46,6 +46,9 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
     private int costsX, costsY, costsW, costsH, costScroll;
     private int requestTicks;
     private boolean waiting;
+    /** The whole footer status while its shown lines are cut short, so hovering them can show the rest. */
+    private String cutStatus;
+    private int cutStatusX, cutStatusY, cutStatusW, cutStatusH;
 
     public DockScreen(DockMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -202,6 +205,8 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
                 graphics.renderTooltip(font, new ItemStack(cost.item()), mouseX, mouseY);
             }
         }
+        if (cutStatus != null && page == Page.DESIGNS && in(mouseX, mouseY, cutStatusX, cutStatusY, cutStatusW, cutStatusH))
+            graphics.renderTooltip(font, font.split(FormattedText.of(cutStatus), 200), mouseX, mouseY);
         renderTooltip(graphics, mouseX, mouseY);
     }
 
@@ -329,8 +334,15 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
         if (waiting) status = I18n.get("gui.skydock.updating");
         if (snapshot != null && snapshot.active() && snapshot.total() > 0)
             status += "  ·  " + snapshot.progress() + " / " + snapshot.total();
-        graphics.drawString(font, font.plainSubstrByWidth(status, Math.max(40, statusRight - leftPos - 14)), leftPos + 10, y + 8, INK, false);
-        if (snapshot != null && snapshot.total() > 0) {
+        boolean bar = snapshot != null && snapshot.total() > 0;
+        int width = Math.max(40, statusRight - leftPos - 14);
+        FooterStatus.Fit fit = FooterStatus.fit(status, width, FooterStatus.maxLines(bar), font::width);
+        int top = y + FooterStatus.lineTop(fit.lines().size(), bar);
+        for (int i = 0; i < fit.lines().size(); i++)
+            graphics.drawString(font, fit.lines().get(i), leftPos + 10, top + i * FooterStatus.LINE_HEIGHT, INK, false);
+        cutStatus = fit.cut() ? status : null;
+        cutStatusX = leftPos + 10; cutStatusY = top; cutStatusW = width; cutStatusH = fit.lines().size() * FooterStatus.LINE_HEIGHT;
+        if (bar) {
             int barX = leftPos + 10, barY = y + 1, barW = Math.max(30, statusRight - barX);
             graphics.fill(barX, barY, barX + barW, barY + 4, 0x55213234);
             float fraction = snapshot.complete() ? 1.0F : Mth.clamp(snapshot.progress() / (float) snapshot.total(), 0, 1);
