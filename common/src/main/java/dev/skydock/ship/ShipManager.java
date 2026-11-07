@@ -339,6 +339,13 @@ public final class ShipManager {
         DockFrame frame = dock.frame();
         tell(player, "message.skydock.dock_interior", frame.origin().toShortString(), frame.toWorld(new BlockPos(frame.tier().width - 1, frame.tier().height - 1, frame.tier().length - 1)).toShortString());
     }
+    /**
+     * Why a launch is refused when another ship's envelope overlaps the launch envelope: that ship's hull is in it, or only the
+     * berth of the other dock, where that ship lies, overlaps it.
+     */
+    static String envelopeRefusal(AABB launch, AABB otherHull, AABB otherBerth) {
+        return !otherHull.intersects(launch) && otherBerth.intersects(launch) ? "message.skydock.envelope_berth" : "message.skydock.envelope_occupied";
+    }
     public static void launch(ServerPlayer player, BlockPos pos) {
         DockBlockEntity dock = dock(player, pos); if (dock == null) return;
         if (dock.assemblyJob() != null) { tell(player, "message.skydock.wait_assembly"); return; }
@@ -358,7 +365,8 @@ public final class ShipManager {
         ship.initializePivot();
         ship.pose = Ship.berthPose(frame, BlockPos.ZERO, ship.center());
         ship.previousPose = ship.pose;
-        if (ships(player.level()).stream().anyMatch(s -> s.bounds().intersects(ship.bounds()))) { tell(player, "message.skydock.envelope_occupied"); return; }
+        Ship blocker = ships(player.level()).stream().filter(s -> s.bounds().intersects(ship.bounds())).findFirst().orElse(null);
+        if (blocker != null) { tell(player, envelopeRefusal(ship.bounds(), blocker.hullWorldBounds(), blocker.berthFrame().envelope())); return; }
         int region = data.nextRegion++;
         if (region >= 1_000_000) { tell(player, "message.skydock.shipyard_full"); return; }
         ship.yard = ShipSavedData.yardOf(region);

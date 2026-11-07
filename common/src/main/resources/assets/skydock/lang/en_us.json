@@ -79,6 +79,7 @@
   "message.skydock.dock_out_of_reach": "Stand within 8 blocks of the dock controller, or use a helm inside its envelope.",
   "message.skydock.shipyard_missing": "Shipyard dimension is missing. Restore the Skydock datapack and restart.",
   "message.skydock.envelope_occupied": "Another ship occupies the launch envelope.",
+  "message.skydock.envelope_berth": "The launch envelope overlaps another dock's berth, and its ship is in that berth.",
   "message.skydock.shipyard_full": "Shipyard region capacity reached.",
   "message.skydock.repair_yard_done": "Re-pasted %s hull blocks of ship %s into its shipyard region and woke it. Block contents (chest items, engine fuel) could not be restored.",
   "message.skydock.repair_yard_no_ship": "No launched ship has the id %s.",
