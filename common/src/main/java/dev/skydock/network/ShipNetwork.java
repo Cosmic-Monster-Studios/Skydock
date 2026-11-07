@@ -43,6 +43,12 @@ public final class ShipNetwork {
     static final double RESYNC_DISTANCE = 16;
     private record SyncedAt(ResourceKey<Level> dimension, Vec3 position) {}
     private static final Map<UUID, SyncedAt> syncedAt = new HashMap<>();
+    /**
+     * Per player, when each ship they hold went beyond {@code UNTRACK_RANGE}. The ship stays in their manifest for
+     * {@code UNTRACK_GRACE} ticks after that, so crossing back over the edge does not send its whole hull again.
+     */
+    private static final Map<UUID, Map<UUID, Long>> leftRange = new HashMap<>();
+    static final long UNTRACK_GRACE = 100;
     private static long deckMoveSequence;
 
     public record Snapshot(CompoundTag data) implements CustomPacketPayload {
@@ -118,7 +124,7 @@ public final class ShipNetwork {
                     long now = player.serverLevel().getGameTime();
                     Long last = hellos.put(player.getUUID(), now);
                     if (last != null && now - last < 40) return;
-                    ShipManager.prepareBoarding(player); sent.remove(player.getUUID()); syncPlayer(player);
+                    ShipManager.prepareBoarding(player); sent.remove(player.getUUID()); leftRange.remove(player.getUUID()); syncPlayer(player, true);
                 }
                 case CRUISE -> ShipManager.toggleCruise(player);
                 case ALTITUDE_HOLD -> ShipManager.toggleAltitudeHold(player);
@@ -136,7 +142,7 @@ public final class ShipNetwork {
         frame = frame.withSequence(++deckMoveSequence);
         NetworkManager.sendToServer(new DeckMove(frame.sequence(), frame.ship(), frame.shipTime(), frame.localFeet(), frame.departing()));
     }
-    public static void reset() { sent.clear(); hulls.clear(); poses.clear(); hellos.clear(); syncedAt.clear(); }
+    public static void reset() { sent.clear(); hulls.clear(); poses.clear(); hellos.clear(); syncedAt.clear(); leftRange.clear(); }
     public static void correctDeck(ServerPlayer player, Ship ship, Vec3 localFeet) {
         CompoundTag msg = new CompoundTag();
         msg.putString("Kind", "deck_correction"); msg.putUUID("Id", ship.id);
@@ -148,33 +154,50 @@ public final class ShipNetwork {
         sent.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         hellos.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         syncedAt.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
+        leftRange.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         Set<UUID> fleet = new HashSet<>();
         for (ServerLevel level : server.getAllLevels()) for (Ship ship : ShipManager.ships(level)) fleet.add(ship.id);
         hulls.keySet().retainAll(fleet); poses.keySet().retainAll(fleet);
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) syncPlayer(player);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) syncPlayer(player, true);
     }
     /**
      * Runs on the ticks between the once-a-second {@link #syncPlayers}: a player who teleported, respawned, changed dimension
      * or flew more than {@link #RESYNC_DISTANCE} since their last sync is synced now, so a hull they arrive beside reaches them
      * on the next tick rather than up to a second later. Players who stay put cost one map lookup and one distance each.
+     * A player whose client has not said hello yet is left to the hello, which sends them every hull anyway.
      */
     public static void syncMovedPlayers(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (!hellos.containsKey(player.getUUID())) continue;
             SyncedAt last = syncedAt.get(player.getUUID());
-            if (last == null || movedFar(last.dimension.equals(player.level().dimension()), last.position, player.position())) syncPlayer(player);
+            if (last == null || movedFar(last.dimension.equals(player.level().dimension()), last.position, player.position())) syncPlayer(player, false);
         }
     }
+    /** Whether a ship that went out of range at {@code leftAt} is still held for the player at {@code now}. */
+    static boolean heldOutOfRange(long leftAt, long now) { return now - leftAt <= UNTRACK_GRACE; }
     static boolean movedFar(boolean sameDimension, Vec3 synced, Vec3 now) {
         return !sameDimension || synced.distanceToSqr(now) > RESYNC_DISTANCE * RESYNC_DISTANCE;
     }
-    private static void syncPlayer(ServerPlayer player) {
+    /** With {@code always} false the manifest is sent only when the set of ships the player holds changed. */
+    private static void syncPlayer(ServerPlayer player, boolean always) {
         syncedAt.put(player.getUUID(), new SyncedAt(player.level().dimension(), player.position()));
         Map<UUID, Integer> seen = sent.computeIfAbsent(player.getUUID(), k -> new HashMap<>());
+        Map<UUID, Long> left = leftRange.computeIfAbsent(player.getUUID(), k -> new HashMap<>());
+        Set<UUID> before = always ? Set.of() : Set.copyOf(seen.keySet());
+        long now = player.getServer().overworld().getGameTime();
         ListTag manifest = new ListTag(); Set<UUID> active = new HashSet<>();
         for (Ship ship : ShipManager.ships(player.level())) {
             // A wider release range keeps a player on the boundary from receiving the whole hull again and again.
-            double range = seen.containsKey(ship.id) ? UNTRACK_RANGE : TRACK_RANGE;
-            if (ship.bounds().distanceToSqr(player.position()) > range * range) continue;
+            boolean held = seen.containsKey(ship.id);
+            double range = held ? UNTRACK_RANGE : TRACK_RANGE;
+            if (ship.bounds().distanceToSqr(player.position()) > range * range) {
+                // A hull that just went out of range is kept a few seconds, so a player who swings back over the edge
+                // (a teleport there and back, a flight along it) does not get the whole hull sent again.
+                if (!held || !heldOutOfRange(left.computeIfAbsent(ship.id, k -> now), now)) continue;
+                active.add(ship.id); CompoundTag id = new CompoundTag(); id.putUUID("Id", ship.id); manifest.add(id);
+                continue;
+            }
+            left.remove(ship.id);
             ShipManager.wake(player.getServer(), ship);
             active.add(ship.id); CompoundTag id = new CompoundTag(); id.putUUID("Id", ship.id); manifest.add(id);
             Integer have = seen.get(ship.id);
@@ -188,7 +211,8 @@ public final class ShipNetwork {
                 seen.put(ship.id, hull.revision);
             }
         }
-        seen.keySet().retainAll(active);
+        seen.keySet().retainAll(active); left.keySet().retainAll(active);
+        if (!always && active.equals(before)) return;
         CompoundTag msg = new CompoundTag(); msg.putString("Kind", "manifest"); msg.put("Ships", manifest); send(player, msg);
     }
     /** Sends a full hull ({@code "blocks"}) or the cells changed since {@code from} ({@code "blocks_delta"}), in parts. */

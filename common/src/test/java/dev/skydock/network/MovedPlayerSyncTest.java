@@ -20,6 +20,11 @@ class MovedPlayerSyncTest {
         assertTrue(ShipNetwork.movedFar(true, SYNCED, SYNCED.add(400, 8, 0)));
         assertTrue(ShipNetwork.movedFar(true, SYNCED, SYNCED.add(0, -40, 0)), "vertical moves count");
     }
+    @Test void aHullJustOutOfRangeIsHeldForTheGraceThenReleased() {
+        assertTrue(ShipNetwork.heldOutOfRange(1000, 1000));
+        assertTrue(ShipNetwork.heldOutOfRange(1000, 1000 + ShipNetwork.UNTRACK_GRACE));
+        assertFalse(ShipNetwork.heldOutOfRange(1000, 1001 + ShipNetwork.UNTRACK_GRACE));
+    }
     @Test void aDimensionChangeSyncsAtOnceWherever() {
         assertTrue(ShipNetwork.movedFar(false, SYNCED, SYNCED));
     }
