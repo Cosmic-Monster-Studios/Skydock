@@ -146,14 +146,24 @@ public final class HudStatus {
         });
         register(Slot.OBSTRUCTION, 0, false, v -> v.ship().blocked ? List.of(I18n.get("hud.skydock.obstructed")) : List.of());
         register(Slot.HINTS, 0, false, v -> switch (v.role()) {
-            case PILOT -> List.of(I18n.get("hud.skydock.ctl_telegraph", SkydockClient.keyLabel(HelmKeys.TELEGRAPH_AHEAD), SkydockClient.keyLabel(HelmKeys.TELEGRAPH_ASTERN)),
+            case PILOT -> pilotHints(v);
+            case SEATED -> List.of();
+            case ABOARD -> List.of(I18n.get("hud.skydock.ctl_walk"), I18n.get("hud.skydock.ctl_cruise", SkydockClient.cruiseKey()));
+        });
+    }
+    private static List<String> pilotHints(View v) {
+        List<String> hints = new ArrayList<>(List.of(I18n.get("hud.skydock.ctl_telegraph", SkydockClient.keyLabel(HelmKeys.TELEGRAPH_AHEAD), SkydockClient.keyLabel(HelmKeys.TELEGRAPH_ASTERN)),
                     I18n.get("hud.skydock.ctl_speed", SkydockClient.thrustKeys()), I18n.get("hud.skydock.ctl_turn", SkydockClient.turnKeys()),
                     I18n.get("hud.skydock.ctl_altitude", SkydockClient.altitudeKeys()), I18n.get("hud.skydock.ctl_cruise", SkydockClient.cruiseKey()),
                     I18n.get("hud.skydock.ctl_release", SkydockClient.releaseKey()),
                     ShipCamera.active() ? I18n.get("hud.skydock.ctl_zoom", SkydockClient.keyLabel(v.mc().options.keySprint), SkydockClient.keyLabel(ShipCamera.ZOOM_IN), SkydockClient.keyLabel(ShipCamera.ZOOM_OUT))
-                            : I18n.get("hud.skydock.ship_view", SkydockClient.keyLabel(v.mc().options.keyTogglePerspective)));
-            case SEATED -> List.of();
-            case ABOARD -> List.of(I18n.get("hud.skydock.ctl_walk"), I18n.get("hud.skydock.ctl_cruise", SkydockClient.cruiseKey()));
-        });
+                            : I18n.get("hud.skydock.ship_view", SkydockClient.keyLabel(v.mc().options.keyTogglePerspective))));
+        if (v.ship().handling().sideNozzles() > 0) {
+            hints.add(I18n.get("hud.skydock.ctl_slide", SkydockClient.keyLabel(HelmKeys.SLIDE_LEFT) + "/" + SkydockClient.keyLabel(HelmKeys.SLIDE_RIGHT)));
+            var options = v.mc().options;
+            if (SlideInput.drains(true, 1, options.keyInventory.same(HelmKeys.SLIDE_LEFT) || options.keyInventory.same(HelmKeys.SLIDE_RIGHT)))
+                hints.add(I18n.get("hud.skydock.ctl_inventory", SkydockClient.releaseKey()));
+        }
+        return hints;
     }
 }
