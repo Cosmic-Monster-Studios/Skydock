@@ -151,7 +151,7 @@ public final class ShipManager {
             if (held.contains(container) || container instanceof CompoundContainer both && held.stream().anyMatch(both::contains)) return true;
         return false;
     }
-    public static void stop(MinecraftServer server) { SERVERS.remove(server); WORLD_TICKETS.clear(); BOARDING.clear(); JOINED.clear(); LAST_TRANSFER.clear(); LAST_REFUSAL.clear(); fleetChanged(); ShipDamage.clear(); ShipInteractions.clear(); }
+    public static void stop(MinecraftServer server) { SERVERS.remove(server); WORLD_TICKETS.clear(); BOARDING.clear(); JOINED.clear(); LAST_TRANSFER.clear(); LAST_REFUSAL.clear(); fleetChanged(); ShipDamage.clear(); dev.skydock.part.EnvelopePops.clear(); ShipInteractions.clear(); }
     /** Launch and redock each flush the journal and chunks to disk, so one berth cannot be cycled every tick. */
     private static boolean settling(ServerPlayer player, BlockPos pos) {
         Long last = LAST_TRANSFER.get(GlobalPos.of(player.level().dimension(), pos));
@@ -839,6 +839,8 @@ public final class ShipManager {
         ship.mass = stats.mass(); ship.lift = stats.lift(); ship.cells = stats.liftSources(); ship.engines = stats.engines();
         if (ship.engines == 0) ship.telegraph = Telegraph.STOP;
         ship.endurance = DriveTelemetry.endurance(fuelTicks, ship.engines);
+        ServerLevel shipWorld = server.getLevel(ship.dimension);
+        if (shipWorld != null) dev.skydock.part.EnvelopePops.fireCheck(server, shipWorld, ship);
         // syncPlayers later this tick resends only hulls whose revision moved; resync would resend every hull.
         if (changed) ship.revision++;
     }

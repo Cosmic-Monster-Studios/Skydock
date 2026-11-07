@@ -12,4 +12,7 @@ public final class ShipCues {
     public static void telegraphBell(ServerLevel world, Vec3 at) {
         world.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 1, 1.5f);
     }
+    public static void envelopePop(ServerLevel world, Vec3 at) {
+        world.playSound(null, at.x, at.y, at.z, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.BLOCKS, 1, 1.4f);
+    }
 }

@@ -130,7 +130,9 @@ public final class ShipDamage {
             if (!breaks(rules, excessSpeed, state.getDestroySpeed(yard, at))) continue;
             // A pod is thrown clear under its balloon instead of breaking.
             if (state.is(SkydockBlocks.CARGO_POD.get())) { dev.skydock.cargo.PodEntity.eject(world, yard, ship, pose, cell, direction); ejected[0] = true; broken++; continue; }
+            boolean envelope = state.is(SkydockBlocks.ENVELOPES);
             shatter(world, yard, ship, pose, cell, state);
+            if (envelope) dev.skydock.part.EnvelopePops.trigger(server, world, ship, cell);
             broken++;
         }
         if (broken > 0) ShipManager.refresh(server, ship);

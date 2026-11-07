@@ -6,9 +6,11 @@ import dev.skydock.block.FenceConnections;
 import dev.skydock.block.SkydockBlocks;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.nbt.*;
 import net.minecraft.resources.*;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
@@ -61,9 +63,9 @@ public final class Ship {
     private ShipPose transformPose, envelopePose, hullWorldPose;
     private ShipPose.Transform cachedTransform;
     private AABB cachedEnvelope, cachedHullWorld, hullWorldSource;
-    private List<BlockPos> cachedEngines;
+    private final TagCells engineCells = new TagCells(), envelopeCells = new TagCells();
     private List<Surface> cachedSurface;
-    private int enginesRevision = -1, surfaceRevision = -1;
+    private int surfaceRevision = -1;
     // Handling is keyed on the revision, the mass and the classifier; a null record always recomputes, since a loaded revision can be any int.
     private Handling cachedHandling;
     private int handlingRevision;
@@ -161,13 +163,20 @@ public final class Ship {
         if (hullWorldPose != pose || hullWorldSource != hull) { cachedHullWorld = transform().toWorld(hull); hullWorldPose = pose; hullWorldSource = hull; }
         return cachedHullWorld;
     }
-    public List<BlockPos> enginePositions() {
-        if (cachedEngines == null || enginesRevision != revision) {
-            List<BlockPos> engines = new ArrayList<>();
-            for (var entry : blocks.entrySet()) if (entry.getValue().is(SkydockBlocks.ENGINES)) engines.add(entry.getKey());
-            cachedEngines = List.copyOf(engines); enginesRevision = revision;
+    public List<BlockPos> enginePositions() { return engineCells.of(blocks, revision, SkydockBlocks.ENGINES); }
+    /** Cells holding an aether envelope, recomputed only when the hull changes. */
+    public List<BlockPos> envelopePositions() { return envelopeCells.of(blocks, revision, SkydockBlocks.ENVELOPES); }
+    /** The hull cells carrying one block tag, cached on the block revision and the tag. */
+    private static final class TagCells {
+        private List<BlockPos> cells; private int revision; private TagKey<Block> tag;
+        List<BlockPos> of(Map<BlockPos, BlockState> blocks, int revision, TagKey<Block> tag) {
+            if (cells == null || this.revision != revision || this.tag != tag) {
+                List<BlockPos> found = new ArrayList<>();
+                for (var entry : blocks.entrySet()) if (entry.getValue().is(tag)) found.add(entry.getKey());
+                cells = List.copyOf(found); this.revision = revision; this.tag = tag;
+            }
+            return cells;
         }
-        return cachedEngines;
     }
     /** Fitted handling parts and stabiliser authority, recomputed only when the hull or the mass changes. */
     public Handling handling() { return handling(HullStats.Classifier.TAGS); }
