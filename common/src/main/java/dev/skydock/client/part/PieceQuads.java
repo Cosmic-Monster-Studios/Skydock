@@ -92,7 +92,6 @@ public final class PieceQuads {
     }
     /** The entity sheet a single block of this chunk layer draws into. */
     private static RenderType sheet(RenderType layer) {
-        if (layer == RenderType.solid()) return Sheets.solidBlockSheet();
         if (layer == RenderType.translucent() || layer == RenderType.tripwire())
             return Minecraft.useShaderTransparency() ? Sheets.translucentItemSheet() : Sheets.translucentCullBlockSheet();
         return Sheets.cutoutBlockSheet();

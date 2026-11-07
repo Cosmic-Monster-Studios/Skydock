@@ -46,7 +46,7 @@ import java.util.Map;
  * light, the given block light and the level's face shading. So a piece takes the same light and shade as the cage around it. A bake
  * is kept per piece state and packed light; aboard, the light is the mesh's own light for the cell, so a piece has at most sixteen.
  * <p>
- * The ship renderer opens a batch before its part pass and flushes it after: the render state and shader are set up once per chunk
+ * The ship renderer opens a batch before each ship's part pass and flushes it before that ship's buffered layers end: the render state and shader are set up once per chunk
  * layer, then each piece is one draw. Outside a batch (in the world) and for translucent pieces, pieces draw through {@link PieceQuads}.
  * Buffers are freed by {@link #clear}, on resource reload and world change, and when the level changes. Render thread only.
  */

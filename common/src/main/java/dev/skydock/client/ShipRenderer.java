@@ -168,7 +168,6 @@ public final class ShipRenderer {
         ships.sort(Comparator.comparingDouble(ship -> ship.bounds().distanceToSqr(eye)));
         float night = ShipPartRenderers.night(mc.level, partialTick);
         int drawn = 0;
-        dev.skydock.client.part.PieceBuffers.begin();
         for (Ship ship : ships) {
             if (!ship.dimension.equals(mc.level.dimension()) || ship.bounds().distanceToSqr(eye) > 256 * 256) continue;
             Mesh shown = meshes.get(ship.id);
@@ -205,6 +204,7 @@ public final class ShipRenderer {
                 poses.popPose();
             }
             int budget = partBudget(drawn, mesh.partCells.size()), used = 0;
+            dev.skydock.client.part.PieceBuffers.begin();
             for (int i = 0; i < mesh.partCells.size(); i++) {
                 if (used == budget) break;
                 BlockPos p = mesh.partCells.get(i);
@@ -220,9 +220,10 @@ public final class ShipRenderer {
                 used++;
             }
             drawn += used;
+            // Each ship's pieces go down before its translucent blocks, which write depth when the batch ends.
+            dev.skydock.client.part.PieceBuffers.flush(viewMatrix, projection);
             buffers.endBatch();
         }
-        dev.skydock.client.part.PieceBuffers.flush(viewMatrix, projection);
         PoseStack outlines = new PoseStack(); outlines.translate(-eye.x, -eye.y, -eye.z);
         var buffers = mc.renderBuffers().bufferSource();
         var nearest = docks.entrySet().stream().min(Comparator.comparingDouble(e -> e.getKey().distToCenterSqr(mc.player.position()))).orElse(null);
