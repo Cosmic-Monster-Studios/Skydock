@@ -10,6 +10,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.*;
+import java.util.function.Predicate;
 
 /** Portable datapack mass rules. Loader-specific data maps never leak into ship physics. */
 public final class MassTable extends SimpleJsonResourceReloadListener {
@@ -18,6 +19,8 @@ public final class MassTable extends SimpleJsonResourceReloadListener {
     private static int blocksPerCell = 128;
     private static Map<String, Integer> caps = Map.of();
     private static CollisionRules collision = CollisionRules.DEFAULT;
+    /** Whether a block id in a rule file names a real block; tests widen it for blocks that are not registered outside the game. */
+    static Predicate<ResourceLocation> knownBlock = BuiltInRegistries.BLOCK::containsKey;
     public MassTable() { super(new Gson(), "skydock_mass"); }
 
     @Override protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
@@ -36,12 +39,12 @@ public final class MassTable extends SimpleJsonResourceReloadListener {
                 int fileSlice = json.has("blocks_per_cell") ? (int) Math.min(24576, positive(json.get("blocks_per_cell").getAsInt())) : nextSlice;
                 if (json.has("blocks")) for (var e : json.getAsJsonObject("blocks").entrySet()) {
                     ResourceLocation id = ResourceLocation.parse(e.getKey());
-                    if (!BuiltInRegistries.BLOCK.containsKey(id)) throw new IllegalArgumentException("Unknown block " + id);
+                    if (!knownBlock.test(id)) throw new IllegalArgumentException("Unknown block " + id);
                     fileMasses.put(id, positive(e.getValue().getAsDouble()));
                 }
                 if (json.has("lift")) for (var e : json.getAsJsonObject("lift").entrySet()) {
                     ResourceLocation id = ResourceLocation.parse(e.getKey());
-                    if (!BuiltInRegistries.BLOCK.containsKey(id)) throw new IllegalArgumentException("Unknown block " + id);
+                    if (!knownBlock.test(id)) throw new IllegalArgumentException("Unknown block " + id);
                     fileLifts.put(id, positive(e.getValue().getAsDouble()));
                 }
                 CollisionRules fileCollision = json.has("collision") ? CollisionRules.parse(json.getAsJsonObject("collision"), nextCollision) : nextCollision;

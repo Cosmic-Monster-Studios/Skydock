@@ -1,10 +1,9 @@
 package dev.skydock.data;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.skydock.Skydock;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.profiling.InactiveProfiler;
 import org.junit.jupiter.api.AfterEach;
@@ -16,22 +15,23 @@ import java.nio.file.Path;
 import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** The shipped mass file's lift entries go through {@link MassTable} the way a datapack's would. */
+/** The whole shipped mass file goes through {@link MassTable} the way a datapack's would. */
 class ShippedMassFileLiftTest {
     @BeforeAll static void boot() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
-    @AfterEach void restoreDefaults() { new MassTable().apply(Map.of(), null, InactiveProfiler.INSTANCE); }
+    @AfterEach void restoreDefaults() {
+        MassTable.knownBlock = BuiltInRegistries.BLOCK::containsKey;
+        new MassTable().apply(Map.of(), null, InactiveProfiler.INSTANCE);
+    }
 
-    /** Skydock's own blocks are not registered in a unit test, so the envelope's entry is loaded under a vanilla block's id. */
-    @Test void theShippedFileGivesTheEnvelope1500KgOfLiftWithoutMakingItALiftCell() throws IOException {
-        JsonObject shipped = JsonParser.parseString(Files.readString(Path.of("src/main/resources/data/skydock/skydock_mass/default.json"))).getAsJsonObject();
-        JsonElement envelopeLift = shipped.getAsJsonObject("lift").get("skydock:aether_envelope");
-        JsonObject lift = new JsonObject();
-        lift.add("minecraft:pink_wool", envelopeLift);
-        JsonObject rules = new JsonObject();
-        rules.add("lift_per_cell", shipped.get("lift_per_cell"));
-        rules.add("lift", lift);
-        new MassTable().apply(Map.of(Skydock.id("shipped"), rules), null, InactiveProfiler.INSTANCE);
-        assertEquals(1500, MassTable.liftOf(net.minecraft.resources.ResourceLocation.withDefaultNamespace("pink_wool"), false, false));
-        assertEquals(0, MassTable.liftOf(net.minecraft.resources.ResourceLocation.withDefaultNamespace("white_wool"), false, false));
+    @Test void theShippedFileGivesTheEnvelope1500KgOfLiftAndLeavesLiftCellsAlone() throws IOException {
+        // Skydock's own blocks are not registered in a unit test, so accept their ids; the file is otherwise validated as in the game.
+        MassTable.knownBlock = id -> id.getNamespace().equals("skydock") || BuiltInRegistries.BLOCK.containsKey(id);
+        var shipped = JsonParser.parseString(Files.readString(Path.of("src/main/resources/data/skydock/skydock_mass/default.json")));
+        new MassTable().apply(Map.of(Skydock.id("default"), shipped), null, InactiveProfiler.INSTANCE);
+        assertEquals(1500, MassTable.liftOf(Skydock.id("aether_envelope"), false, false));
+        assertEquals(1000, MassTable.liftOf(Skydock.id("lift_cell"), true, false));
+        assertEquals(0, MassTable.liftOf(Skydock.id("helm"), false, false));
+        assertEquals(1000, MassTable.liftPerCell());
+        assertEquals(128, MassTable.blocksPerCell());
     }
 }

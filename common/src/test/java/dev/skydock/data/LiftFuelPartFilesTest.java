@@ -14,4 +14,8 @@ class LiftFuelPartFilesTest {
         assertEquals("skydock:block/palette_v2/silk",
                 PartFiles.json("assets/skydock/models/block/aether_envelope.json").getAsJsonObject("textures").get("particle").getAsString());
     }
+
+    @Test void anEnvelopeIsNotALiftCell() throws IOException {
+        assertFalse(PartFiles.values("data/skydock/tags/block/lift_cells.json").contains("skydock:aether_envelope"), "an envelope must not merge with lift cells");
+    }
 }
