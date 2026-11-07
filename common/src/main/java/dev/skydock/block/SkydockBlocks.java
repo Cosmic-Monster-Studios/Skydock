@@ -31,6 +31,17 @@ public final class SkydockBlocks {
     public static final TagKey<Block> ENGINES = TagKey.create(Registries.BLOCK, Skydock.id("engines"));
     public static final TagKey<Block> LIFT_CELLS = TagKey.create(Registries.BLOCK, Skydock.id("lift_cells"));
     public static final TagKey<Block> DECORATIONS = TagKey.create(Registries.BLOCK, Skydock.id("decorations"));
+    public static final TagKey<Block> RUDDERS = TagKey.create(Registries.BLOCK, Skydock.id("rudders"));
+    public static final TagKey<Block> STABILISERS = TagKey.create(Registries.BLOCK, Skydock.id("stabilisers"));
+    public static final TagKey<Block> FUEL_BUNKERS = TagKey.create(Registries.BLOCK, Skydock.id("fuel_bunkers"));
+    public static final TagKey<Block> ENVELOPES = TagKey.create(Registries.BLOCK, Skydock.id("envelopes"));
+    public static final TagKey<Block> SKIDS = TagKey.create(Registries.BLOCK, Skydock.id("skids"));
+    public static final TagKey<Block> CANNONS = TagKey.create(Registries.BLOCK, Skydock.id("cannons"));
+    public static final TagKey<Block> ARMOUR = TagKey.create(Registries.BLOCK, Skydock.id("armour"));
+    public static final TagKey<Block> OIL_TANKS = TagKey.create(Registries.BLOCK, Skydock.id("oil_tanks"));
+    public static final TagKey<Block> CRYSTAL_RACKS = TagKey.create(Registries.BLOCK, Skydock.id("crystal_racks"));
+    public static final TagKey<Block> DUCTS = TagKey.create(Registries.BLOCK, Skydock.id("ducts"));
+    public static final TagKey<Block> NOZZLES = TagKey.create(Registries.BLOCK, Skydock.id("nozzles"));
     public static final Map<DockTier, RegistrySupplier<DockControllerBlock>> DOCKS = new EnumMap<>(DockTier.class);
     public static final List<RegistrySupplier<Item>> ALL_ITEMS = new ArrayList<>();
     /** Every block whose moving pieces a part renderer draws; they share {@link #PART_ENTITY}. */

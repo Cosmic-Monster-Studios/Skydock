@@ -1,5 +1,7 @@
 package dev.skydock.data;
 
+import dev.skydock.ship.HullStats;
+import dev.skydock.ship.NozzleJob;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,6 +25,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static dev.skydock.ship.StandIns.CLASSIFIER;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -185,6 +188,42 @@ class ShipPatternsTest {
             assertNotEquals(pattern.cost(false), pattern.cost(true), pattern.name());
             assertFalse(pattern.blocks().stream().filter(ShipPattern.Block::decoration)
                     .map(cell -> Item.byBlock(cell.state().getBlock())).collect(Collectors.toSet()).isEmpty(), pattern.name());
+        }
+    }
+
+    /** The shared accumulator gives every number today's pattern loop gives, and finds no parts or nozzles in the catalog. */
+    @Test void hullStatsMatchTodaysCountsOverTheCatalog() {
+        for (ShipPattern pattern : catalog()) for (boolean decorations : new boolean[] {false, true}) {
+            String report = pattern.id() + (decorations ? " decorated" : " core");
+            HullStats hull = new HullStats(CLASSIFIER);
+            double mass = 0, power = 0, maxSpeed = 0;
+            int structural = 0, cells = 0, engines = 0;
+            for (ShipPattern.Block cell : pattern.included(decorations)) {
+                BlockState state = cell.state();
+                hull.add(state, cell.decoration());
+                boolean decorative = cell.decoration() || CLASSIFIER.decoration(state);
+                if (!decorative) {
+                    structural++;
+                    mass += MassTable.mass(state);
+                    if (state.is(Blocks.WHITE_WOOL)) cells++;
+                }
+                if (CLASSIFIER.engine(state)) {
+                    engines++;
+                    power += CLASSIFIER.thrust(state);
+                    maxSpeed = Math.max(maxSpeed, CLASSIFIER.maxSpeed(state));
+                }
+            }
+            assertEquals(mass, hull.mass(), 0, report);
+            assertEquals(cells * 1000.0, hull.lift(), 0, report);
+            assertEquals(structural, hull.structural(), report);
+            assertEquals(cells, hull.liftSources(), report);
+            assertEquals(engines, hull.engines(), report);
+            assertEquals(power, hull.power(), 0, report);
+            assertEquals(maxSpeed, hull.maxSpeed(), 0, report);
+            if (!decorations) assertEquals(LIFT_CELLS.get(pattern.id().getPath()).intValue(), hull.liftSources(), report);
+            assertTrue(hull.structural() <= hull.support(MassTable.blocksPerCell()), report);
+            for (HullStats.Part part : HullStats.Part.values()) assertEquals(0, hull.count(part), report + " " + part);
+            for (NozzleJob job : NozzleJob.values()) assertEquals(0, hull.nozzles(job), report + " " + job);
         }
     }
 
