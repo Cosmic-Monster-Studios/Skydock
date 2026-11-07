@@ -54,14 +54,22 @@ public final class ShipInteractions {
         if (ship == null || !ship.phase.equals("active") || !ship.dimension.equals(player.level().dimension()) || !ship.history.contains(tick)) return;
         if (!Double.isFinite(tick) || !finite(localEye) || !finite(localRay) || localRay.lengthSqr() < .01
                 || localRay.length() > player.blockInteractionRange() + .001) return;
-        // Reconstruct the viewed ray using server history, then validate it against the real player.
-        ShipPose viewed = ship.history.sample(tick);
-        Vec3 viewedEye = viewed.toWorld(localEye.subtract(ship.center()));
-        Vec3 viewedDirection = ShipPose.rotate(localRay.normalize(), viewed.yaw());
-        if (viewedEye.distanceToSqr(player.getEyePosition()) > 2.25 || viewedDirection.dot(player.getLookAngle()) < .95) return;
+        if (!viewMatches(ship.history.sample(tick), ship.pose, ship.center(), localEye, localRay, player.getEyePosition(), player.getLookAngle())) return;
         Vec3 start = ship.blockToWorld(localEye), end = start.add(ShipPose.rotate(localRay, ship.pose.yaw()));
         Hit hit = pick(player, start, end);
         if (hit != null && hit.ship.id.equals(id) && acceptUse(player)) use(player, hit);
+    }
+    /**
+     * Whether the eye and ray a client reports, in the hull's block frame as it saw the hull at pose {@code viewed}, belong to the
+     * player whose real eye and look the server has. A player off the hull keeps their place in the world while it moves, so the
+     * viewed ray is checked in the world at the viewed pose. A player the hull carries (pilot, seated or standing crew) is kept in
+     * the hull's frame at its current pose, which the viewed pose trails while it moves, so the ray is also checked there.
+     */
+    static boolean viewMatches(ShipPose viewed, ShipPose now, Vec3 center, Vec3 localEye, Vec3 localRay, Vec3 eye, Vec3 look) {
+        return viewMatchesAt(viewed, center, localEye, localRay, eye, look) || viewMatchesAt(now, center, localEye, localRay, eye, look);
+    }
+    private static boolean viewMatchesAt(ShipPose pose, Vec3 center, Vec3 localEye, Vec3 localRay, Vec3 eye, Vec3 look) {
+        return pose.toWorld(localEye.subtract(center)).distanceToSqr(eye) <= 2.25 && ShipPose.rotate(localRay.normalize(), pose.yaw()).dot(look) >= .95;
     }
     private static boolean finite(Vec3 v) { return Double.isFinite(v.x) && Double.isFinite(v.y) && Double.isFinite(v.z); }
     private static boolean acceptUse(ServerPlayer player) {
