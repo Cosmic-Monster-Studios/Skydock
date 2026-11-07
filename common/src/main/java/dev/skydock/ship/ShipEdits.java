@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The one way to change the state of an existing hull cell aboard a launched ship. It never adds a cell to the hull and never touches
@@ -26,9 +27,12 @@ public final class ShipEdits {
     }
 
     /** Sets several hull cells in one revision bump and returns how many changed. Cells the hull does not already have are ignored. */
-    public static int setStates(MinecraftServer server, Ship ship, Map<BlockPos, BlockState> changes) {
-        if (!editable(ship)) return 0;
-        ServerLevel yard = server.getLevel(ShipManager.SHIPYARD); if (yard == null) return 0;
+    public static int setStates(MinecraftServer server, Ship ship, Map<BlockPos, BlockState> changes) { return changeStates(server, ship, changes).size(); }
+
+    /** As {@link #setStates}, but returns the cells that actually changed. */
+    public static Set<BlockPos> changeStates(MinecraftServer server, Ship ship, Map<BlockPos, BlockState> changes) {
+        if (!editable(ship)) return Set.of();
+        ServerLevel yard = server.getLevel(ShipManager.SHIPYARD); if (yard == null) return Set.of();
         ShipManager.wake(server, ship);
         Map<BlockPos, BlockState> done = new LinkedHashMap<>();
         for (var entry : accepted(ship.blocks, changes).entrySet()) {
@@ -38,9 +42,9 @@ public final class ShipEdits {
         }
         for (var entry : done.entrySet()) yard.updateNeighborsAt(ship.yard.offset(entry.getKey()), entry.getValue().getBlock());
         record(ship, done);
-        if (done.isEmpty()) return 0;
+        if (done.isEmpty()) return Set.of();
         ShipManager.refresh(server, ship); ShipNetwork.syncPlayers(server);
-        return done.size();
+        return done.keySet();
     }
 
     /** Whether a cell may change: replacing a block entity's block would drop its contents, so only the same block (another state) may. */

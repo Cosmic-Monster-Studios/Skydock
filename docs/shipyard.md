@@ -26,7 +26,7 @@ Engines burn fuel in proportion to their load, the larger of the throttle and 35
 
 Use an engine to open its five-slot fuel and instruments screen. Sneaking does not open a separate engine screen.
 
-A **Fuel Bunker** holds nine slots of furnace fuel, filled by hand, hopper or other automation; nothing else goes in. Its screen shows the furnace burn time it holds, and the gauge on its face shows the ship's fuel time against 20 minutes. Engines draw from the ship's bunkers when their own slots run dry, with their own efficiency, so one hopper line can feed every engine; the engine screen shows "Fed by bunkers", and the HUD fuel time and the bunker gauge count bunker fuel. A crash that breaks a bunker drops its contents, and redocking and launching carry them. The Shipwright's Hammer never takes repair materials from engines or bunkers.
+A **Fuel Bunker** holds nine slots of furnace fuel, filled by hand, hopper or other automation; nothing else goes in. Its screen shows the furnace burn time it holds, and the gauge on its face shows the ship's fuel time against 20 minutes. Engines draw from the ship's bunkers when their own slots run dry, with their own efficiency, so one hopper line can feed every engine; the engine screen shows how many bunkers feed it ("Fed by 3 bunkers", or "Fed by 1 bunker"), and the HUD fuel time and the bunker gauge count bunker fuel. A crash that breaks a bunker drops its contents, and redocking and launching carry them. The Shipwright's Hammer never takes repair materials from engines or bunkers.
 
 ## Handling parts
 

@@ -26,6 +26,16 @@ class EnvelopePopsTest {
     private static BlockPos x(int n) { return new BlockPos(n, 0, 0); }
     private static Set<BlockPos> line(int... xs) { Set<BlockPos> out = new HashSet<>(); for (int n : xs) out.add(x(n)); return out; }
 
+    @Test void popTotalCountsOnlyCellsThatChanged() {
+        java.util.Map<java.util.UUID, Integer> totals = new java.util.HashMap<>();
+        java.util.UUID id = java.util.UUID.randomUUID();
+        assertEquals(0, EnvelopePops.tally(totals, id, 0), "nothing changed, nothing announced");
+        assertTrue(totals.isEmpty());
+        assertEquals(2, EnvelopePops.tally(totals, id, 2));
+        assertEquals(2, EnvelopePops.tally(totals, id, 0) + totals.get(id), "a no-op tick leaves the total alone");
+        assertEquals(5, EnvelopePops.tally(totals, id, 3));
+    }
+
     @Test void eachRingReachesTwoBlocksFurther() {
         assertEquals(List.of(Set.of(x(1), x(2)), Set.of(x(3), x(4)), Set.of(x(5))), EnvelopePops.rings(line(1, 2, 3, 4, 5), BlockPos.ZERO, 2, 64, 20));
     }

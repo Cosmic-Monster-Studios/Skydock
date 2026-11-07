@@ -93,6 +93,9 @@ public final class EnvelopePops {
         return union;
     }
 
+    /** Adds {@code changed} cells to the ship's running total and returns it; 0, with nothing recorded, when no cell changed. */
+    static int tally(Map<UUID, Integer> totals, UUID id, int changed) { return changed == 0 ? 0 : totals.merge(id, changed, Integer::sum); }
+
     static boolean keeps(Ship ship) { return ship != null && ShipEdits.editable(ship); }
     static boolean fireCheckDue(long now, long last) { return now - last >= FIRE_CHECK_TICKS; }
     static boolean fireRuleApplies(boolean collisionDamage, boolean moored, boolean landed) { return collisionDamage && !moored && !landed; }
@@ -129,9 +132,9 @@ public final class EnvelopePops {
             if (!popped.isEmpty()) {
                 Map<BlockPos, BlockState> air = new LinkedHashMap<>();
                 for (BlockPos cell : popped) air.put(cell, Blocks.AIR.defaultBlockState());
-                ShipEdits.setStates(server, ship, air);
-                int count = POPPED.merge(id, popped.size(), Integer::sum);
-                announce(server, ship, popped, count);
+                Set<BlockPos> changed = ShipEdits.changeStates(server, ship, air);
+                int count = tally(POPPED, id, changed.size());
+                if (count > 0) announce(server, ship, changed, count);
             }
             // A chain the edit's refresh scheduled joined the live list and is first advanced next tick.
             List<Deque<Set<BlockPos>>> live = PENDING.get(id);
@@ -150,7 +153,7 @@ public final class EnvelopePops {
             }
             ShipCues.envelopePop(world, sum.scale(1.0 / popped.size()));
         }
-        ServerPlayer pilot = ship.pilot == null ? null : server.getPlayerList().getPlayer(ship.pilot);
+        ServerPlayer pilot = ShipManager.pilotOnline(server, ship);
         if (pilot != null)
             pilot.displayClientMessage(count == 1 ? Component.translatable("message.skydock.envelope_popped_one") : Component.translatable("message.skydock.envelope_popped", count), true);
     }
@@ -174,7 +177,7 @@ public final class EnvelopePops {
             for (Set<BlockPos> ring : live.get(live.size() - 1)) queued.addAll(ring);
         }
         if (!found) return;
-        ServerPlayer pilot = ship.pilot == null ? null : server.getPlayerList().getPlayer(ship.pilot);
+        ServerPlayer pilot = ShipManager.pilotOnline(server, ship);
         if (pilot != null) pilot.displayClientMessage(Component.translatable("message.skydock.envelope_fire"), true);
     }
 

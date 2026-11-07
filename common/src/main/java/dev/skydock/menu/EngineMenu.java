@@ -21,7 +21,10 @@ public final class EngineMenu extends AbstractContainerMenu {
     private static int bunkersAboard(EngineBlockEntity engine) {
         if (!(engine.getLevel() instanceof ServerLevel level) || !level.dimension().equals(ShipManager.SHIPYARD)) return 0;
         Ship ship = ShipManager.byYard(level.getServer(), engine.getBlockPos());
-        return ship == null ? 0 : ship.bunkerPositions().size();
+        if (ship == null) return 0;
+        int bunkers = 0;
+        for (var cell : ship.bunkerPositions()) if (level.getBlockEntity(ship.yard.offset(cell)) instanceof dev.skydock.part.FuelBunkerBlockEntity) bunkers++;
+        return bunkers;
     }
     private static ContainerData data(EngineBlockEntity engine, int bunkers) {
         return new ContainerData() {

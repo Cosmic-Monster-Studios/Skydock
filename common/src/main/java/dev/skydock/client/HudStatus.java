@@ -161,7 +161,8 @@ public final class HudStatus {
         if (v.ship().handling().sideNozzles() > 0) {
             hints.add(I18n.get("hud.skydock.ctl_slide", SkydockClient.keyLabel(HelmKeys.SLIDE_LEFT) + "/" + SkydockClient.keyLabel(HelmKeys.SLIDE_RIGHT)));
             var options = v.mc().options;
-            if (SlideInput.drains(true, 1, options.keyInventory.same(HelmKeys.SLIDE_LEFT) || options.keyInventory.same(HelmKeys.SLIDE_RIGHT)))
+            boolean sharesKey = options.keyInventory.same(HelmKeys.SLIDE_LEFT) || options.keyInventory.same(HelmKeys.SLIDE_RIGHT);
+            if (sharesKey)
                 hints.add(I18n.get("hud.skydock.ctl_inventory", SkydockClient.releaseKey()));
         }
         return hints;

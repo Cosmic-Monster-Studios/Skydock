@@ -19,7 +19,7 @@ import java.util.function.Predicate;
 /** The Shipwright's Hammer: restores blueprint cells the hull has lost, paying for them in materials. */
 public final class ShipRepair {
     public static final int PER_USE = 16, REACH = 8;
-    private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+    private static final int FLAGS = dev.skydock.cargo.PodLoading.FLAGS;
     private ShipRepair() {}
 
     /** Blueprint cells that are empty now and not blocked, nearest {@code nearLocal} first (ties by y, x, z), at most {@code limit}. */

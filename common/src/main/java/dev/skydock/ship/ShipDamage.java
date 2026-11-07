@@ -94,7 +94,7 @@ public final class ShipDamage {
         }
         // An ejected pod's cell must stop colliding on clients now, not at the next periodic hull sync.
         if (ejected[0]) dev.skydock.network.ShipNetwork.syncPlayers(server);
-        ServerPlayer pilot = ship.pilot == null ? null : server.getPlayerList().getPlayer(ship.pilot);
+        ServerPlayer pilot = ShipManager.pilotOnline(server, ship);
         if (pilot != null && broken > 0)
             pilot.displayClientMessage(broken == 1 ? Component.translatable("message.skydock.hull_breached_one") : Component.translatable("message.skydock.hull_breached", broken), true);
     }
@@ -163,7 +163,7 @@ public final class ShipDamage {
         if (excess <= 0 || rules.entityDamagePerSpeed() <= 0 || !world.getGameRules().getBoolean(RULE)) return;
         Holder<DamageType> type = world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolder(STRUCK).orElse(null);
         if (type == null) return;
-        ServerPlayer pilot = ship.pilot == null ? null : world.getServer().getPlayerList().getPlayer(ship.pilot);
+        ServerPlayer pilot = ShipManager.pilotOnline(world.getServer(), ship);
         for (LivingEntity entity : world.getEntitiesOfClass(LivingEntity.class, ship.hullWorldBounds(), e -> e.isAlive() && !e.isSpectator())) {
             // Crew standing, seated or at the helm move with the hull and are never struck by it.
             if (((ShipAttachmentAccess) entity).skydock$attachment().is(ship.id) || entity.getUUID().equals(ship.pilot) || ship.seated.containsKey(entity.getUUID())) continue;

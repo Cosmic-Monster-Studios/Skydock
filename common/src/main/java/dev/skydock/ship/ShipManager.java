@@ -43,6 +43,10 @@ public final class ShipManager {
     }
     /** Call whenever a ship is added, removed, or changes phase. */
     public static void fleetChanged() { ACTIVE.clear(); }
+    /** The ship's pilot if they are online, else null. */
+    public static net.minecraft.server.level.ServerPlayer pilotOnline(MinecraftServer server, Ship ship) {
+        return ship.pilot == null ? null : server.getPlayerList().getPlayer(ship.pilot);
+    }
     public static Ship get(MinecraftServer server, UUID id) { return ShipSavedData.get(server).ships.get(id); }
     /** The ship whose shipyard region holds {@code yardPos}, in any phase, or null when no ship owns that region. */
     public static Ship byYard(MinecraftServer server, BlockPos yardPos) { return byYard(ShipSavedData.get(server).ships.values(), yardPos); }
