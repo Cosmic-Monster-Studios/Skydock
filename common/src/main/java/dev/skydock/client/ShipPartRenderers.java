@@ -6,6 +6,8 @@ import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import dev.skydock.block.SkydockBlocks;
 import dev.skydock.client.part.EngineTelegraphRenderer;
 import dev.skydock.client.part.InstrumentPanelRenderer;
+import dev.skydock.client.part.RudderFinRenderer;
+import dev.skydock.client.part.StabiliserRenderer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
@@ -30,6 +32,8 @@ public final class ShipPartRenderers {
     public static void init() {
         SkydockBlocks.ENGINE_TELEGRAPH.listen(block -> register(block, new EngineTelegraphRenderer()));
         SkydockBlocks.INSTRUMENT_PANEL.listen(block -> register(block, new InstrumentPanelRenderer()));
+        SkydockBlocks.RUDDER_FIN.listen(block -> register(block, new RudderFinRenderer()));
+        SkydockBlocks.STABILISER.listen(block -> register(block, new StabiliserRenderer()));
         SkydockBlocks.PART_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
     }
 }
