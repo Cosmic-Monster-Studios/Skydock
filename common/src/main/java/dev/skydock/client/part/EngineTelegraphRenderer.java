@@ -8,9 +8,7 @@ import dev.skydock.client.PartContext;
 import dev.skydock.client.ShipPartRenderer;
 import dev.skydock.client.ShipPartRenderers;
 import dev.skydock.ship.Telegraph;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -25,16 +23,15 @@ public final class EngineTelegraphRenderer implements ShipPartRenderer {
     public static float leverAngle(int step) { return step == Telegraph.ASTERN ? -30 : 15 * step; }
 
     @Override public void render(PartContext context, PoseStack poses, MultiBufferSource buffers) {
-        var blocks = Minecraft.getInstance().getBlockRenderer();
         BlockState lever = SkydockBlocks.ENGINE_TELEGRAPH_LEVER.get().defaultBlockState(), pointer = SkydockBlocks.ENGINE_TELEGRAPH_POINTER.get().defaultBlockState();
         poses.pushPose();
         ShipPartRenderers.faceNorthFrame(poses, context.state().getValue(HorizontalDirectionalBlock.FACING));
         poses.pushPose();
         poses.translate(0, LEVER_Y, LEVER_Z); poses.mulPose(Axis.XP.rotationDegrees(leverAngle(context.telegraph()))); poses.translate(0, -LEVER_Y, -LEVER_Z);
-        blocks.renderSingleBlock(lever, poses, buffers, context.light(), OverlayTexture.NO_OVERLAY);
+        PieceQuads.draw(lever, poses, buffers, context.light());
         poses.popPose();
         poses.translate(POINTER_X, POINTER_Y, 0); poses.mulPose(Axis.ZP.rotationDegrees(dialAngle(context.telegraph()))); poses.translate(-POINTER_X, -POINTER_Y, 0);
-        blocks.renderSingleBlock(pointer, poses, buffers, context.light(), OverlayTexture.NO_OVERLAY);
+        PieceQuads.draw(pointer, poses, buffers, context.light());
         poses.popPose();
     }
     @Override public int range() { return RANGE_TEXT; }

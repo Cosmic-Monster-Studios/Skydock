@@ -13,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.Locale;
@@ -45,7 +44,6 @@ public final class InstrumentPanelRenderer implements ShipPartRenderer {
             ShipPose pose = ship.previousPose.interpolate(ship.pose, context.partialTick());
             altitude = pose.y(); heading = pose.yaw(); speed = speedFraction(context.speed()); fuel = GaugeCluster.fuelFraction(ship.endurance);
         }
-        var blocks = Minecraft.getInstance().getBlockRenderer();
         BlockState needle = SkydockBlocks.INSTRUMENT_PANEL_NEEDLE.get().defaultBlockState();
         poses.pushPose();
         ShipPartRenderers.faceNorthFrame(poses, context.state().getValue(HorizontalDirectionalBlock.FACING));
@@ -53,7 +51,7 @@ public final class InstrumentPanelRenderer implements ShipPartRenderer {
             poses.pushPose();
             // The needle piece is authored at rest, pointing up from the middle of its block.
             poses.translate(dial[0], dial[1], 0); poses.mulPose(Axis.ZP.rotationDegrees((float) dial[2])); poses.translate(-.5, -.5, 0);
-            blocks.renderSingleBlock(needle, poses, buffers, context.light(), OverlayTexture.NO_OVERLAY);
+            PieceQuads.draw(needle, poses, buffers, context.light());
             poses.popPose();
         }
         drawCounter(poses, buffers, altitude, context.light());

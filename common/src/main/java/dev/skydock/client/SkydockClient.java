@@ -36,7 +36,7 @@ public final class SkydockClient {
     private static float carriedYaw;
     public static void init() {
         dev.architectury.registry.ReloadListenerRegistry.register(net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
-                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> Minecraft.getInstance().execute(ShipRenderer::clear), dev.skydock.Skydock.id("hull_meshes"));
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> Minecraft.getInstance().execute(() -> { ShipRenderer.clear(); dev.skydock.client.part.PieceQuads.clear(); }), dev.skydock.Skydock.id("hull_meshes"));
         ShipNetwork.clientReceiver = SkydockClient::receive;
         ShipNetwork.poseReceiver = SkydockClient::receivePose;
         DockNetwork.clientReceiver = DockView::receive;

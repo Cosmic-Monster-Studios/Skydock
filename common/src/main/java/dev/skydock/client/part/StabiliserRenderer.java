@@ -7,9 +7,7 @@ import dev.skydock.client.ClientShipState;
 import dev.skydock.client.PartContext;
 import dev.skydock.client.ShipPartRenderer;
 import dev.skydock.client.ShipPartRenderers;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import java.util.HashMap;
@@ -31,7 +29,7 @@ public final class StabiliserRenderer implements ShipPartRenderer {
         poses.pushPose();
         ShipPartRenderers.faceNorthFrame(poses, context.state().getValue(HorizontalDirectionalBlock.FACING));
         poses.translate(.5, 0, .5); poses.mulPose(Axis.YP.rotationDegrees((float) angle)); poses.translate(-.5, 0, -.5);
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(SkydockBlocks.STABILISER_GYRO.get().defaultBlockState(), poses, buffers, context.light(), OverlayTexture.NO_OVERLAY);
+        PieceQuads.draw(SkydockBlocks.STABILISER_GYRO.get().defaultBlockState(), poses, buffers, context.light());
         poses.popPose();
     }
 }

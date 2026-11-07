@@ -6,9 +6,7 @@ import dev.skydock.block.SkydockBlocks;
 import dev.skydock.client.PartContext;
 import dev.skydock.client.ShipPartRenderer;
 import dev.skydock.client.ShipPartRenderers;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 
@@ -30,7 +28,7 @@ public final class RudderFinRenderer implements ShipPartRenderer {
         // The hull is drawn turned by YP(-yaw), so a positive yaw sends the bow toward +x and the stern toward -x; the vane is authored
         // trailing toward +z, and YP(+a) carries +z toward +x, so +deflection puts the trailing edge on the side the bow turns to.
         poses.translate(.5, 0, .5); poses.mulPose(Axis.YP.rotationDegrees((float) angle)); poses.translate(-.5, 0, -.5);
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(SkydockBlocks.RUDDER_FIN_VANE.get().defaultBlockState(), poses, buffers, context.light(), OverlayTexture.NO_OVERLAY);
+        PieceQuads.draw(SkydockBlocks.RUDDER_FIN_VANE.get().defaultBlockState(), poses, buffers, context.light());
         poses.popPose();
     }
 }
