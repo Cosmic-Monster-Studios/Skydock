@@ -64,6 +64,11 @@ public final class Ship {
     private List<BlockPos> cachedEngines;
     private List<Surface> cachedSurface;
     private int enginesRevision = -1, surfaceRevision = -1;
+    // Handling is keyed on the revision, the mass and the classifier; a null record always recomputes, since a loaded revision can be any int.
+    private Handling cachedHandling;
+    private int handlingRevision;
+    private double handlingMass;
+    private HullStats.Classifier handlingClassifier;
     public long lastInputTick;
     public boolean moored = true, blocked;
     /** Transient: a dormant ship skips ticking and holds no chunk tickets. Never saved; every ship starts awake. */
@@ -161,6 +166,15 @@ public final class Ship {
             cachedEngines = List.copyOf(engines); enginesRevision = revision;
         }
         return cachedEngines;
+    }
+    /** Fitted handling parts and stabiliser authority, recomputed only when the hull or the mass changes. */
+    public Handling handling() { return handling(HullStats.Classifier.TAGS); }
+    Handling handling(HullStats.Classifier classifier) {
+        if (cachedHandling == null || handlingRevision != revision || Double.compare(handlingMass, mass) != 0 || handlingClassifier != classifier) {
+            cachedHandling = Handling.of(HullStats.of(blocks.values(), classifier), mass);
+            handlingRevision = revision; handlingMass = mass; handlingClassifier = classifier;
+        }
+        return cachedHandling;
     }
     /** A collision box of a surface cell, pivot-relative, with the cell it belongs to. */
     public record Surface(BlockPos cell, AABB box) {}

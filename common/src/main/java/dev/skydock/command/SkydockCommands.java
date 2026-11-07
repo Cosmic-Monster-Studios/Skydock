@@ -83,9 +83,10 @@ public final class SkydockCommands {
                     .filter(ship -> viewer == null || ctx.getSource().hasPermission(2) || ShipManager.permitted(viewer, ship)).toList();
             ctx.getSource().sendSuccess(() -> Component.literal("Skydock ships: " + ships.size()), false);
             for (Ship ship : ships) ctx.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-                    "%s | %s | blocks=%d mass=%.0f lift=%.0f | pose=%.3f,%.3f,%.3f yaw=%.3f | velocity=%.3f,%.3f,%.3f | yard=%s | cruise=%s target=%.3f turn=%.3f | moored=%s blocked=%s pilot=%s | telegraph=%d output=%.2f powered=%s endurance=%d",
+                    "%s | %s | blocks=%d mass=%.0f lift=%.0f | pose=%.3f,%.3f,%.3f yaw=%.3f | velocity=%.3f,%.3f,%.3f | yard=%s | cruise=%s target=%.3f turn=%.3f | moored=%s blocked=%s pilot=%s | telegraph=%d output=%.2f powered=%s endurance=%d | fins=%d stabilisers=%d k=%.2f",
                     ship.id, ship.tier, ship.blocks.size(), ship.mass, ship.lift, ship.pose.x(), ship.pose.y(), ship.pose.z(), ship.pose.yaw(),
-                    ship.velocity.x, ship.velocity.y, ship.velocity.z, ship.yard.toShortString(), ship.cruise, ship.cruiseSpeed, ship.yawVelocity, ship.moored, ship.blocked, ship.pilot, ship.telegraph, ship.output, ship.powered, ship.endurance)), false);
+                    ship.velocity.x, ship.velocity.y, ship.velocity.z, ship.yard.toShortString(), ship.cruise, ship.cruiseSpeed, ship.yawVelocity, ship.moored, ship.blocked, ship.pilot, ship.telegraph, ship.output, ship.powered, ship.endurance,
+                    ship.handling().fins(), ship.handling().stabilisers(), ship.handling().authority())), false);
             return ships.size();
         }));
         root.then(literal("blueprint").requires(source -> source.hasPermission(2)).then(literal("export")

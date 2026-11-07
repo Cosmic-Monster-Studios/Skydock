@@ -105,4 +105,69 @@ class HandlingTest {
                 assertFalse(Double.isNaN(result), "NaN result");
         });
     }
+
+    @Test void theTurnStepIsTodaysWithNoParts() {
+        Fuzz.check("Turn step identity", 20000, (r, log) -> {
+            double mass = r.nextDouble() * 300_000, length = 1 + r.nextDouble() * 95, v = r.nextDouble() * .7;
+            double yv = r.nextDouble() * 10 - 5, steer = r.nextDouble() * 2 - 1;
+            boolean powered = r.nextBoolean();
+            log.append("mass=").append(mass).append(" length=").append(length).append(" v=").append(v)
+                    .append(" yawVelocity=").append(yv).append(" steer=").append(steer).append(" powered=").append(powered);
+            double rate = FlightDynamics.turnRate(mass, length), factor = Handling.turnFactor(0, Handling.airflow(v), 0), k = Handling.authority(0, mass);
+            double d = powered ? steer * rate : 0;
+            assertEquals(FlightDynamics.approach(yv, d, d == 0 ? .28 : .18), ShipPhysics.turnStep(yv, steer, powered, rate, factor, k), 0);
+        });
+    }
+
+    @Test void headingLockSettlesTheSameWithFourFins() {
+        double[] bare = headingTrack(0), finned = headingTrack(4);
+        double bareMax = Double.NEGATIVE_INFINITY;
+        for (double yaw : bare) bareMax = Math.max(bareMax, yaw);
+        for (int t = 0; t < bare.length; t++) {
+            assertEquals(bare[t], finned[t], 1e-9, "tick " + t);
+            assertTrue(finned[t] <= bareMax + 1e-9, "tick " + t + " passes the bare hull's furthest swing");
+        }
+    }
+
+    /** Yaw each tick of 200 under a heading lock to 90° from rest at yaw 0, with the given fins at full airflow. */
+    private static double[] headingTrack(int fins) {
+        double factor = Handling.turnFactor(fins, 1, 0), yaw = 0, vel = 0;
+        double[] track = new double[200];
+        for (int t = 0; t < track.length; t++) {
+            double steer = FlightDynamics.headingSteer(90, yaw, vel) / factor;
+            vel = ShipPhysics.turnStep(vel, steer, true, 1.8, factor, 0);
+            yaw += vel;
+            track[t] = yaw;
+        }
+        return track;
+    }
+
+    @Test void finsTurnFasterAtSpeedThanAtRest() {
+        assertEquals(2.88, fullHelm(1), 1e-9);
+        assertEquals(2.07, fullHelm(.25), 1e-9);
+    }
+
+    /** Turn rate after 30 ticks of full steering from rest at rate 1.8 with four fins at the given airflow. */
+    private static double fullHelm(double airflow) {
+        double factor = Handling.turnFactor(4, airflow, 0), vel = 0;
+        for (int t = 0; t < 30; t++) {
+            vel = ShipPhysics.turnStep(vel, 1, true, 1.8, factor, 0);
+            assertTrue(vel <= Handling.MAX_TURN, "turn " + vel);
+        }
+        return vel;
+    }
+
+    @Test void stabilisersStopTheSwingSooner() {
+        assertEquals(4, ticksToStop(0));
+        assertEquals(3, ticksToStop(.5));
+        assertEquals(3, ticksToStop(1));
+    }
+
+    /** Ticks for a 1°/tick swing to stop once the helm is released, with stabiliser authority k. */
+    private static int ticksToStop(double k) {
+        double vel = 1.0;
+        int ticks = 0;
+        while (vel != 0 && ticks < 100) { vel = ShipPhysics.turnStep(vel, 0, true, 1.8, 1, k); ticks++; }
+        return ticks;
+    }
 }

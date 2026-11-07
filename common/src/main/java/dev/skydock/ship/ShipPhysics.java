@@ -16,6 +16,8 @@ public final class ShipPhysics {
         if (ship.moored) { idle(ship); return; }
         Vec3 forward = ShipPose.rotate(new Vec3(0, 0, -1), ship.pose.yaw());
         double inertia = FlightDynamics.inertia(ship.mass);
+        Handling handling = ship.handling();
+        double turnFactor = Handling.turnFactor(handling.fins(), Handling.airflow(ship.velocity.horizontalDistance()), 0);
         // Holds drive local copies of the pilot's inputs; the raw input fields stay the pilot's.
         double climbInput = ship.climb, steeringInput = ship.steering;
         if (!Double.isNaN(ship.holdAltitude)) {
@@ -24,7 +26,7 @@ public final class ShipPhysics {
         }
         if (!Double.isNaN(ship.headingLock)) {
             ship.headingLock = Mth.positiveModulo(ship.headingLock + ship.steering * 1.5, 360);
-            steeringInput = FlightDynamics.headingSteer(ship.headingLock, ship.pose.yaw(), ship.yawVelocity);
+            steeringInput = FlightDynamics.headingSteer(ship.headingLock, ship.pose.yaw(), ship.yawVelocity) / turnFactor;
         }
         double cruiseRequested = ship.cruise ? FlightDynamics.cruiseThrottle(ship.velocity.dot(forward), ship.cruiseSpeed) * inertia : 0;
         double demand = Telegraph.demand(ship.cruise, cruiseRequested, ship.throttle, ship.telegraph);
@@ -59,16 +61,15 @@ public final class ShipPhysics {
         ship.appliedClimb = FlightDynamics.approach(ship.appliedClimb, climbInput, .12);
         double thrust = powered ? ship.appliedThrottle * FlightDynamics.ACCELERATION * poweredThrust * (flank ? Telegraph.FLANK_THRUST : 1) / inertia : 0;
         Vec3 lateral = new Vec3(ship.velocity.x, 0, ship.velocity.z).subtract(forward.scale(ship.velocity.dot(forward)));
-        Vec3 velocity = ship.velocity.multiply(.97, .9, .97).subtract(lateral.scale(.12)).add(forward.scale(thrust));
+        Vec3 velocity = ship.velocity.multiply(.97, .9, .97).subtract(lateral.scale(Handling.lateralDamping(handling.authority()))).add(forward.scale(thrust));
         double buoyancy = ship.mass <= 0 ? 0 : (ship.lift - ship.mass) / ship.mass;
-        double vertical = buoyancy < 0 ? Math.max(-.18, buoyancy * .12) : ship.appliedClimb * Math.min(.16, .035 + buoyancy * .025);
+        double vertical = buoyancy < 0 ? Handling.sink(buoyancy, 0, powered) : ship.appliedClimb * Handling.climbAuthority(buoyancy, 0, powered);
         velocity = new Vec3(velocity.x, velocity.y * .75 + vertical * .25, velocity.z);
         if (velocity.horizontalDistance() > speedLimit) {
             double scale = speedLimit / velocity.horizontalDistance(); velocity = new Vec3(velocity.x * scale, velocity.y, velocity.z * scale);
         }
         double hullLength = Math.max(ship.hullBounds().getXsize(), ship.hullBounds().getZsize());
-        double desiredTurn = powered ? steeringInput * FlightDynamics.turnRate(ship.mass, hullLength) : 0;
-        ship.yawVelocity = FlightDynamics.approach(ship.yawVelocity, desiredTurn, desiredTurn == 0 ? .28 : .18);
+        ship.yawVelocity = turnStep(ship.yawVelocity, steeringInput, powered, FlightDynamics.turnRate(ship.mass, hullLength), turnFactor, handling.authority());
         double turn = ship.yawVelocity;
         ship.output = powered ? Math.clamp(ship.appliedThrottle, -1, 1) : 0;
         // A hovering hull cannot move into terrain, so skip the full-envelope collision scan.
@@ -105,6 +106,11 @@ public final class ShipPhysics {
             ship.pose = next;
         }
         ship.velocity = velocity;
+    }
+    /** One tick of yaw velocity: steering scaled by the turn factor up to {@link Handling#MAX_TURN}, ramped or settled at the stabilisers' steps. */
+    static double turnStep(double yawVelocity, double steering, boolean powered, double turnRate, double turnFactor, double authority) {
+        double desired = powered ? steering * Math.min(Handling.MAX_TURN, turnRate * turnFactor) : 0;
+        return FlightDynamics.approach(yawVelocity, desired, desired == 0 ? Handling.settleStep(authority) : Handling.rampStep(authority));
     }
     /** A moored ship rests: no motion, no cruise, the telegraph at STOP and the engines idle. */
     static void idle(Ship ship) {
