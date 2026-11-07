@@ -24,12 +24,12 @@ import java.util.concurrent.CompletableFuture;
 
 public final class ShipRenderer {
     /** Uploaded geometry for one published hull; {@code ship} is the exact snapshot it was built from. */
-    private record Mesh(Ship ship, List<Layer> layers, List<BlockPos> dynamic, Map<BlockPos, BlockEntity> entities, List<BlockPos> partCells, double reach) implements AutoCloseable {
+    private record Mesh(Ship ship, List<Layer> layers, List<BlockPos> dynamic, Map<BlockPos, BlockEntity> entities, List<BlockPos> partCells, int[] partLight, double reach) implements AutoCloseable {
         @Override public void close() { layers.forEach(layer -> layer.buffer.close()); }
     }
     private record Layer(RenderType type, VertexBuffer buffer) {}
     /** Tessellated off the render thread; uploaded, or discarded, on it. */
-    private record Built(Ship ship, List<BuiltLayer> layers, List<BlockPos> dynamic, List<BlockPos> partCells, double reach) {
+    private record Built(Ship ship, List<BuiltLayer> layers, List<BlockPos> dynamic, List<BlockPos> partCells, int[] partLight, double reach) {
         void discard() { layers.forEach(BuiltLayer::close); }
     }
     private record BuiltLayer(RenderType type, ByteBufferBuilder bytes, MeshData data) {
@@ -47,6 +47,7 @@ public final class ShipRenderer {
     private static boolean workerFailed;
 
     public static void clear() {
+        dev.skydock.client.part.PieceBuffers.clear();
         meshes.values().forEach(Mesh::close); meshes.clear(); docks.clear();
         building.values().forEach(ShipRenderer::abandon); building.clear(); previewFrame = null;
     }
@@ -132,7 +133,10 @@ public final class ShipRenderer {
                 if (data == null) bytes.close(); else layers.add(new BuiltLayer(entry.getKey(), bytes, data));
             } catch (RuntimeException ex) { bytes.close(); layers.forEach(BuiltLayer::close); throw ex; }
         }
-        return new Built(ship, layers, List.copyOf(dynamic), List.copyOf(partCells), reach);
+        // A part's pieces take the light its cage was meshed with: full sky light and the hull's own block light at the cell.
+        int[] partLight = new int[partCells.size()];
+        for (int i = 0; i < partLight.length; i++) partLight[i] = LightTexture.pack(view.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, partCells.get(i)), 15);
+        return new Built(ship, layers, List.copyOf(dynamic), List.copyOf(partCells), partLight, reach);
     }
     private static Mesh upload(Minecraft mc, Built built) {
         List<Layer> layers = new ArrayList<>();
@@ -155,7 +159,7 @@ public final class ShipRenderer {
             entities.put(entry.getKey(), be);
             dynamic.add(entry.getKey());
         }
-        return new Mesh(ship, layers, List.copyOf(dynamic), entities, built.partCells(), built.reach());
+        return new Mesh(ship, layers, List.copyOf(dynamic), entities, built.partCells(), built.partLight(), built.reach());
     }
     public static void render(Matrix4f viewMatrix, Matrix4f projection, Camera camera, Frustum frustum, float partialTick) {
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return;
@@ -164,6 +168,7 @@ public final class ShipRenderer {
         ships.sort(Comparator.comparingDouble(ship -> ship.bounds().distanceToSqr(eye)));
         float night = ShipPartRenderers.night(mc.level, partialTick);
         int drawn = 0;
+        dev.skydock.client.part.PieceBuffers.begin();
         for (Ship ship : ships) {
             if (!ship.dimension.equals(mc.level.dimension()) || ship.bounds().distanceToSqr(eye) > 256 * 256) continue;
             Mesh shown = meshes.get(ship.id);
@@ -200,8 +205,9 @@ public final class ShipRenderer {
                 poses.popPose();
             }
             int budget = partBudget(drawn, mesh.partCells.size()), used = 0;
-            for (BlockPos p : mesh.partCells) {
+            for (int i = 0; i < mesh.partCells.size(); i++) {
                 if (used == budget) break;
+                BlockPos p = mesh.partCells.get(i);
                 BlockState state = source.state(p);
                 ShipPartRenderer renderer = ShipPartRenderers.get(state);
                 if (renderer == null) continue;
@@ -209,14 +215,14 @@ public final class ShipRenderer {
                 double distance = world.distanceTo(eye);
                 if (distance > renderer.range()) continue;
                 poses.pushPose(); poses.translate(p.getX() - cx, p.getY(), p.getZ() - cz);
-                int light = LevelRenderer.getLightColor(mc.level, BlockPos.containing(world));
-                renderer.render(PartContext.aboard(ship, p, state, partialTick, mc.level.getGameTime(), partialTick, night, light, distance), poses, buffers);
+                renderer.render(PartContext.aboard(ship, p, state, partialTick, mc.level.getGameTime(), partialTick, night, mesh.partLight[i], distance), poses, buffers);
                 poses.popPose();
                 used++;
             }
             drawn += used;
             buffers.endBatch();
         }
+        dev.skydock.client.part.PieceBuffers.flush(viewMatrix, projection);
         PoseStack outlines = new PoseStack(); outlines.translate(-eye.x, -eye.y, -eye.z);
         var buffers = mc.renderBuffers().bufferSource();
         var nearest = docks.entrySet().stream().min(Comparator.comparingDouble(e -> e.getKey().distToCenterSqr(mc.player.position()))).orElse(null);

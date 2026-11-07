@@ -51,7 +51,7 @@ public final class InstrumentPanelRenderer implements ShipPartRenderer {
             poses.pushPose();
             // The needle piece is authored at rest, pointing up from the middle of its block.
             poses.translate(dial[0], dial[1], 0); poses.mulPose(Axis.ZP.rotationDegrees((float) dial[2])); poses.translate(-.5, -.5, 0);
-            PieceQuads.draw(needle, poses, buffers, context.light());
+            PieceBuffers.draw(context, needle, poses, buffers);
             poses.popPose();
         }
         drawCounter(poses, buffers, altitude, context.light());

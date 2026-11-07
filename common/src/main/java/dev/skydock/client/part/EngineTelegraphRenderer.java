@@ -28,10 +28,10 @@ public final class EngineTelegraphRenderer implements ShipPartRenderer {
         ShipPartRenderers.faceNorthFrame(poses, context.state().getValue(HorizontalDirectionalBlock.FACING));
         poses.pushPose();
         poses.translate(0, LEVER_Y, LEVER_Z); poses.mulPose(Axis.XP.rotationDegrees(leverAngle(context.telegraph()))); poses.translate(0, -LEVER_Y, -LEVER_Z);
-        PieceQuads.draw(lever, poses, buffers, context.light());
+        PieceBuffers.draw(context, lever, poses, buffers);
         poses.popPose();
         poses.translate(POINTER_X, POINTER_Y, 0); poses.mulPose(Axis.ZP.rotationDegrees(dialAngle(context.telegraph()))); poses.translate(-POINTER_X, -POINTER_Y, 0);
-        PieceQuads.draw(pointer, poses, buffers, context.light());
+        PieceBuffers.draw(context, pointer, poses, buffers);
         poses.popPose();
     }
     @Override public int range() { return RANGE_TEXT; }

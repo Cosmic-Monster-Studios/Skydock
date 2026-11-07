@@ -28,7 +28,7 @@ public final class RudderFinRenderer implements ShipPartRenderer {
         // The hull is drawn turned by YP(-yaw), so a positive yaw sends the bow toward +x and the stern toward -x; the vane is authored
         // trailing toward +z, and YP(+a) carries +z toward +x, so +deflection puts the trailing edge on the side the bow turns to.
         poses.translate(.5, 0, .5); poses.mulPose(Axis.YP.rotationDegrees((float) angle)); poses.translate(-.5, 0, -.5);
-        PieceQuads.draw(SkydockBlocks.RUDDER_FIN_VANE.get().defaultBlockState(), poses, buffers, context.light());
+        PieceBuffers.draw(context, SkydockBlocks.RUDDER_FIN_VANE.get().defaultBlockState(), poses, buffers);
         poses.popPose();
     }
 }

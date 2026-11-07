@@ -29,7 +29,7 @@ public final class StabiliserRenderer implements ShipPartRenderer {
         poses.pushPose();
         ShipPartRenderers.faceNorthFrame(poses, context.state().getValue(HorizontalDirectionalBlock.FACING));
         poses.translate(.5, 0, .5); poses.mulPose(Axis.YP.rotationDegrees((float) angle)); poses.translate(-.5, 0, -.5);
-        PieceQuads.draw(SkydockBlocks.STABILISER_GYRO.get().defaultBlockState(), poses, buffers, context.light());
+        PieceBuffers.draw(context, SkydockBlocks.STABILISER_GYRO.get().defaultBlockState(), poses, buffers);
         poses.popPose();
     }
 }
