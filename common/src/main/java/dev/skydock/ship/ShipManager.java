@@ -787,6 +787,7 @@ public final class ShipManager {
         if (yard != null && awake) yard.resetEmptyTime();
         ShipInteractions.tick(server);
         if (tick % 20 == 0) ShipNetwork.syncPlayers(server);
+        else ShipNetwork.syncMovedPlayers(server);
         if (changed) data.setDirty();
     }
     private record SavedState(ShipPose pose, Vec3 velocity, String phase, boolean moored, boolean cruise, UUID pilot, int seated, int revision, double mass, double lift, double holdAltitude, double headingLock, double cruiseSpeed, int telegraph) {}

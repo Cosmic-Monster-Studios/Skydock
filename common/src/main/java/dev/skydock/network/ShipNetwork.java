@@ -10,9 +10,11 @@ import net.minecraft.nbt.*;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,6 +39,10 @@ public final class ShipNetwork {
     private static final Map<UUID, PoseSent> poses = new HashMap<>();
     private static final Map<UUID, Long> hellos = new HashMap<>();
     private static final double TRACK_RANGE = 256, UNTRACK_RANGE = 288;
+    /** Where each player stood at their last sync. Moving farther than this between the once-a-second syncs syncs them at once. */
+    static final double RESYNC_DISTANCE = 16;
+    private record SyncedAt(ResourceKey<Level> dimension, Vec3 position) {}
+    private static final Map<UUID, SyncedAt> syncedAt = new HashMap<>();
     private static long deckMoveSequence;
 
     public record Snapshot(CompoundTag data) implements CustomPacketPayload {
@@ -130,7 +136,7 @@ public final class ShipNetwork {
         frame = frame.withSequence(++deckMoveSequence);
         NetworkManager.sendToServer(new DeckMove(frame.sequence(), frame.ship(), frame.shipTime(), frame.localFeet(), frame.departing()));
     }
-    public static void reset() { sent.clear(); hulls.clear(); poses.clear(); hellos.clear(); }
+    public static void reset() { sent.clear(); hulls.clear(); poses.clear(); hellos.clear(); syncedAt.clear(); }
     public static void correctDeck(ServerPlayer player, Ship ship, Vec3 localFeet) {
         CompoundTag msg = new CompoundTag();
         msg.putString("Kind", "deck_correction"); msg.putUUID("Id", ship.id);
@@ -141,12 +147,28 @@ public final class ShipNetwork {
     public static void syncPlayers(MinecraftServer server) {
         sent.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         hellos.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
+        syncedAt.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         Set<UUID> fleet = new HashSet<>();
         for (ServerLevel level : server.getAllLevels()) for (Ship ship : ShipManager.ships(level)) fleet.add(ship.id);
         hulls.keySet().retainAll(fleet); poses.keySet().retainAll(fleet);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) syncPlayer(player);
     }
+    /**
+     * Runs on the ticks between the once-a-second {@link #syncPlayers}: a player who teleported, respawned, changed dimension
+     * or flew more than {@link #RESYNC_DISTANCE} since their last sync is synced now, so a hull they arrive beside reaches them
+     * on the next tick rather than up to a second later. Players who stay put cost one map lookup and one distance each.
+     */
+    public static void syncMovedPlayers(MinecraftServer server) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            SyncedAt last = syncedAt.get(player.getUUID());
+            if (last == null || movedFar(last.dimension.equals(player.level().dimension()), last.position, player.position())) syncPlayer(player);
+        }
+    }
+    static boolean movedFar(boolean sameDimension, Vec3 synced, Vec3 now) {
+        return !sameDimension || synced.distanceToSqr(now) > RESYNC_DISTANCE * RESYNC_DISTANCE;
+    }
     private static void syncPlayer(ServerPlayer player) {
+        syncedAt.put(player.getUUID(), new SyncedAt(player.level().dimension(), player.position()));
         Map<UUID, Integer> seen = sent.computeIfAbsent(player.getUUID(), k -> new HashMap<>());
         ListTag manifest = new ListTag(); Set<UUID> active = new HashSet<>();
         for (Ship ship : ShipManager.ships(player.level())) {
