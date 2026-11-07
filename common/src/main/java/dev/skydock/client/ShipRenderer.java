@@ -60,10 +60,13 @@ public final class ShipRenderer {
         for (int k = 0; k < budget; k++) chosen[k] = (int) keys[k];
         return budget;
     }
-    /** Render-thread scratch for {@link #choosePartCells}, sized to the most part cells a mesh keeps. */
+    /** Render-thread scratch for the part pass, sized to the most part cells a mesh keeps. */
     private static final double[] partDistance = new double[MAX_PART_CELLS];
     private static final long[] partKeys = new long[MAX_PART_CELLS];
     private static final int[] partChosen = new int[MAX_PART_CELLS];
+    /** What the distance pass found for each part cell, so the draw does not look it up again. */
+    private static final BlockState[] partState = new BlockState[MAX_PART_CELLS];
+    private static final ShipPartRenderer[] partRenderer = new ShipPartRenderer[MAX_PART_CELLS];
     private static final Map<UUID, Mesh> meshes = new HashMap<>();
     private static final Map<UUID, CompletableFuture<Built>> building = new HashMap<>();
     private static final Map<BlockPos, dev.skydock.data.DockFrame> docks = new HashMap<>();
@@ -227,19 +230,27 @@ public final class ShipRenderer {
                 poses.popPose();
             }
             int cells = mesh.partCells.size(), budget = partBudget(drawn, cells);
-            if (budget > 0) for (int i = 0; i < cells; i++) {
-                BlockPos p = mesh.partCells.get(i);
-                ShipPartRenderer renderer = ShipPartRenderers.get(source.state(p));
-                double distance = renderer == null ? -1 : transform.toWorld(new Vec3(p.getX() + .5 - cx, p.getY() + .5, p.getZ() + .5 - cz)).distanceTo(eye);
-                partDistance[i] = renderer == null || distance > renderer.range() ? -1 : distance;
+            if (budget > 0) {
+                // The hull's transform turns and moves without scaling, so distances measured in its frame are world distances.
+                Vec3 local = ship.pose.toLocal(eye);
+                double ex = local.x + cx - .5, ey = local.y - .5, ez = local.z + cz - .5;
+                for (int i = 0; i < cells; i++) {
+                    BlockPos p = mesh.partCells.get(i);
+                    BlockState state = source.state(p);
+                    ShipPartRenderer renderer = ShipPartRenderers.get(state);
+                    partState[i] = state; partRenderer[i] = renderer;
+                    if (renderer == null) { partDistance[i] = -1; continue; }
+                    double dx = p.getX() - ex, dy = p.getY() - ey, dz = p.getZ() - ez, distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                    partDistance[i] = distance > renderer.range() ? -1 : distance;
+                }
             }
             int chosen = budget == 0 ? 0 : choosePartCells(partDistance, cells, budget, partKeys, partChosen);
             dev.skydock.client.part.PieceBuffers.begin();
             for (int k = 0; k < chosen; k++) {
                 int i = partChosen[k];
                 BlockPos p = mesh.partCells.get(i);
-                BlockState state = source.state(p);
-                ShipPartRenderer renderer = ShipPartRenderers.get(state);
+                BlockState state = partState[i];
+                ShipPartRenderer renderer = partRenderer[i];
                 poses.pushPose(); poses.translate(p.getX() - cx, p.getY(), p.getZ() - cz);
                 renderer.render(PartContext.aboard(ship, p, state, partialTick, mc.level.getGameTime(), partialTick, night, mesh.partLight[i], partDistance[i]), poses, buffers);
                 poses.popPose();
