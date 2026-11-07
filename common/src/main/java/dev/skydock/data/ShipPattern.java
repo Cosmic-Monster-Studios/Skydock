@@ -1,8 +1,9 @@
 package dev.skydock.data;
 
-import dev.skydock.block.SkydockBlocks;
-import dev.skydock.block.EngineTier;
+import dev.skydock.ship.FlightDynamics;
+import dev.skydock.ship.Handling;
 import dev.skydock.ship.HullStats;
+import dev.skydock.ship.NozzleJob;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -58,7 +59,24 @@ public record ShipPattern(ResourceLocation id, String name, String description, 
     }
 
     public record Stats(int blocks, int structuralBlocks, double mass, double lift, int cells, int engines,
-                        double power, double maxSpeed, int width, int height, int length) {}
+                        double power, double maxSpeed, int width, int height, int length,
+                        double turnRate, double climbRate, int guns, int armour) {}
+
+    /** Steady climb per tick as a share of the vertical authority: the .25 blend over 1 - .9 x .75 that ShipPhysics settles to. */
+    private static final double STEADY_CLIMB = .25 / (1 - .9 * .75);
+
+    /** Degrees per second at full airflow with the given fitted fins and side nozzles. */
+    public static double turnRate(double mass, int hullLength, int fins, int sideNozzles) {
+        double perTick = FlightDynamics.turnRate(mass, hullLength) * Handling.turnFactor(fins, 1, sideNozzles);
+        return Math.min(Handling.MAX_TURN, perTick) * 20;
+    }
+
+    /** Blocks per second at full climb, negative when the design sinks. */
+    public static double climbRate(double mass, double lift, int liftNozzles, boolean powered) {
+        double buoyancy = mass <= 0 ? 0 : (lift - mass) / mass;
+        double vertical = buoyancy < 0 ? Handling.sink(buoyancy, liftNozzles, powered) : Handling.climbAuthority(buoyancy, liftNozzles, powered);
+        return vertical * STEADY_CLIMB * 20;
+    }
 
     public List<Block> included(boolean decorations) {
         if (decorations) return blocks;
@@ -78,7 +96,10 @@ public record ShipPattern(ResourceLocation id, String name, String description, 
         for (Block cell : included) hull.add(cell.state(), cell.decoration());
         AABB bounds = bounds(decorations);
         return new Stats(included.size(), hull.structural(), hull.mass(), hull.lift(), hull.liftSources(), hull.engines(),
-                hull.power(), hull.maxSpeed(), (int) bounds.getXsize(), (int) bounds.getYsize(), (int) bounds.getZsize());
+                hull.power(), hull.maxSpeed(), (int) bounds.getXsize(), (int) bounds.getYsize(), (int) bounds.getZsize(),
+                turnRate(hull.mass(), (int) Math.max(bounds.getXsize(), bounds.getZsize()), hull.count(HullStats.Part.RUDDER), hull.nozzles(NozzleJob.SIDE)),
+                climbRate(hull.mass(), hull.lift(), hull.nozzles(NozzleJob.LIFT), hull.engines() > 0),
+                hull.count(HullStats.Part.CANNON), hull.count(HullStats.Part.ARMOUR));
     }
 
     public AABB bounds(boolean decorations) {

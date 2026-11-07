@@ -2,6 +2,7 @@ package dev.skydock.data;
 
 import com.google.gson.JsonParser;
 import dev.skydock.Skydock;
+import dev.skydock.ship.FlightDynamics;
 import dev.skydock.ship.HullStats;
 import dev.skydock.ship.NozzleJob;
 import net.minecraft.SharedConstants;
@@ -54,6 +55,25 @@ class ShipPatternsTest {
     private static List<ShipPattern> catalog() { return ShipPatterns.createTestCatalog(); }
 
     /** A dark hold spawns mobs that stall an assembly and wait for the crew after a redock; lanterns that stay without decorations light it. */
+    @Test void patternTurnAndClimbFollowTheFlightModel() {
+        assertEquals(36.0, ShipPattern.turnRate(4000, 16, 0, 0), 1e-9);             // 1.8°/tick
+        assertEquals(57.6, ShipPattern.turnRate(4000, 16, 4, 0), 1e-9);             // four fins at full airflow
+        assertEquals(46.8, ShipPattern.turnRate(4000, 16, 0, 2), 1e-9);             // two side nozzles
+        assertEquals(FlightDynamics.turnRate(300_000, 96) * 20, ShipPattern.turnRate(300_000, 96, 0, 0), 0);
+        assertEquals(.923077, ShipPattern.climbRate(1000, 2000, 0, true), 1e-6);   // buoyancy 1: .06 x .25 / .325 x 20
+        assertEquals(-.923077, ShipPattern.climbRate(2000, 1000, 0, true), 1e-6);  // overweight: sinks
+        assertEquals(.538462, ShipPattern.climbRate(0, 0, 0, false), 1e-6);
+    }
+
+    @Test void catalogFiguresCarryTurnClimbAndNoGuns() {
+        for (ShipPattern pattern : catalog()) {
+            ShipPattern.Stats s = pattern.stats(false);
+            assertEquals(ShipPattern.turnRate(s.mass(), Math.max(s.width(), s.length()), 0, 0), s.turnRate(), 0, pattern.name());
+            assertEquals(ShipPattern.climbRate(s.mass(), s.lift(), 0, s.engines() > 0), s.climbRate(), 0, pattern.name());
+            assertEquals(0, s.guns()); assertEquals(0, s.armour());
+        }
+    }
+
     @Test void everyCoveredFloorIsLitEvenWithoutDecorations() {
         for (ShipPattern pattern : catalog()) {
             Map<BlockPos, BlockState> structure = new HashMap<>();

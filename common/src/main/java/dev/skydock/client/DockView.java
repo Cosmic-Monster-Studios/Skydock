@@ -19,7 +19,8 @@ public final class DockView {
         public boolean missing() { return available < required; }
     }
     public record Stats(int blocks, int structuralBlocks, double mass, double lift, int cells, int engines,
-                        double power, double speed, int width, int height, int length) {}
+                        double power, double speed, int width, int height, int length,
+                        double turnRate, double climbRate, int guns, int armour) {}
     public record Snapshot(int containerId, BlockPos dock, int revision, String tier, ResourceLocation selected,
                            boolean decorations, boolean active, boolean complete, boolean manualHull,
                            int progress, int total, String status,
@@ -91,7 +92,8 @@ public final class DockView {
             parsedStats = new Stats(stats.getInt("Blocks"), stats.getInt("StructuralBlocks"), stats.getDouble("Mass"),
                     stats.getDouble("Lift"), stats.getInt("Cells"), stats.getInt("Engines"),
                     stats.getDouble("Power"), stats.getDouble("Speed"), stats.getInt("Width"),
-                    stats.getInt("Height"), stats.getInt("Length"));
+                    stats.getInt("Height"), stats.getInt("Length"),
+                    stats.getDouble("Turn"), stats.getDouble("Climb"), stats.getInt("Guns"), stats.getInt("Armour"));
         }
         Snapshot snapshot = new Snapshot(container, dock, data.getInt("Revision"), tier, selected,
                 decorations, data.getBoolean("Active"), data.getBoolean("Complete"), data.getBoolean("ManualHull"),

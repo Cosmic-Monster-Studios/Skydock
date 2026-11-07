@@ -34,7 +34,7 @@ Choose a pattern in the dock interface. Put its resources in one or more vanilla
 
 The decoration toggle controls the four cosmetic blocks: brass lantern, canvas awning, timber railing, and signal flag. When included, they add neither weight nor structural lift demand and they provide no lift. They still use a position in the dock's filled-block cap.
 
-The pattern screen has a 3D preview: drag to orbit it, use the mouse wheel to zoom, and press **R** to reset the view. Its materials list shows both the available and required counts; scroll it to inspect the complete cost. Changing the decoration toggle refreshes the preview and material list.
+The pattern screen has a 3D preview: drag to orbit it, use the mouse wheel to zoom, and press **R** to reset the view. Its materials list shows both the available and required counts; scroll it to inspect the complete cost. Changing the decoration toggle refreshes the preview and material list. The figures give turn rate (degrees per second at speed), climb rate (blocks per second at full climb, negative when the design would sink), guns and armour.
 
 Before starting, clear the full pattern footprint. Assembly places the ship in stages with particles marking its progress. Cancelling an assembly returns materials owned by its build journal. Once it completes, use the **Launch ship** footer to launch the finished craft. If a datapack reload removes the pattern of an assembly in progress, the assembly is cancelled and its materials are returned.
 

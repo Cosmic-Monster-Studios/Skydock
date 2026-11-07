@@ -244,6 +244,10 @@ public final class DockNetwork {
         statsTag.putInt("Width", stats.width());
         statsTag.putInt("Height", stats.height());
         statsTag.putInt("Length", stats.length());
+        statsTag.putDouble("Turn", stats.turnRate());
+        statsTag.putDouble("Climb", stats.climbRate());
+        statsTag.putInt("Guns", stats.guns());
+        statsTag.putInt("Armour", stats.armour());
         root.put("Stats", statsTag);
         SNAPSHOT_CACHE.computeIfAbsent(dock, ignored -> new HashMap<>()).put(player.getUUID(), new Cached(now, dock.revision(), root.copy()));
         NetworkManager.sendToPlayer(player, new Snapshot(root));

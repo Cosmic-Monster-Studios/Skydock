@@ -57,7 +57,7 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
     @Override
     protected void init() {
         imageWidth = Math.max(286, Math.min(588, width - 8));
-        imageHeight = Math.max(190, Math.min(326, height - 8));
+        imageHeight = Math.max(212, Math.min(326, height - 8));
         super.init();
         patternButtons.clear();
         int tabY = topPos + 27;
@@ -232,7 +232,7 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
         previewH = bodyBottom - previewY;
         costsX = previewX + previewW + 6;
         int rightTop = bodyY + (wide ? 0 : 25);
-        costsY = rightTop + (wide ? 82 : 67);
+        costsY = rightTop + (wide ? 104 : 89);
         costsW = rightW - 1;
         costsH = Math.max(20, bodyBottom - costsY);
 
@@ -278,7 +278,11 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
         stat(graphics, I18n.get("gui.skydock.stat_blocks"), Integer.toString(stats.blocks()), rightX, y + 22, rightWidth);
         stat(graphics, I18n.get("gui.skydock.stat_cells"), Integer.toString(stats.cells()), x, y + 33, columnWidth);
         stat(graphics, I18n.get("gui.skydock.stat_engines"), Integer.toString(stats.engines()), rightX, y + 33, rightWidth);
-        graphics.drawString(font, font.plainSubstrByWidth(I18n.get("gui.skydock.size", stats.width(), stats.height(), stats.length()), width), x, y + 44, INK, false);
+        stat(graphics, I18n.get("gui.skydock.stat_turn"), I18n.get("gui.skydock.degrees_per_second", format(stats.turnRate())), x, y + 44, columnWidth);
+        stat(graphics, I18n.get("gui.skydock.stat_climb"), I18n.get("gui.skydock.per_second", format(stats.climbRate())), rightX, y + 44, rightWidth);
+        stat(graphics, I18n.get("gui.skydock.stat_guns"), Integer.toString(stats.guns()), x, y + 55, columnWidth);
+        stat(graphics, I18n.get("gui.skydock.stat_armour"), Integer.toString(stats.armour()), rightX, y + 55, rightWidth);
+        graphics.drawString(font, font.plainSubstrByWidth(I18n.get("gui.skydock.size", stats.width(), stats.height(), stats.length()), width), x, y + 66, INK, false);
     }
 
     private void stat(GuiGraphics graphics, String label, String value, int x, int y, int width) {
