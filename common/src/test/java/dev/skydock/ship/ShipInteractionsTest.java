@@ -39,4 +39,34 @@ class ShipInteractionsTest {
         assertTrue(ShipInteractions.viewMatches(pose, pose, CENTER, LOCAL_EYE, LOCAL_RAY, eye.add(1.2, 0, 0), look), "within 1.5 blocks");
         assertFalse(ShipInteractions.viewMatches(pose, pose, CENTER, LOCAL_EYE, LOCAL_RAY, eye.add(1.6, 0, 0), look));
     }
+
+    /** A Scout with a plank deck at y 0 (world -59 to -58) and a stand-in for the helm on it at (3, 1, 5). */
+    private static Ship deckWithHelm() {
+        Ship ship = new Ship(); ship.tier = dev.skydock.data.DockTier.SCOUT;
+        for (int x = 0; x < 7; x++) for (int z = 0; z < 12; z++) ship.blocks.put(new net.minecraft.core.BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
+        ship.blocks.put(HELM, net.minecraft.world.level.block.Blocks.CRAFTING_TABLE.defaultBlockState());
+        ship.initializePivot(); ship.pose = new ShipPose(100, -59, 200, 0); ship.previousPose = ship.pose;
+        return ship;
+    }
+    private static final net.minecraft.core.BlockPos HELM = new net.minecraft.core.BlockPos(3, 1, 5);
+    private static ShipInteractions.Hit aimAtHelm(Ship ship, Vec3 eye) {
+        Vec3 helm = ship.blockToWorld(Vec3.atCenterOf(HELM)), end = eye.add(helm.subtract(eye).normalize().scale(5));
+        return ShipInteractions.pickHull(ship, eye, end, eye.distanceToSqr(end));
+    }
+    @Test void fromAboveTheDeckTheHelmIsStruck() {
+        Ship ship = deckWithHelm();
+        Vec3 eye = ship.blockToWorld(new Vec3(1.5, 2.62, 5.5));
+        assertEquals(HELM, aimAtHelm(ship, eye).localHit().getBlockPos());
+    }
+    @Test void fromBelowTheDeckTheDeckIsStruckBeforeTheHelm() {
+        Ship ship = deckWithHelm();
+        Vec3 eye = ship.blockToWorld(new Vec3(2.5, -.4, 5.5));
+        assertEquals(0, aimAtHelm(ship, eye).localHit().getBlockPos().getY(), "a player standing under the deck strikes the deck");
+    }
+    @Test void anEyeInsideTheDeckStrikesTheDeck() {
+        // A player standing at y -60 under a deck at -59 has their eye 1.62 up, inside the deck block.
+        Ship ship = deckWithHelm();
+        Vec3 eye = new Vec3(ship.blockToWorld(new Vec3(2.5, 0, 5.5)).x, -60 + 1.62, ship.blockToWorld(new Vec3(2.5, 0, 5.5)).z);
+        assertEquals(0, aimAtHelm(ship, eye).localHit().getBlockPos().getY());
+    }
 }

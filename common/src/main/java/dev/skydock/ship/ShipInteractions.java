@@ -35,17 +35,28 @@ public final class ShipInteractions {
         }
         Hit result = null;
         for (Ship ship : ShipManager.ships(player.level())) {
-            if (!ship.bounds().inflate(1).intersects(new AABB(start, end).inflate(.01))) continue;
-            Vec3 localStart = ship.worldToBlock(start), localEnd = ship.worldToBlock(end);
-            ShipBlockView view = new ShipBlockView(ship);
-            AABB range = new AABB(localStart, localEnd).inflate(1);
-            for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(range.minX, range.minY, range.minZ), BlockPos.containing(range.maxX, range.maxY, range.maxZ))) {
-                BlockState state = ship.state(pos); if (state.isAir()) continue;
-                BlockHitResult hit = state.getShape(view, pos).clip(localStart, localEnd, pos);
-                if (hit == null) continue;
-                double d = localStart.distanceToSqr(hit.getLocation());
-                if (d < nearest) { nearest = d; result = new Hit(ship, hit.withPosition(pos.immutable()), d); }
-            }
+            Hit hit = pickHull(ship, start, end, nearest);
+            if (hit != null) { nearest = hit.distance; result = hit; }
+        }
+        return result;
+    }
+    /**
+     * The first block of {@code ship}'s hull that the world segment from {@code start} to {@code end} strikes, if it is nearer than
+     * {@code nearest} (squared distance), else null. Every hull cell along the segment is tried, so a block in front of another, or
+     * one the eye starts inside, is the one struck.
+     */
+    static Hit pickHull(Ship ship, Vec3 start, Vec3 end, double nearest) {
+        if (!ship.bounds().inflate(1).intersects(new AABB(start, end).inflate(.01))) return null;
+        Vec3 localStart = ship.worldToBlock(start), localEnd = ship.worldToBlock(end);
+        ShipBlockView view = new ShipBlockView(ship);
+        AABB range = new AABB(localStart, localEnd).inflate(1);
+        Hit result = null;
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(range.minX, range.minY, range.minZ), BlockPos.containing(range.maxX, range.maxY, range.maxZ))) {
+            BlockState state = ship.state(pos); if (state.isAir()) continue;
+            BlockHitResult hit = state.getShape(view, pos).clip(localStart, localEnd, pos);
+            if (hit == null) continue;
+            double d = localStart.distanceToSqr(hit.getLocation());
+            if (d < nearest) { nearest = d; result = new Hit(ship, hit.withPosition(pos.immutable()), d); }
         }
         return result;
     }
