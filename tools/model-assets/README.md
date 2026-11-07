@@ -1,13 +1,13 @@
-# MCP model export importer
+# Blockbench export importer
 
-`import-mcp-exports.mjs` imports Java Block/Item JSON exported by the Blockbench MCP session. It does not generate or modify any element geometry.
+`import-blockbench-exports.mjs` imports Java Block/Item JSON exported from Blockbench. It does not generate or modify any element geometry.
 
 Place each exported `<id>.json` and `<id>.bbmodel` in one scratch export directory. Place texture files below `textures/<palette>/<name>.png`; they become `assets/skydock/textures/block/<palette>/<name>.png`. The importer converts every exported texture reference to `skydock:block/<palette>/<name>`. Only PNGs below `textures/` are imported, so rendered previews and other review artifacts may safely live elsewhere in the export directory.
 
 Run it only after the complete approved export set exists:
 
 ```text
-node tools/model-assets/import-mcp-exports.mjs C:\\Users\\messe\\AppData\\Local\\Temp\\skydock-20260909\\blockbench\\exports
+node tools/model-assets/import-blockbench-exports.mjs C:\\Users\\messe\\AppData\\Local\\Temp\\skydock-20260909\\blockbench\\exports
 ```
 
 An optional `manifest.json` can set a global `palette`, limit `ids`, or override a model's raw JSON, `.bbmodel`, and palette paths:

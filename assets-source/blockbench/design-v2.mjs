@@ -1,4 +1,4 @@
-/** Astra art direction. These are inputs to native Blockbench MCP tools, never runtime model exports. */
+/** Astra art direction. These are inputs for building the models in Blockbench, never runtime model exports. */
 import {writeFileSync,readFileSync} from 'node:fs';
 import detailedEngines from './engines-detailed.mjs';
 import detailedHelm from './helm-detailed.mjs';

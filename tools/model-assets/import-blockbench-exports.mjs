@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Imports Java Block/Item JSON and .bbmodel files exported from the Blockbench
- * MCP session. This tool never creates geometry: exports are required inputs.
+ * Imports Java Block/Item JSON and .bbmodel files exported from Blockbench.
+ * This tool never creates geometry: exports are required inputs.
  *
  * Usage:
- *   node tools/model-assets/import-mcp-exports.mjs <export-directory>
+ *   node tools/model-assets/import-blockbench-exports.mjs <export-directory>
  *
  * Expected files are <id>.json and <id>.bbmodel. Texture PNGs may be placed in
  * <export-directory>/textures/<palette>/<name>.png. A manifest.json may supply
@@ -186,7 +186,7 @@ async function importConnectedRailing(input, entry, manifest) {
 }
 async function main() {
   const exportDirectory = process.argv[2];
-  if (!exportDirectory) fail('Usage: node tools/model-assets/import-mcp-exports.mjs <export-directory>');
+  if (!exportDirectory) fail('Usage: node tools/model-assets/import-blockbench-exports.mjs <export-directory>');
   const input = path.resolve(exportDirectory);
   if (!(await stat(input)).isDirectory()) fail(`${input} is not a directory.`);
   const manifestPath = path.join(input, 'manifest.json');
@@ -220,7 +220,7 @@ async function main() {
     await ensure(target);
     await cp(texture, target);
   }
-  console.log(`Imported ${configuredIds.length} MCP-authored models from ${input}.`);
+  console.log(`Imported ${configuredIds.length} Blockbench models from ${input}.`);
 }
 
 main().catch(error => { console.error(`Import failed: ${error.message}`); process.exitCode = 1; });

@@ -1,6 +1,6 @@
 # Skydock visual reference prompts
 
-Generated with the built-in image generation tool. These are visual targets; final game geometry uses exact Minecraft block dimensions and was created through native Blockbench MCP.
+These are visual targets; final game geometry uses exact Minecraft block dimensions and was built in Blockbench.
 
 Saved reference sheets: [machinery and helm](machinery-v2.png), [lift and flight fittings](flight-fittings-v2.png), [dock controllers](docks-v2.png), and [deck decorations](deck-details-v2.png).
 
