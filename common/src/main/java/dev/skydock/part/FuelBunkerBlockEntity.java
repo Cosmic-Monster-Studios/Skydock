@@ -34,9 +34,11 @@ public final class FuelBunkerBlockEntity extends BlockEntity implements Containe
         return ticks;
     }
     /** Raw burn ticks of everything held. */
-    public int burnTime() {
+    public int burnTime() { return held(items, FuelRegistry::get); }
+    /** Raw burn ticks of every item in {@code items}, capped at {@link Integer#MAX_VALUE}. */
+    static int held(NonNullList<ItemStack> items, ToIntFunction<ItemStack> burnTime) {
         long total = 0;
-        for (ItemStack stack : items) total += (long) FuelRegistry.get(stack) * stack.getCount();
+        for (ItemStack stack : items) total += (long) burnTime.applyAsInt(stack) * stack.getCount();
         return (int) Math.min(Integer.MAX_VALUE, total);
     }
     static int take(NonNullList<ItemStack> items, ToIntFunction<ItemStack> burnTime) { return FuelBurner.takeOne(items, burnTime); }
@@ -58,7 +60,7 @@ public final class FuelBunkerBlockEntity extends BlockEntity implements Containe
     @Override public ItemStack removeItemNoUpdate(int i) { return ContainerHelper.takeItem(items, i); }
     @Override public void setItem(int i, ItemStack stack) { items.set(i, stack); stack.limitSize(getMaxStackSize(stack)); setChanged(); }
     /** Hoppers and other automation may insert only furnace fuel, as the slots accept. */
-    @Override public boolean canPlaceItem(int i, ItemStack stack) { return FuelRegistry.get(stack) > 0; }
+    @Override public boolean canPlaceItem(int i, ItemStack stack) { return FuelBurner.isFuel(stack); }
     @Override public boolean stillValid(Player p) { return Container.stillValidBlockEntity(this, p); }
     @Override public void clearContent() { items.clear(); setChanged(); }
     @Override public Component getDisplayName() { return Component.translatable("block.skydock.fuel_bunker"); }

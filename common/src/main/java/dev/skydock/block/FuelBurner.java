@@ -1,5 +1,6 @@
 package dev.skydock.block;
 
+import dev.architectury.registry.fuel.FuelRegistry;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
@@ -35,6 +36,8 @@ public final class FuelBurner {
         }
         return 0;
     }
+    /** Whether {@code stack} is furnace fuel, the only thing engine and bunker slots take. */
+    public static boolean isFuel(ItemStack stack) { return FuelRegistry.get(stack) > 0; }
     public int remainingTicks() { return (int) Math.round(remaining); }
     /** Reads {@code Fuel}, falling back to the integer {@code BurnTicks} written by 0.1 saves. */
     public static FuelBurner load(CompoundTag tag) {

@@ -7,7 +7,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-/** The bunker's 3 x 3 fuel grid in the engine screen's frame, with the burn time it holds on the left and what it takes on the right. */
+/** The bunker's 3 x 3 fuel grid in the engine screen's frame, with the furnace burn time it holds on the left and what it takes on the right. */
 public final class FuelBunkerScreen extends AbstractContainerScreen<FuelBunkerMenu> {
     private static final int DARK = 0xFF132C31, TEAL = 0xFF4FA89C, CANVAS = 0xFFE7D6AA, BRASS = 0xFFC69852, TEXT_WIDTH = 92;
     public FuelBunkerScreen(FuelBunkerMenu menu, Inventory inventory, Component title) { super(menu, inventory, title); imageWidth = 282; imageHeight = 188; }

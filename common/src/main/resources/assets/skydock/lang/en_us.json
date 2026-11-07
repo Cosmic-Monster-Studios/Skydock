@@ -298,7 +298,7 @@
   "gui.skydock.blocks_per_second": "%s blocks/s",
   "gui.skydock.engine_burning": "Fuel manifold burning: %s ticks remain",
   "gui.skydock.engine_idle": "Fuel manifold idle: add furnace fuel",
-  "gui.skydock.bunker_burn_time": "Holds %s s of full-load burn time",
+  "gui.skydock.bunker_burn_time": "Furnace burn time: %s s",
   "gui.skydock.bunker_hint": "Furnace fuel only.",
   "gui.skydock.inventory": "Inventory",
   "gui.skydock.helm_release": "Release helm (%s)",
