@@ -43,6 +43,13 @@ public final class ShipManager {
     /** Call whenever a ship is added, removed, or changes phase. */
     public static void fleetChanged() { ACTIVE.clear(); }
     public static Ship get(MinecraftServer server, UUID id) { return ShipSavedData.get(server).ships.get(id); }
+    /** The ship whose shipyard region holds {@code yardPos}, in any phase, or null when no ship owns that region. */
+    public static Ship byYard(MinecraftServer server, BlockPos yardPos) { return byYard(ShipSavedData.get(server).ships.values(), yardPos); }
+    static Ship byYard(Collection<Ship> ships, BlockPos yardPos) {
+        BlockPos origin = ShipSavedData.yardOf(ShipSavedData.regionOf(yardPos));
+        for (Ship ship : ships) if (origin.equals(ship.yard)) return ship;
+        return null;
+    }
     public static boolean berthReserved(Level level, BlockPos dock) {
         if (level.isClientSide || level.getServer() == null) return false;
         return ShipSavedData.get(level.getServer()).reserves(level.dimension(), dock, null);
