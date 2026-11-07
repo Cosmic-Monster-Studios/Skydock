@@ -110,6 +110,7 @@ class DataParsingFuzzTest {
         if (r.nextBoolean()) o.addProperty("lift_per_cell", 100 + r.nextInt(2000));
         if (r.nextBoolean()) o.addProperty("blocks_per_cell", 1 + r.nextInt(500));
         JsonObject blocks = new JsonObject(); for (int i = r.nextInt(4); i > 0; i--) blocks.addProperty(BuiltInRegistries.BLOCK.getKey(Fuzz.pick(r, buildable)).toString(), 1 + r.nextInt(400)); o.add("blocks", blocks);
+        JsonObject lift = new JsonObject(); for (int i = r.nextInt(4); i > 0; i--) lift.addProperty(BuiltInRegistries.BLOCK.getKey(Fuzz.pick(r, buildable)).toString(), 1 + r.nextInt(3000)); o.add("lift", lift);
         JsonObject caps = new JsonObject(); for (DockTier t : DockTier.values()) if (r.nextBoolean()) caps.addProperty(t.key(), 1 + r.nextInt(30000)); o.add("dock_caps", caps);
         JsonObject collision = new JsonObject(); collision.addProperty("min_speed", 1 + r.nextInt(5)); collision.addProperty("max_blocks", r.nextInt(100)); collision.addProperty("damage_other_ships", r.nextBoolean()); o.add("collision", collision);
         return o;
@@ -119,22 +120,24 @@ class DataParsingFuzzTest {
         assertTrue(MassTable.blocksPerCell() >= 1 && MassTable.blocksPerCell() <= 24576, "blocks per cell " + MassTable.blocksPerCell());
         assertTrue(Double.isFinite(MassTable.liftPerCell()) && MassTable.liftPerCell() > 0);
         for (DockTier t : DockTier.values()) assertTrue(MassTable.cap(t) >= 1 && MassTable.cap(t) <= 24576, "cap " + t + " " + MassTable.cap(t));
-        for (Block b : List.of(Blocks.STONE, Blocks.OAK_PLANKS, Blocks.IRON_BLOCK)) { double m = MassTable.mass(b.defaultBlockState()); assertTrue(Double.isFinite(m) && m > 0); }
+        for (Block b : List.of(Blocks.STONE, Blocks.OAK_PLANKS, Blocks.IRON_BLOCK)) { double m = MassTable.mass(b.defaultBlockState()); assertTrue(Double.isFinite(m) && m > 0); double l = MassTable.liftOf(b.defaultBlockState()); assertTrue(Double.isFinite(l) && l >= 0, "lift " + l); }
         CollisionRules c = MassTable.collision();
         assertTrue(c.minSpeed() > 0 && c.speedPerHardness() > 0 && c.blocksPerSpeed() >= 0 && c.maxBlocks() >= 0 && c.maxBlocks() <= 4096 && c.entityDamagePerSpeed() >= 0);
     }
 
     @Test void damagedMassRulesNeverBreakAReload() {
         MassTable table = new MassTable();
-        Fuzz.check("MassTable damaged", 4000, (r, log) -> {
-            Map<ResourceLocation, JsonElement> files = new HashMap<>();
-            for (int i = 1 + r.nextInt(3); i > 0; i--) {
-                JsonElement f = massFile(r); if (r.nextInt(3) != 0) f = JsonFuzz.mutate(r, f, Fuzz.pick(r, .05, .2, .5), log);
-                files.put(ResourceLocation.fromNamespaceAndPath(Fuzz.pick(r, "a", "skydock", "z"), "f" + i), f);
-            }
-            table.apply(files, null, InactiveProfiler.INSTANCE);
-            assertSaneMassRules();
-        });
+        try {
+            Fuzz.check("MassTable damaged", 4000, (r, log) -> {
+                Map<ResourceLocation, JsonElement> files = new HashMap<>();
+                for (int i = 1 + r.nextInt(3); i > 0; i--) {
+                    JsonElement f = massFile(r); if (r.nextInt(3) != 0) f = JsonFuzz.mutate(r, f, Fuzz.pick(r, .05, .2, .5), log);
+                    files.put(ResourceLocation.fromNamespaceAndPath(Fuzz.pick(r, "a", "skydock", "z"), "f" + i), f);
+                }
+                table.apply(files, null, InactiveProfiler.INSTANCE);
+                assertSaneMassRules();
+            });
+        } finally { table.apply(Map.of(), null, InactiveProfiler.INSTANCE); }
     }
 
     @Test void collisionOverridesAreValidatedOrRejected() {

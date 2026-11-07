@@ -13,7 +13,7 @@ import java.util.*;
 
 /** Portable datapack mass rules. Loader-specific data maps never leak into ship physics. */
 public final class MassTable extends SimpleJsonResourceReloadListener {
-    private static Map<ResourceLocation, Double> masses = Map.of();
+    private static Map<ResourceLocation, Double> masses = Map.of(), lifts = Map.of();
     private static double defaultMass = 10, liftPerCell = 1000;
     private static int blocksPerCell = 128;
     private static Map<String, Integer> caps = Map.of();
@@ -21,7 +21,7 @@ public final class MassTable extends SimpleJsonResourceReloadListener {
     public MassTable() { super(new Gson(), "skydock_mass"); }
 
     @Override protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
-        Map<ResourceLocation, Double> next = new HashMap<>();
+        Map<ResourceLocation, Double> next = new HashMap<>(), nextLifts = new HashMap<>();
         Map<String, Integer> nextCaps = new HashMap<>();
         double nextDefault = 10, nextLift = 1000; int nextSlice = 128;
         CollisionRules nextCollision = CollisionRules.DEFAULT;
@@ -29,7 +29,7 @@ public final class MassTable extends SimpleJsonResourceReloadListener {
             try {
                 JsonObject json = file.getValue().getAsJsonObject();
                 // Validate a whole file before committing any of its overrides.
-                Map<ResourceLocation, Double> fileMasses = new HashMap<>();
+                Map<ResourceLocation, Double> fileMasses = new HashMap<>(), fileLifts = new HashMap<>();
                 Map<String, Integer> fileCaps = new HashMap<>();
                 double fileDefault = json.has("default_mass") ? positive(json.get("default_mass").getAsDouble()) : nextDefault;
                 double fileLift = json.has("lift_per_cell") ? positive(json.get("lift_per_cell").getAsDouble()) : nextLift;
@@ -39,16 +39,21 @@ public final class MassTable extends SimpleJsonResourceReloadListener {
                     if (!BuiltInRegistries.BLOCK.containsKey(id)) throw new IllegalArgumentException("Unknown block " + id);
                     fileMasses.put(id, positive(e.getValue().getAsDouble()));
                 }
+                if (json.has("lift")) for (var e : json.getAsJsonObject("lift").entrySet()) {
+                    ResourceLocation id = ResourceLocation.parse(e.getKey());
+                    if (!BuiltInRegistries.BLOCK.containsKey(id)) throw new IllegalArgumentException("Unknown block " + id);
+                    fileLifts.put(id, positive(e.getValue().getAsDouble()));
+                }
                 CollisionRules fileCollision = json.has("collision") ? CollisionRules.parse(json.getAsJsonObject("collision"), nextCollision) : nextCollision;
                 if (json.has("dock_caps")) for (DockTier tier : DockTier.values()) {
                     if (json.getAsJsonObject("dock_caps").has(tier.key())) fileCaps.put(tier.key(),
                             (int) Math.min(24576, positive(json.getAsJsonObject("dock_caps").get(tier.key()).getAsInt())));
                 }
-                next.putAll(fileMasses); nextCaps.putAll(fileCaps);
+                next.putAll(fileMasses); nextLifts.putAll(fileLifts); nextCaps.putAll(fileCaps);
                 nextDefault = fileDefault; nextLift = fileLift; nextSlice = fileSlice; nextCollision = fileCollision;
             } catch (RuntimeException ex) { Skydock.LOGGER.error("Invalid Skydock mass rules {}", file.getKey(), ex); }
         }
-        masses = Map.copyOf(next); caps = Map.copyOf(nextCaps);
+        masses = Map.copyOf(next); lifts = Map.copyOf(nextLifts); caps = Map.copyOf(nextCaps);
         defaultMass = nextDefault; liftPerCell = nextLift; blocksPerCell = nextSlice; collision = nextCollision;
     }
     public static CollisionRules collision() { return collision; }
@@ -62,6 +67,16 @@ public final class MassTable extends SimpleJsonResourceReloadListener {
         return masses.getOrDefault(BuiltInRegistries.BLOCK.getKey(state.getBlock()), defaultMass);
     }
     public static double liftPerCell() { return liftPerCell; }
+    /** Kilograms of lift one block gives: its listed lift, else a lift cell's default, else none. */
+    public static double liftOf(BlockState state) {
+        return liftOf(BuiltInRegistries.BLOCK.getKey(state.getBlock()), state.is(dev.skydock.block.SkydockBlocks.LIFT_CELLS),
+                state.is(dev.skydock.block.SkydockBlocks.DECORATIONS));
+    }
+    static double liftOf(ResourceLocation id, boolean liftCell, boolean decoration) {
+        if (decoration) return 0;
+        Double listed = lifts.get(id);
+        return listed != null ? listed : liftCell ? liftPerCell : 0;
+    }
     public static int blocksPerCell() { return blocksPerCell; }
     public static int cap(DockTier tier) { return caps.getOrDefault(tier.key(), tier.defaultCap); }
 }
