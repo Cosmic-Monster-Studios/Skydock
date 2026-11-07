@@ -67,6 +67,26 @@ class ShipInteractionsTest {
         // A player standing at y -60 under a deck at -59 has their eye 1.62 up, inside the deck block.
         Ship ship = deckWithHelm();
         Vec3 eye = new Vec3(ship.blockToWorld(new Vec3(2.5, 0, 5.5)).x, -60 + 1.62, ship.blockToWorld(new Vec3(2.5, 0, 5.5)).z);
+        double localY = ship.worldToBlock(eye).y;
+        assertTrue(localY >= 0 && localY < 1, "the eye must start inside the deck layer, not " + localY);
         assertEquals(0, aimAtHelm(ship, eye).localHit().getBlockPos().getY());
+    }
+
+    /** Terrain holding only a stone wall across x = 1, from y 63 to 66. */
+    private static final net.minecraft.world.level.BlockGetter WALL = new net.minecraft.world.level.BlockGetter() {
+        @Override public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(net.minecraft.core.BlockPos pos) { return null; }
+        @Override public net.minecraft.world.level.block.state.BlockState getBlockState(net.minecraft.core.BlockPos pos) {
+            return (pos.getX() == 1 && pos.getY() >= 63 && pos.getY() <= 66 ? net.minecraft.world.level.block.Blocks.STONE : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState();
+        }
+        @Override public net.minecraft.world.level.material.FluidState getFluidState(net.minecraft.core.BlockPos pos) { return getBlockState(pos).getFluidState(); }
+        @Override public int getHeight() { return 384; }
+        @Override public int getMinBuildHeight() { return -64; }
+    };
+    @Test void aReportedEyeBeyondAWallIsRefused() {
+        var context = net.minecraft.world.phys.shapes.CollisionContext.empty();
+        Vec3 eye = new Vec3(.6, 64.6, .5);
+        assertFalse(ShipInteractions.clearOfTerrain(WALL, eye, new Vec3(2.05, 64.6, .5), context), "1.45 blocks away, through the wall");
+        assertTrue(ShipInteractions.clearOfTerrain(WALL, eye, new Vec3(-.8, 64.6, .5), context), "1.4 blocks away, on the player's own side");
+        assertTrue(ShipInteractions.clearOfTerrain(WALL, eye, eye, context), "the real eye itself");
     }
 }

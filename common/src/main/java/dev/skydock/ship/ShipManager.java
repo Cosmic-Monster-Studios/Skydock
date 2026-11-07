@@ -339,12 +339,21 @@ public final class ShipManager {
         DockFrame frame = dock.frame();
         tell(player, "message.skydock.dock_interior", frame.origin().toShortString(), frame.toWorld(new BlockPos(frame.tier().width - 1, frame.tier().height - 1, frame.tier().length - 1)).toShortString());
     }
+    /** A ship whose envelope overlaps a launch envelope: its occupied hull box, its envelope, and the envelope of its own berth. */
+    record EnvelopeBlocker(AABB hull, AABB envelope, AABB berth) {
+        /** Whether the ship lies in its berth (its envelope is its berth) with no hull block in {@code launch}, so only the berth is in the way. */
+        boolean onlyBerthIn(AABB launch) { return !hull.intersects(launch) && same(envelope, berth) && berth.intersects(launch); }
+        private static boolean same(AABB a, AABB b) {
+            return Math.abs(a.minX - b.minX) < .01 && Math.abs(a.minY - b.minY) < .01 && Math.abs(a.minZ - b.minZ) < .01
+                    && Math.abs(a.maxX - b.maxX) < .01 && Math.abs(a.maxY - b.maxY) < .01 && Math.abs(a.maxZ - b.maxZ) < .01;
+        }
+    }
     /**
-     * Why a launch is refused when another ship's envelope overlaps the launch envelope: that ship's hull is in it, or only the
-     * berth of the other dock, where that ship lies, overlaps it.
+     * Why a launch is refused when other ships' envelopes overlap the launch envelope: another dock's berth only when every such ship
+     * lies in its own berth with its hull outside the launch envelope, else another ship, which a real ship in the way always is.
      */
-    static String envelopeRefusal(AABB launch, AABB otherHull, AABB otherBerth) {
-        return !otherHull.intersects(launch) && otherBerth.intersects(launch) ? "message.skydock.envelope_berth" : "message.skydock.envelope_occupied";
+    static String envelopeRefusal(AABB launch, List<EnvelopeBlocker> blockers) {
+        return blockers.stream().allMatch(b -> b.onlyBerthIn(launch)) ? "message.skydock.envelope_berth" : "message.skydock.envelope_occupied";
     }
     public static void launch(ServerPlayer player, BlockPos pos) {
         DockBlockEntity dock = dock(player, pos); if (dock == null) return;
@@ -365,8 +374,9 @@ public final class ShipManager {
         ship.initializePivot();
         ship.pose = Ship.berthPose(frame, BlockPos.ZERO, ship.center());
         ship.previousPose = ship.pose;
-        Ship blocker = ships(player.level()).stream().filter(s -> s.bounds().intersects(ship.bounds())).findFirst().orElse(null);
-        if (blocker != null) { tell(player, envelopeRefusal(ship.bounds(), blocker.hullWorldBounds(), blocker.berthFrame().envelope())); return; }
+        List<EnvelopeBlocker> blockers = ships(player.level()).stream().filter(s -> s.bounds().intersects(ship.bounds()))
+                .map(s -> new EnvelopeBlocker(s.hullWorldBounds(), s.bounds(), s.berthFrame().envelope())).toList();
+        if (!blockers.isEmpty()) { tell(player, envelopeRefusal(ship.bounds(), blockers)); return; }
         int region = data.nextRegion++;
         if (region >= 1_000_000) { tell(player, "message.skydock.shipyard_full"); return; }
         ship.yard = ShipSavedData.yardOf(region);

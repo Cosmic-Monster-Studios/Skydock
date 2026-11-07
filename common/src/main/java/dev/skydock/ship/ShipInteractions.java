@@ -67,6 +67,8 @@ public final class ShipInteractions {
                 || localRay.length() > player.blockInteractionRange() + .001) return;
         if (!viewMatches(ship.history.sample(tick), ship.pose, ship.center(), localEye, localRay, player.getEyePosition(), player.getLookAngle())) return;
         Vec3 start = ship.blockToWorld(localEye), end = start.add(ShipPose.rotate(localRay, ship.pose.yaw()));
+        // The reported eye may be up to 1.5 blocks from the real one, which must not put the cast beyond a wall.
+        if (!clearOfTerrain(player.level(), player.getEyePosition(), start, net.minecraft.world.phys.shapes.CollisionContext.of(player))) return;
         Hit hit = pick(player, start, end);
         if (hit != null && hit.ship.id.equals(id) && acceptUse(player)) use(player, hit);
     }
@@ -81,6 +83,10 @@ public final class ShipInteractions {
     }
     private static boolean viewMatchesAt(ShipPose pose, Vec3 center, Vec3 localEye, Vec3 localRay, Vec3 eye, Vec3 look) {
         return pose.toWorld(localEye.subtract(center)).distanceToSqr(eye) <= 2.25 && ShipPose.rotate(localRay.normalize(), pose.yaw()).dot(look) >= .95;
+    }
+    /** Whether no terrain block lies between the player's real eye and the start of the cast built from the eye their client reported. */
+    static boolean clearOfTerrain(net.minecraft.world.level.BlockGetter level, Vec3 eye, Vec3 start, net.minecraft.world.phys.shapes.CollisionContext context) {
+        return level.clip(new ClipContext(eye, start, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, context)).getType() == HitResult.Type.MISS;
     }
     private static boolean finite(Vec3 v) { return Double.isFinite(v.x) && Double.isFinite(v.y) && Double.isFinite(v.z); }
     private static boolean acceptUse(ServerPlayer player) {
