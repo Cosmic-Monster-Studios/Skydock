@@ -8,6 +8,9 @@ import dev.skydock.data.DockTier;
 import dev.skydock.menu.DockMenu;
 import dev.skydock.menu.DeviceMenu;
 import dev.skydock.menu.EngineMenu;
+import dev.skydock.part.FuelBunkerBlock;
+import dev.skydock.part.FuelBunkerBlockEntity;
+import dev.skydock.part.FuelBunkerMenu;
 import dev.skydock.part.RudderFinBlock;
 import dev.skydock.part.StabiliserBlock;
 import net.minecraft.core.registries.Registries;
@@ -61,6 +64,8 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<Block> STABILISER_GYRO = piece("stabiliser_gyro");
     public static final RegistrySupplier<LiftCellBlock> LIFT_CELL = register("lift_cell", () -> new LiftCellBlock(BlockBehaviour.Properties.of().strength(1).sound(SoundType.WOOL).noOcclusion()));
     public static final RegistrySupplier<Block> AETHER_ENVELOPE = register("aether_envelope", () -> new Block(BlockBehaviour.Properties.of().strength(.3f).sound(SoundType.WOOL)));
+    public static final RegistrySupplier<FuelBunkerBlock> FUEL_BUNKER = register("fuel_bunker", () -> new FuelBunkerBlock(props()));
+    public static final RegistrySupplier<Block> FUEL_BUNKER_NEEDLE = piece("fuel_bunker_needle");
     public static final RegistrySupplier<EngineBlock> ENGINE = register("engine", () -> new EngineBlock(EngineTier.BRASS));
     public static final RegistrySupplier<EngineBlock> ENGINE_REINFORCED = register("engine_reinforced", () -> new EngineBlock(EngineTier.COMPOUND));
     public static final RegistrySupplier<EngineBlock> ENGINE_TURBINE = register("engine_turbine", () -> new EngineBlock(EngineTier.TURBINE));
@@ -76,11 +81,14 @@ public final class SkydockBlocks {
             BlockEntityType.Builder.of(DockBlockEntity::new, DOCKS.values().stream().map(Supplier::get).toArray(Block[]::new)).build(null));
     public static final RegistrySupplier<BlockEntityType<EngineBlockEntity>> ENGINE_ENTITY = ENTITIES.register("engine", () ->
             BlockEntityType.Builder.of(EngineBlockEntity::new, ENGINE.get(), ENGINE_REINFORCED.get(), ENGINE_TURBINE.get(), ENGINE_AETHER.get()).build(null));
+    public static final RegistrySupplier<BlockEntityType<FuelBunkerBlockEntity>> FUEL_BUNKER_ENTITY = ENTITIES.register("fuel_bunker", () ->
+            BlockEntityType.Builder.of(FuelBunkerBlockEntity::new, FUEL_BUNKER.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<PartBlockEntity>> PART_ENTITY = ENTITIES.register("part", () ->
             BlockEntityType.Builder.of(PartBlockEntity::new, PART_BLOCKS.stream().map(Supplier::get).toArray(Block[]::new)).build(null));
     public static final RegistrySupplier<MenuType<DockMenu>> DOCK_MENU = MENUS.register("dock", () -> MenuRegistry.ofExtended(DockMenu::new));
     public static final RegistrySupplier<MenuType<DeviceMenu>> DEVICE_MENU = MENUS.register("device", () -> MenuRegistry.ofExtended(DeviceMenu::new));
     public static final RegistrySupplier<MenuType<EngineMenu>> ENGINE_MENU = MENUS.register("engine", () -> new MenuType<>(EngineMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
+    public static final RegistrySupplier<MenuType<FuelBunkerMenu>> FUEL_BUNKER_MENU = MENUS.register("fuel_bunker", () -> new MenuType<>(FuelBunkerMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
     public static final RegistrySupplier<MenuType<dev.skydock.cargo.TerminalMenu>> TERMINAL_MENU = MENUS.register("terminal", () -> MenuRegistry.ofExtended(dev.skydock.cargo.TerminalMenu::new));
     public static final RegistrySupplier<Item> SHIPWRIGHT_HAMMER = ITEMS.register("shipwright_hammer", () -> new dev.skydock.item.ShipwrightHammerItem(new Item.Properties().durability(250).stacksTo(1)));
     public static final RegistrySupplier<Item> WARP_ANCHOR = ITEMS.register("warp_anchor", () -> new dev.skydock.item.WarpAnchorItem(new Item.Properties().durability(64)));

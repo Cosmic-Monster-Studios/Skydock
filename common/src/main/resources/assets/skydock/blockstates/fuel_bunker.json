@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "skydock:block/fuel_bunker"
+    },
+    "facing=east": {
+      "model": "skydock:block/fuel_bunker",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "skydock:block/fuel_bunker",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "skydock:block/fuel_bunker",
+      "y": 270
+    }
+  }
+}

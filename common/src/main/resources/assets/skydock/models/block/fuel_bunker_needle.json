@@ -1,0 +1,342 @@
+{
+  "credit": "Made with Blockbench",
+  "textures": {
+    "0": "skydock:block/palette_v2/bunker_brass",
+    "1": "skydock:block/palette_v2/teal",
+    "particle": "skydock:block/palette_v2/bunker_brass"
+  },
+  "elements": [
+    {
+      "name": "needle hub",
+      "from": [
+        7.5,
+        8.5,
+        0.6
+      ],
+      "to": [
+        8.5,
+        9.5,
+        0.95
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          9,
+          0.775
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            6.5,
+            8.5,
+            7.5
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            15.05,
+            6.5,
+            15.4,
+            7.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            7.5,
+            6.5,
+            8.5,
+            7.5
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.6,
+            6.5,
+            0.95,
+            7.5
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            0.6,
+            8.5,
+            0.95
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            7.5,
+            15.05,
+            8.5,
+            15.4
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "needle",
+      "from": [
+        7.8,
+        9.5,
+        0.7
+      ],
+      "to": [
+        8.2,
+        10.7,
+        0.9
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          10.1,
+          0.8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.8,
+            5.3,
+            8.2,
+            6.5
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.1,
+            5.3,
+            15.3,
+            6.5
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            7.8,
+            5.3,
+            8.2,
+            6.5
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.7,
+            5.3,
+            0.9,
+            6.5
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            7.8,
+            0.7,
+            8.2,
+            0.9
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            7.8,
+            15.1,
+            8.2,
+            15.3
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "needle tail",
+      "from": [
+        7.85,
+        8.1,
+        0.7
+      ],
+      "to": [
+        8.15,
+        8.5,
+        0.9
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          8.3,
+          0.8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.85,
+            7.5,
+            8.15,
+            7.9
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.1,
+            7.5,
+            15.3,
+            7.9
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            7.85,
+            7.5,
+            8.15,
+            7.9
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.7,
+            7.5,
+            0.9,
+            7.9
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            7.85,
+            0.7,
+            8.15,
+            0.9
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            7.85,
+            15.1,
+            8.15,
+            15.3
+          ],
+          "texture": "#1"
+        }
+      }
+    }
+  ],
+  "parent": "block/block",
+  "gui_light": "front",
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

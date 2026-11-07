@@ -26,6 +26,8 @@ Engines burn fuel in proportion to their load, the larger of the throttle and 35
 
 Use an engine to open its five-slot fuel and instruments screen. Sneaking does not open a separate engine screen.
 
+A **Fuel Bunker** holds nine slots of furnace fuel, filled by hand, hopper or other automation; nothing else goes in. Its screen shows the full-load burn time it holds, and the gauge on its face shows the ship's fuel time against 20 minutes. A crash that breaks a bunker drops its contents, and redocking and launching carry them. The Shipwright's Hammer never takes repair materials from engines or bunkers.
+
 ## Handling parts
 
 Handling parts are optional blocks that change how a ship turns and settles. A ship without them handles exactly as before.
@@ -53,7 +55,7 @@ Patterns build correctly in a dock facing any direction: they are stored facing 
 
 ### Save your own design
 
-An operator can save a hull built in a dock as a pattern with `/skydock blueprint export <controller x y z> <name>`. The hull must pass **Inspect ship**. The name uses 1 to 32 lowercase letters, digits and underscores. The pattern is written to the world's `skydock_saved` datapack; the first time, run `/datapack enable "file/skydock_saved"`, then `/reload`. It then appears with the other patterns of the dock's tier and builds in any dock of that tier. Container contents and engine fuel are not saved. The file format is described in the [README](../README.md#ship-patterns).
+An operator can save a hull built in a dock as a pattern with `/skydock blueprint export <controller x y z> <name>`. The hull must pass **Inspect ship**. The name uses 1 to 32 lowercase letters, digits and underscores. The pattern is written to the world's `skydock_saved` datapack; the first time, run `/datapack enable "file/skydock_saved"`, then `/reload`. It then appears with the other patterns of the dock's tier and builds in any dock of that tier. Container contents, engine fuel and bunker fuel are not saved. The file format is described in the [README](../README.md#ship-patterns).
 
 ## Devices and controls
 

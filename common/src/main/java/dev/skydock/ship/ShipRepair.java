@@ -77,9 +77,9 @@ public final class ShipRepair {
         return restored;
     }
     private static void give(ServerPlayer player, Item item) { if (!player.getInventory().add(new ItemStack(item))) player.drop(new ItemStack(item), false); }
-    /** Chests, barrels and the like; engine fuel slots and furnaces are machines, not stores. */
+    /** Chests, barrels and the like; engine fuel slots, fuel bunkers and furnaces are machines, not stores. */
     private static boolean isStorage(Container container) {
-        return !(container instanceof dev.skydock.block.EngineBlockEntity) && !(container instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity)
+        return !(container instanceof dev.skydock.block.EngineBlockEntity) && !(container instanceof dev.skydock.part.FuelBunkerBlockEntity) && !(container instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity)
                 && !(container instanceof net.minecraft.world.level.block.entity.HopperBlockEntity) && !(container instanceof net.minecraft.world.level.block.entity.BrewingStandBlockEntity)
                 && !(container instanceof net.minecraft.world.level.block.entity.DispenserBlockEntity) && !(container instanceof net.minecraft.world.level.block.entity.CrafterBlockEntity);
     }

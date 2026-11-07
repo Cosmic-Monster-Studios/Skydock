@@ -27,9 +27,9 @@ const ids = [
   'engine_telegraph', 'engine_telegraph_lever', 'engine_telegraph_pointer',
   'instrument_panel', 'instrument_panel_needle',
   'rudder_fin', 'rudder_fin_vane', 'stabiliser', 'stabiliser_gyro',
-  'aether_envelope'
+  'aether_envelope', 'fuel_bunker', 'fuel_bunker_needle'
 ];
-const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser']);
+const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker']);
 const railingPartNames = new Set(['post', 'side', 'inventory']);
 const liftBitOrder = ['east', 'west', 'up', 'down', 'south', 'north'];
 const displayDefaults = {
@@ -78,6 +78,8 @@ function validateElement(element, modelPath, index) {
 function defaultParticle(id) {
   if (id === 'lift_cell') return 'canvas';
   if (id === 'aether_envelope') return 'silk';
+  if (id === 'fuel_bunker') return 'bunker_iron';
+  if (id === 'fuel_bunker_needle') return 'bunker_brass';
   if (id.startsWith('timber_railing_')) return 'wood';
   if (new Set(['helm', 'seat', 'mooring_clamp', 'canvas_awning', 'timber_railing', 'signal_flag']).has(id)) return 'wood';
   if (new Set(['scout_dock_controller', 'brig_dock_controller', 'cruiser_dock_controller', 'dreadnought_dock_controller']).has(id)) return 'teal';

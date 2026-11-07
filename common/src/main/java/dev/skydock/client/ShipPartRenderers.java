@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import dev.skydock.block.SkydockBlocks;
 import dev.skydock.client.part.EngineTelegraphRenderer;
+import dev.skydock.client.part.FuelBunkerRenderer;
 import dev.skydock.client.part.InstrumentPanelRenderer;
 import dev.skydock.client.part.RudderFinRenderer;
 import dev.skydock.client.part.StabiliserRenderer;
@@ -34,6 +35,8 @@ public final class ShipPartRenderers {
         SkydockBlocks.INSTRUMENT_PANEL.listen(block -> register(block, new InstrumentPanelRenderer()));
         SkydockBlocks.RUDDER_FIN.listen(block -> register(block, new RudderFinRenderer()));
         SkydockBlocks.STABILISER.listen(block -> register(block, new StabiliserRenderer()));
+        SkydockBlocks.FUEL_BUNKER.listen(block -> register(block, new FuelBunkerRenderer()));
         SkydockBlocks.PART_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
+        SkydockBlocks.FUEL_BUNKER_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
     }
 }
