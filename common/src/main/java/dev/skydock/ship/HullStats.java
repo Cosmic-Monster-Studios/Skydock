@@ -65,7 +65,8 @@ public final class HullStats {
     }
 
     private final Classifier classifier;
-    private final int[] parts = new int[Part.values().length];
+    private static final Part[] PARTS = Part.values();
+    private final int[] parts = new int[PARTS.length];
     private final int[] nozzles = new int[NozzleJob.values().length];
     private int blocks, structural, liftSources, engines;
     private double mass, lift, power, maxSpeed;
@@ -95,7 +96,7 @@ public final class HullStats {
         double cellLift = classifier.lift(state);
         lift += cellLift;
         if (cellLift > 0) liftSources++;
-        for (Part part : Part.values()) if (classifier.counts(state, part)) parts[part.ordinal()]++;
+        for (Part part : PARTS) if (classifier.counts(state, part)) parts[part.ordinal()]++;
         Direction facing = classifier.nozzleFacing(state);
         if (facing != null) nozzles[NozzleJob.of(facing).ordinal()]++;
     }

@@ -21,9 +21,9 @@ public record Handling(int fins, int stabilisers, int sideNozzles, int liftNozzl
         return Double.isNaN(horizontalSpeed) ? .25 : Math.clamp(horizontalSpeed / .2, .25, 1);
     }
 
-    /** Turn factor row: fins (scaled by airflow) and side nozzles share one .6 cap; exactly 1, today's, with neither. */
+    /** Turn factor row: fins stop counting at four and are scaled by airflow (a quarter at rest); side nozzles share the same .6 cap; exactly 1, today's, with neither. */
     public static double turnFactor(int fins, double airflow, int sideNozzles) {
-        return 1 + Math.min(.6, .15 * (Math.max(0, fins) * airflow + Math.max(0, sideNozzles)));
+        return 1 + Math.min(.6, Math.min(.6, .15 * Math.max(0, fins)) * airflow + .15 * Math.max(0, sideNozzles));
     }
 
     /** Stabiliser authority k: 25,000 kg per stabiliser over the mass, in [0, 1]; 0 with none, which gives today's steps. */

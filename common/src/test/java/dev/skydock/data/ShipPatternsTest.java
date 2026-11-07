@@ -54,7 +54,6 @@ class ShipPatternsTest {
 
     private static List<ShipPattern> catalog() { return ShipPatterns.createTestCatalog(); }
 
-    /** A dark hold spawns mobs that stall an assembly and wait for the crew after a redock; lanterns that stay without decorations light it. */
     @Test void patternTurnAndClimbFollowTheFlightModel() {
         assertEquals(36.0, ShipPattern.turnRate(4000, 16, 0, 0), 1e-9);             // 1.8°/tick
         assertEquals(57.6, ShipPattern.turnRate(4000, 16, 4, 0), 1e-9);             // four fins at full airflow
@@ -74,6 +73,7 @@ class ShipPatternsTest {
         }
     }
 
+    /** A dark hold spawns mobs that stall an assembly and wait for the crew after a redock; lanterns that stay without decorations light it. */
     @Test void everyCoveredFloorIsLitEvenWithoutDecorations() {
         for (ShipPattern pattern : catalog()) {
             Map<BlockPos, BlockState> structure = new HashMap<>();

@@ -25,6 +25,8 @@ class HandlingTest {
         assertEquals(.25, Handling.airflow(-1)); assertEquals(.25, Handling.airflow(Double.NaN));
         assertEquals(1.15, Handling.turnFactor(1, 1, 0), 1e-12); assertEquals(1.6, Handling.turnFactor(4, 1, 0), 1e-12); assertEquals(1.6, Handling.turnFactor(9, 1, 0), 1e-12);
         assertEquals(1.15, Handling.turnFactor(4, .25, 0), 1e-12); assertEquals(1, Handling.turnFactor(0, 1, 0)); assertEquals(1, Handling.turnFactor(-2, 1, -3));
+        assertEquals(1.15, Handling.turnFactor(16, .25, 0), 1e-12);                // fins stop counting at four before airflow
+        for (double a : new double[] {.25, .5, 1}) assertEquals(1, Handling.turnFactor(0, a, 0));
         assertEquals(1.3, Handling.turnFactor(0, .25, 2), 1e-12);                  // a jet needs no airflow
         assertEquals(1.45, Handling.turnFactor(2, .5, 2), 1e-12);
         assertEquals(1.6, Handling.turnFactor(4, 1, 2), 1e-12);                    // one shared cap (C39)
