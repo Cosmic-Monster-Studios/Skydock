@@ -30,17 +30,7 @@ public final class EngineBlockEntity extends BlockEntity implements Container, M
         return total;
     }
     static int itemTicks(int burnTime, double efficiency) { return Math.max(0, (int) Math.round(burnTime * efficiency)); }
-    private int nextFuel() {
-        for (int i = 0; i < items.size(); i++) {
-            ItemStack stack = items.get(i); int time = FuelRegistry.get(stack);
-            if (time > 0) {
-                ItemStack remainder = stack.getItem().hasCraftingRemainingItem() ? new ItemStack(stack.getItem().getCraftingRemainingItem()) : ItemStack.EMPTY;
-                stack.shrink(1); if (stack.isEmpty()) items.set(i, remainder);
-                return itemTicks(time, tier().fuelEfficiency);
-            }
-        }
-        return 0;
-    }
+    private int nextFuel() { return itemTicks(FuelBurner.takeOne(items, FuelRegistry::get), tier().fuelEfficiency); }
     public EngineTier tier() { return EngineTier.from(getBlockState()); }
     @Override public int getContainerSize() { return items.size(); }
     @Override public boolean isEmpty() { return items.stream().allMatch(ItemStack::isEmpty); }
