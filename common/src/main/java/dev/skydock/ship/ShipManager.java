@@ -603,10 +603,19 @@ public final class ShipManager {
             ship.lastInputTick = player.level().getGameTime();
         }
     }
+    /** The pilot's slide axis, -1 (port) to 1 (starboard); it lapses on its own timestamp. */
+    public static void slide(ServerPlayer player, float axis) {
+        if (!Float.isFinite(axis)) return;
+        for (Ship ship : ships(player.level())) if (player.getUUID().equals(ship.pilot)) {
+            ship.slide = Math.clamp(axis, -1, 1);
+            ship.slideTick = player.level().getGameTime();
+        }
+    }
+    static boolean slideExpired(boolean piloted, long now, long slideTick) { return !piloted || now - slideTick > 10; }
     public static void release(ServerPlayer player) {
         for (Ship ship : ships(player.level())) {
             if (player.getUUID().equals(ship.pilot)) {
-                ship.pilot = null; ship.pilotAnchor = null; ship.throttle = ship.steering = ship.climb = 0;
+                ship.pilot = null; ship.pilotAnchor = null; ship.throttle = ship.steering = ship.climb = ship.slide = 0;
                 if (ship.cruise) tell(player, Component.translatable("message.skydock.helm_released_cruise", Component.keybind("key.skydock.cruise")));
                 else if (ship.telegraph != Telegraph.STOP) tell(player, Component.translatable("message.skydock.helm_released_telegraph", Component.translatable(Telegraph.key(ship.telegraph))));
                 else tell(player, "message.skydock.helm_released");
@@ -741,6 +750,7 @@ public final class ShipManager {
             }
             if (ship.pilot == null) ship.pilotAnchor = null;
             if (ship.pilot == null || tick - ship.lastInputTick > 10) ship.throttle = ship.steering = ship.climb = 0;
+            if (slideExpired(ship.pilot != null, tick, ship.slideTick)) ship.slide = 0;
             ShipPhysics.step(server, level, ship);
             ship.history.accept(tick, ship.pose, ship.velocity, ship.yawVelocity);
             carry(level, ship, ship.previousPose);

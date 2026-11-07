@@ -58,4 +58,12 @@ public record Handling(int fins, int stabilisers, int sideNozzles, int liftNozzl
     public static double slideAcceleration(int sideNozzles, double inertia) {
         return Math.min(.02, .004 * Math.max(0, sideNozzles)) / inertia;
     }
+
+    /** Sideways push this tick: the slide input times the slide acceleration, only when powered, with side nozzles and a real input. Positive is starboard. */
+    static double slidePush(boolean powered, int sideNozzles, double slide, double inertia) {
+        return powered && sideNozzles > 0 && Math.abs(slide) > .01 ? slide * slideAcceleration(sideNozzles, inertia) : 0;
+    }
+
+    /** Lateral damping, halved while a slide is pushing so the push can build up speed. */
+    static double slideDamping(double k, boolean sliding) { return lateralDamping(k) / (sliding ? 2 : 1); }
 }

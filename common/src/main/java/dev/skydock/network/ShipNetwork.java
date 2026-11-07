@@ -117,6 +117,7 @@ public final class ShipNetwork {
                 case CRUISE -> ShipManager.toggleCruise(player);
                 case ALTITUDE_HOLD -> ShipManager.toggleAltitudeHold(player);
                 case HEADING_LOCK -> ShipManager.toggleHeadingLock(player);
+                case SLIDE -> ShipManager.slide(player, packet.thrust);
                 case TELEGRAPH -> ShipManager.telegraph(player, (int) Math.signum(packet.yaw));
             }
         }));

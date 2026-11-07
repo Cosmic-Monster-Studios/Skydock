@@ -61,7 +61,11 @@ public final class ShipPhysics {
         ship.appliedClimb = FlightDynamics.approach(ship.appliedClimb, climbInput, .12);
         double thrust = powered ? ship.appliedThrottle * FlightDynamics.ACCELERATION * poweredThrust * (flank ? Telegraph.FLANK_THRUST : 1) / inertia : 0;
         Vec3 lateral = new Vec3(ship.velocity.x, 0, ship.velocity.z).subtract(forward.scale(ship.velocity.dot(forward)));
-        Vec3 velocity = ship.velocity.multiply(.97, .9, .97).subtract(lateral.scale(Handling.lateralDamping(handling.authority()))).add(forward.scale(thrust));
+        int liveSide = 0;
+        double push = Handling.slidePush(powered, liveSide, ship.slide, inertia);
+        Vec3 right = ShipPose.rotate(new Vec3(1, 0, 0), ship.pose.yaw());
+        Vec3 velocity = ship.velocity.multiply(.97, .9, .97).subtract(lateral.scale(Handling.slideDamping(handling.authority(), push != 0)))
+                .add(forward.scale(thrust)).add(right.scale(push));
         double buoyancy = ship.mass <= 0 ? 0 : (ship.lift - ship.mass) / ship.mass;
         double vertical = buoyancy < 0 ? Handling.sink(buoyancy, 0, powered) : ship.appliedClimb * Handling.climbAuthority(buoyancy, 0, powered);
         velocity = new Vec3(velocity.x, velocity.y * .75 + vertical * .25, velocity.z);

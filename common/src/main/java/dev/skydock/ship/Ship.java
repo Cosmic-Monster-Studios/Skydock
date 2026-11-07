@@ -33,7 +33,7 @@ public final class Ship {
     public int cells, engines, revision;
     public UUID pilot;
     public BlockPos pilotHelm;
-    public float throttle, steering, climb;
+    public float throttle, steering, climb, slide;
     public double appliedThrottle, appliedClimb, yawVelocity;
     public boolean cruise;
     public double cruiseSpeed;
@@ -70,6 +70,8 @@ public final class Ship {
     private double handlingMass;
     private HullStats.Classifier handlingClassifier;
     public long lastInputTick;
+    /** Transient: when the last slide packet arrived; the slide lapses on its own clock. */
+    long slideTick;
     public boolean moored = true, blocked;
     /** Transient: a dormant ship skips ticking and holds no chunk tickets. Never saved; every ship starts awake. */
     public boolean dormant;
