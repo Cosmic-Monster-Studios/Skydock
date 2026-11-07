@@ -35,12 +35,35 @@ public final class ShipRenderer {
     private record BuiltLayer(RenderType type, ByteBufferBuilder bytes, MeshData data) {
         void close() { data.close(); bytes.close(); }
     }
-    /** Part cells the hull pass draws per frame across all ships, nearest ship first; the rest show only their static base. */
+    /** Part cells the hull pass draws per frame across all ships, nearest ship first and, within a ship, nearest cell first; the rest show only their static base. */
     static final int MAX_PART_DRAWS = 200;
     /** Part cells one mesh keeps; later ones keep only their static base. */
     static final int MAX_PART_CELLS = 512;
     /** How many of a ship's {@code cells} may still draw this frame, after {@code drawnSoFar} others. */
     static int partBudget(int drawnSoFar, int cells) { return Math.clamp(MAX_PART_DRAWS - drawnSoFar, 0, cells); }
+    /**
+     * Picks which of a mesh's first {@code count} part cells draw this frame: {@code distance[i]} is cell i's distance from the
+     * camera, negative when it cannot draw (no renderer, or out of its range). When at most {@code budget} can draw, all of them
+     * do, in mesh order, with no sorting; otherwise the {@code budget} nearest, nearest first. Writes the chosen indices to
+     * {@code chosen} and returns how many; {@code keys} is scratch space of at least {@code count}.
+     */
+    static int choosePartCells(double[] distance, int count, int budget, long[] keys, int[] chosen) {
+        int drawable = 0;
+        for (int i = 0; i < count; i++) if (distance[i] >= 0) keys[drawable++] = i;
+        if (drawable <= budget) {
+            for (int k = 0; k < drawable; k++) chosen[k] = (int) keys[k];
+            return drawable;
+        }
+        // A non-negative float's bits order as the float does, so the distance in the high half sorts the indices nearest first.
+        for (int k = 0; k < drawable; k++) { int i = (int) keys[k]; keys[k] = (long) Float.floatToIntBits((float) distance[i]) << 32 | i; }
+        Arrays.sort(keys, 0, drawable);
+        for (int k = 0; k < budget; k++) chosen[k] = (int) keys[k];
+        return budget;
+    }
+    /** Render-thread scratch for {@link #choosePartCells}, sized to the most part cells a mesh keeps. */
+    private static final double[] partDistance = new double[MAX_PART_CELLS];
+    private static final long[] partKeys = new long[MAX_PART_CELLS];
+    private static final int[] partChosen = new int[MAX_PART_CELLS];
     private static final Map<UUID, Mesh> meshes = new HashMap<>();
     private static final Map<UUID, CompletableFuture<Built>> building = new HashMap<>();
     private static final Map<BlockPos, dev.skydock.data.DockFrame> docks = new HashMap<>();
@@ -203,23 +226,25 @@ public final class ShipRenderer {
                     mc.getBlockRenderer().renderSingleBlock(state, poses, buffers, light, OverlayTexture.NO_OVERLAY);
                 poses.popPose();
             }
-            int budget = partBudget(drawn, mesh.partCells.size()), used = 0;
+            int cells = mesh.partCells.size(), budget = partBudget(drawn, cells);
+            if (budget > 0) for (int i = 0; i < cells; i++) {
+                BlockPos p = mesh.partCells.get(i);
+                ShipPartRenderer renderer = ShipPartRenderers.get(source.state(p));
+                double distance = renderer == null ? -1 : transform.toWorld(new Vec3(p.getX() + .5 - cx, p.getY() + .5, p.getZ() + .5 - cz)).distanceTo(eye);
+                partDistance[i] = renderer == null || distance > renderer.range() ? -1 : distance;
+            }
+            int chosen = budget == 0 ? 0 : choosePartCells(partDistance, cells, budget, partKeys, partChosen);
             dev.skydock.client.part.PieceBuffers.begin();
-            for (int i = 0; i < mesh.partCells.size(); i++) {
-                if (used == budget) break;
+            for (int k = 0; k < chosen; k++) {
+                int i = partChosen[k];
                 BlockPos p = mesh.partCells.get(i);
                 BlockState state = source.state(p);
                 ShipPartRenderer renderer = ShipPartRenderers.get(state);
-                if (renderer == null) continue;
-                Vec3 world = transform.toWorld(new Vec3(p.getX() + .5 - cx, p.getY() + .5, p.getZ() + .5 - cz));
-                double distance = world.distanceTo(eye);
-                if (distance > renderer.range()) continue;
                 poses.pushPose(); poses.translate(p.getX() - cx, p.getY(), p.getZ() - cz);
-                renderer.render(PartContext.aboard(ship, p, state, partialTick, mc.level.getGameTime(), partialTick, night, mesh.partLight[i], distance), poses, buffers);
+                renderer.render(PartContext.aboard(ship, p, state, partialTick, mc.level.getGameTime(), partialTick, night, mesh.partLight[i], partDistance[i]), poses, buffers);
                 poses.popPose();
-                used++;
             }
-            drawn += used;
+            drawn += chosen;
             // Each ship's pieces go down before its translucent blocks, which write depth when the batch ends.
             dev.skydock.client.part.PieceBuffers.flush(viewMatrix, projection);
             buffers.endBatch();

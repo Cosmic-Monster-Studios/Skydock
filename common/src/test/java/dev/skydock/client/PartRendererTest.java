@@ -44,4 +44,23 @@ class PartRendererTest {
         assertEquals(50, ShipRenderer.partBudget(150, 80)); assertEquals(0, ShipRenderer.partBudget(200, 5));
         assertEquals(10, ShipRenderer.partBudget(0, 10)); assertEquals(0, ShipRenderer.partBudget(250, 3));
     }
+    @Test void underBudgetEveryDrawableCellDrawsInMeshOrder() {
+        double[] distance = {9, -1, 3, 7}; int[] chosen = new int[4];
+        assertEquals(3, ShipRenderer.choosePartCells(distance, 4, 5, new long[4], chosen), "a cell out of range (negative) never draws");
+        assertArrayEquals(new int[] {0, 2, 3}, java.util.Arrays.copyOf(chosen, 3));
+    }
+    @Test void overBudgetTheNearestCellsDraw() {
+        double[] distance = {30, 2, -1, 12, 5, 2.5, 40}; int[] chosen = new int[7];
+        int n = ShipRenderer.choosePartCells(distance, 7, 3, new long[7], chosen);
+        assertEquals(3, n); assertArrayEquals(new int[] {1, 5, 4}, java.util.Arrays.copyOf(chosen, 3), "nearest first, whatever their mesh order");
+        assertEquals(0, ShipRenderer.choosePartCells(distance, 7, 0, new long[7], chosen), "a spent budget draws nothing");
+    }
+    @Test void aFullMeshPicksItsNearestCellsForTheFrameBudget() {
+        int cells = ShipRenderer.MAX_PART_CELLS; double[] distance = new double[cells];
+        for (int i = 0; i < cells; i++) distance[i] = cells - i; // the last cells in mesh order are the nearest
+        int[] chosen = new int[cells];
+        int n = ShipRenderer.choosePartCells(distance, cells, ShipRenderer.MAX_PART_DRAWS, new long[cells], chosen);
+        assertEquals(ShipRenderer.MAX_PART_DRAWS, n);
+        for (int k = 0; k < n; k++) assertEquals(cells - 1 - k, chosen[k]);
+    }
 }
