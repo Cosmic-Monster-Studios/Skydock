@@ -1,6 +1,6 @@
 package dev.skydock.ship;
 
-import dev.skydock.block.EngineTier;
+import dev.skydock.block.EngineKind;
 import dev.skydock.data.DockTier;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
@@ -40,11 +40,11 @@ class DriveTelemetryTest {
         assertFalse(DriveTelemetry.fuelled(0)); assertTrue(DriveTelemetry.fuelled(1)); assertTrue(DriveTelemetry.fuelled(65_534)); assertFalse(DriveTelemetry.fuelled(DriveTelemetry.NO_ENGINES));
     }
     @Test void aHullInstallLeavesTheGaugeInputsUnchanged() {
-        Ship flying = hull(); flying.telegraph = Telegraph.FLANK; flying.output = .75; flying.powered = true; flying.bestTier = EngineTier.TURBINE; flying.endurance = 900; flying.autopilotMode = 2;
+        Ship flying = hull(); flying.telegraph = Telegraph.FLANK; flying.output = .75; flying.powered = true; flying.bestKind = EngineKind.OIL_TURBINE; flying.endurance = 900; flying.autopilotMode = 2;
         Ship installed = Ship.load(flying.save(registries, false), registries);
         assertEquals(DriveTelemetry.NO_ENGINES, installed.endurance, "a hull header carries no telemetry, so gauges would flash");
         DriveTelemetry.carry(flying, installed);
         assertEquals(Telegraph.FLANK, installed.telegraph); assertEquals(.75, installed.output); assertTrue(installed.powered);
-        assertEquals(EngineTier.TURBINE, installed.bestTier); assertEquals(900, installed.endurance); assertEquals(2, installed.autopilotMode);
+        assertEquals(EngineKind.OIL_TURBINE, installed.bestKind); assertEquals(900, installed.endurance); assertEquals(2, installed.autopilotMode);
     }
 }

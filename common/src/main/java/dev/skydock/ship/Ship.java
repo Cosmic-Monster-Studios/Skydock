@@ -43,8 +43,8 @@ public final class Ship {
     public double output;
     /** Transient: whether any engine is burning, written by physics. */
     public boolean powered;
-    /** Transient: the best tier among the engines that burned this tick, null when none did; written by physics. */
-    public dev.skydock.block.EngineTier bestTier;
+    /** Transient: the best kind among the engines that burned this tick, null when none did; written by physics. */
+    public dev.skydock.block.EngineKind bestKind;
     /** Transient: full-load fuel seconds, written by {@code ShipManager.refresh}. */
     public int endurance = DriveTelemetry.NO_ENGINES;
     /** Transient: the autopilot mode, written by the pose packet. */

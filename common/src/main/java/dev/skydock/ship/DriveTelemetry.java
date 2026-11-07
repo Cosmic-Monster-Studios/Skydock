@@ -18,6 +18,6 @@ public final class DriveTelemetry {
     /** Keeps the live drive state across a hull install, whose header carries none of it. */
     public static void carry(Ship from, Ship to) {
         to.telegraph = from.telegraph; to.output = from.output; to.powered = from.powered;
-        to.bestTier = from.bestTier; to.endurance = from.endurance; to.autopilotMode = from.autopilotMode;
+        to.bestKind = from.bestKind; to.endurance = from.endurance; to.autopilotMode = from.autopilotMode;
     }
 }

@@ -1,6 +1,6 @@
 package dev.skydock.network;
 
-import dev.skydock.block.EngineTier;
+import dev.skydock.block.EngineKind;
 import dev.skydock.ship.Ship;
 import dev.skydock.ship.Telegraph;
 import io.netty.buffer.Unpooled;
@@ -66,10 +66,25 @@ class ShipStateTest {
         assertTrue(a.sameMotion(withDrive(a, ShipState.Drive.NONE)));
     }
     @Test void theDriveIsQuantisedSoItRoundTripsExactly() {
-        Ship ship = new Ship(); ship.telegraph = Telegraph.HALF; ship.output = .3; ship.powered = true; ship.bestTier = EngineTier.TURBINE; ship.endurance = 900;
+        Ship ship = new Ship(); ship.telegraph = Telegraph.HALF; ship.output = .3; ship.powered = true; ship.bestKind = EngineKind.TURBINE; ship.endurance = 900;
         assertEquals(new ShipState.Drive(Telegraph.HALF, true, 2, 0, 38 / 127.0, 900), ShipState.Drive.of(ship));
         Ship client = new Ship(); ShipState.Drive.of(ship).apply(client);
-        assertEquals(Telegraph.HALF, client.telegraph); assertTrue(client.powered); assertEquals(EngineTier.TURBINE, client.bestTier); assertEquals(900, client.endurance);
-        ship.powered = false; assertEquals(-1, ShipState.Drive.of(ship).bestTier(), "a tier means something only while POWERED");
+        assertEquals(Telegraph.HALF, client.telegraph); assertTrue(client.powered); assertEquals(EngineKind.TURBINE, client.bestKind); assertEquals(900, client.endurance);
+        ship.powered = false; assertEquals(-1, ShipState.Drive.of(ship).bestKind(), "a kind means something only while POWERED");
+    }
+    @Test void oldKindsKeepPlanOnesDriveByte() {
+        for (int telegraph = -1; telegraph <= 4; telegraph++) for (int kind = -1; kind <= 3; kind++) for (int autopilot = 0; autopilot <= 3; autopilot++) {
+            ShipState.Drive d = new ShipState.Drive(telegraph, kind >= 0, kind, autopilot, 0, 65535);
+            int planOne = (telegraph + 1) | (Math.clamp(kind, 0, 3) << 3) | (autopilot << 5);     // plan 1's driveByte
+            assertEquals(planOne, d.driveByte(), d.toString());
+            assertEquals(d, ShipState.Drive.read(kind >= 0 ? 32 : 0, planOne, 0, 65535), d.toString());
+        }
+    }
+    @Test void everyKindRoundTripsThroughTheDriveByte() {
+        for (EngineKind kind : EngineKind.values()) {
+            ShipState.Drive d = new ShipState.Drive(Telegraph.FULL, true, kind.ordinal(), 2, 0, 900);
+            assertTrue(d.driveByte() >= 0 && d.driveByte() <= 255, kind.name());
+            assertEquals(d, ShipState.Drive.read(32, d.driveByte(), 0, 900), kind.name());
+        }
     }
 }

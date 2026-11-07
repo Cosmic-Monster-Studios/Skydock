@@ -1,7 +1,7 @@
 package dev.skydock.network;
 
 import dev.skydock.Skydock;
-import dev.skydock.block.EngineTier;
+import dev.skydock.block.EngineKind;
 import dev.skydock.ship.Ship;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -14,7 +14,7 @@ import java.util.*;
  * The per-tick pose of a launched ship as a binary {@code skydock:pose} payload. Positions and yaw are doubles; everything the
  * client only extrapolates or displays is a float. {@code holdAltitude} and {@code headingLock} are NaN when the hold is off.
  * {@code pilotAnchor} is the pilot's local standing point (null unless piloted), which the client needs to carry the pilot.
- * After the flag byte come three drive bytes: the drive byte (bits 0-2 telegraph + 1, bits 3-4 best burning tier, bits 5-6 autopilot mode),
+ * After the flag byte come three drive bytes: the drive byte (bits 0-2 telegraph + 1, bits 3-4 the low two bits of the best burning kind, bits 5-6 autopilot mode, bit 7 the kind's third bit),
  * the signed engine output in 1/127ths, and the fuel endurance in seconds as an unsigned short.
  */
 public record ShipState(UUID id, long tick, double x, double y, double z, double yaw, Vec3 velocity, double yawVelocity,
@@ -75,20 +75,24 @@ public record ShipState(UUID id, long tick, double x, double y, double z, double
                 Drive.read(flags, driveByte, outputByte, endurance));
     }
     /** The drive state every player's gauges and parts need; the output is quantised to 1/127 so it round-trips exactly. */
-    public record Drive(int telegraph, boolean powered, int bestTier, int autopilot, double output, int endurance) {
+    public record Drive(int telegraph, boolean powered, int bestKind, int autopilot, double output, int endurance) {
         public static final Drive NONE = new Drive(0, false, -1, 0, 0, 65535);
         static Drive of(Ship ship) {
-            return new Drive(ship.telegraph, ship.powered, ship.powered && ship.bestTier != null ? ship.bestTier.ordinal() : -1, ship.autopilotMode,
+            return new Drive(ship.telegraph, ship.powered, ship.powered && ship.bestKind != null ? ship.bestKind.ordinal() : -1, ship.autopilotMode,
                     Math.round(ship.output * 127) / 127.0, ship.endurance);
         }
         void apply(Ship ship) {
             ship.telegraph = telegraph; ship.output = output; ship.powered = powered; ship.endurance = endurance; ship.autopilotMode = autopilot;
-            ship.bestTier = bestTier >= 0 ? EngineTier.values()[Math.min(bestTier, EngineTier.values().length - 1)] : null;
+            ship.bestKind = bestKind >= 0 ? EngineKind.byId(bestKind) : null;
         }
-        int driveByte() { return (Math.clamp(telegraph, -1, 4) + 1) | (Math.clamp(bestTier, 0, 3) << 3) | (Math.clamp(autopilot, 0, 3) << 5); }
+        // The kind's low two bits sit where plan 1 put the tier, so the four old kinds write plan 1's byte; its third bit takes bit 7.
+        int driveByte() {
+            int kind = Math.clamp(bestKind, 0, 7);
+            return (Math.clamp(telegraph, -1, 4) + 1) | ((kind & 3) << 3) | (Math.clamp(autopilot, 0, 3) << 5) | ((kind >> 2) << 7);
+        }
         static Drive read(int flags, int driveByte, int outputByte, int endurance) {
             boolean powered = (flags & POWERED) != 0;
-            return new Drive(Math.min(driveByte & 7, 5) - 1, powered, powered ? (driveByte >> 3) & 3 : -1, (driveByte >> 5) & 3,
+            return new Drive(Math.min(driveByte & 7, 5) - 1, powered, powered ? ((driveByte >> 3) & 3) | (((driveByte >> 7) & 1) << 2) : -1, (driveByte >> 5) & 3,
                     Math.max(outputByte, -127) / 127.0, endurance);
         }
     }

@@ -29,7 +29,8 @@ public final class ShipPhysics {
         double cruiseRequested = ship.cruise ? FlightDynamics.cruiseThrottle(ship.velocity.dot(forward), ship.cruiseSpeed) * inertia : 0;
         double demand = Telegraph.demand(ship.cruise, cruiseRequested, ship.throttle, ship.telegraph);
         boolean flank = Telegraph.flank(ship.cruise, ship.throttle, ship.telegraph);
-        EngineTier poweredTier = null;
+        EngineKind poweredKind = null;
+        double poweredSpeed = 0;
         double poweredThrust = 0;
         boolean gate = burnGate(ship.cruise, ship.throttle, ship.appliedThrottle, steeringInput, demand);
         if (gate) {
@@ -37,17 +38,19 @@ public final class ShipPhysics {
             double load = burnLoad(ship.appliedThrottle, steeringInput, demand, ship.cruise, flank);
             for (BlockPos p : ship.enginePositions()) if (yard.getBlockEntity(ship.yard.offset(p)) instanceof EngineBlockEntity engine && engine.burn(load)) {
                 EngineTier tier = engine.tier();
+                EngineKind kind = EngineKind.of(tier);
                 poweredThrust += tier.thrustMultiplier;
-                if (poweredTier == null || tier.ordinal() > poweredTier.ordinal()) poweredTier = tier;
+                poweredSpeed = Math.max(poweredSpeed, tier.maxSpeed);
+                if (poweredKind == null || kind.rank() > poweredKind.rank()) poweredKind = kind;
             }
         }
-        if (settleDrive(ship, gate, poweredTier)) tellFlyer(server, ship, "message.skydock.telegraph_no_fuel");
+        if (settleDrive(ship, gate, poweredKind)) tellFlyer(server, ship, "message.skydock.telegraph_no_fuel");
         boolean powered = ship.powered;
         if (ship.cruise && !powered) {
             ship.cruise = false;
             tellFlyer(server, ship, "message.skydock.cruise_no_fuel");
         }
-        double speedLimit = powered ? poweredTier.maxSpeed * (flank ? Telegraph.FLANK_SPEED : 1) : FlightDynamics.MAX_SPEED;
+        double speedLimit = powered ? poweredSpeed * (flank ? Telegraph.FLANK_SPEED : 1) : FlightDynamics.MAX_SPEED;
         if (ship.cruise) ship.cruiseSpeed = Math.clamp(ship.cruiseSpeed + ship.throttle * .006, -speedLimit, speedLimit);
         // Re-read with the trimmed cruise speed, so cruise keeps its exact controller.
         double requested = Telegraph.demand(ship.cruise,
@@ -106,7 +109,7 @@ public final class ShipPhysics {
     /** A moored ship rests: no motion, no cruise, the telegraph at STOP and the engines idle. */
     static void idle(Ship ship) {
         ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.cruise = false; ship.telegraph = Telegraph.STOP;
-        ship.appliedThrottle = ship.appliedClimb = ship.output = 0; ship.powered = false; ship.bestTier = null;
+        ship.appliedThrottle = ship.appliedClimb = ship.output = 0; ship.powered = false; ship.bestKind = null;
     }
     /** Whether the engines are asked to burn this tick: cruise, held input, residual throttle, steering or a telegraph demand. */
     static boolean burnGate(boolean cruise, float throttle, double appliedThrottle, double steeringInput, double demand) {
@@ -117,9 +120,9 @@ public final class ShipPhysics {
         return FlightDynamics.effectiveLoad(appliedThrottle, steeringInput, demand, cruise) * (flank ? Telegraph.FLANK_FUEL : 1);
     }
     /** Records which engines burned, and rings a driven telegraph back to STOP when they ran dry; true when the flyer must be told. */
-    static boolean settleDrive(Ship ship, boolean gate, EngineTier poweredTier) {
-        ship.powered = poweredTier != null;
-        ship.bestTier = poweredTier;
+    static boolean settleDrive(Ship ship, boolean gate, EngineKind poweredKind) {
+        ship.powered = poweredKind != null;
+        ship.bestKind = poweredKind;
         if (!Telegraph.runsDry(gate, ship.engines, ship.telegraph, ship.powered)) return false;
         ship.telegraph = Telegraph.STOP;
         return true;

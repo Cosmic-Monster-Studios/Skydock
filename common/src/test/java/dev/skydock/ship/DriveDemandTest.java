@@ -15,8 +15,8 @@ class DriveDemandTest {
         assertEquals(.05, load, 1e-12, "the floor load applies from rest");
         assertTrue(tank(100).burn(load, () -> 0));
         Ship ship = new Ship(); ship.engines = 1; ship.telegraph = Telegraph.SLOW;
-        assertFalse(ShipPhysics.settleDrive(ship, true, EngineTier.BRASS));
-        assertTrue(ship.powered); assertEquals(EngineTier.BRASS, ship.bestTier); assertEquals(Telegraph.SLOW, ship.telegraph);
+        assertFalse(ShipPhysics.settleDrive(ship, true, EngineKind.BRASS));
+        assertTrue(ship.powered); assertEquals(EngineKind.BRASS, ship.bestKind); assertEquals(Telegraph.SLOW, ship.telegraph);
     }
     @Test void asternFromRestBurns() {
         double demand = Telegraph.demand(false, 0, 0f, Telegraph.ASTERN);
@@ -27,9 +27,9 @@ class DriveDemandTest {
         double demand = Telegraph.demand(false, 0, 0f, Telegraph.SLOW);
         boolean burned = tank(0).burn(ShipPhysics.burnLoad(0, 0, demand, false, false), () -> 0);
         assertFalse(burned);
-        Ship ship = new Ship(); ship.engines = 1; ship.telegraph = Telegraph.SLOW; ship.powered = true; ship.bestTier = EngineTier.BRASS;
+        Ship ship = new Ship(); ship.engines = 1; ship.telegraph = Telegraph.SLOW; ship.powered = true; ship.bestKind = EngineKind.BRASS;
         assertTrue(ShipPhysics.settleDrive(ship, ShipPhysics.burnGate(false, 0f, 0, 0, demand), null), "the flyer is told");
-        assertEquals(Telegraph.STOP, ship.telegraph); assertFalse(ship.powered); assertNull(ship.bestTier);
+        assertEquals(Telegraph.STOP, ship.telegraph); assertFalse(ship.powered); assertNull(ship.bestKind);
     }
     @Test void heldWAtFlankStaysAtFlankAndDoublesTheBurn() {
         assertEquals(1, Telegraph.demand(false, 0, 1f, Telegraph.FLANK)); assertTrue(Telegraph.flank(false, 1f, Telegraph.FLANK));
@@ -46,9 +46,9 @@ class DriveDemandTest {
     }
     @Test void mooringClearsTheDriveTelemetry() {
         Ship ship = new Ship(); ship.velocity = new Vec3(.3, 0, 0); ship.yawVelocity = 1; ship.cruise = true; ship.telegraph = Telegraph.HALF;
-        ship.appliedThrottle = .5; ship.appliedClimb = .2; ship.output = .5; ship.powered = true; ship.bestTier = EngineTier.BRASS;
+        ship.appliedThrottle = .5; ship.appliedClimb = .2; ship.output = .5; ship.powered = true; ship.bestKind = EngineKind.BRASS;
         ShipPhysics.idle(ship);
         assertEquals(Vec3.ZERO, ship.velocity); assertEquals(0, ship.yawVelocity); assertFalse(ship.cruise); assertEquals(Telegraph.STOP, ship.telegraph);
-        assertEquals(0, ship.appliedThrottle); assertEquals(0, ship.appliedClimb); assertEquals(0, ship.output); assertFalse(ship.powered); assertNull(ship.bestTier);
+        assertEquals(0, ship.appliedThrottle); assertEquals(0, ship.appliedClimb); assertEquals(0, ship.output); assertFalse(ship.powered); assertNull(ship.bestKind);
     }
 }
