@@ -33,6 +33,7 @@ public final class EngineScreen extends AbstractContainerScreen<EngineMenu> {
         g.drawString(font, I18n.get("gui.skydock.blocks_per_second", String.format(java.util.Locale.ROOT, "%.1f", tier.maxSpeed * 20)), 184, 40, 0xFFFFFFFF, false);
         g.drawString(font, menu.burnTicks() > 0 ? I18n.get("gui.skydock.engine_burning", menu.burnTicks()) : I18n.get("gui.skydock.engine_idle"), 14, 54, menu.burnTicks() > 0 ? 0xFF8BE2C8 : 0xFFE7B98E, false);
         g.drawString(font, I18n.get("gui.skydock.inventory"), 60, 94, CANVAS, false);
+        if (menu.bunkers() > 0) { String fed = I18n.get("gui.skydock.engine_fed_by", menu.bunkers()); g.drawString(font, fed, 268 - font.width(fed), 94, CANVAS, false); }
     }
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) { super.render(g, mouseX, mouseY, partialTick); renderTooltip(g, mouseX, mouseY); }
 }

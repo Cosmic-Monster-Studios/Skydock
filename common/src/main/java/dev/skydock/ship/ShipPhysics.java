@@ -5,7 +5,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.chunk.LevelChunk;
+import dev.skydock.part.FuelBunkerBlockEntity;
 import java.util.List;
+import java.util.function.IntSupplier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.*;
@@ -38,7 +40,8 @@ public final class ShipPhysics {
         if (gate) {
             ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
             double load = burnLoad(ship.appliedThrottle, steeringInput, demand, ship.cruise, flank);
-            for (BlockPos p : ship.enginePositions()) if (yard.getBlockEntity(ship.yard.offset(p)) instanceof EngineBlockEntity engine && engine.burn(load)) {
+            IntSupplier bunkerSupply = () -> drawBunker(yard, ship);
+            for (BlockPos p : ship.enginePositions()) if (yard.getBlockEntity(ship.yard.offset(p)) instanceof EngineBlockEntity engine && engine.burn(load, bunkerSupply)) {
                 EngineTier tier = engine.tier();
                 EngineKind kind = EngineKind.of(tier);
                 poweredThrust += tier.thrustMultiplier;
@@ -120,6 +123,15 @@ public final class ShipPhysics {
     static void idle(Ship ship) {
         ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.cruise = false; ship.telegraph = Telegraph.STOP;
         ship.appliedThrottle = ship.appliedClimb = ship.output = 0; ship.powered = false; ship.bestKind = null;
+    }
+    /** One fuel item's raw burn ticks from the first bunker aboard that holds any; 0 when every bunker is empty. */
+    private static int drawBunker(ServerLevel yard, Ship ship) {
+        for (BlockPos p : ship.bunkerPositions())
+            if (yard.getBlockEntity(ship.yard.offset(p)) instanceof FuelBunkerBlockEntity bunker) {
+                int ticks = bunker.draw();
+                if (ticks > 0) return ticks;
+            }
+        return 0;
     }
     /** Whether the engines are asked to burn this tick: cruise, held input, residual throttle, steering or a telegraph demand. */
     static boolean burnGate(boolean cruise, float throttle, double appliedThrottle, double steeringInput, double demand) {

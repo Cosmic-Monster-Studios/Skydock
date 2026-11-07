@@ -2,6 +2,7 @@ package dev.skydock.ship;
 
 import dev.skydock.Skydock;
 import dev.skydock.block.*;
+import dev.skydock.part.FuelBunkerBlockEntity;
 import dev.skydock.data.*;
 import dev.skydock.network.ShipNetwork;
 import net.minecraft.core.*;
@@ -816,7 +817,7 @@ public final class ShipManager {
             }
             return;
         }
-        boolean changed = false; double fuelTicks = 0;
+        boolean changed = false; double fuelTicks = 0; long bunkerTicks = 0; List<EngineTier> tiers = new ArrayList<>();
         HullStats stats = new HullStats(HullStats.Classifier.TAGS);
         for (var entry : ship.blocks.entrySet()) {
             BlockPos worldPos = ship.yard.offset(entry.getKey());
@@ -833,12 +834,15 @@ public final class ShipManager {
             if (now.isAir()) continue;
             stats.add(now, false);
             if (now.is(SkydockBlocks.ENGINES)) {
+                tiers.add(EngineTier.from(now));
                 if (yard.getBlockEntity(worldPos) instanceof EngineBlockEntity engine) fuelTicks += engine.fuelTicks();
+            } else if (now.is(SkydockBlocks.FUEL_BUNKERS)) {
+                if (yard.getBlockEntity(worldPos) instanceof FuelBunkerBlockEntity bunker) bunkerTicks += bunker.burnTime();
             }
         }
         ship.mass = stats.mass(); ship.lift = stats.lift(); ship.cells = stats.liftSources(); ship.engines = stats.engines();
         if (ship.engines == 0) ship.telegraph = Telegraph.STOP;
-        ship.endurance = DriveTelemetry.endurance(fuelTicks, ship.engines);
+        ship.endurance = DriveTelemetry.endurance(fuelTicks + FuelBunkerBlockEntity.fullLoadTicks(bunkerTicks, tiers), ship.engines);
         ServerLevel shipWorld = server.getLevel(ship.dimension);
         if (shipWorld != null) dev.skydock.part.EnvelopePops.fireCheck(server, shipWorld, ship);
         // syncPlayers later this tick resends only hulls whose revision moved; resync would resend every hull.

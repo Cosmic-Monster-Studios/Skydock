@@ -11,14 +11,17 @@ import dev.skydock.menu.EngineMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import java.util.function.IntSupplier;
 
 public final class EngineBlockEntity extends BlockEntity implements Container, MenuProvider {
     private NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
     private FuelBurner fuel = new FuelBurner();
     public EngineBlockEntity(BlockPos pos, BlockState state) { super(SkydockBlocks.ENGINE_ENTITY.get(), pos, state); }
     /** Burns fuel in proportion to {@code load} (0..1); false when there is nothing to burn. */
-    public boolean burn(double load) {
-        boolean burned = fuel.burn(load, this::nextFuel);
+    public boolean burn(double load) { return burn(load, () -> 0); }
+    /** As {@link #burn(double)}, drawing raw ticks from {@code bunkers} when this engine's own slots hold no fuel. */
+    public boolean burn(double load, IntSupplier bunkers) {
+        boolean burned = fuel.burn(load, () -> scaledFuel(this::slotFuel, bunkers, tier().fuelEfficiency));
         if (burned) setChanged();
         return burned;
     }
@@ -30,7 +33,14 @@ public final class EngineBlockEntity extends BlockEntity implements Container, M
         return total;
     }
     static int itemTicks(int burnTime, double efficiency) { return Math.max(0, (int) Math.round(burnTime * efficiency)); }
-    private int nextFuel() { return itemTicks(FuelBurner.takeOne(items, FuelRegistry::get), tier().fuelEfficiency); }
+    /** Raw burn ticks of one slot item, its crafting remainder kept; 0 when the slots hold no fuel. */
+    private int slotFuel() { return FuelBurner.takeOne(items, FuelRegistry::get); }
+    /** Ticks of the next fuel item at {@code efficiency}: from {@code slots}, else from {@code bunkers}, which is asked only when the slots give 0. */
+    static int scaledFuel(IntSupplier slots, IntSupplier bunkers, double efficiency) {
+        int raw = slots.getAsInt();
+        if (raw <= 0) raw = bunkers.getAsInt();
+        return itemTicks(raw, efficiency);
+    }
     public EngineTier tier() { return EngineTier.from(getBlockState()); }
     @Override public int getContainerSize() { return items.size(); }
     @Override public boolean isEmpty() { return items.stream().allMatch(ItemStack::isEmpty); }

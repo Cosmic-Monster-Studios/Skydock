@@ -63,7 +63,7 @@ public final class Ship {
     private ShipPose transformPose, envelopePose, hullWorldPose;
     private ShipPose.Transform cachedTransform;
     private AABB cachedEnvelope, cachedHullWorld, hullWorldSource;
-    private final TagCells engineCells = new TagCells(SkydockBlocks.ENGINES), envelopeCells = new TagCells(SkydockBlocks.ENVELOPES);
+    private final TagCells engineCells = new TagCells(SkydockBlocks.ENGINES), envelopeCells = new TagCells(SkydockBlocks.ENVELOPES), bunkerCells = new TagCells(SkydockBlocks.FUEL_BUNKERS);
     private List<Surface> cachedSurface;
     private int surfaceRevision = -1;
     // Handling is keyed on the revision, the mass and the classifier; a null record always recomputes, since a loaded revision can be any int.
@@ -166,6 +166,8 @@ public final class Ship {
     public List<BlockPos> enginePositions() { return engineCells.of(blocks, revision); }
     /** Cells holding an aether envelope, recomputed only when the hull changes. */
     public List<BlockPos> envelopePositions() { return envelopeCells.of(blocks, revision); }
+    /** Cells holding a fuel bunker, recomputed only when the hull changes. */
+    public List<BlockPos> bunkerPositions() { return bunkerCells.of(blocks, revision); }
     /** The hull cells carrying one block tag, cached on the block revision and the tag. */
     private static final class TagCells {
         private final TagKey<Block> tag; private List<BlockPos> cells; private int revision;
