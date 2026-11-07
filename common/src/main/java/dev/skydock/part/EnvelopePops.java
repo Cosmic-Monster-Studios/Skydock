@@ -118,6 +118,7 @@ public final class EnvelopePops {
     }
 
     public static void tick(MinecraftServer server) {
+        if (server.getTickCount() % 200 == 0) LAST_FIRE_CHECK.keySet().removeIf(id -> ShipManager.get(server, id) == null);
         for (UUID id : new ArrayList<>(PENDING.keySet())) {
             List<Deque<Set<BlockPos>>> chains = PENDING.get(id);
             Ship ship = ShipManager.get(server, id);
@@ -169,7 +170,8 @@ public final class EnvelopePops {
             if (!ship.state(cell).is(SkydockBlocks.ENVELOPES) || queued.contains(cell)) continue;
             if (!burning(world, yard, ship, cell)) continue;
             schedule(ship, cell, true); found = true;
-            for (Deque<Set<BlockPos>> chain : PENDING.get(ship.id)) for (Set<BlockPos> ring : chain) queued.addAll(ring);
+            List<Deque<Set<BlockPos>>> live = PENDING.get(ship.id);
+            for (Set<BlockPos> ring : live.get(live.size() - 1)) queued.addAll(ring);
         }
         if (!found) return;
         ServerPlayer pilot = ship.pilot == null ? null : server.getPlayerList().getPlayer(ship.pilot);
@@ -177,7 +179,10 @@ public final class EnvelopePops {
     }
 
     private static boolean burning(ServerLevel world, ServerLevel yard, Ship ship, BlockPos cell) {
-        if (yard != null) for (Direction d : Direction.values()) if (hot(yard.getBlockState(ship.yard.offset(cell.relative(d))))) return true;
+        if (yard != null) for (Direction d : Direction.values()) {
+            BlockPos beside = ship.yard.offset(cell.relative(d));
+            if (yard.isLoaded(beside) && hot(yard.getBlockState(beside))) return true;
+        }
         BlockPos at = BlockPos.containing(ship.blockToWorld(Vec3.atCenterOf(cell)));
         return world.isLoaded(at) && burnsHere(world.getBlockState(at));
     }
