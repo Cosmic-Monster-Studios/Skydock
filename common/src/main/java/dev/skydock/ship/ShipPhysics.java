@@ -1,11 +1,11 @@
 package dev.skydock.ship;
 
 import dev.skydock.block.*;
+import dev.skydock.part.FuelBunkerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.chunk.LevelChunk;
-import dev.skydock.part.FuelBunkerBlockEntity;
 import java.util.List;
 import java.util.function.IntSupplier;
 import net.minecraft.server.MinecraftServer;
@@ -126,11 +126,14 @@ public final class ShipPhysics {
     }
     /** One fuel item's raw burn ticks from the first bunker aboard that holds any; 0 when every bunker is empty. */
     private static int drawBunker(ServerLevel yard, Ship ship) {
+        List<IntSupplier> bunkers = new java.util.ArrayList<>();
         for (BlockPos p : ship.bunkerPositions())
-            if (yard.getBlockEntity(ship.yard.offset(p)) instanceof FuelBunkerBlockEntity bunker) {
-                int ticks = bunker.draw();
-                if (ticks > 0) return ticks;
-            }
+            if (yard.getBlockEntity(ship.yard.offset(p)) instanceof FuelBunkerBlockEntity bunker) bunkers.add(bunker::draw);
+        return firstDraw(bunkers);
+    }
+    /** The first non-zero draw, asking the bunkers in order and stopping there; 0 when all are empty. */
+    static int firstDraw(Iterable<IntSupplier> bunkers) {
+        for (IntSupplier bunker : bunkers) { int ticks = bunker.getAsInt(); if (ticks > 0) return ticks; }
         return 0;
     }
     /** Whether the engines are asked to burn this tick: cruise, held input, residual throttle, steering or a telegraph demand. */

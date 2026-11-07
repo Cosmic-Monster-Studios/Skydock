@@ -301,6 +301,7 @@
   "gui.skydock.bunker_burn_time": "Furnace burn time: %s s",
   "gui.skydock.bunker_hint": "Furnace fuel only. Solid-fuel engines aboard draw from it when their own slots run dry.",
   "gui.skydock.engine_fed_by": "Fed by %s bunkers",
+  "gui.skydock.engine_fed_by_one": "Fed by 1 bunker",
   "gui.skydock.inventory": "Inventory",
   "gui.skydock.helm_release": "Release helm (%s)",
   "gui.skydock.helm_engage": "Engage helm",

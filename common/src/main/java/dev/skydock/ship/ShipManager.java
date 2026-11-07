@@ -2,9 +2,9 @@ package dev.skydock.ship;
 
 import dev.skydock.Skydock;
 import dev.skydock.block.*;
-import dev.skydock.part.FuelBunkerBlockEntity;
 import dev.skydock.data.*;
 import dev.skydock.network.ShipNetwork;
+import dev.skydock.part.FuelBunkerBlockEntity;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -817,7 +817,7 @@ public final class ShipManager {
             }
             return;
         }
-        boolean changed = false; double fuelTicks = 0; long bunkerTicks = 0; List<EngineTier> tiers = new ArrayList<>();
+        boolean changed = false; double fuelTicks = 0; long bunkerTicks = 0; List<EngineTier> tiers = List.of();
         HullStats stats = new HullStats(HullStats.Classifier.TAGS);
         for (var entry : ship.blocks.entrySet()) {
             BlockPos worldPos = ship.yard.offset(entry.getKey());
@@ -834,6 +834,7 @@ public final class ShipManager {
             if (now.isAir()) continue;
             stats.add(now, false);
             if (now.is(SkydockBlocks.ENGINES)) {
+                if (tiers.isEmpty()) tiers = new ArrayList<>();
                 tiers.add(EngineTier.from(now));
                 if (yard.getBlockEntity(worldPos) instanceof EngineBlockEntity engine) fuelTicks += engine.fuelTicks();
             } else if (now.is(SkydockBlocks.FUEL_BUNKERS)) {
