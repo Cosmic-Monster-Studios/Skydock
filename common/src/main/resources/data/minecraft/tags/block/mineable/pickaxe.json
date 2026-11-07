@@ -16,6 +16,7 @@
     "skydock:instrument_panel",
     "skydock:brass_lantern",
     "skydock:cargo_pod",
-    "skydock:cargo_terminal"
+    "skydock:cargo_terminal",
+    "skydock:stabiliser"
   ]
 }

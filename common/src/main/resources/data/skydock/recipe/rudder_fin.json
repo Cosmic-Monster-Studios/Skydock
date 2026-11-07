@@ -1,0 +1,24 @@
+{
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PW",
+    "PW",
+    "I "
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:rudder_fin",
+    "count": 2
+  }
+}

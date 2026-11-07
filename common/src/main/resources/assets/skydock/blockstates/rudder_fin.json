@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "skydock:block/rudder_fin"
+    },
+    "facing=east": {
+      "model": "skydock:block/rudder_fin",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "skydock:block/rudder_fin",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "skydock:block/rudder_fin",
+      "y": 270
+    }
+  }
+}

@@ -25,9 +25,10 @@ const ids = [
   'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether',
   'lift_cell', 'brass_lantern', 'canvas_awning', 'timber_railing', 'signal_flag',
   'engine_telegraph', 'engine_telegraph_lever', 'engine_telegraph_pointer',
-  'instrument_panel', 'instrument_panel_needle'
+  'instrument_panel', 'instrument_panel_needle',
+  'rudder_fin', 'rudder_fin_vane', 'stabiliser', 'stabiliser_gyro'
 ];
-const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel']);
+const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser']);
 const railingPartNames = new Set(['post', 'side', 'inventory']);
 const liftBitOrder = ['east', 'west', 'up', 'down', 'south', 'north'];
 const displayDefaults = {

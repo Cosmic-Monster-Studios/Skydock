@@ -1,0 +1,27 @@
+{
+  "key": {
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "minecraft:compass"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BGB",
+    "RCR",
+    "BGB"
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:stabiliser",
+    "count": 1
+  }
+}

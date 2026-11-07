@@ -26,6 +26,17 @@ Engines burn fuel in proportion to their load, the larger of the throttle and 35
 
 Use an engine to open its five-slot fuel and instruments screen. Sneaking does not open a separate engine screen.
 
+## Handling parts
+
+Handling parts are optional blocks that change how a ship turns and settles. A ship without them handles exactly as before.
+
+| Block | Recipe | Effect |
+| --- | --- | --- |
+| Rudder Fin | Two planks, two wool and an iron ingot, makes 2 | Each adds 15 % to the turn rate, up to four. The full effect comes at 4 blocks/second and a quarter of it at rest. No ship turns faster than 3°/tick. |
+| Stabiliser | Four iron bars, two gold ingots, two redstone and a compass, makes 1 | Authority is stabilisers × 25,000 kg ÷ mass, up to 1. At full authority sideways drift damping doubles (12 % to 24 % per tick), the bow settles faster and steering is a little quicker. |
+
+A Rudder Fin weighs 15 kg and a Stabiliser 40 kg. Rudder Fins are mined with an axe and Stabilisers with a pickaxe. They sit in `#skydock:rudders` and `#skydock:stabilisers`.
+
 ## Patterns and resources
 
 Each dock offers three patterns appropriate to its tier: a cutter, twin-hull ship, and hauler. Across the four dock tiers, the shipyard offers twelve built-in patterns. Datapacks can add patterns or replace built-ins; the dock interface shows three at a time, and the ◀ ▶ buttons page through the rest.
@@ -72,4 +83,4 @@ Cargo terminals, pods, crates and the reputation shop are described in the [Carg
 
 ## Model provenance
 
-The model source archive is [assets-source/blockbench](../assets-source/blockbench). It holds 87 custom block-model sources, 23 of them regular Blockbench models, including the connected railing’s post, side, and inventory parts, the engine telegraph with its lever and pointer pieces and the instrument panel with its needle piece, plus 64 six-axis lift-cell variants. The v2 runtime palette contains thirteen painted material textures. Its `.mjs` files are the geometry specifications the Blockbench models were built from; Minecraft does not generate these models procedurally at runtime. The [visual reference prompts](../assets-source/design-references/prompts-v2.md) document the art direction used to author them.
+The model source archive is [assets-source/blockbench](../assets-source/blockbench). It holds 91 custom block-model sources, 27 of them regular Blockbench models, including the connected railing’s post, side, and inventory parts, the engine telegraph with its lever and pointer pieces, the instrument panel with its needle piece, and the rudder fin and stabiliser with their vane and gyro pieces, plus 64 six-axis lift-cell variants. The v2 runtime palette contains thirteen painted material textures. Its `.mjs` files are the geometry specifications the Blockbench models were built from; Minecraft does not generate these models procedurally at runtime. The [visual reference prompts](../assets-source/design-references/prompts-v2.md) document the art direction used to author them.

@@ -18,6 +18,8 @@
     "skydock:engine_aether": 180,
     "minecraft:iron_block": 80,
     "skydock:engine_telegraph": 15,
+    "skydock:rudder_fin": 15,
+    "skydock:stabiliser": 40,
     "skydock:ballast": 250,
     "minecraft:obsidian": 50,
     "minecraft:gold_block": 190
