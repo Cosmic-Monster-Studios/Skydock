@@ -82,7 +82,7 @@ public final class LiftCellBlock extends Block {
         };
     }
 
-    public static int clusterSize(BlockGetter level, BlockPos start) {
+    public static Set<BlockPos> cluster(BlockGetter level, BlockPos start) {
         Set<BlockPos> seen = new HashSet<>(); ArrayDeque<BlockPos> open = new ArrayDeque<>();
         seen.add(start.immutable()); open.add(start.immutable());
         while (!open.isEmpty() && seen.size() < 4096) {
@@ -92,14 +92,23 @@ public final class LiftCellBlock extends Block {
                 if (level.getBlockState(next).is(SkydockBlocks.LIFT_CELLS) && seen.add(next.immutable())) open.addLast(next.immutable());
             }
         }
-        return seen.size();
+        return seen;
+    }
+
+    public static int clusterSize(BlockGetter level, BlockPos start) { return cluster(level, start).size(); }
+
+    /** What the cluster's blocks lift together; a decoration among them lifts nothing. */
+    public static double clusterLift(BlockGetter level, Set<BlockPos> cells) {
+        double lift = 0;
+        for (BlockPos pos : cells) lift += dev.skydock.data.MassTable.liftOf(level.getBlockState(pos));
+        return lift;
     }
 
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!player.isShiftKeyDown()) return InteractionResult.PASS;
         if (player instanceof ServerPlayer serverPlayer) {
-            int size = clusterSize(level, pos);
-            DeviceMenu.openGround(serverPlayer, pos, DeviceBlock.Kind.LIFT, size, size * dev.skydock.data.MassTable.liftPerCell());
+            Set<BlockPos> cells = cluster(level, pos);
+            DeviceMenu.openGround(serverPlayer, pos, DeviceBlock.Kind.LIFT, cells.size(), clusterLift(level, cells));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

@@ -2,6 +2,7 @@ package dev.skydock.data;
 
 import dev.skydock.block.SkydockBlocks;
 import dev.skydock.block.EngineTier;
+import dev.skydock.ship.HullStats;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -73,26 +74,11 @@ public record ShipPattern(ResourceLocation id, String name, String description, 
 
     public Stats stats(boolean decorations) {
         List<Block> included = included(decorations);
-        double mass = 0;
-        int structural = 0, cells = 0, engines = 0;
-        double power = 0, maxSpeed = 0;
-        for (Block cell : included) {
-            boolean decorative = cell.decoration() || cell.state().is(SkydockBlocks.DECORATIONS);
-            if (!decorative) {
-                structural++;
-                mass += MassTable.mass(cell.state());
-                if (cell.state().is(SkydockBlocks.LIFT_CELLS)) cells++;
-            }
-            if (cell.state().is(SkydockBlocks.ENGINES)) {
-                engines++;
-                EngineTier tier = EngineTier.from(cell.state());
-                power += tier.thrustMultiplier;
-                maxSpeed = Math.max(maxSpeed, tier.maxSpeed);
-            }
-        }
+        HullStats hull = new HullStats(HullStats.Classifier.TAGS);
+        for (Block cell : included) hull.add(cell.state(), cell.decoration());
         AABB bounds = bounds(decorations);
-        return new Stats(included.size(), structural, mass, cells * MassTable.liftPerCell(), cells, engines,
-                power, maxSpeed, (int) bounds.getXsize(), (int) bounds.getYsize(), (int) bounds.getZsize());
+        return new Stats(included.size(), hull.structural(), hull.mass(), hull.lift(), hull.liftSources(), hull.engines(),
+                hull.power(), hull.maxSpeed(), (int) bounds.getXsize(), (int) bounds.getYsize(), (int) bounds.getZsize());
     }
 
     public AABB bounds(boolean decorations) {

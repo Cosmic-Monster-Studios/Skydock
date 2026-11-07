@@ -799,7 +799,8 @@ public final class ShipManager {
             }
             return;
         }
-        ship.mass = 0; ship.cells = 0; ship.engines = 0; boolean changed = false; double fuelTicks = 0;
+        boolean changed = false; double fuelTicks = 0;
+        HullStats stats = new HullStats(HullStats.Classifier.TAGS);
         for (var entry : ship.blocks.entrySet()) {
             BlockPos worldPos = ship.yard.offset(entry.getKey());
             BlockState now = yard.getBlockState(worldPos);
@@ -813,14 +814,12 @@ public final class ShipManager {
             }
             if (now != entry.getValue()) { entry.setValue(now); changed = true; }
             if (now.isAir()) continue;
-            ship.mass += MassTable.mass(now);
-            if (now.is(SkydockBlocks.LIFT_CELLS) && !now.is(SkydockBlocks.DECORATIONS)) ship.cells++;
+            stats.add(now, false);
             if (now.is(SkydockBlocks.ENGINES)) {
-                ship.engines++;
                 if (yard.getBlockEntity(worldPos) instanceof EngineBlockEntity engine) fuelTicks += engine.fuelTicks();
             }
         }
-        ship.lift = ship.cells * MassTable.liftPerCell();
+        ship.mass = stats.mass(); ship.lift = stats.lift(); ship.cells = stats.liftSources(); ship.engines = stats.engines();
         if (ship.engines == 0) ship.telegraph = Telegraph.STOP;
         ship.endurance = DriveTelemetry.endurance(fuelTicks, ship.engines);
         // syncPlayers later this tick resends only hulls whose revision moved; resync would resend every hull.

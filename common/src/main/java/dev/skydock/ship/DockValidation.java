@@ -22,7 +22,7 @@ public record DockValidation(Map<BlockPos, BlockState> blocks, double mass, doub
         DockFrame frame = dock.frame(); DockTier tier = frame.tier(); BlockPos origin = frame.origin();
         Rotation back = DockFrame.inverse(frame.rotation());
         Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
-        double mass = 0; int structural = 0, cells = 0, engines = 0, helms = 0; BlockPos helm = null;
+        HullStats stats = new HullStats(HullStats.Classifier.TAGS); int helms = 0; BlockPos helm = null;
         String error = ""; List<Object> args = List.of();
         for (int x = 0; x < tier.width; x += 16) for (int z = 0; z < tier.length; z += 16) {
             if (!level.hasChunkAt(frame.toWorld(new BlockPos(x, 0, z))) || !level.hasChunkAt(frame.toWorld(new BlockPos(Math.min(x + 15, tier.width - 1), 0, Math.min(z + 15, tier.length - 1)))))
@@ -37,14 +37,10 @@ public record DockValidation(Map<BlockPos, BlockState> blocks, double mass, doub
             if (!state.getFluidState().isEmpty()) error = "error.skydock.dock_fluid";
             state = state.rotate(back);
             BlockPos local = p.immutable(); blocks.put(local, state);
-            boolean decoration = state.is(SkydockBlocks.DECORATIONS);
-            if (!decoration) { mass += MassTable.mass(state); structural++; }
+            stats.add(state, false);
             if (state.is(SkydockBlocks.HELM.get())) { helms++; helm = local; }
-            if (!decoration && state.is(SkydockBlocks.LIFT_CELLS)) cells++;
-            if (state.is(SkydockBlocks.ENGINES)) engines++;
-            if (blocks.size() > MassTable.cap(tier)) return new DockValidation(blocks, mass, cells * MassTable.liftPerCell(), cells, engines, "error.skydock.dock_too_many");
+            if (blocks.size() > MassTable.cap(tier)) return new DockValidation(blocks, stats.mass(), stats.lift(), stats.liftSources(), stats.engines(), "error.skydock.dock_too_many");
         }
-        double lift = cells * MassTable.liftPerCell();
         if (blocks.isEmpty()) error = "error.skydock.dock_empty";
         else if (helms != 1) { error = "error.skydock.dock_helms"; args = List.of(helms); }
         else if (error.isEmpty()) {
@@ -62,9 +58,9 @@ public record DockValidation(Map<BlockPos, BlockState> blocks, double mass, doub
             }
             if (reached.size() != blocks.size()) error = "error.skydock.dock_disconnected";
         }
-        if (error.isEmpty() && cells == 0) error = "error.skydock.dock_no_cells";
-        if (error.isEmpty() && structural > cells * MassTable.blocksPerCell()) error = "error.skydock.dock_need_cells";
-        if (error.isEmpty() && lift < mass) error = "error.skydock.dock_overweight";
-        return new DockValidation(blocks, mass, lift, cells, engines, error, args);
+        if (error.isEmpty() && stats.liftSources() == 0) error = "error.skydock.dock_no_cells";
+        if (error.isEmpty() && stats.structural() > stats.support(MassTable.blocksPerCell())) error = "error.skydock.dock_need_cells";
+        if (error.isEmpty() && stats.lift() < stats.mass()) error = "error.skydock.dock_overweight";
+        return new DockValidation(blocks, stats.mass(), stats.lift(), stats.liftSources(), stats.engines(), error, args);
     }
 }

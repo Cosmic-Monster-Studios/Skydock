@@ -12,6 +12,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
+import java.util.Set;
 import java.util.UUID;
 
 /** Read-only instrument data plus the familiar primary action for active ship devices. */
@@ -49,13 +50,14 @@ public final class DeviceMenu extends AbstractContainerMenu {
         int flags = (ship.moored ? 1 : 0) | (ship.cruise ? 2 : 0) | (ship.pilot != null ? 4 : 0)
                 | (player.getUUID().equals(ship.pilot) ? 8 : 0) | (ship.seated.containsValue(local) ? 16 : 0)
                 | (local.equals(ship.seated.get(player.getUUID())) ? 32 : 0);
+        Set<BlockPos> cells = kind == DeviceBlock.Kind.LIFT ? LiftCellBlock.cluster(new ShipBlockView(ship), local) : Set.of();
         int amount = switch (kind) {
-            case LIFT -> LiftCellBlock.clusterSize(new ShipBlockView(ship), local);
+            case LIFT -> cells.size();
             case TELEGRAPH -> ship.telegraph + 1;
             default -> ship.blocks.size();
         };
         double value = switch (kind) {
-            case LIFT -> amount * MassTable.liftPerCell();
+            case LIFT -> LiftCellBlock.clusterLift(new ShipBlockView(ship), cells);
             case BALLAST -> MassTable.mass(ship.state(local));
             case TELEGRAPH -> ship.endurance;
             default -> ship.velocity.length() * 20;
@@ -76,8 +78,9 @@ public final class DeviceMenu extends AbstractContainerMenu {
     private static ContainerData groundData(ServerPlayer player, BlockPos pos, DeviceBlock.Kind kind) {
         return dynamic(player.level(), () -> {
             var state = player.level().getBlockState(pos);
-            int amount = kind == DeviceBlock.Kind.LIFT && matches(state, kind) ? LiftCellBlock.clusterSize(player.level(), pos) : 1;
-            int measured = encode(kind == DeviceBlock.Kind.LIFT ? amount * MassTable.liftPerCell() : kind == DeviceBlock.Kind.BALLAST ? MassTable.mass(state) : 0);
+            Set<BlockPos> cells = kind == DeviceBlock.Kind.LIFT && matches(state, kind) ? LiftCellBlock.cluster(player.level(), pos) : Set.of();
+            int amount = cells.isEmpty() ? 1 : cells.size();
+            int measured = encode(kind == DeviceBlock.Kind.LIFT ? LiftCellBlock.clusterLift(player.level(), cells) : kind == DeviceBlock.Kind.BALLAST ? MassTable.mass(state) : 0);
             return new int[] { 0, amount, measured & 0xffff, measured >>> 16, 0 };
         });
     }
@@ -86,13 +89,14 @@ public final class DeviceMenu extends AbstractContainerMenu {
             int flags = (ship.moored ? 1 : 0) | (ship.cruise ? 2 : 0) | (ship.pilot != null ? 4 : 0)
                     | (player.getUUID().equals(ship.pilot) ? 8 : 0) | (ship.seated.containsValue(local) ? 16 : 0)
                     | (local.equals(ship.seated.get(player.getUUID())) ? 32 : 0);
+            Set<BlockPos> cells = kind == DeviceBlock.Kind.LIFT ? LiftCellBlock.cluster(new ShipBlockView(ship), local) : Set.of();
             int amount = switch (kind) {
-                case LIFT -> LiftCellBlock.clusterSize(new ShipBlockView(ship), local);
+                case LIFT -> cells.size();
                 case TELEGRAPH -> ship.telegraph + 1;
                 default -> ship.blocks.size();
             };
             double value = switch (kind) {
-                case LIFT -> amount * MassTable.liftPerCell(); case BALLAST -> MassTable.mass(ship.state(local)); case TELEGRAPH -> ship.endurance; default -> 0;
+                case LIFT -> LiftCellBlock.clusterLift(new ShipBlockView(ship), cells); case BALLAST -> MassTable.mass(ship.state(local)); case TELEGRAPH -> ship.endurance; default -> 0;
             };
             int measured = encode(value);
             // The telegraph reads engine output in percent where the other devices read speed.

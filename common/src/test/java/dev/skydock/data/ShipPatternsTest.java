@@ -1,11 +1,14 @@
 package dev.skydock.data;
 
+import com.google.gson.JsonParser;
+import dev.skydock.Skydock;
 import dev.skydock.ship.HullStats;
 import dev.skydock.ship.NozzleJob;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -169,6 +172,21 @@ class ShipPatternsTest {
             assertEquals(LIFT_CELLS.get(pattern.id().getPath()).intValue(), liftCells, report);
             assertTrue(liftCells * MassTable.liftPerCell() >= mass, report);
             assertTrue(pattern.included(false).size() <= liftCells * MassTable.blocksPerCell(), report);
+        }
+    }
+
+    @Test void listedLiftReachesThePatternFigures() {
+        new MassTable().apply(Map.of(Skydock.id("test"), JsonParser.parseString("{\"lift\": {\"minecraft:white_wool\": 1000}}")), null, InactiveProfiler.INSTANCE);
+        try {
+            for (ShipPattern pattern : catalog()) {
+                ShipPattern.Stats stats = pattern.stats(false);
+                int wool = LIFT_CELLS.get(pattern.id().getPath());
+                assertEquals(wool, stats.cells(), pattern.name() + " counts its lift sources");
+                assertEquals(wool * 1000.0, stats.lift(), 0, pattern.name());
+                assertTrue(stats.structuralBlocks() <= (long) stats.cells() * MassTable.blocksPerCell(), pattern.name());
+            }
+        } finally {
+            new MassTable().apply(Map.of(), null, InactiveProfiler.INSTANCE);
         }
     }
 

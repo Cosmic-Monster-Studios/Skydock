@@ -4,6 +4,7 @@ import dev.skydock.block.SkydockBlocks;
 import dev.skydock.data.DockTier;
 import dev.skydock.data.MassTable;
 import dev.skydock.network.ShipNetwork;
+import dev.skydock.ship.HullStats;
 import dev.skydock.ship.Ship;
 import dev.skydock.ship.ShipInteractions;
 import dev.skydock.ship.ShipManager;
@@ -59,8 +60,8 @@ public final class PodLoading {
         String refusal = placeable(ship.blocks, ship.tier, cell, filled, MassTable.cap(ship.tier));
         BlockState state = SkydockBlocks.CARGO_POD.get().defaultBlockState();
         if (refusal.isEmpty()) {
-            int structural = 0; for (BlockState s : ship.blocks.values()) if (!s.isAir() && !s.is(SkydockBlocks.DECORATIONS)) structural++;
-            refusal = liftable(ship.mass, ship.lift, structural, ship.cells, MassTable.mass(state), !state.is(SkydockBlocks.DECORATIONS));
+            HullStats stats = HullStats.of(ship.blocks.values(), HullStats.Classifier.TAGS);
+            refusal = liftable(ship.mass, ship.lift, stats.structural(), stats.liftSources(), MassTable.mass(state), !state.is(SkydockBlocks.DECORATIONS));
         }
         if (!refusal.isEmpty()) { ShipManager.tell(player, refusal); return; }
         if (!ShipManager.cellClear(world, ship, ship.pose, cell)) { ShipManager.tell(player, "message.skydock.pod_obstructed"); return; }
