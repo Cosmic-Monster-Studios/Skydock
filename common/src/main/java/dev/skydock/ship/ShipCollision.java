@@ -13,6 +13,12 @@ public final class ShipCollision {
     public static final double ATTACHMENT_HEIGHT = 2.5;
     /** The deepest an entity can have sunk into the top of a hull and still be set back on it: about four ticks of falling. */
     static final double EMBED_LIFT = .75;
+    /**
+     * How long after a hull first reaches a client an entity sunk into it is set back on top. That is the case the lift
+     * exists for: a player who arrived before the hull did. Outside it, a turning hull's widening cell boxes never pop
+     * anyone onto a slab, and the server, which always has the hull, never lifts at all.
+     */
+    public static final int LANDING_TICKS = 20;
     private static final double EPSILON = 1.0E-7;
 
     public static List<VoxelShape> shapes(Ship ship, ShipPose pose, AABB worldQuery) {
@@ -51,23 +57,33 @@ public final class ShipCollision {
         // Ejected pods fall through hulls and land only on terrain.
         if (entity.noPhysics || entity.isSpectator() || requested.lengthSqr() == 0 || entity instanceof dev.skydock.cargo.PodEntity) return requested;
         AABB box = entity.getBoundingBox();
-        List<VoxelShape> shapes = new ArrayList<>();
-        AABB area = box.expandTowards(requested).inflate(Math.max(entity.maxUpStep(), EMBED_LIFT) + .05);
-        for (Ship ship : ShipManager.ships(entity.level())) shapes.addAll(shapes(ship, ship.pose, area));
+        List<VoxelShape> shapes = new ArrayList<>(), landing = new ArrayList<>();
+        // Reaching EMBED_LIFT above the box finds any ceiling over a lifted box; the step-up needs no more than before.
+        AABB area = box.expandTowards(requested).inflate(entity.maxUpStep() + .05).expandTowards(0, EMBED_LIFT, 0);
+        for (Ship ship : ShipManager.ships(entity.level())) {
+            List<VoxelShape> hull = shapes(ship, ship.pose, area);
+            shapes.addAll(hull);
+            if (ship.landingTicks > 0) landing.addAll(hull);
+        }
         if (shapes.isEmpty()) return requested;
-        int hull = shapes.size();
         for (VoxelShape shape : entity.level().getBlockCollisions(entity, area)) shapes.add(shape);
-        // A hull that reached this client a few ticks late (after a long teleport) finds the entity already sunk into its
-        // deck, where collision alone would let it fall on through; it is first set back on the deck's top.
-        // The lift counts toward the motion asked for, so a move that already climbs out (the server replaying the
-        // client's lifted move) is not raised twice.
-        double lift = embeddedLift(box, shapes.subList(0, hull), shapes, EMBED_LIFT);
+        return resolveMotion(box, requested, shapes, landing, entity.maxUpStep(), entity.onGround());
+    }
+    /**
+     * The motion {@code collide} allows {@code box}, given every hull and terrain shape near it and the shapes of hulls
+     * still in their {@link #LANDING_TICKS}. A hull that reached this client a few ticks late (after a long teleport)
+     * finds the entity already sunk into its deck, where collision alone would let it fall on through; it is first set
+     * back on the deck's top. The lift counts toward the motion asked for, so a move that already climbs out (the server
+     * replaying the client's lifted move) is not raised twice.
+     */
+    static Vec3 resolveMotion(AABB box, Vec3 requested, List<VoxelShape> shapes, List<VoxelShape> landing, double maxUpStep, boolean onGround) {
+        double lift = landing.isEmpty() ? 0 : embeddedLift(box, landing, shapes, EMBED_LIFT);
         box = box.move(0, lift, 0);
         Vec3 motion = requested.subtract(0, lift, 0);
         Vec3 result = resolve(box, motion, shapes);
         boolean wall = result.x != motion.x || result.z != motion.z;
-        if (wall && entity.maxUpStep() > 0 && (entity.onGround() || motion.y < 0 && result.y != motion.y)) {
-            Vec3 step = resolve(box, new Vec3(motion.x, entity.maxUpStep(), motion.z), shapes);
+        if (wall && maxUpStep > 0 && (onGround || motion.y < 0 && result.y != motion.y)) {
+            Vec3 step = resolve(box, new Vec3(motion.x, maxUpStep, motion.z), shapes);
             if (step.horizontalDistanceSqr() > result.horizontalDistanceSqr()) {
                 Vec3 down = resolve(box.move(step), new Vec3(0, motion.y - step.y, 0), shapes);
                 result = step.add(down);

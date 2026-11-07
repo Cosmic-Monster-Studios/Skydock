@@ -60,7 +60,7 @@ class FooterStatusTest {
         for (boolean bar : new boolean[] {false, true}) {
             int lines = FooterStatus.maxLines(bar);
             int top = FooterStatus.lineTop(lines, bar), bottom = top + lines * FooterStatus.LINE_HEIGHT - 1;
-            assertTrue(top >= (bar ? 6 : -4), "clear of the bar and the panel above: " + top);
+            assertTrue(top >= (bar ? 6 : -2), "clear of the bar and the panel above: " + top);
             assertTrue(bottom <= 25, "inside the screen: " + bottom);
         }
         assertEquals(2, FooterStatus.maxLines(true));

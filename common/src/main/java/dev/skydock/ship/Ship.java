@@ -84,6 +84,11 @@ public final class Ship {
     public long wokeAt = Long.MIN_VALUE;
     /** Transient: every hull block vanished from the shipyard (its chunks were deleted), so the ship is held dormant until {@code /skydock repair-yard}. */
     public boolean yardLost;
+    /**
+     * Transient, client only: ticks left in which collision may set an entity that sank into this hull back on top of it
+     * ({@link ShipCollision#LANDING_TICKS} from when the hull first reached the client). Always 0 on the server.
+     */
+    public int landingTicks;
     /** Transient: state as of the last tick, to mark saved data dirty only on change. */
     Object savedState;
     public String phase = "active";

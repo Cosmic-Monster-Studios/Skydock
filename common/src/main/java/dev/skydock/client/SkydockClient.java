@@ -147,6 +147,7 @@ public final class SkydockClient {
         float yawBeforeCarry = mc.player.getYRot();
         // Vanilla has now recorded entity old positions. Deck and rider share the same render interval.
         for (Ship ship : SHIPS.values()) {
+            if (ship.landingTicks > 0) ship.landingTicks--;
             ship.previousPose = ship.pose;
             ShipMotion motion = motions.get(ship.id);
             if (motion != null) {
@@ -214,7 +215,8 @@ public final class SkydockClient {
         ShipMotion motion = motions.computeIfAbsent(id, key -> new ShipMotion());
         motion.accept(data.getLong("Tick"), ship.pose, ship.velocity, ship.yawVelocity);
         Ship old = SHIPS.put(id, ship); levelShips = null;
-        if (old != null) { ship.pose = old.pose; ship.previousPose = old.previousPose; ship.seated.putAll(old.seated); DriveTelemetry.carry(old, ship); }
+        if (old != null) { ship.pose = old.pose; ship.previousPose = old.previousPose; ship.seated.putAll(old.seated); DriveTelemetry.carry(old, ship); ship.landingTicks = old.landingTicks; }
+        else ship.landingTicks = ShipCollision.LANDING_TICKS;
         ShipRenderer.invalidate(id);
         if (data.getBoolean("Boarding") && mc.player != null) {
             mc.player.setPos(ship.blockToWorld(new net.minecraft.world.phys.Vec3(data.getDouble("BoardX"), data.getDouble("BoardY"), data.getDouble("BoardZ"))));
