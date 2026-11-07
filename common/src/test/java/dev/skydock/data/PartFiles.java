@@ -1,0 +1,74 @@
+package dev.skydock.data;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Shared checks that a part or a moving piece ships every resource it needs; paths are relative to {@code common/}. */
+final class PartFiles {
+    private PartFiles() {}
+    static final Path RESOURCES = Path.of("src/main/resources");
+
+    static JsonObject json(String path) throws IOException {
+        return JsonParser.parseString(Files.readString(RESOURCES.resolve(path))).getAsJsonObject();
+    }
+    static boolean exists(String path) { return Files.exists(RESOURCES.resolve(path)); }
+    static Set<String> values(String path) throws IOException {
+        Set<String> out = new HashSet<>();
+        for (var v : json(path).getAsJsonArray("values")) out.add(v.getAsString());
+        return out;
+    }
+
+    /** A block with blockstate variants, models, a self-drop loot table, a recipe, a mining tool, one tag, a mass and a name. */
+    static void assertPart(String id, Set<String> variants, String tool, String tag, double mass) throws IOException {
+        assertPart(id, variants, tool, tag, mass, 1);
+    }
+    /** As above, for a recipe that makes {@code count} of the part. */
+    static void assertPart(String id, Set<String> variants, String tool, String tag, double mass, int count) throws IOException {
+        assertEquals(variants, json("assets/skydock/blockstates/" + id + ".json").getAsJsonObject("variants").keySet(), id + " variants");
+        assertTrue(exists("assets/skydock/models/block/" + id + ".json"), id + " block model");
+        assertTrue(exists("assets/skydock/models/item/" + id + ".json"), id + " item model");
+        JsonArray pools = json("data/skydock/loot_table/blocks/" + id + ".json").getAsJsonArray("pools");
+        assertEquals(1, pools.size(), id + " pools");
+        JsonObject pool = pools.get(0).getAsJsonObject();
+        assertEquals("minecraft:survives_explosion", pool.getAsJsonArray("conditions").get(0).getAsJsonObject().get("condition").getAsString());
+        assertEquals(1, pool.getAsJsonArray("entries").size());
+        JsonObject entry = pool.getAsJsonArray("entries").get(0).getAsJsonObject();
+        assertEquals("minecraft:item", entry.get("type").getAsString());
+        assertEquals("skydock:" + id, entry.get("name").getAsString());
+        JsonObject result = json("data/skydock/recipe/" + id + ".json").getAsJsonObject("result");
+        assertEquals("skydock:" + id, result.get("id").getAsString());
+        assertEquals(count, result.get("count").getAsInt(), id + " recipe count");
+        String other = tool.equals("axe") ? "pickaxe" : "axe";
+        assertTrue(values("data/minecraft/tags/block/mineable/" + tool + ".json").contains("skydock:" + id), id + " in " + tool);
+        assertFalse(values("data/minecraft/tags/block/mineable/" + other + ".json").contains("skydock:" + id), id + " in " + other);
+        assertEquals(Set.of("skydock:" + id), values("data/skydock/tags/block/" + tag + ".json"), id + " tag");
+        assertEquals(mass, json("data/skydock/skydock_mass/default.json").getAsJsonObject("blocks").get("skydock:" + id).getAsDouble(), id + " mass");
+        assertTrue(json("assets/skydock/lang/en_us.json").has("block.skydock." + id), id + " lang");
+    }
+
+    /** A moving piece: one blockstate variant, a block model and a name, and no loot table, recipe or item model. */
+    static void assertPiece(String id) throws IOException {
+        assertEquals(Set.of(""), json("assets/skydock/blockstates/" + id + ".json").getAsJsonObject("variants").keySet(), id + " variants");
+        assertTrue(exists("assets/skydock/models/block/" + id + ".json"), id + " block model");
+        assertTrue(json("assets/skydock/lang/en_us.json").has("block.skydock." + id), id + " lang");
+        assertFalse(exists("data/skydock/loot_table/blocks/" + id + ".json"), id + " loot");
+        assertFalse(exists("data/skydock/recipe/" + id + ".json"), id + " recipe");
+        assertFalse(exists("assets/skydock/models/item/" + id + ".json"), id + " item model");
+    }
+
+    /** Every texture of the block model is a parent reference or lives in the v2 palette. */
+    static void assertV2Palette(String id) throws IOException {
+        JsonObject textures = json("assets/skydock/models/block/" + id + ".json").getAsJsonObject("textures");
+        for (var e : textures.entrySet()) {
+            String value = e.getValue().getAsString();
+            assertTrue(value.startsWith("#") || value.startsWith("skydock:block/palette_v2/"), id + " texture " + e.getKey() + " = " + value);
+        }
+    }
+}

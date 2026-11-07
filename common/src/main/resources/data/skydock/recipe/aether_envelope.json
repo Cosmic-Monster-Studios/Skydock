@@ -1,0 +1,24 @@
+{
+  "key": {
+    "W": {
+      "item": "minecraft:white_wool"
+    },
+    "M": {
+      "item": "minecraft:phantom_membrane"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " W ",
+    "MAM",
+    " W "
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:aether_envelope",
+    "count": 1
+  }
+}

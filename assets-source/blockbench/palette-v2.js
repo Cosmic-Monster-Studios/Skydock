@@ -1,3 +1,4 @@
+// The silk and bunker_* textures are bespoke, painted by textures-lift-fuel.mjs, not generated here.
 (() => {
   const colors={brass:'#b58b4a',dark:'#30383c',wood:'#775436',teal:'#245552',cream:'#d8cba9',blueprint:'#183f48',glow:'#6de5df',iron:'#657173',leather:'#593930',canvas:'#d8cba9',amber:'#e8a63a',edge:'#d3ad66',glass:'#c8ebeb'};
   Project.texture_width=16;Project.texture_height=16;

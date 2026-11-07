@@ -6,7 +6,7 @@ Skydock's NeoForge 1.21.1 build lets you create an airship from a dock controlle
 
 1. Place a dock controller facing the way the bow should point; the controller faces the direction you look, and its outline extends behind it, toward you. The outline must be clear first: no solid blocks or fluids, and no overlap with another berth or a launched ship. Plants are cleared for you. The preview outline turns red where a controller cannot go. Build within the outline. Keep the hull separate from terrain. Scaffolding may support construction because it is excluded from the ship.
 2. Connect every included block face-to-face to one helm. A ship needs exactly one helm.
-3. Add lift cells and engines. A lift cell contributes lift and structural capacity; a connected cluster can grow in any direction without breaking its visual form.
+3. Add lift cells, envelopes and engines. A lift cell contributes lift and structural capacity; a connected cluster can grow in any direction without breaking its visual form. An Aether Envelope gives 1,500 kg of lift for 2 kg and supports structure as one lift cell does, but it never merges with lift cells and is fragile.
 4. Open the controller's **Manual** tab, choose **Inspect ship**, correct any reported issue, then choose **Launch ship**.
 
 The four dock tiers are Scout, Brig, Cruiser, and Dreadnought. Their envelopes and block caps are shown in the main [README](../README.md#build-your-first-airship).

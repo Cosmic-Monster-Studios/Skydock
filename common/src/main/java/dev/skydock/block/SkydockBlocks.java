@@ -60,6 +60,7 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<StabiliserBlock> STABILISER = part("stabiliser", () -> new StabiliserBlock(props()));
     public static final RegistrySupplier<Block> STABILISER_GYRO = piece("stabiliser_gyro");
     public static final RegistrySupplier<LiftCellBlock> LIFT_CELL = register("lift_cell", () -> new LiftCellBlock(BlockBehaviour.Properties.of().strength(1).sound(SoundType.WOOL).noOcclusion()));
+    public static final RegistrySupplier<Block> AETHER_ENVELOPE = register("aether_envelope", () -> new Block(BlockBehaviour.Properties.of().strength(.3f).sound(SoundType.WOOL)));
     public static final RegistrySupplier<EngineBlock> ENGINE = register("engine", () -> new EngineBlock(EngineTier.BRASS));
     public static final RegistrySupplier<EngineBlock> ENGINE_REINFORCED = register("engine_reinforced", () -> new EngineBlock(EngineTier.COMPOUND));
     public static final RegistrySupplier<EngineBlock> ENGINE_TURBINE = register("engine_turbine", () -> new EngineBlock(EngineTier.TURBINE));

@@ -12,6 +12,7 @@
     "skydock:helm": 20,
     "skydock:cargo_pod": 40,
     "skydock:lift_cell": 5,
+    "skydock:aether_envelope": 2,
     "skydock:engine": 80,
     "skydock:engine_reinforced": 100,
     "skydock:engine_turbine": 140,
@@ -24,7 +25,9 @@
     "minecraft:obsidian": 50,
     "minecraft:gold_block": 190
   },
-  "lift": {},
+  "lift": {
+    "skydock:aether_envelope": 1500
+  },
   "collision": {
     "min_speed": 3.0,
     "speed_per_hardness": 1.5,
