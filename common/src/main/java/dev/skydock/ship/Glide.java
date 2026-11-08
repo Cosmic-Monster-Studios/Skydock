@@ -58,6 +58,11 @@ public final class Glide {
     /** How a ship decelerates while coasting, in blocks/tick lost per tick; a post glide needs this much run to stop. */
     private static final double COAST_DECELERATION = .03;
 
+    /** The glide's cruising and final speeds in blocks/tick (1.5 and .3 blocks/second), its turn rate cap in degrees/tick, and a landing's sink rate in blocks/tick. */
+    public static final double MAX_SPEED = 1.5 / 20, FINAL_SPEED = .3 / 20, TURN = 1, DESCENT = 1.0 / 20;
+    /** The steady vertical gain of ShipPhysics' vertical line: a climb input c settles at c x authority x STEADY blocks/tick. */
+    private static final double STEADY = .25 / (1 - .9 * .75);
+
     private Glide() {}
 
     public enum Kind { BERTH, POST, LANDING }
@@ -68,6 +73,71 @@ public final class Glide {
         static Choice of(Target target) { return new Choice(target, null, null); }
         static Choice refused(String key, String detail) { return new Choice(null, key, detail); }
         public boolean admitted() { return target != null; }
+    }
+
+    /**
+     * What the glide controller knows of a hull: its inertia, burning thrust T (at least 1), turn rate, fins and nozzles, buoyancy,
+     * and whether its engines burned last tick.
+     */
+    public record Craft(double inertia, double thrust, double turnRate, int fins, int sideNozzles, int liftNozzles, double buoyancy, boolean powered) {
+        public static Craft of(Ship ship) {
+            double thrust = 0;
+            for (BlockPos p : ship.enginePositions()) thrust += HullStats.Classifier.TAGS.thrust(ship.state(p));
+            double length = Math.max(ship.hullBounds().getXsize(), ship.hullBounds().getZsize());
+            Handling handling = ship.handling();
+            return new Craft(FlightDynamics.inertia(ship.mass), Math.max(1, thrust), FlightDynamics.turnRate(ship.mass, length),
+                    handling.fins(), handling.sideNozzles(), handling.liftNozzles(), ship.mass <= 0 ? 0 : (ship.lift - ship.mass) / ship.mass, ship.powered);
+        }
+    }
+    /** The pilot inputs a glide sets for one tick. */
+    public record Command(float throttle, float steering, float climb, float slide) {}
+
+    /** The glide's speed {@code distance} blocks from its target, in blocks/tick: {@link #MAX_SPEED} far out, easing to {@link #FINAL_SPEED} at one block and to 0 inside the last quarter. */
+    static double speedFor(double distance) {
+        if (distance <= .25) return FINAL_SPEED * distance / .25;
+        if (distance <= 1) return FINAL_SPEED;
+        return Math.min(MAX_SPEED, FINAL_SPEED + .02 * (distance - 1));
+    }
+
+    /**
+     * The inputs that fly the ship toward {@code target} this tick. A berth or post glide runs along the target's axis at
+     * {@link #speedFor} (capped at {@link #FINAL_SPEED} once {@code holding}), slowed while the heading is off, and steers onto the axis
+     * (side nozzles slide onto it instead); a landing stops, then sinks at {@link #DESCENT}.
+     */
+    public static Command command(Target target, ShipPose pose, Vec3 velocity, double yawVelocity, Craft craft, boolean holding) {
+        ShipPose to = target.pose();
+        Vec3 forward = ShipPose.rotate(new Vec3(0, 0, -1), pose.yaw()), right = ShipPose.rotate(new Vec3(1, 0, 0), pose.yaw());
+        double forwardSpeed = velocity.x * forward.x + velocity.z * forward.z, lateralSpeed = velocity.x * right.x + velocity.z * right.z;
+        double horizontalSpeed = velocity.horizontalDistance();
+        double u, heading, slide = 0, climb;
+        if (target.kind() == Kind.LANDING) {
+            u = 0;
+            heading = to.yaw();
+            if (craft.sideNozzles() > 0) slide = Math.clamp(-20 * lateralSpeed, -1, 1);
+            climb = horizontalSpeed * 20 >= 1 ? FlightDynamics.holdClimb(pose.y(), pose.y(), velocity.y)
+                    : craft.buoyancy() < 0 ? 0 : Math.clamp(-DESCENT / (STEADY * Handling.climbAuthority(craft.buoyancy(), craft.liftNozzles(), craft.powered())), -1, 0);
+        } else {
+            double s = along(to, pose), c = cross(to, pose), dir = s >= 0 ? 1 : -1;
+            double speed = holding ? Math.min(speedFor(Math.abs(s)), FINAL_SPEED) : speedFor(Math.abs(s));
+            u = dir * speed * Math.clamp(1 - Math.abs(Mth.wrapDegrees(to.yaw() - pose.yaw())) / 45, .25, 1);
+            if (craft.sideNozzles() > 0) {
+                heading = to.yaw();
+                slide = Math.clamp(-.5 * c - 20 * lateralSpeed, -1, 1);
+            } else {
+                double gain = target.kind() == Kind.BERTH ? 4 : 15, limit = target.kind() == Kind.BERTH ? 8 : 30;
+                heading = to.yaw() - dir * Math.clamp(gain * c, -limit, limit);
+            }
+            climb = FlightDynamics.holdClimb(to.y(), pose.y(), velocity.y);
+        }
+        double throttle = Math.clamp((.03 * u + .2 * (u - forwardSpeed)) / FlightDynamics.ACCELERATION * craft.inertia() / craft.thrust(), -1, 1);
+        double turn = Math.clamp(.1 * Mth.wrapDegrees(heading - pose.yaw()) - .5 * yawVelocity, -TURN, TURN);
+        double steering = Math.clamp(turn / (craft.turnRate() * Handling.turnFactor(craft.fins(), Handling.airflow(horizontalSpeed), craft.sideNozzles())), -1, 1);
+        return new Command((float) throttle, towardZero(steering), (float) climb, (float) slide);
+    }
+    /** The float nearest {@code v} that is no larger in size, so a steering input never turns faster than the {@link #TURN} it was sized for. */
+    private static float towardZero(double v) {
+        float f = (float) v;
+        return Math.abs(f) > Math.abs(v) ? Math.nextAfter(f, 0.0) : f;
     }
 
     /** What a glide key press does while a glide runs. */
