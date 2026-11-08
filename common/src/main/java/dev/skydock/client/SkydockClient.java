@@ -156,6 +156,7 @@ public final class SkydockClient {
                 if (ship.dimension.equals(mc.level.dimension())) ShipManager.carry(mc.level, ship, ship.previousPose);
             }
         }
+        ShipEffects.tick(mc);
         carriedYaw = net.minecraft.util.Mth.wrapDegrees(mc.player.getYRot() - yawBeforeCarry);
     }
     private static float axis(boolean positive, boolean negative) { return (positive ? 1 : 0) - (negative ? 1 : 0); }
