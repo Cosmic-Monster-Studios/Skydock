@@ -158,7 +158,7 @@ public final class ShipManager {
             if (held.contains(container) || container instanceof CompoundContainer both && held.stream().anyMatch(both::contains)) return true;
         return false;
     }
-    public static void stop(MinecraftServer server) { SERVERS.remove(server); WORLD_TICKETS.clear(); BOARDING.clear(); JOINED.clear(); LAST_TRANSFER.clear(); LAST_REFUSAL.clear(); fleetChanged(); ShipDamage.clear(); dev.skydock.part.EnvelopePops.clear(); ShipInteractions.clear(); }
+    public static void stop(MinecraftServer server) { SERVERS.remove(server); WORLD_TICKETS.clear(); BOARDING.clear(); JOINED.clear(); LAST_TRANSFER.clear(); LAST_REFUSAL.clear(); fleetChanged(); ShipDamage.clear(); dev.skydock.part.EnvelopePops.clear(); ShipInteractions.clear(); Ramps.clear(); }
     /** Launch and redock each flush the journal and chunks to disk, so one berth cannot be cycled every tick. */
     private static boolean settling(ServerPlayer player, BlockPos pos) {
         Long last = LAST_TRANSFER.get(GlobalPos.of(player.level().dimension(), pos));
@@ -647,10 +647,12 @@ public final class ShipManager {
         }
     }
     static boolean slideExpired(boolean piloted, long now, long slideTick) { return !piloted || now - slideTick > 10; }
+    /** Clears the ship's pilot, their anchor and their inputs. */
+    static void dropPilot(Ship ship) { ship.pilot = null; ship.pilotAnchor = null; ship.throttle = ship.steering = ship.climb = ship.slide = 0; }
     public static void release(ServerPlayer player) {
         for (Ship ship : ships(player.level())) {
             if (player.getUUID().equals(ship.pilot)) {
-                ship.pilot = null; ship.pilotAnchor = null; ship.throttle = ship.steering = ship.climb = ship.slide = 0;
+                dropPilot(ship);
                 if (ship.cruise) tell(player, Component.translatable("message.skydock.helm_released_cruise", Component.keybind("key.skydock.cruise")));
                 else if (ship.telegraph != Telegraph.STOP) tell(player, Component.translatable("message.skydock.helm_released_telegraph", Component.translatable(Telegraph.key(ship.telegraph))));
                 else tell(player, "message.skydock.helm_released");

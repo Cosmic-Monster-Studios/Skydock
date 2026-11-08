@@ -267,5 +267,14 @@
         "type": "event"
       }
     ]
+  },
+  "ramp_chime": {
+    "subtitle": "subtitles.skydock.ramp_chime",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.chime",
+        "type": "event"
+      }
+    ]
   }
 }

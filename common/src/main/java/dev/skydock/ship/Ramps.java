@@ -1,11 +1,14 @@
 package dev.skydock.ship;
 
+import dev.skydock.block.SkydockSounds;
 import dev.skydock.part.BoardingRampBlock;
 import dev.skydock.part.RampGeometry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.vehicle.VehicleEntity;
@@ -21,6 +24,9 @@ public final class Ramps {
     /** The ship's own frame: hull and tread boxes compared here meet exactly as built, whatever the ship's yaw. */
     private static final ShipPose LOCAL = new ShipPose(0, 0, 0, 0);
     private static final double SKIN = 1e-3;
+    /** An unmooring held while someone clears a ramp: who asked, the overworld tick it began, and whether they took the helm. */
+    private record Hold(UUID requester, long since, boolean helm) {}
+    private static final Map<UUID, Hold> HOLDS = new HashMap<>();
     private static final Comparator<BlockPos> ORDER = Comparator.<BlockPos>comparingInt(BlockPos::getY).thenComparingInt(BlockPos::getX).thenComparingInt(BlockPos::getZ);
 
     /**
@@ -98,4 +104,45 @@ public final class Ramps {
         return level.getEntities((Entity) null, world, e -> blocksTread(e.getClass(), e.isSpectator())).isEmpty();
     }
     private static boolean grounded(ServerLevel level, AABB world) { return level.getBlockCollisions(null, world).iterator().hasNext(); }
+
+    static boolean holding(Ship ship) { return HOLDS.containsKey(ship.id); }
+    static void cancelHold(Ship ship) { HOLDS.remove(ship.id); }
+    static void clear() { HOLDS.clear(); }
+    /** Holds the unmooring of {@code ship}, chimes at its first deployed ramp and tells the requester. */
+    static void startHold(MinecraftServer server, Ship ship, ServerPlayer requester, boolean helm) {
+        HOLDS.put(ship.id, new Hold(requester == null ? null : requester.getUUID(), server.overworld().getGameTime(), helm && requester != null));
+        ServerLevel level = server.getLevel(ship.dimension);
+        BlockPos first = null;
+        for (var entry : ship.blocks.entrySet())
+            if (entry.getValue().getBlock() instanceof BoardingRampBlock && entry.getValue().getValue(BoardingRampBlock.EXTENSION) > 0
+                    && (first == null || ORDER.compare(entry.getKey(), first) < 0)) first = entry.getKey();
+        if (level != null && first != null) {
+            Vec3 at = ship.blockToWorld(Vec3.atCenterOf(first));
+            level.playSound(null, at.x, at.y, at.z, SkydockSounds.RAMP_CHIME.get(), SoundSource.BLOCKS, 1, 1);
+        }
+        if (requester != null) ShipManager.tell(requester, "message.skydock.ramp_held");
+    }
+    /** Resolves each held unmooring: cast off once the ramps clear, refuse once the hold runs out, drop it when it no longer applies. */
+    public static void tick(MinecraftServer server) {
+        if (HOLDS.isEmpty()) return;
+        long now = server.overworld().getGameTime();
+        // A copy of the keys: resolving a hold casts off, and onUnmoored cancels holds.
+        for (UUID id : List.copyOf(HOLDS.keySet())) {
+            Hold hold = HOLDS.get(id); if (hold == null) continue;
+            Ship ship = ShipManager.get(server, id);
+            ServerLevel level = ship == null ? null : server.getLevel(ship.dimension);
+            if (level == null || !ship.phase.equals("active") || !ship.moored || hold.helm() && !hold.requester().equals(ship.pilot)) { HOLDS.remove(id); continue; }
+            Moorings.Unmoor outcome = Moorings.holdOutcome(hold.since(), now, occupied(level, ship));
+            if (outcome == Moorings.Unmoor.HELD) continue;
+            HOLDS.remove(id);
+            ServerPlayer requester = hold.requester() == null ? null : server.getPlayerList().getPlayer(hold.requester());
+            if (outcome == Moorings.Unmoor.NOW) {
+                Moorings.unmoor(server, ship);
+                if (requester != null) ShipManager.tell(requester, "message.skydock.ramp_cast_off");
+            } else {
+                if (hold.helm()) ShipManager.dropPilot(ship);
+                if (requester != null) ShipManager.tell(requester, "message.skydock.ramp_refused");
+            }
+        }
+    }
 }

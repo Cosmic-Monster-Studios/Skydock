@@ -23,4 +23,12 @@ class RampHoldTest {
         assertFalse(Ramps.blocksTread(Arrow.class, false), "an arrow stuck where a tread goes does not hold the gangway up");
         assertTrue(Ramps.blocksTread(Boat.class, false));
     }
+    @Test void anEmptyRampCastsOffAtOnce() { assertEquals(Moorings.Unmoor.NOW, Moorings.holdOutcome(100, 100, false)); }
+    @Test void anOccupiedRampHoldsForThreeSeconds() {
+        assertEquals(60, Moorings.RAMP_HOLD_TICKS);
+        assertEquals(Moorings.Unmoor.HELD, Moorings.holdOutcome(100, 159, true));
+        assertEquals(Moorings.Unmoor.REFUSED, Moorings.holdOutcome(100, 160, true));
+    }
+    @Test void aRampClearedDuringTheHoldCastsOff() { assertEquals(Moorings.Unmoor.NOW, Moorings.holdOutcome(100, 130, false)); }
+    @Test void aClockThatRanBackwardsEndsTheHold() { assertEquals(Moorings.Unmoor.REFUSED, Moorings.holdOutcome(500, 100, true)); }
 }

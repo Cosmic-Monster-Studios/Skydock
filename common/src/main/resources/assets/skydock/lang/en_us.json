@@ -141,6 +141,9 @@
   "message.skydock.clamp_secured": "Mooring clamp secured.",
   "message.skydock.clamp_released": "Mooring clamp released.",
   "message.skydock.ramp_occupied": "Someone is on a boarding ramp. Clear it first.",
+  "message.skydock.ramp_held": "Someone is on a boarding ramp. The moorings hold for 3 seconds while it clears.",
+  "message.skydock.ramp_cast_off": "Boarding ramp clear. Cast off.",
+  "message.skydock.ramp_refused": "The boarding ramp stayed occupied, so the ship is still moored. Try again when it is clear.",
   "message.skydock.cruise_no_fuel": "Cruise disengaged: engines need fuel.",
   "message.skydock.cruise_overweight": "Cruise disengaged: the landed ship has no lift to spare.",
   "message.skydock.telegraph_no_fuel": "Telegraph rung to STOP: the engines are out of fuel.",
@@ -390,6 +393,7 @@
   "hud.skydock.telegraph_full": "FULL",
   "hud.skydock.telegraph_flank": "FLANK",
   "hud.skydock.alert_landed": "LANDED",
+  "hud.skydock.alert_ramp": "RAMP OCCUPIED",
   "error.skydock.berth_not_clear": "Clear the berth first. Blocks in the way: %s, the first at %s.",
   "error.skydock.berth_fluid": "Clear the berth first. Blocks or fluids in the way: %s, the first at %s.",
   "error.skydock.berth_height": "The berth would cross the world build height.",
@@ -537,5 +541,6 @@
   "subtitles.skydock.engine.telegraph_bell": "Telegraph rings",
   "subtitles.skydock.wind_loop": "Wind rushes past",
   "subtitles.skydock.envelope_pop": "Envelope bursts",
-  "subtitles.skydock.skid_touchdown": "Landing skids touch down"
+  "subtitles.skydock.skid_touchdown": "Landing skids touch down",
+  "subtitles.skydock.ramp_chime": "Boarding ramp chimes"
 }

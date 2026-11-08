@@ -149,7 +149,8 @@ public final class ShipInteractions {
         if (kind == DeviceBlock.Kind.HELM) {
             if (player.getUUID().equals(ship.pilot)) { ShipManager.release(player); return true; }
             if (ship.pilot != null) { ShipManager.tell(player, "message.skydock.helm_occupied"); return true; }
-            if (ship.moored && Moorings.requestUnmoor(player.getServer(), ship, player) == Moorings.Unmoor.REFUSED) return true;
+            // A held unmooring still hands over the helm: the ship stays moored until the ramps clear, or the hold runs out and drops the pilot.
+            if (ship.moored) Moorings.requestUnmoor(player.getServer(), ship, player, true);
             ship.pilot = player.getUUID(); ship.pilotHelm = local.immutable(); ship.lastInputTick = player.level().getGameTime();
             ship.pilotAnchor = ship.worldToBlock(player.position());
             ship.seated.remove(player.getUUID());

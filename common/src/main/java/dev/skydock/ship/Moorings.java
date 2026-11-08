@@ -58,22 +58,34 @@ public final class Moorings {
         ship.moored = true; ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.cruise = false; ship.telegraph = Telegraph.STOP;
         onMoored(server, ship);
     }
-    /** Casts the ship off at once, unless someone stands on one of its boarding ramps; then the requester is told and it stays moored. */
-    public static Unmoor requestUnmoor(MinecraftServer server, Ship ship, ServerPlayer requester) {
+    /** An empty ramp casts off now; an occupied one holds for {@link #RAMP_HOLD_TICKS} from {@code since}, then refuses. A clock that ran backwards refuses. */
+    static Unmoor holdOutcome(long since, long now, boolean occupied) {
+        if (!occupied) return Unmoor.NOW;
+        long held = now - since;
+        return held >= 0 && held < RAMP_HOLD_TICKS ? Unmoor.HELD : Unmoor.REFUSED;
+    }
+    public static Unmoor requestUnmoor(MinecraftServer server, Ship ship, ServerPlayer requester) { return requestUnmoor(server, ship, requester, false); }
+    /**
+     * Casts the ship off at once, unless someone stands on one of its boarding ramps: then the moorings hold for up to
+     * {@link #RAMP_HOLD_TICKS} while it clears, and {@link Ramps#tick} casts off or refuses. {@code helm}: the requester is taking the helm.
+     */
+    public static Unmoor requestUnmoor(MinecraftServer server, Ship ship, ServerPlayer requester, boolean helm) {
         if (!ship.moored) return Unmoor.NOW;
+        if (Ramps.holding(ship)) return Unmoor.HELD;
         ServerLevel level = server.getLevel(ship.dimension);
-        if (level != null && Ramps.occupied(level, ship)) {
-            if (requester != null) ShipManager.tell(requester, "message.skydock.ramp_occupied");
-            return Unmoor.REFUSED;
-        }
-        ship.moored = false;
-        onUnmoored(server, ship);
+        if (level != null && Ramps.occupied(level, ship)) { Ramps.startHold(server, ship, requester, helm); return Unmoor.HELD; }
+        unmoor(server, ship);
         return Unmoor.NOW;
     }
-    /** Lowers the boarding ramps wherever the ship moors. */
-    public static void onMoored(MinecraftServer server, Ship ship) { Ramps.lower(server, ship); }
-    /** Stows the boarding ramps as the ship casts off. */
-    public static void onUnmoored(MinecraftServer server, Ship ship) { Ramps.retract(server, ship); }
+    /** Casts the ship off now. */
+    static void unmoor(MinecraftServer server, Ship ship) {
+        ship.moored = false;
+        onUnmoored(server, ship);
+    }
+    /** Lowers the boarding ramps wherever the ship moors; a pending hold is dropped first. */
+    public static void onMoored(MinecraftServer server, Ship ship) { Ramps.cancelHold(ship); Ramps.lower(server, ship); }
+    /** Stows the boarding ramps as the ship casts off; a pending hold is dropped first. */
+    public static void onUnmoored(MinecraftServer server, Ship ship) { Ramps.cancelHold(ship); Ramps.retract(server, ship); }
 
     /** Every Mooring Post in the loaded chunks within {@code radiusChunks} of {@code centre} (a square); works on either side. */
     public static List<BlockPos> posts(Level level, ChunkPos centre, int radiusChunks) {
