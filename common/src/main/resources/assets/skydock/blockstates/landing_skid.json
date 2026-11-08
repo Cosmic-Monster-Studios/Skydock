@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "skydock:block/landing_skid"
+    },
+    "axis=x": {
+      "model": "skydock:block/landing_skid",
+      "y": 90
+    }
+  }
+}

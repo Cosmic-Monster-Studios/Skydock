@@ -11,6 +11,7 @@ import dev.skydock.menu.EngineMenu;
 import dev.skydock.part.BrassConduitBlock;
 import dev.skydock.part.FuelBunkerBlock;
 import dev.skydock.part.FuelBunkerBlockEntity;
+import dev.skydock.part.LandingSkidBlock;
 import dev.skydock.part.FuelBunkerMenu;
 import dev.skydock.part.RudderFinBlock;
 import dev.skydock.part.SmokestackBlock;
@@ -84,6 +85,7 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<Block> BRASS_CONDUIT_GLOW = piece("brass_conduit_glow");
     public static final RegistrySupplier<SmokestackBlock> SMOKESTACK = register("smokestack", () -> new SmokestackBlock(props().strength(3)));
     public static final RegistrySupplier<SpeedPennantBlock> SPEED_PENNANT = part("speed_pennant", () -> new SpeedPennantBlock(BlockBehaviour.Properties.of().strength(1).sound(SoundType.WOOL).noOcclusion()));
+    public static final RegistrySupplier<LandingSkidBlock> LANDING_SKID = register("landing_skid", () -> new LandingSkidBlock(props()));
     public static final RegistrySupplier<BlockEntityType<DockBlockEntity>> DOCK_ENTITY = ENTITIES.register("dock_controller", () ->
             BlockEntityType.Builder.of(DockBlockEntity::new, DOCKS.values().stream().map(Supplier::get).toArray(Block[]::new)).build(null));
     public static final RegistrySupplier<BlockEntityType<EngineBlockEntity>> ENGINE_ENTITY = ENTITIES.register("engine", () ->

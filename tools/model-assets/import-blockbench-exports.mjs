@@ -29,9 +29,11 @@ const ids = [
   'rudder_fin', 'rudder_fin_vane', 'stabiliser', 'stabiliser_gyro',
   'aether_envelope', 'fuel_bunker', 'fuel_bunker_needle',
   'brass_conduit', 'brass_conduit_glow',
-  'smokestack', 'speed_pennant'
+  'smokestack', 'speed_pennant', 'landing_skid'
 ];
 const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker', 'speed_pennant']);
+// Blocks laid along a horizontal axis: the runners of a landing skid.
+const axisIds = new Set(['landing_skid']);
 // Blocks whose multipart blockstate is Java-owned: each is imported as named part models plus an item model that uses one of them.
 // Only the railing may still be imported as a single legacy model.
 const partSets = {
@@ -92,6 +94,9 @@ function defaultParticle(id) {
   if (id.startsWith('brass_conduit')) return 'conduit_brass';
   if (id.startsWith('smokestack')) return 'stack_iron';
   if (id === 'speed_pennant') return 'conduit_brass';
+  if (id === 'landing_skid') return 'skid_iron';
+  if (id === 'boarding_ramp' || id === 'boarding_ramp_tread') return 'ramp_timber';
+  if (id === 'mooring_post' || id === 'harbour_mooring_post') return 'post_copper';
   if (new Set(['helm', 'seat', 'mooring_clamp', 'canvas_awning', 'timber_railing', 'signal_flag']).has(id)) return 'wood';
   if (new Set(['scout_dock_controller', 'brig_dock_controller', 'cruiser_dock_controller', 'dreadnought_dock_controller']).has(id)) return 'teal';
   return 'brass';
@@ -138,6 +143,7 @@ function liftStates() {
 }
 function blockState(id) {
   if (id === 'lift_cell') return liftStates();
+  if (axisIds.has(id)) return { variants: { 'axis=z': { model: `skydock:block/${id}` }, 'axis=x': { model: `skydock:block/${id}`, y: 90 } } };
   if (!horizontalIds.has(id)) return { variants: { '': { model: `skydock:block/${id}` } } };
   return { variants: {
     'facing=north': { model: `skydock:block/${id}` },
