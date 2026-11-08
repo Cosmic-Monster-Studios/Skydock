@@ -11,7 +11,7 @@ import dev.skydock.ship.Ship;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -39,7 +39,7 @@ public final class BrassConduitRenderer implements ShipPartRenderer {
         int rgb = EffectMath.conduitTint(EffectMath.kindColour(context.bestKind()), glow);
         BlockState sleeve = SkydockBlocks.BRASS_CONDUIT_GLOW.get().defaultBlockState();
         BlockRenderDispatcher blocks = Minecraft.getInstance().getBlockRenderer();
-        blocks.getModelRenderer().renderModel(poses.last(), buffers.getBuffer(RenderType.cutout()), sleeve, blocks.getBlockModel(sleeve),
+        blocks.getModelRenderer().renderModel(poses.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), sleeve, blocks.getBlockModel(sleeve),
                 (rgb >> 16 & 0xFF) / 255f, (rgb >> 8 & 0xFF) / 255f, (rgb & 0xFF) / 255f, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
     }
     /** The ship's hops, rebuilt only when the hull changes (a new revision or a newly installed copy). */

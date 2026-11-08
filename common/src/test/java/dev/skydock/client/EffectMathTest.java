@@ -195,6 +195,27 @@ class EffectMathTest {
         assertNear(EffectMath.PENNANT_FINIAL, EffectMath.pennantPoints(Direction.EAST, Vec3.ZERO, 0, 7).getFirst());
         assertEquals(EffectMath.PENNANT_SEGMENTS + 1, EffectMath.pennantPoints(Direction.EAST, Vec3.ZERO, 0, 0).size(), "the finial and one joint per segment");
     }
+    @Test void theTrailSwingsFromFacingToAgainstTheAirflowAcrossABand() {
+        double south = 0, west = Math.atan2(-1, 0);
+        assertEquals(south, EffectMath.trailYaw(Direction.SOUTH, Vec3.ZERO), 1e-9, "still air trails along FACING");
+        assertEquals(south, EffectMath.trailYaw(Direction.SOUTH, new Vec3(EffectMath.STILL_AIR, 0, 0)), 1e-9, "up to the band it still trails along FACING");
+        assertEquals(west, EffectMath.trailYaw(Direction.SOUTH, new Vec3(EffectMath.FULL_AIR, 0, 0)), 1e-9, "from the band's top it streams against the airflow");
+        double mid = (EffectMath.STILL_AIR + EffectMath.FULL_AIR) / 2;
+        assertEquals((south + west) / 2, EffectMath.trailYaw(Direction.SOUTH, new Vec3(mid, 0, 0)), 1e-9, "halfway it is halfway round");
+        double north = Math.PI, eastward = Math.atan2(1, 0);
+        double yaw = EffectMath.trailYaw(Direction.NORTH, new Vec3(-mid, 0, 0));
+        assertEquals(0, Math.IEEEremainder(yaw - (north + eastward) / 2, 2 * Math.PI), 1e-9, "it turns the short way round, across the ±180° seam");
+    }
+    @Test void theTipMovesLittleAsTheAirflowCrossesTheBand() {
+        Fuzz.check("trail is continuous in airflow", 2000, (r, log) -> {
+            Direction facing = Fuzz.pick(r, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST);
+            double angle = r.nextDouble() * 2 * Math.PI, speed = r.nextDouble() * 4, cycles = r.nextDouble() * 100;
+            double at = EffectMath.STILL_AIR - .01 + r.nextDouble() * (EffectMath.FULL_AIR - EffectMath.STILL_AIR + .02);
+            log.append(facing).append(' ').append(angle).append(' ').append(at);
+            Vec3 a = new Vec3(Math.sin(angle) * at, 0, Math.cos(angle) * at), b = a.scale((at + .001) / at);
+            assertTrue(EffectMath.pennantPoints(facing, a, speed, cycles).getLast().distanceTo(EffectMath.pennantPoints(facing, b, speed, cycles).getLast()) < .05);
+        });
+    }
     @Test void flutterPhaseIsContinuousInSpeed() {
         Vec3 airflow = new Vec3(.3, 0, 0);
         assertTrue(EffectMath.pennantPoints(Direction.NORTH, airflow, 6, .3).getLast().distanceTo(EffectMath.pennantPoints(Direction.NORTH, airflow, 6.1, .3).getLast()) < .05,

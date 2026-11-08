@@ -43,8 +43,10 @@ public final class EffectMath {
     public static final double PENNANT_LENGTH = 1.4;
     public static final int PENNANT_SEGMENTS = 7;
     public static final Vec3 PENNANT_FINIAL = new Vec3(.5, .9375, .5);
-    /** Speed in b/s at full stretch and level flight, at 6 Hz flutter; the rest droop; the tip's sideways sway; airflow below this trails along FACING. */
-    private static final double PENNANT_FULL = 8, FLUTTER_FULL = 12, REST_DROOP = Math.toRadians(60), SWAY = .08, STILL_AIR = .025;
+    /** Speed in b/s at full stretch and level flight, at 6 Hz flutter; the rest droop; the tip's sideways sway. */
+    private static final double PENNANT_FULL = 8, FLUTTER_FULL = 12, REST_DROOP = Math.toRadians(60), SWAY = .08;
+    /** Horizontal airflow in b/t: at or below {@code STILL_AIR} the streamer trails along FACING, from {@code FULL_AIR} against the airflow, and between the two its yaw blends. */
+    public static final double STILL_AIR = .025, FULL_AIR = .1;
     private EffectMath() {}
 
     public enum Smoke { SOOT, STEAM, SPARK }
@@ -234,19 +236,31 @@ public final class EffectMath {
         return hops;
     }
 
+    /**
+     * The streamer's trail direction as a yaw (x = sin, z = cos): along {@code facing} in still air, against the horizontal airflow (b/t)
+     * from {@link #FULL_AIR}, and between {@link #STILL_AIR} and {@code FULL_AIR} turned the short way from one to the other, so a
+     * slowing ship's pennant swings round instead of jumping.
+     */
+    public static double trailYaw(Direction facing, Vec3 airflow) {
+        double still = Math.atan2(facing.getStepX(), facing.getStepZ());
+        double horizontal = Math.sqrt(airflow.x * airflow.x + airflow.z * airflow.z);
+        double share = Math.clamp((horizontal - STILL_AIR) / (FULL_AIR - STILL_AIR), 0, 1);
+        if (share == 0) return still;
+        double turn = Math.atan2(-airflow.x, -airflow.z) - still;
+        turn = Math.IEEEremainder(turn, 2 * Math.PI);
+        return still + share * turn;
+    }
     /** The streamer's share of its full length: 40 % at rest, full from 8 b/s. */
     public static double pennantLength(double speedBps) { return .4 + .6 * Math.min(1, speedBps / PENNANT_FULL); }
     /** Flutter cycles a second: 1 at rest, 6 from 12 b/s. */
     public static double flutterHz(double speedBps) { return 1 + 5 * Math.min(1, speedBps / FLUTTER_FULL); }
     /**
-     * The streamer's joints, the finial first and the tip last, relative to the cell's lower north-west corner. It trails against the
-     * horizontal airflow (b/t), or along {@code facing} in still air, droops 60° at rest and flies level from 8 b/s, and each joint sways
+     * The streamer's joints, the finial first and the tip last, relative to the cell's lower north-west corner. It trails along
+     * {@link #trailYaw}, droops 60° at rest and flies level from 8 b/s, and each joint sways
      * sideways with the flutter phase {@code flutterCycles} (in cycles, accumulated by the caller), up to 0.08 block at the tip.
      */
     public static List<Vec3> pennantPoints(Direction facing, Vec3 airflow, double speedBps, double flutterCycles) {
-        double tx = -airflow.x, tz = -airflow.z, horizontal = Math.sqrt(tx * tx + tz * tz);
-        if (horizontal >= STILL_AIR) { tx /= horizontal; tz /= horizontal; }
-        else { tx = facing.getStepX(); tz = facing.getStepZ(); }
+        double yaw = trailYaw(facing, airflow), tx = Math.sin(yaw), tz = Math.cos(yaw);
         double speed = Math.max(0, speedBps);
         double droop = REST_DROOP * (1 - Math.min(1, speed / PENNANT_FULL));
         double segment = PENNANT_LENGTH * pennantLength(speed) / PENNANT_SEGMENTS;
