@@ -1,0 +1,1126 @@
+{
+  "credit": "Made with Blockbench",
+  "textures": {
+    "0": "skydock:block/palette_v2/ramp_timber",
+    "1": "skydock:block/palette_v2/ramp_hatch",
+    "2": "skydock:block/palette_v2/bunker_iron",
+    "3": "skydock:block/palette_v2/conduit_brass",
+    "4": "skydock:block/palette_v2/edge",
+    "5": "skydock:block/palette_v2/bunker_soot",
+    "particle": "skydock:block/palette_v2/ramp_timber"
+  },
+  "elements": [
+    {
+      "name": "deck boards",
+      "from": [
+        0,
+        5,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          6.5,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8,
+            16,
+            11
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            16,
+            11
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0,
+            8,
+            16,
+            11
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            16,
+            11
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "bearer 2.5",
+      "from": [
+        2.5,
+        1.5,
+        0
+      ],
+      "to": [
+        4.5,
+        5,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3.5,
+          3.25,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            11.5,
+            11,
+            13.5,
+            14.5
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            0,
+            11,
+            16,
+            14.5
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            2.5,
+            11,
+            4.5,
+            14.5
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0,
+            11,
+            16,
+            14.5
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            2.5,
+            0,
+            4.5,
+            16
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            2.5,
+            0,
+            4.5,
+            16
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "bearer strap 2.5",
+      "from": [
+        2.3,
+        3,
+        7
+      ],
+      "to": [
+        4.7,
+        5,
+        9
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3.5,
+          4,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            11.3,
+            11,
+            13.7,
+            13
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            7,
+            11,
+            9,
+            13
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            2.3,
+            11,
+            4.7,
+            13
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            7,
+            11,
+            9,
+            13
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            2.3,
+            7,
+            4.7,
+            9
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            2.3,
+            7,
+            4.7,
+            9
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "bearer 11.5",
+      "from": [
+        11.5,
+        1.5,
+        0
+      ],
+      "to": [
+        13.5,
+        5,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          12.5,
+          3.25,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            11,
+            4.5,
+            14.5
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            0,
+            11,
+            16,
+            14.5
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            11.5,
+            11,
+            13.5,
+            14.5
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0,
+            11,
+            16,
+            14.5
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            11.5,
+            0,
+            13.5,
+            16
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            11.5,
+            0,
+            13.5,
+            16
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "bearer strap 11.5",
+      "from": [
+        11.3,
+        3,
+        7
+      ],
+      "to": [
+        13.7,
+        5,
+        9
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          12.5,
+          4,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.3,
+            11,
+            4.7,
+            13
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            7,
+            11,
+            9,
+            13
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            11.3,
+            11,
+            13.7,
+            13
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            7,
+            11,
+            9,
+            13
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            11.3,
+            7,
+            13.7,
+            9
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            11.3,
+            7,
+            13.7,
+            9
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "kerb 0",
+      "from": [
+        0,
+        8,
+        0
+      ],
+      "to": [
+        1,
+        9,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.5,
+          8.5,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            7,
+            16,
+            8
+          ],
+          "texture": "#3"
+        },
+        "east": {
+          "uv": [
+            0,
+            7,
+            16,
+            8
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            0,
+            7,
+            1,
+            8
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            0,
+            7,
+            16,
+            8
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "kerb foot 0 3",
+      "from": [
+        0,
+        6.5,
+        3
+      ],
+      "to": [
+        1.1,
+        8,
+        4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.55,
+          7.25,
+          3.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14.9,
+            8,
+            16,
+            9.5
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            12,
+            8,
+            13,
+            9.5
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            0,
+            8,
+            1.1,
+            9.5
+          ],
+          "texture": "#4"
+        },
+        "west": {
+          "uv": [
+            3,
+            8,
+            4,
+            9.5
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            0,
+            3,
+            1.1,
+            4
+          ],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [
+            0,
+            12,
+            1.1,
+            13
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "kerb foot 0 12",
+      "from": [
+        0,
+        6.5,
+        12
+      ],
+      "to": [
+        1.1,
+        8,
+        13
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.55,
+          7.25,
+          12.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14.9,
+            8,
+            16,
+            9.5
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            3,
+            8,
+            4,
+            9.5
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            0,
+            8,
+            1.1,
+            9.5
+          ],
+          "texture": "#4"
+        },
+        "west": {
+          "uv": [
+            12,
+            8,
+            13,
+            9.5
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            0,
+            12,
+            1.1,
+            13
+          ],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [
+            0,
+            3,
+            1.1,
+            4
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "kerb 15",
+      "from": [
+        15,
+        8,
+        0
+      ],
+      "to": [
+        16,
+        9,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15.5,
+          8.5,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            7,
+            1,
+            8
+          ],
+          "texture": "#3"
+        },
+        "east": {
+          "uv": [
+            0,
+            7,
+            16,
+            8
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            15,
+            7,
+            16,
+            8
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            0,
+            7,
+            16,
+            8
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            15,
+            0,
+            16,
+            16
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            15,
+            0,
+            16,
+            16
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "kerb foot 15 3",
+      "from": [
+        14.9,
+        6.5,
+        3
+      ],
+      "to": [
+        16,
+        8,
+        4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15.45,
+          7.25,
+          3.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8,
+            1.1,
+            9.5
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            12,
+            8,
+            13,
+            9.5
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            14.9,
+            8,
+            16,
+            9.5
+          ],
+          "texture": "#4"
+        },
+        "west": {
+          "uv": [
+            3,
+            8,
+            4,
+            9.5
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            14.9,
+            3,
+            16,
+            4
+          ],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [
+            14.9,
+            12,
+            16,
+            13
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "kerb foot 15 12",
+      "from": [
+        14.9,
+        6.5,
+        12
+      ],
+      "to": [
+        16,
+        8,
+        13
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15.45,
+          7.25,
+          12.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8,
+            1.1,
+            9.5
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            3,
+            8,
+            4,
+            9.5
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            14.9,
+            8,
+            16,
+            9.5
+          ],
+          "texture": "#4"
+        },
+        "west": {
+          "uv": [
+            12,
+            8,
+            13,
+            9.5
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            14.9,
+            12,
+            16,
+            13
+          ],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [
+            14.9,
+            3,
+            16,
+            4
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "cleat 1.5",
+      "from": [
+        1,
+        8,
+        1.5
+      ],
+      "to": [
+        15,
+        8.6,
+        2.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          8.3,
+          2
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            7.4,
+            15,
+            8
+          ],
+          "texture": "#5"
+        },
+        "east": {
+          "uv": [
+            13.5,
+            7.4,
+            14.5,
+            8
+          ],
+          "texture": "#5"
+        },
+        "south": {
+          "uv": [
+            1,
+            7.4,
+            15,
+            8
+          ],
+          "texture": "#5"
+        },
+        "west": {
+          "uv": [
+            1.5,
+            7.4,
+            2.5,
+            8
+          ],
+          "texture": "#5"
+        },
+        "up": {
+          "uv": [
+            1,
+            1.5,
+            15,
+            2.5
+          ],
+          "texture": "#5"
+        },
+        "down": {
+          "uv": [
+            1,
+            13.5,
+            15,
+            14.5
+          ],
+          "texture": "#5"
+        }
+      }
+    },
+    {
+      "name": "cleat 9.5",
+      "from": [
+        1,
+        8,
+        9.5
+      ],
+      "to": [
+        15,
+        8.6,
+        10.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          8.3,
+          10
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            7.4,
+            15,
+            8
+          ],
+          "texture": "#5"
+        },
+        "east": {
+          "uv": [
+            5.5,
+            7.4,
+            6.5,
+            8
+          ],
+          "texture": "#5"
+        },
+        "south": {
+          "uv": [
+            1,
+            7.4,
+            15,
+            8
+          ],
+          "texture": "#5"
+        },
+        "west": {
+          "uv": [
+            9.5,
+            7.4,
+            10.5,
+            8
+          ],
+          "texture": "#5"
+        },
+        "up": {
+          "uv": [
+            1,
+            9.5,
+            15,
+            10.5
+          ],
+          "texture": "#5"
+        },
+        "down": {
+          "uv": [
+            1,
+            5.5,
+            15,
+            6.5
+          ],
+          "texture": "#5"
+        }
+      }
+    }
+  ],
+  "parent": "block/block",
+  "gui_light": "front",
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

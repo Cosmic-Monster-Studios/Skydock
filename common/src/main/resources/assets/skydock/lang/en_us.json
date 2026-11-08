@@ -74,6 +74,8 @@
   "block.skydock.smokestack": "Smokestack",
   "block.skydock.speed_pennant": "Speed Pennant",
   "block.skydock.landing_skid": "Landing Skid",
+  "block.skydock.boarding_ramp": "Boarding Ramp",
+  "block.skydock.boarding_ramp_tread": "Boarding Ramp Tread",
   "gamerule.skydockCollisionDamage": "Airship collision damage",
   "gamerule.skydockCollisionDamage.description": "Hard ship impacts break hull blocks, and moving hulls hurt creatures in their path.",
   "death.attack.skydock.ship_collision": "%1$s was struck by an airship",

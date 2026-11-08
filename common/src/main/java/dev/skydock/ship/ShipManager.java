@@ -209,7 +209,7 @@ public final class ShipManager {
     public static Ship attachedShip(Entity entity) {
         ShipAttachment attachment = attachment(entity);
         Ship ship = findShip(entity.level(), attachment.ship());
-        if (ship == null || !attachable(entity) || !entity.level().isClientSide && ShipAttachment.strayed(ship.hullWorldBounds(), entity.position())) {
+        if (ship == null || !attachable(entity) || !entity.level().isClientSide && ShipAttachment.strayed(ship.collisionWorldBounds(), entity.position())) {
             attachment.detach(entity, false);
             return null;
         }
@@ -498,9 +498,9 @@ public final class ShipManager {
         double spread = Math.max(1, size / 4);
         level.sendParticles(particle, at.x, at.y, at.z, (int) Math.min(400, 40 * spread), spread, spread / 2, spread, .5);
     }
-    /** Whether every chunk under the hull (and a block round it) has its entities loaded, so anyone aboard is in the level to be seen. */
+    /** Whether every chunk under the hull and its deployed gangways (and a block round them) has its entities loaded, so anyone aboard is in the level to be seen. */
     private static boolean entitiesLoaded(ServerLevel level, Ship ship) {
-        AABB box = ship.hullWorldBounds().inflate(1);
+        AABB box = ship.collisionWorldBounds().inflate(1);
         for (int cx = SectionPos.blockToSectionCoord(Mth.floor(box.minX)); cx <= SectionPos.blockToSectionCoord(Mth.floor(box.maxX)); cx++)
             for (int cz = SectionPos.blockToSectionCoord(Mth.floor(box.minZ)); cz <= SectionPos.blockToSectionCoord(Mth.floor(box.maxZ)); cz++)
                 if (!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(cx, cz))) return false;
@@ -508,6 +508,8 @@ public final class ShipManager {
     }
     /** The hull box raised 2 blocks: where to look for living things a warp would leave behind. */
     static AABB deckBox(AABB hull) { return hull.expandTowards(0, 2, 0); }
+    /** Where a summon looks for creatures aboard: the deck box of the hull and its deployed gangways, and 2 blocks round them. */
+    static AABB aboardBox(AABB collisionWorld) { return deckBox(collisionWorld).minmax(collisionWorld.inflate(2)); }
     /** Whether a box stands on the hull's blocks or overlaps one of them: a creature there is aboard, unlike one in the air beside a diagonal hull or a mast. */
     static boolean onHull(Ship ship, ShipPose pose, AABB box) { return ShipCollision.supported(ship, pose, box) || !ShipCollision.shapes(ship, pose, box.deflate(1e-3)).isEmpty(); }
     /** Whether the hull cell a point is in, or the cell below or above it, holds a hull block: a fish in a tank, a bat under a ceiling or a mob mid-hop is aboard. */
@@ -542,7 +544,7 @@ public final class ShipManager {
     private static boolean aboard(ServerLevel level, Ship ship) {
         if (ship.pilot != null || !ship.seated.isEmpty() || BOARDING.values().stream().anyMatch(b -> b.ship().equals(ship.id))) return true;
         // Players, mobs, pets and villagers count whether or not they are attached, when they stand on or in the hull's blocks or in, on or under a hull cell; loose items and the like do not.
-        return !level.getEntities((Entity) null, deckBox(ship.hullWorldBounds()).minmax(ship.hullWorldBounds().inflate(2)),
+        return !level.getEntities((Entity) null, aboardBox(ship.collisionWorldBounds()),
                 e -> blocksSummon(e.getClass(), e.isAlive(), e.isSpectator(), attachedTo(ship, e), onHullOrInCell(ship, e))).isEmpty();
     }
     /** A summoned hull must land in loaded chunks, clear of terrain, fluids, other ships and every entity but what rides along with it (and loose items and orbs), the summoner included. */
@@ -566,7 +568,7 @@ public final class ShipManager {
     public static boolean cellClear(ServerLevel level, Ship ship, ShipPose pose, BlockPos cell) {
         AABB box = pose.transform().toWorld(new AABB(cell).move(ship.center().scale(-1))).deflate(1e-3);
         if (groundAt(level, ship, pose, cell) || level.getBlockCollisions(null, box).iterator().hasNext() || level.containsAnyLiquid(box)) return false;
-        for (Ship other : ships(level)) if (other != ship && other.hullWorldBounds().intersects(box) && !ShipCollision.shapes(other, other.pose, box).isEmpty()) return false;
+        for (Ship other : ships(level)) if (other != ship && other.hullWorldBounds().intersects(box) && !ShipCollision.hullShapes(other, other.pose, box).isEmpty()) return false;
         return level.getEntities((Entity) null, box, e -> !e.isSpectator() && !looseInCell(e.getClass())).isEmpty();
     }
     /** The shipyard box of a hull, 2 blocks wider all round: loose items and orbs in it came from the ship. */
@@ -890,7 +892,7 @@ public final class ShipManager {
     }
     public static void carry(Level level, Ship ship, ShipPose previous) {
         List<Entity> riders = new ArrayList<>(level.getEntities((Entity) null,
-                previous.toWorld(ship.hullBounds()).inflate(ShipCollision.ATTACHMENT_HEIGHT + 1)));
+                previous.toWorld(ship.collisionBounds()).inflate(ShipCollision.ATTACHMENT_HEIGHT + 1)));
         if (!level.isClientSide) BOARDING.forEach((id, boarding) -> {
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
             if (boarding.ship.equals(ship.id) && player != null && player.level() == level && !riders.contains(player)) riders.add(player);
@@ -906,7 +908,7 @@ public final class ShipManager {
             if (!seated && !piloting && !joining) {
                 if (attachment.ship() != null && !attached) {
                     Ship other = findShip(level, attachment.ship());
-                    if (other == null || ShipAttachment.strayed(other.hullWorldBounds(), entity.position())) attachment.detach(entity, false);
+                    if (other == null || ShipAttachment.strayed(other.collisionWorldBounds(), entity.position())) attachment.detach(entity, false);
                 }
                 if (attachment.ship() != null && !attached) continue;
                 if (!attached && ShipCollision.supported(ship, previous, entity.getBoundingBox())) {

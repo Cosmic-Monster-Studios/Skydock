@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import dev.skydock.block.SkydockBlocks;
+import dev.skydock.client.part.BoardingRampRenderer;
 import dev.skydock.client.part.BrassConduitRenderer;
 import dev.skydock.client.part.EngineTelegraphRenderer;
 import dev.skydock.client.part.FuelBunkerRenderer;
@@ -40,6 +41,7 @@ public final class ShipPartRenderers {
         SkydockBlocks.FUEL_BUNKER.listen(block -> register(block, new FuelBunkerRenderer()));
         SkydockBlocks.SPEED_PENNANT.listen(block -> register(block, new SpeedPennantRenderer()));
         SkydockBlocks.BRASS_CONDUIT.listen(block -> register(block, new BrassConduitRenderer()));
+        SkydockBlocks.BOARDING_RAMP.listen(block -> register(block, new BoardingRampRenderer()));
         SkydockBlocks.PART_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.FUEL_BUNKER_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
     }

@@ -1,0 +1,24 @@
+{
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "H": {
+      "item": "minecraft:chain"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IHI",
+    "PPP",
+    "PPP"
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:boarding_ramp",
+    "count": 1
+  }
+}

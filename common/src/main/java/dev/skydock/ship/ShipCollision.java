@@ -21,7 +21,34 @@ public final class ShipCollision {
     public static final int LANDING_TICKS = 20;
     private static final double EPSILON = 1.0E-7;
 
+    /** The hull's and its deployed boarding ramps' collision near {@code worldQuery}: what players and creatures collide with and stand on. */
     public static List<VoxelShape> shapes(Ship ship, ShipPose pose, AABB worldQuery) {
+        List<AABB> treads = ship.rampBoxes();
+        if (treads.isEmpty()) return hullShapes(ship, pose, worldQuery);
+        ShipPose.Transform transform = pose == ship.pose ? ship.transform() : pose.transform();
+        List<VoxelShape> ramp = rampShapes(treads, ship.collisionBounds(), transform, worldQuery);
+        List<VoxelShape> hull = hullShapes(ship, pose, worldQuery);
+        if (ramp.isEmpty()) return hull;
+        if (hull.isEmpty()) return ramp;
+        List<VoxelShape> result = new ArrayList<>(ramp);
+        result.addAll(hull);
+        return result;
+    }
+    /**
+     * The world boxes of the treads (pivot-relative, as {@link Ship#rampBoxes()} gives them) that meet {@code worldQuery} under
+     * {@code transform}; none unless the query meets {@code collisionBounds}, the hull box grown to hold them, at all.
+     */
+    static List<VoxelShape> rampShapes(List<AABB> rampBoxes, AABB collisionBounds, ShipPose.Transform transform, AABB worldQuery) {
+        if (rampBoxes.isEmpty() || !transform.toWorld(collisionBounds).inflate(.05).intersects(worldQuery)) return List.of();
+        List<VoxelShape> result = new ArrayList<>();
+        for (AABB box : rampBoxes) {
+            AABB world = transform.toWorld(box);
+            if (world.intersects(worldQuery)) result.add(Shapes.create(world));
+        }
+        return result;
+    }
+    /** The hull's own collision near {@code worldQuery}, without boarding-ramp treads: what ship flight collision and crash damage use, since ramps are down only while moored. */
+    static List<VoxelShape> hullShapes(Ship ship, ShipPose pose, AABB worldQuery) {
         ShipPose.Transform transform = pose == ship.pose ? ship.transform() : pose.transform();
         AABB hull = pose == ship.pose ? ship.hullWorldBounds() : transform.toWorld(ship.hullBounds());
         if (!hull.inflate(.05).intersects(worldQuery)) return List.of();

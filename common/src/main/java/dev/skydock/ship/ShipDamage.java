@@ -95,7 +95,7 @@ public final class ShipDamage {
         for (Ship.Surface surface : ship.surfaceCollisionBoxes()) {
             AABB box = transform.toWorld(surface.box()).deflate(1e-5);
             boolean hit = world.getBlockCollisions(null, box).iterator().hasNext();
-            for (Ship other : neighbors) if (other.hullWorldBounds().intersects(box) && !ShipCollision.shapes(other, other.pose, box).isEmpty()) {
+            for (Ship other : neighbors) if (other.hullWorldBounds().intersects(box) && !ShipCollision.hullShapes(other, other.pose, box).isEmpty()) {
                 hit = true;
                 struck.add(other);
             }
@@ -110,7 +110,7 @@ public final class ShipDamage {
         List<BlockPos> cells = new ArrayList<>();
         for (Ship.Surface surface : target.surfaceCollisionBoxes()) {
             AABB box = transform.toWorld(surface.box()).deflate(1e-5);
-            if (!cells.contains(surface.cell()) && !ShipCollision.shapes(striker, pose, box).isEmpty()) cells.add(surface.cell());
+            if (!cells.contains(surface.cell()) && !ShipCollision.hullShapes(striker, pose, box).isEmpty()) cells.add(surface.cell());
         }
         return cells;
     }

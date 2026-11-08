@@ -13,4 +13,10 @@ class LandingPartFilesTest {
         for (String name : new String[] {"skid_iron", "skid_brass"})
             assertTrue(PartFiles.exists("assets/skydock/textures/block/palette_v2/" + name + ".png"), name + " texture");
     }
+    @Test void theBoardingRampShipsItsResources() throws IOException {
+        PartFiles.assertVariantBlock("boarding_ramp", Set.of("facing=north", "facing=east", "facing=south", "facing=west"), "axe", 1, 30.0);
+        PartFiles.assertPiece("boarding_ramp_tread");
+        PartFiles.assertV2Palette("boarding_ramp");
+        PartFiles.assertV2Palette("boarding_ramp_tread");
+    }
 }

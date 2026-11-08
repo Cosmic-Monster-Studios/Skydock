@@ -13,6 +13,7 @@
     "skydock:aether_crate",
     "skydock:rudder_fin",
     "skydock:aether_envelope",
-    "skydock:speed_pennant"
+    "skydock:speed_pennant",
+    "skydock:boarding_ramp"
   ]
 }

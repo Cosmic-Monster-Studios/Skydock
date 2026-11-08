@@ -29,9 +29,10 @@ const ids = [
   'rudder_fin', 'rudder_fin_vane', 'stabiliser', 'stabiliser_gyro',
   'aether_envelope', 'fuel_bunker', 'fuel_bunker_needle',
   'brass_conduit', 'brass_conduit_glow',
-  'smokestack', 'speed_pennant', 'landing_skid'
+  'smokestack', 'speed_pennant', 'landing_skid',
+  'boarding_ramp', 'boarding_ramp_tread'
 ];
-const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker', 'speed_pennant']);
+const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker', 'speed_pennant', 'boarding_ramp']);
 // Blocks laid along a horizontal axis: the runners of a landing skid.
 const axisIds = new Set(['landing_skid']);
 // Blocks whose multipart blockstate is Java-owned: each is imported as named part models plus an item model that uses one of them.

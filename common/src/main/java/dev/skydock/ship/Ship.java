@@ -4,6 +4,8 @@ import dev.skydock.data.DockFrame;
 import dev.skydock.data.DockTier;
 import dev.skydock.block.FenceConnections;
 import dev.skydock.block.SkydockBlocks;
+import dev.skydock.part.BoardingRampBlock;
+import dev.skydock.part.RampGeometry;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
@@ -68,6 +70,12 @@ public final class Ship {
     private int surfaceRevision = -1;
     private List<Surface> cachedSkids;
     private int skidRevision = -1;
+    // Deployed boarding-ramp treads and the hull box grown to hold them, keyed on the revision (and the hull box they grew from).
+    private List<AABB> cachedRampBoxes;
+    private int rampRevision = -1;
+    private AABB cachedCollision, collisionSource, cachedCollisionWorld, collisionWorldSource;
+    private int collisionRevision = -1;
+    private ShipPose collisionWorldPose;
     // Handling is keyed on the revision, the mass and the classifier; a null record always recomputes, since a loaded revision can be any int.
     private Handling cachedHandling;
     private int handlingRevision;
@@ -139,7 +147,7 @@ public final class Ship {
     void initializePivot() {
         if (pivot != null) return;
         Vec3 old = legacyCenter(), next = occupiedCenter();
-        pivot = next; cachedHullBounds = null; hullRevision = -1; cachedSurface = null; cachedSkids = null;
+        pivot = next; cachedHullBounds = null; hullRevision = -1; cachedSurface = null; cachedSkids = null; cachedRampBoxes = null; cachedCollision = null;
         if (pose != null) pose = rebase(pose, old, next);
         if (previousPose != null) previousPose = rebase(previousPose, old, next);
     }
@@ -171,6 +179,13 @@ public final class Ship {
         AABB hull = hullBounds();
         if (hullWorldPose != pose || hullWorldSource != hull) { cachedHullWorld = transform().toWorld(hull); hullWorldPose = pose; hullWorldSource = hull; }
         return cachedHullWorld;
+    }
+    /** World box of the hull and its deployed boarding-ramp treads at the current pose: {@link #hullWorldBounds()} itself with no ramp down. */
+    AABB collisionWorldBounds() {
+        AABB local = collisionBounds();
+        if (local == hullBounds()) return hullWorldBounds();
+        if (collisionWorldPose != pose || collisionWorldSource != local) { cachedCollisionWorld = transform().toWorld(local); collisionWorldPose = pose; collisionWorldSource = local; }
+        return cachedCollisionWorld;
     }
     public List<BlockPos> enginePositions() { return engineCells.of(blocks, revision); }
     /** Cells holding an aether envelope, recomputed only when the hull changes. */
@@ -246,6 +261,28 @@ public final class Ship {
             hullRevision = revision;
         }
         return cachedHullBounds;
+    }
+    /** Every tread of the boarding ramps that are down, pivot-relative as {@link #hullBounds()} is; hull states are north-frame, so each ramp's facing is used as stored. */
+    public List<AABB> rampBoxes() {
+        if (cachedRampBoxes == null || rampRevision != revision) {
+            List<RampGeometry.Ramp> ramps = new ArrayList<>();
+            for (var entry : blocks.entrySet()) {
+                BlockState state = entry.getValue();
+                if (state.getBlock() instanceof BoardingRampBlock && state.getValue(BoardingRampBlock.EXTENSION) > 0)
+                    ramps.add(new RampGeometry.Ramp(entry.getKey(), state.getValue(BoardingRampBlock.FACING), state.getValue(BoardingRampBlock.EXTENSION)));
+            }
+            cachedRampBoxes = ramps.isEmpty() ? List.of() : List.copyOf(RampGeometry.boxes(ramps, center()));
+            rampRevision = revision;
+        }
+        return cachedRampBoxes;
+    }
+    /** The hull box grown to hold every deployed tread, pivot-relative: {@link #hullBounds()} itself when no ramp is down. */
+    public AABB collisionBounds() {
+        AABB hull = hullBounds();
+        if (cachedCollision == null || collisionRevision != revision || collisionSource != hull) {
+            cachedCollision = RampGeometry.bounds(hull, rampBoxes()); collisionSource = hull; collisionRevision = revision;
+        }
+        return cachedCollision;
     }
     public BlockState state(BlockPos p) { return blocks.getOrDefault(p, Blocks.AIR.defaultBlockState()); }
 

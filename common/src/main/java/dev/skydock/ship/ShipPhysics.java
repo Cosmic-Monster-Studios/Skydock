@@ -245,8 +245,8 @@ public final class ShipPhysics {
             if (world.getBlockCollisions(null, transform.toWorld(surface.box()).deflate(1e-5)).iterator().hasNext()) return true;
         for (Ship other : neighbors) if (other.hullWorldBounds().intersects(bounds)) {
             AABB overlap = other.hullWorldBounds().intersect(bounds);
-            for (VoxelShape box : ShipCollision.shapes(other, other.pose, overlap))
-                if (!ShipCollision.shapes(ship, pose, box.bounds().deflate(1e-5)).isEmpty()) return true;
+            for (VoxelShape box : ShipCollision.hullShapes(other, other.pose, overlap))
+                if (!ShipCollision.hullShapes(ship, pose, box.bounds().deflate(1e-5)).isEmpty()) return true;
         }
         return false;
     }

@@ -43,10 +43,14 @@ public final class ShipInteractions {
     /**
      * The first block of {@code ship}'s hull that the world segment from {@code start} to {@code end} strikes, if it is nearer than
      * {@code nearest} (squared distance), else null. Every hull cell along the segment is tried, so a block in front of another, or
-     * one the eye starts inside, is the one struck.
+     * one the eye starts inside, is the one struck. A deployed boarding-ramp tread nearer than any hull block stops the segment too:
+     * its hit is a {@code MISS}-type result on the cell holding the tread, which {@link #use} ignores.
      */
     static Hit pickHull(Ship ship, Vec3 start, Vec3 end, double nearest) {
-        if (!ship.bounds().inflate(1).intersects(new AABB(start, end).inflate(.01))) return null;
+        AABB segment = new AABB(start, end).inflate(.01);
+        List<AABB> treads = ship.rampBoxes();
+        // A far tread lies outside the tier envelope.
+        if (!ship.bounds().inflate(1).intersects(segment) && (treads.isEmpty() || !ship.collisionWorldBounds().inflate(1).intersects(segment))) return null;
         Vec3 localStart = ship.worldToBlock(start), localEnd = ship.worldToBlock(end);
         ShipBlockView view = new ShipBlockView(ship);
         AABB range = new AABB(localStart, localEnd).inflate(1);
@@ -57,6 +61,14 @@ public final class ShipInteractions {
             if (hit == null) continue;
             double d = localStart.distanceToSqr(hit.getLocation());
             if (d < nearest) { nearest = d; result = new Hit(ship, hit.withPosition(pos.immutable()), d); }
+        }
+        Vec3 center = ship.center();
+        for (AABB tread : treads) {
+            AABB local = tread.move(center.x, 0, center.z);
+            BlockHitResult hit = AABB.clip(List.of(local), localStart, localEnd, BlockPos.ZERO);
+            if (hit == null) continue;
+            double d = localStart.distanceToSqr(hit.getLocation());
+            if (d < nearest) { nearest = d; result = new Hit(ship, BlockHitResult.miss(hit.getLocation(), hit.getDirection(), BlockPos.containing(local.getCenter())), d); }
         }
         return result;
     }
@@ -100,6 +112,8 @@ public final class ShipInteractions {
         use(player, hit);
     }
     public static void use(ServerPlayer player, Hit hit) {
+        // A boarding-ramp tread stops the click and does nothing.
+        if (hit.localHit.getType() == HitResult.Type.MISS) return;
         Ship ship = hit.ship; BlockPos local = hit.localHit.getBlockPos();
         if (!ShipManager.permitted(player, ship)) { ShipManager.tell(player, "message.skydock.device_not_permitted"); return; }
         ShipManager.wake(player.getServer(), ship);

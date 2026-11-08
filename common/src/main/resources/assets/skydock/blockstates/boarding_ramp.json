@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "skydock:block/boarding_ramp"
+    },
+    "facing=east": {
+      "model": "skydock:block/boarding_ramp",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "skydock:block/boarding_ramp",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "skydock:block/boarding_ramp",
+      "y": 270
+    }
+  }
+}
