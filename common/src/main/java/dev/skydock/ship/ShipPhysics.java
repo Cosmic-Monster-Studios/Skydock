@@ -1,7 +1,8 @@
 package dev.skydock.ship;
 
 import dev.skydock.block.*;
-import dev.skydock.part.FuelBunkerBlockEntity;
+import dev.skydock.engine.Burner;
+import dev.skydock.engine.FuelStores;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -11,11 +12,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.chunk.LevelChunk;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.IntSupplier;
+import java.util.function.ToDoubleFunction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,14 +56,12 @@ public final class ShipPhysics {
         if (gate) {
             ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
             double load = burnLoad(ship.appliedThrottle, steeringInput, demand, ship.cruise, flank);
-            IntSupplier bunkerSupply = () -> drawBunker(yard, ship);
-            for (BlockPos p : ship.enginePositions()) if (yard.getBlockEntity(ship.yard.offset(p)) instanceof EngineBlockEntity engine && engine.burn(load, bunkerSupply)) {
-                EngineTier tier = engine.tier();
-                EngineKind kind = EngineKind.of(tier);
-                poweredThrust += tier.thrustMultiplier;
-                poweredSpeed = Math.max(poweredSpeed, tier.maxSpeed);
-                if (poweredKind == null || kind.rank() > poweredKind.rank()) poweredKind = kind;
-            }
+            Map<BlockPos, Burner> burners = new LinkedHashMap<>();
+            for (BlockPos p : ship.enginePositions()) if (yard.getBlockEntity(ship.yard.offset(p)) instanceof Burner burner) burners.put(p, burner);
+            Burned burned = burnAll(burners, p -> load, FuelStores.of(yard, ship));
+            poweredThrust = burned.direct() + burned.multiblock();
+            poweredSpeed = burned.maxSpeed();
+            poweredKind = burned.best();
         }
         if (settleDrive(ship, gate, poweredKind)) tellFlyer(server, ship, "message.skydock.telegraph_no_fuel");
         boolean powered = ship.powered;
@@ -180,15 +183,31 @@ public final class ShipPhysics {
         ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.cruise = false; ship.telegraph = Telegraph.STOP;
         ship.appliedThrottle = ship.appliedClimb = ship.output = 0; ship.powered = false; ship.bestKind = null;
     }
-    /** One fuel item's raw burn ticks from the first bunker aboard that holds any; 0 when every bunker is empty. */
-    private static int drawBunker(ServerLevel yard, Ship ship) {
-        List<IntSupplier> bunkers = new java.util.ArrayList<>();
-        for (BlockPos p : ship.bunkerPositions())
-            if (yard.getBlockEntity(ship.yard.offset(p)) instanceof FuelBunkerBlockEntity bunker) bunkers.add(bunker::draw);
-        return firstDraw(bunkers);
+    /**
+     * What the engines burned this tick: the thrust of the old engines that burned ({@code direct}) and of the multiblock engines
+     * ({@code multiblock}), the fastest limit and best kind among them (null when none burned), and each multiblock engine that
+     * burned with its thrust.
+     */
+    record Burned(double direct, double multiblock, double maxSpeed, EngineKind best, Map<BlockPos, Double> burnedAt) {}
+    /** Burns every engine once, each at its own {@code load}, in the map's order (the first to run short draws the stores first). */
+    static Burned burnAll(Map<BlockPos, Burner> burners, ToDoubleFunction<BlockPos> load, FuelStores stores) {
+        double direct = 0, multiblock = 0, maxSpeed = 0;
+        EngineKind best = null;
+        Map<BlockPos, Double> burnedAt = new LinkedHashMap<>();
+        for (Map.Entry<BlockPos, Burner> entry : burners.entrySet()) {
+            Burner burner = entry.getValue();
+            if (!burner.burn(load.applyAsDouble(entry.getKey()), stores)) continue;
+            double thrust = burner.thrust();
+            if (burner.direct()) direct += thrust;
+            else { multiblock += thrust; burnedAt.put(entry.getKey(), thrust); }
+            maxSpeed = Math.max(maxSpeed, burner.maxSpeed());
+            EngineKind kind = burner.kind();
+            if (best == null || kind.rank() > best.rank()) best = kind;
+        }
+        return new Burned(direct, multiblock, maxSpeed, best, Collections.unmodifiableMap(burnedAt));
     }
     /** The first non-zero draw, asking the bunkers in order and stopping there; 0 when all are empty. */
-    static int firstDraw(Iterable<IntSupplier> bunkers) {
+    public static int firstDraw(Iterable<IntSupplier> bunkers) {
         for (IntSupplier bunker : bunkers) { int ticks = bunker.getAsInt(); if (ticks > 0) return ticks; }
         return 0;
     }

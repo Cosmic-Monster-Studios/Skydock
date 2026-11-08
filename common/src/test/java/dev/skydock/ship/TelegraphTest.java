@@ -66,4 +66,8 @@ class TelegraphTest {
         assertTrue(ready(10, 8, 2)); assertFalse(ready(10, 9, 2)); assertFalse(ready(10, 7, 4)); assertTrue(ready(10, 6, 4));
         assertTrue(ready(0, Long.MIN_VALUE / 2, 4), "a ship that never rang is ready");
     }
+    @Test void theWhistleBlowsOnlyOnARiseToFullOrFlank() {
+        assertTrue(whistles(HALF, FULL)); assertTrue(whistles(FULL, FLANK)); assertTrue(whistles(STOP, FULL));
+        assertFalse(whistles(FLANK, FULL), "slowing to FULL is no rise"); assertFalse(whistles(SLOW, HALF)); assertFalse(whistles(FLANK, FLANK));
+    }
 }

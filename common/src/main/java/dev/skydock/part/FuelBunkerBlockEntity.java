@@ -4,6 +4,7 @@ import dev.architectury.registry.fuel.FuelRegistry;
 import dev.skydock.block.EngineTier;
 import dev.skydock.block.FuelBurner;
 import dev.skydock.block.SkydockBlocks;
+import dev.skydock.engine.FuelStores;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -47,10 +48,7 @@ public final class FuelBunkerBlockEntity extends BlockEntity implements Containe
      * at its own efficiency, so the whole counts at the engines' harmonic mean efficiency. 0 for no engines.
      */
     public static double fullLoadTicks(long rawTicks, List<EngineTier> engines) {
-        if (engines.isEmpty()) return 0;
-        double inverse = 0;
-        for (EngineTier tier : engines) inverse += 1 / tier.fuelEfficiency;
-        return rawTicks * engines.size() / inverse;
+        return FuelStores.fullLoadTicks(rawTicks, engines.stream().mapToDouble(tier -> 1 / tier.fuelEfficiency).toArray());
     }
 
     @Override public int getContainerSize() { return items.size(); }

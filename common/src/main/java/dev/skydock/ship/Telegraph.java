@@ -46,6 +46,8 @@ public final class Telegraph {
         for (int i = 0; i < NAMES.length; i++) if (NAMES[i].equals(n)) return i - 1;
         return -2;
     }
+    /** Whether a step from {@code from} to {@code to} blows a steam engine's whistle: a rise to FULL or FLANK. */
+    static boolean whistles(int from, int to) { return to > from && to >= FULL; }
     static int next(boolean cruise, double cruisePower, int telegraph, int delta) { return step(cruise ? nearest(cruisePower) : telegraph, delta); }
     static String refusal(boolean moored, int engines, int telegraph) {
         if (telegraph != STOP) return null;

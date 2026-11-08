@@ -1,5 +1,7 @@
 package dev.skydock.engine;
 
+import dev.architectury.registry.fuel.FuelRegistry;
+import dev.skydock.block.EngineKind;
 import dev.skydock.block.Era;
 import dev.skydock.block.FuelBurner;
 import dev.skydock.block.SkydockBlocks;
@@ -29,6 +31,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -43,10 +46,11 @@ import java.util.stream.IntStream;
 
 /**
  * The block entity of all three engine controllers. It holds the era's fuel store (steam 5 fuel slots, aether 6 crystal slots, the
- * turbine none) and the energy drawn but not yet burned ({@code Burn}). Hoppers reach the slots through every face but the engine's
- * south face, here and through the formed engine's body cells.
+ * turbine none) and the energy drawn but not yet burned ({@code Burn}, furnace ticks). Hoppers reach the slots through every face but
+ * the engine's south face, here and through the formed engine's body cells. A formed engine burns only aboard, through the ship's
+ * engine loop; in the world it idles, lit while it holds fuel.
  */
-public final class EngineControllerBlockEntity extends BlockEntity implements WorldlyContainer {
+public final class EngineControllerBlockEntity extends BlockEntity implements Burner, WorldlyContainer {
     /**
      * Called for every cell whose block changes when an engine forms or unforms, which swaps blocks without block entities and so
      * without the loader noticing; the loader module sets it to refresh what pipes see there.
@@ -56,8 +60,15 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Wo
     public static boolean changing;
     private static final int[] NONE = {};
     private NonNullList<ItemStack> items;
-    private double burn;
+    /** Ticks between two fuel checks (the {@code LIT} state and the out-of-fuel sputter). */
+    private static final int FUEL_CHECK_TICKS = 20;
+    private static final long NEVER = Long.MIN_VALUE / 2;
+    private FuelBurner fuel = new FuelBurner();
     private boolean checkRequested;
+    // Transient: the game time of the last tick this engine burned, whether its last burn failed, and ticks since the last fuel check.
+    private long lastBurned = NEVER;
+    private boolean stalled;
+    private int sinceFuelCheck;
 
     public EngineControllerBlockEntity(BlockPos pos, BlockState state) {
         super(SkydockBlocks.ENGINE_CONTROLLER_ENTITY.get(), pos, state);
@@ -80,7 +91,72 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Wo
     public Era era() { return era(getBlockState()); }
 
     /** Furnace ticks of energy drawn into the engine and not yet burned. */
-    public double burn() { return burn; }
+    public double burn() { return fuel.remaining; }
+
+    /** Sets the energy drawn into the engine, in furnace ticks, as for a ship spawned ready to fly. */
+    public void presetBurn(double furnaceTicks) {
+        fuel.remaining = Double.isFinite(furnaceTicks) && furnaceTicks > 0 ? furnaceTicks : 0;
+        setChanged();
+    }
+
+    /** Furnace ticks a formed {@code design} burns in one tick at {@code load} (1 = full): its thrust over its efficiency. */
+    public static double burnPerTick(double load, EngineDesign design) {
+        return load * design.thrust() / design.fuelEfficiency();
+    }
+
+    /** The engine this controller has formed, or null while unformed. */
+    private @Nullable EngineDesign design() { return EngineControllerBlock.design(getBlockState()); }
+
+    // Burner: meaningful only while formed; an unformed controller never burns.
+    @Override public @Nullable EngineKind kind() { EngineDesign d = design(); return d == null ? null : d.kind(); }
+    @Override public double thrust() { EngineDesign d = design(); return d == null ? 0 : d.thrust(); }
+    @Override public double maxSpeed() { EngineDesign d = design(); return d == null ? 0 : d.maxSpeed(); }
+    @Override public double fuelEfficiency() { EngineDesign d = design(); return d == null ? 0 : d.fuelEfficiency(); }
+
+    /**
+     * Burns {@link #burnPerTick} furnace ticks, drawing the next fuel from the engine's own store and then the ship's: a steam engine
+     * takes one item from its slots, else from the fuel bunkers; a turbine drains the Oil Tanks; the aether drive takes a crystal from
+     * the Crystal Racks. An engine that finds nothing left lets go of the fraction of a tick it still held, so it reads empty.
+     */
+    @Override public boolean burn(double load, FuelStores stores) {
+        EngineDesign design = design();
+        if (design == null || load <= 0) return false;
+        double perTick = burnPerTick(load, design);
+        boolean burned = fuel.burn(perTick, () -> nextFuel(design, perTick, stores));
+        stalled = !burned;
+        if (burned) {
+            if (level != null) lastBurned = level.getGameTime();
+        } else {
+            if (fuel.remaining == 0) return false;
+            fuel.remaining = 0;
+        }
+        setChanged();
+        return burned;
+    }
+
+    /** Furnace ticks of the next fuel: one slot item or bunker item (steam), oil energy (turbine) or one crystal (aether); 0 when none. */
+    private int nextFuel(EngineDesign design, double perTick, FuelStores stores) {
+        return switch (design.era()) {
+            case STEAM -> {
+                int slot = FuelBurner.takeOne(items, FuelRegistry::get);
+                yield slot > 0 ? slot : stores.solid().getAsInt();
+            }
+            case TURBINE -> stores.oil().applyAsInt((int) Math.ceil(perTick), false);
+            case AETHER -> stores.crystal().getAsInt();
+        };
+    }
+
+    /** Ticks of full-load burning held here: the energy drawn plus every furnace-fuel item in the slots; 0 while unformed. */
+    @Override public double fuelTicks() {
+        EngineDesign design = design();
+        return design == null ? 0 : fuelTicks(design);
+    }
+
+    private double fuelTicks(EngineDesign design) {
+        double total = fuel.remaining;
+        if (design.era() == Era.STEAM) for (ItemStack stack : items) total += (double) FuelRegistry.get(stack) * stack.getCount();
+        return total / burnPerTick(1, design);
+    }
 
     /** Asks for a shape check on the next server tick; any number of requests in one tick make one check. */
     public void requestCheck() { checkRequested = true; }
@@ -92,9 +168,45 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Wo
         return requested;
     }
 
-    /** One server tick: at most one shape check, however many parts changed nearby. */
+    /** One server tick: at most one shape check, however many parts changed nearby, and once a second a fuel check. */
     void serverTick() {
         if (takeCheckRequest()) check();
+        if (++sinceFuelCheck >= FUEL_CHECK_TICKS) {
+            sinceFuelCheck = 0;
+            checkFuel();
+        }
+    }
+
+    /**
+     * Lights the controller while formed and holding fuel, writing the state only when it changes (aboard, the ship's next hull
+     * refresh picks the write up), and sputters when an engine that burned within the last second has stopped with nothing left.
+     */
+    private void checkFuel() {
+        if (!(level instanceof ServerLevel server)) return;
+        BlockState state = getBlockState();
+        if (!(state.getBlock() instanceof EngineControllerBlock)) return;
+        double held = fuelTicks();
+        boolean lit = design() != null && held > 0;
+        if (state.getValue(EngineControllerBlock.LIT) != lit) {
+            server.setBlock(worldPosition, state.setValue(EngineControllerBlock.LIT, lit), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        if (stalled && held == 0 && server.getGameTime() - lastBurned <= FUEL_CHECK_TICKS) {
+            lastBurned = NEVER;
+            sputter(server);
+        }
+    }
+
+    /** The out-of-fuel sputter, heard where the engine is: aboard, at its cell on the ship in the ship's world. */
+    private void sputter(ServerLevel server) {
+        ServerLevel world = server;
+        Vec3 at = Vec3.atCenterOf(worldPosition);
+        if (inShipyard(server)) {
+            Ship ship = ShipManager.byYard(server.getServer(), worldPosition);
+            world = ship == null ? null : server.getServer().getLevel(ship.dimension);
+            if (world == null) return;
+            at = ship.blockToWorld(Vec3.atCenterOf(worldPosition.subtract(ship.yard)));
+        }
+        world.playSound(null, at.x, at.y, at.z, SkydockSounds.ENGINE_OUT_OF_FUEL.get(), SoundSource.BLOCKS, 1, 1);
     }
 
     /**
@@ -125,7 +237,7 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Wo
             for (Map.Entry<BlockPos, BlockState> body : bodies.entrySet()) {
                 if (server.setBlock(body.getKey(), body.getValue(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) capabilitiesChanged.accept(server, body.getKey());
             }
-            server.setBlock(worldPosition, state.setValue(EngineControllerBlock.FORMED, design.formed()).setValue(EngineControllerBlock.LIT, burn > 0),
+            server.setBlock(worldPosition, state.setValue(EngineControllerBlock.FORMED, design.formed()).setValue(EngineControllerBlock.LIT, fuelTicks(design) > 0),
                     Block.UPDATE_CLIENTS);
         } finally {
             changing = false;
@@ -235,7 +347,7 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Wo
         BlockPos self = worldPosition.subtract(ship.yard);
         // Every cell must be one the hull already has, or the edit would form a controller over a partial body.
         if (!ship.blocks.containsKey(self) || !local.keySet().stream().allMatch(ship.blocks::containsKey)) return false;
-        local.put(self, state.setValue(EngineControllerBlock.FORMED, design.formed()).setValue(EngineControllerBlock.LIT, burn > 0));
+        local.put(self, state.setValue(EngineControllerBlock.FORMED, design.formed()).setValue(EngineControllerBlock.LIT, fuelTicks(design) > 0));
         Set<BlockPos> changed;
         changing = true;
         try {
@@ -365,14 +477,15 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Wo
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (!items.isEmpty()) ContainerHelper.saveAllItems(tag, items, registries);
-        if (burn > 0) tag.putDouble("Burn", burn);
+        if (fuel.remaining > 0) tag.putDouble("Burn", fuel.remaining);
     }
 
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         items = NonNullList.withSize(slots(era()), ItemStack.EMPTY);
         if (!items.isEmpty()) ContainerHelper.loadAllItems(tag, items, registries);
-        burn = loadBurn(tag);
+        fuel = new FuelBurner();
+        fuel.remaining = loadBurn(tag);
     }
 
     /** {@code Burn}, never negative and never NaN; absent is zero. */
@@ -384,7 +497,7 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Wo
     /** Clients see only what the sight glass and the screen show; inventories never travel. */
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
-        if (burn > 0) tag.putDouble("Burn", burn);
+        if (fuel.remaining > 0) tag.putDouble("Burn", fuel.remaining);
         return tag;
     }
 

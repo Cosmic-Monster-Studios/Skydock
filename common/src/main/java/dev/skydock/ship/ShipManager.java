@@ -3,6 +3,11 @@ package dev.skydock.ship;
 import dev.skydock.Skydock;
 import dev.skydock.block.*;
 import dev.skydock.data.*;
+import dev.skydock.engine.Burner;
+import dev.skydock.engine.EngineControllerBlock;
+import dev.skydock.engine.EngineControllerBlockEntity;
+import dev.skydock.engine.EngineDesign;
+import dev.skydock.engine.FuelStores;
 import dev.skydock.network.ShipNetwork;
 import dev.skydock.part.BrassConduitBlock;
 import dev.skydock.part.FuelBunkerBlockEntity;
@@ -23,6 +28,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import java.util.*;
+import java.util.stream.DoubleStream;
 
 public final class ShipManager {
     public static final ResourceKey<Level> SHIPYARD = ResourceKey.create(Registries.DIMENSION, Skydock.id("shipyard"));
@@ -772,11 +778,31 @@ public final class ShipManager {
      */
     public static boolean stepTelegraph(MinecraftServer server, Ship ship, int delta, Vec3 bellAt) {
         Autopilot.onInput(server, ship, Autopilot.Input.TELEGRAPH);
-        int step = Telegraph.next(ship.cruise, ship.cruiseSpeed / ShipPhysics.installedMaxSpeed(ship), ship.telegraph, delta);
+        double cruisePower = ship.cruiseSpeed / ShipPhysics.installedMaxSpeed(ship);
+        int from = Telegraph.next(ship.cruise, cruisePower, ship.telegraph, 0);
+        int step = Telegraph.next(ship.cruise, cruisePower, ship.telegraph, delta);
         boolean changed = ship.cruise || step != ship.telegraph;
         ship.cruise = false; ship.telegraph = step; ship.telegraphTick = server.overworld().getGameTime();
-        if (changed) { ring(server, ship, bellAt); ShipNetwork.syncPose(server, ship); }
+        if (changed) {
+            ring(server, ship, bellAt);
+            if (Telegraph.whistles(from, step)) whistle(server, ship);
+            ShipNetwork.syncPose(server, ship);
+        }
         return changed;
+    }
+    /** Blows the whistle of a formed steam engine aboard, the deep one of a medium engine when there is one; nothing without one. */
+    private static void whistle(MinecraftServer server, Ship ship) {
+        ServerLevel level = server.getLevel(ship.dimension);
+        if (level == null) return;
+        BlockPos at = null;
+        boolean deep = false;
+        for (BlockPos p : ship.enginePositions()) {
+            EngineDesign design = EngineControllerBlock.design(ship.state(p));
+            if (design == null || design.era() != Era.STEAM) continue;
+            boolean medium = design.kind() == EngineKind.STEAM_MEDIUM;
+            if (at == null || (medium && !deep)) { at = p; deep = medium; }
+        }
+        if (at != null) ShipCues.whistle(level, ship.blockToWorld(Vec3.atCenterOf(at)), deep);
     }
     /** Most engine telegraph blocks that answer a ring. */
     private static final int MAX_ANSWERING_BELLS = 8;
@@ -956,7 +982,9 @@ public final class ShipManager {
             }
             return;
         }
-        boolean changed = false; double fuelTicks = 0; long bunkerTicks = 0; List<EngineTier> tiers = List.of();
+        boolean changed = false; double fuelTicks = 0; long bunkerTicks = 0;
+        // Burn rates (furnace ticks per full-load tick) of the engines on each shared store: furnace fuel, oil and crystals.
+        DoubleStream.Builder solidRates = DoubleStream.builder(), oilRates = DoubleStream.builder(), crystalRates = DoubleStream.builder();
         HullStats stats = new HullStats(HullStats.Classifier.TAGS);
         for (var entry : ship.blocks.entrySet()) {
             BlockPos worldPos = ship.yard.offset(entry.getKey());
@@ -970,17 +998,25 @@ public final class ShipManager {
             if (now != entry.getValue()) { entry.setValue(now); changed = true; }
             if (now.isAir()) continue;
             stats.add(now, false);
-            if (now.is(SkydockBlocks.ENGINES)) {
-                if (tiers.isEmpty()) tiers = new ArrayList<>();
-                tiers.add(EngineTier.from(now));
-                if (yard.getBlockEntity(worldPos) instanceof EngineBlockEntity engine) fuelTicks += engine.fuelTicks();
+            if (HullStats.Classifier.TAGS.engine(now)) {
+                EngineDesign design = EngineControllerBlock.design(now);
+                if (design == null) solidRates.add(1 / EngineTier.from(now).fuelEfficiency);
+                else switch (design.era()) {
+                    case STEAM -> solidRates.add(EngineControllerBlockEntity.burnPerTick(1, design));
+                    case TURBINE -> oilRates.add(EngineControllerBlockEntity.burnPerTick(1, design));
+                    case AETHER -> crystalRates.add(EngineControllerBlockEntity.burnPerTick(1, design));
+                }
+                if (yard.getBlockEntity(worldPos) instanceof Burner engine) fuelTicks += engine.fuelTicks();
             } else if (now.is(SkydockBlocks.FUEL_BUNKERS)) {
                 if (yard.getBlockEntity(worldPos) instanceof FuelBunkerBlockEntity bunker) bunkerTicks += bunker.burnTime();
             }
         }
         ship.mass = stats.mass(); ship.lift = stats.lift(); ship.cells = stats.liftSources(); ship.engines = stats.engines();
         if (ship.engines == 0) ship.telegraph = Telegraph.STOP;
-        ship.endurance = DriveTelemetry.endurance(fuelTicks + FuelBunkerBlockEntity.fullLoadTicks(bunkerTicks, tiers), ship.engines);
+        // Oil Tanks and Crystal Racks hold no energy yet, so only the bunkers add to what the engines hold.
+        double stores = FuelStores.fullLoadTicks(bunkerTicks, solidRates.build().toArray()) + FuelStores.fullLoadTicks(0, oilRates.build().toArray())
+                + FuelStores.fullLoadTicks(0, crystalRates.build().toArray());
+        ship.endurance = DriveTelemetry.endurance(fuelTicks + stores, ship.engines);
         ServerLevel shipWorld = server.getLevel(ship.dimension);
         if (shipWorld != null) dev.skydock.part.EnvelopePops.fireCheck(server, shipWorld, ship);
         // syncPlayers later this tick resends only hulls whose revision moved; resync would resend every hull.

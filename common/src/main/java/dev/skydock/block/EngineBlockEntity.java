@@ -7,13 +7,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
+import dev.skydock.engine.Burner;
+import dev.skydock.engine.FuelStores;
 import dev.skydock.menu.EngineMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.function.IntSupplier;
 
-public final class EngineBlockEntity extends BlockEntity implements Container, MenuProvider {
+public final class EngineBlockEntity extends BlockEntity implements Burner, Container, MenuProvider {
     private NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
     private FuelBurner fuel = new FuelBurner();
     public EngineBlockEntity(BlockPos pos, BlockState state) { super(SkydockBlocks.ENGINE_ENTITY.get(), pos, state); }
@@ -25,9 +27,17 @@ public final class EngineBlockEntity extends BlockEntity implements Container, M
         if (burned) setChanged();
         return burned;
     }
+    /** The ship's engine loop: as {@link #burn(double, IntSupplier)}, drawing on the ship's fuel bunkers. */
+    @Override public boolean burn(double load, FuelStores stores) { return burn(load, stores.solid()); }
+    @Override public EngineKind kind() { return EngineKind.of(tier()); }
+    @Override public double thrust() { return tier().thrustMultiplier; }
+    @Override public double maxSpeed() { return tier().maxSpeed; }
+    @Override public double fuelEfficiency() { return tier().fuelEfficiency; }
+    /** An old engine pushes the hull directly. */
+    @Override public boolean direct() { return true; }
     public int burnTicks() { return fuel.remainingTicks(); }
     /** Ticks of full-load burning left: the lit fuel plus every fuel item in the slots, at this engine's efficiency. */
-    public double fuelTicks() {
+    @Override public double fuelTicks() {
         double total = fuel.remaining;
         for (ItemStack stack : items) total += (double) itemTicks(FuelRegistry.get(stack), tier().fuelEfficiency) * stack.getCount();
         return total;

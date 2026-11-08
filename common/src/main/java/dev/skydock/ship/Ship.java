@@ -71,7 +71,8 @@ public final class Ship {
     private ShipPose.Transform cachedTransform;
     private AABB cachedEnvelope, cachedHullWorld, hullWorldSource;
     private final TagCells engineCells = new TagCells(HullStats.Classifier.TAGS::engine), envelopeCells = new TagCells(SkydockBlocks.ENVELOPES),
-            bunkerCells = new TagCells(SkydockBlocks.FUEL_BUNKERS);
+            bunkerCells = new TagCells(SkydockBlocks.FUEL_BUNKERS), oilTankCells = new TagCells(SkydockBlocks.OIL_TANKS),
+            crystalRackCells = new TagCells(SkydockBlocks.CRYSTAL_RACKS);
     private List<Surface> cachedSurface;
     private int surfaceRevision = -1;
     private List<Surface> cachedSkids;
@@ -199,6 +200,10 @@ public final class Ship {
     public List<BlockPos> envelopePositions() { return envelopeCells.of(blocks, revision); }
     /** Cells holding a fuel bunker, recomputed only when the hull changes. */
     public List<BlockPos> bunkerPositions() { return bunkerCells.of(blocks, revision); }
+    /** Cells holding an Oil Tank, recomputed only when the hull changes. */
+    public List<BlockPos> oilTankPositions() { return oilTankCells.of(blocks, revision); }
+    /** Cells holding a Crystal Rack, recomputed only when the hull changes. */
+    public List<BlockPos> crystalRackPositions() { return crystalRackCells.of(blocks, revision); }
     /** The hull cells whose state passes one test (usually a block tag), cached on the block revision. */
     private static final class TagCells {
         private final Predicate<BlockState> test; private List<BlockPos> cells; private int revision;
