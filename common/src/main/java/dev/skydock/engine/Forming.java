@@ -97,24 +97,40 @@ public final class Forming {
         return best;
     }
 
+    /** One cell that does not yet hold its part: where it is, the role it asks for, and whether a foreign block must be cleared first. */
+    public record Misfit(BlockPos pos, Role role, boolean wrong) {}
+
     /**
      * Every misfit cell of {@code design}, counted by role. A misfit that is neither air, replaceable nor unloaded holds a block
      * the player must clear first, so it is also listed in {@code wrong}.
      */
     public static Missing missing(Function<BlockPos, BlockState> at, BlockPos controller, Direction facing, EngineDesign design,
                                   BiPredicate<BlockState, Role> fits) {
-        EngineShape shape = EngineShape.of(design);
         Map<Role, Integer> counts = new EnumMap<>(Role.class);
         for (Role r : Role.values()) counts.put(r, 0);
         List<BlockPos> wrong = new ArrayList<>();
+        for (Misfit m : misfits(at, controller, facing, design, fits)) {
+            counts.merge(m.role(), 1, Integer::sum);
+            if (m.wrong()) wrong.add(m.pos());
+        }
+        return new Missing(counts, wrong);
+    }
+
+    /**
+     * Each misfit cell of {@code design} in cell order, as the build ghost shows them: {@code wrong} when it holds a block that is
+     * neither air, replaceable nor unloaded. {@link #missing} counts the same cells.
+     */
+    public static List<Misfit> misfits(Function<BlockPos, BlockState> at, BlockPos controller, Direction facing, EngineDesign design,
+                                       BiPredicate<BlockState, Role> fits) {
+        EngineShape shape = EngineShape.of(design);
+        List<Misfit> misfits = new ArrayList<>();
         for (EngineShape.Cell c : shape.cells()) {
             BlockPos p = shape.world(controller, facing, c);
             BlockState s = at.apply(p);
             if (s != null && fits.test(s, c.role())) continue;
-            counts.merge(c.role(), 1, Integer::sum);
-            if (s != null && !s.isAir() && !s.canBeReplaced()) wrong.add(p);
+            misfits.add(new Misfit(p, c.role(), s != null && !s.isAir() && !s.canBeReplaced()));
         }
-        return new Missing(counts, wrong);
+        return misfits;
     }
 
     /** The body state of every cell but the controller's, {@code body} giving the state for a cell index. */

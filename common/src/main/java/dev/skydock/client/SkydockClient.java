@@ -36,7 +36,7 @@ public final class SkydockClient {
     private static float carriedYaw;
     public static void init() {
         dev.architectury.registry.ReloadListenerRegistry.register(net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
-                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> Minecraft.getInstance().execute(() -> { ShipRenderer.clear(); dev.skydock.client.part.PieceQuads.clear(); }), dev.skydock.Skydock.id("hull_meshes"));
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> Minecraft.getInstance().execute(() -> { ShipRenderer.clear(); dev.skydock.client.part.PieceQuads.clear(); EngineGhost.invalidate(); }), dev.skydock.Skydock.id("hull_meshes"));
         ShipNetwork.clientReceiver = SkydockClient::receive;
         ShipNetwork.poseReceiver = SkydockClient::receivePose;
         DockNetwork.clientReceiver = DockView::receive;
@@ -71,6 +71,8 @@ public final class SkydockClient {
         HudStatus.registerDefaults();
         LandingHud.init();
         DockingGhosts.init();
+        dev.skydock.engine.EngineControllerBlock.clientGhost = EngineGhost::use;
+        TranslucentPass.register(EngineGhost::draw);
         ClientGuiEvent.RENDER_HUD.register(HudStatus::render);
     }
     /** Resolved name of a binding, so help text follows the player's own controls instead of the defaults. */
@@ -128,7 +130,7 @@ public final class SkydockClient {
     private static void tick(Minecraft mc) {
         if (mc.level == null || mc.player == null) {
             // Every per-world client cache goes on disconnect, so nothing from this world shows in the next.
-            if (inWorld) { SHIPS.clear(); levelShips = null; pending.clear(); pendingDeltas.clear(); stale.clear(); motions.clear(); ShipRenderer.clear(); ClientShipState.clear(); DockView.clear(); ClientCargo.clear(); ShipCamera.reset(); CollisionForecast.syncMinSpeed(Double.NaN); }
+            if (inWorld) { SHIPS.clear(); levelShips = null; pending.clear(); pendingDeltas.clear(); stale.clear(); motions.clear(); ShipRenderer.clear(); ClientShipState.clear(); DockView.clear(); ClientCargo.clear(); ShipCamera.reset(); CollisionForecast.syncMinSpeed(Double.NaN); EngineGhost.hide(); }
             carriedYaw = 0;
             inWorld = false; return;
         }
@@ -143,6 +145,7 @@ public final class SkydockClient {
         if (mc.screen == null && HEADING_LOCK.consumeClick() && piloting) ShipNetwork.input(6, 0, 0, 0);
         HelmKeys.tick(mc);
         CollisionForecast.tick(mc);
+        EngineGhost.tick(mc);
         ShipCamera.tick(mc);
         Ship pilot = piloted();
         if (pilot != null && tick % 2 == 0) {

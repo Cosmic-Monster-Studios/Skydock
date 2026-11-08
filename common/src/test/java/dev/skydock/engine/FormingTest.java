@@ -327,4 +327,30 @@ class FormingTest {
         assertEquals(large, nearest.design());
         assertTrue(nearest.missing().complete());
     }
+
+    @Test void misfitsListEachCellTheGhostShowsWithItsRole() {
+        EngineDesign small = design("steam_engine_small");
+        Map<BlockPos, BlockState> world = build(small, Direction.WEST);
+        BlockPos working = firstOf(small, Direction.WEST, Role.WORKING), outlet = firstOf(small, Direction.WEST, Role.OUTLET);
+        BlockPos casing = firstOf(small, Direction.WEST, Role.CASING);
+        world.remove(working);
+        world.put(outlet, Blocks.SHORT_GRASS.defaultBlockState());
+        world.put(casing, Blocks.STONE.defaultBlockState());
+        java.util.List<Forming.Misfit> misfits = Forming.misfits(air(world), AT, Direction.WEST, small, FITS);
+        assertEquals(Set.of(new Forming.Misfit(working, Role.WORKING, false), new Forming.Misfit(outlet, Role.OUTLET, false),
+                new Forming.Misfit(casing, Role.CASING, true)), new HashSet<>(misfits));
+        assertEquals(3, misfits.size());
+        Forming.Missing missing = Forming.missing(air(world), AT, Direction.WEST, small, FITS);
+        assertEquals(missing.total(), misfits.size(), "the ghost and the counts agree");
+        assertEquals(java.util.List.of(casing), missing.wrong());
+    }
+
+    @Test void aCompleteShapeHasNoMisfitsAndAnUnloadedCellIsOne() {
+        EngineDesign small = design("steam_engine_small");
+        Map<BlockPos, BlockState> world = build(small, Direction.SOUTH);
+        assertTrue(Forming.misfits(air(world), AT, Direction.SOUTH, small, FITS).isEmpty());
+        BlockPos casing = firstOf(small, Direction.SOUTH, Role.CASING);
+        Function<BlockPos, BlockState> unloaded = p -> p.equals(casing) ? null : air(world).apply(p);
+        assertEquals(java.util.List.of(new Forming.Misfit(casing, Role.CASING, false)), Forming.misfits(unloaded, AT, Direction.SOUTH, small, FITS));
+    }
 }

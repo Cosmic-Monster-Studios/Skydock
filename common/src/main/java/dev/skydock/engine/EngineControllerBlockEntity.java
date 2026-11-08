@@ -280,7 +280,7 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
     }
 
     /** Whether {@code state} fills {@code role} for {@code controller}: its era's part of that role, or the controller block itself. */
-    static boolean fits(BlockState state, Role role, EngineControllerBlock controller) {
+    public static boolean fits(BlockState state, Role role, EngineControllerBlock controller) {
         if (role == Role.CONTROLLER) return state.is(controller);
         return state.getBlock() instanceof EnginePartBlock part && part.era() == controller.era() && part.role() == role;
     }
