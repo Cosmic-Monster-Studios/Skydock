@@ -17,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -213,6 +214,69 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Wo
         } finally {
             changing = false;
         }
+    }
+
+    /**
+     * Hammer repair's re-forming aboard (deviation 17): when every cell of one of the era's engines around this unformed controller
+     * holds its part again, the parts become the engine's body and the controller formed, in one hull edit. True when it formed.
+     * Elsewhere forming stays a world operation; this is the only way an engine forms in the shipyard.
+     */
+    public boolean reformAboard(MinecraftServer server, Ship ship) {
+        if (!(level instanceof ServerLevel yard) || !inShipyard(yard) || !ShipEdits.editable(ship)) return false;
+        BlockState state = getBlockState();
+        if (!(state.getBlock() instanceof EngineControllerBlock controller) || state.getValue(EngineControllerBlock.FORMED) != 0) return false;
+        Direction facing = state.getValue(EngineControllerBlock.FACING);
+        Optional<EngineDesign> match = Forming.match(loaded(yard), worldPosition, facing, controller.era(), (s, role) -> fits(s, role, controller));
+        if (match.isEmpty()) return false;
+        EngineDesign design = match.get();
+        Map<BlockPos, BlockState> local = new LinkedHashMap<>();
+        Forming.formStates(worldPosition, facing, design, cell -> EngineBodyBlock.state(design, cell, facing))
+                .forEach((p, s) -> local.put(p.subtract(ship.yard), s));
+        BlockPos self = worldPosition.subtract(ship.yard);
+        // Every cell must be one the hull already has, or the edit would form a controller over a partial body.
+        if (!ship.blocks.containsKey(self) || !local.keySet().stream().allMatch(ship.blocks::containsKey)) return false;
+        local.put(self, state.setValue(EngineControllerBlock.FORMED, design.formed()).setValue(EngineControllerBlock.LIT, burn > 0));
+        Set<BlockPos> changed;
+        changing = true;
+        try {
+            changed = ShipEdits.changeStates(server, ship, local);
+        } finally {
+            changing = false;
+        }
+        for (BlockPos p : changed) if (!p.equals(self)) capabilitiesChanged.accept(yard, ship.yard.offset(p));
+        return changed.contains(self);
+    }
+
+    /**
+     * The state hammer repair puts in a lost hull cell at {@code pos} whose blueprint holds {@code planned}, so a formed controller only
+     * ever stands over its whole body: a body cell comes back as its body while its controller stands formed, else as its part; a formed
+     * controller comes back formed (and unlit, its fuel gone) only over a whole body, else unformed. Any other block comes back as
+     * planned. {@code at} reads the hull in the same frame as {@code pos}.
+     */
+    public static BlockState repairState(BlockState planned, BlockPos pos, Function<BlockPos, BlockState> at) {
+        if (planned.getBlock() instanceof EngineBodyBlock body) {
+            EngineDesign design = body.design();
+            EngineShape.Cell cell = body.cellOf(planned);
+            Direction facing = planned.getValue(EngineBodyBlock.FACING);
+            BlockPos controller = pos.subtract(cell.offset().rotate(EngineShape.rotation(facing)));
+            boolean formed = Forming.restoresFormed(at, controller, facing, design, cell,
+                    s -> design.equals(EngineControllerBlock.design(s)) && s.getValue(EngineControllerBlock.FACING) == facing, (s, c) -> false);
+            return formed ? planned : EnginePartBlock.of(design.era(), cell.role());
+        }
+        EngineDesign design = EngineControllerBlock.design(planned);
+        if (design == null) return planned;
+        Direction facing = planned.getValue(EngineControllerBlock.FACING);
+        boolean formed = Forming.restoresFormed(at, pos, facing, design, EngineShape.of(design).controller(), s -> false,
+                (s, c) -> EngineBodyBlock.holds(s, design, c, facing));
+        return (formed ? planned : planned.setValue(EngineControllerBlock.FORMED, 0)).setValue(EngineControllerBlock.LIT, false);
+    }
+
+    /** The controller position of the formed engine a blueprint cell {@code planned} at {@code pos} belongs to, or null for any other block. */
+    public static @Nullable BlockPos controllerOf(BlockState planned, BlockPos pos) {
+        if (planned.getBlock() instanceof EngineBodyBlock body) {
+            return pos.subtract(body.cellOf(planned).offset().rotate(EngineShape.rotation(planned.getValue(EngineBodyBlock.FACING))));
+        }
+        return EngineControllerBlock.design(planned) != null ? pos : null;
     }
 
     /**

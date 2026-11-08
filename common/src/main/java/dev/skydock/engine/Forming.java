@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.IntFunction;
+import java.util.function.Predicate;
 
 /**
  * The forming rules, free of any level: whether the parts around a controller make one of its era's engines, what a design still
@@ -124,6 +125,27 @@ public final class Forming {
             if (now != null && !now.isAir() && !holds.test(now, c)) return true;
         }
         return false;
+    }
+
+    /**
+     * Whether hammer repair puts a lost {@code cell} of a formed engine back formed, keeping a formed controller over a whole body.
+     * A body cell comes back as its body while the controller at {@code controller} still stands formed as this engine
+     * ({@code formed}), else as its part; the controller comes back formed only when every other cell still {@code holds} this engine's
+     * body, else unformed. An unloaded cell (null) is not formed.
+     */
+    public static boolean restoresFormed(Function<BlockPos, BlockState> at, BlockPos controller, Direction facing, EngineDesign design,
+                                         EngineShape.Cell cell, Predicate<BlockState> formed, BiPredicate<BlockState, EngineShape.Cell> holds) {
+        if (cell.role() != Role.CONTROLLER) {
+            BlockState now = at.apply(controller);
+            return now != null && formed.test(now);
+        }
+        EngineShape shape = EngineShape.of(design);
+        for (EngineShape.Cell c : shape.cells()) {
+            if (c.role() == Role.CONTROLLER) continue;
+            BlockState now = at.apply(shape.world(controller, facing, c));
+            if (now == null || !holds.test(now, c)) return false;
+        }
+        return true;
     }
 
     /**

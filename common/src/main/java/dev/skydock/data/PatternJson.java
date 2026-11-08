@@ -27,7 +27,8 @@ import java.util.function.Predicate;
  * The datapack ship pattern file format. {@code layers} hold one list of rows per y level (bottom-up), each row a
  * string with one character per x and rows ordered from low z; {@code .} and space are air. Every other character
  * must be a {@code palette} key naming a block state; {@code decorations} lists the palette keys that are decorations.
- * The optional {@code "unlock": "shop"} makes the pattern shop-only.
+ * The optional {@code "unlock": "shop"} makes the pattern shop-only, and the optional {@code "steam_twin_of"} names the pattern this
+ * one is the steam twin of (it need not be loaded yet).
  */
 public final class PatternJson {
     /** Writer palette: ASCII letters and digits first, then every BMP letter in U+00C0-U+1FFF (about 4,000), each a single UTF-16 unit. */
@@ -56,6 +57,11 @@ public final class PatternJson {
             String unlock = json.get("unlock").isJsonPrimitive() ? json.get("unlock").getAsString() : json.get("unlock").toString();
             if (!unlock.equals("shop")) throw new IllegalArgumentException("Unknown unlock '" + unlock + "'; the only value is 'shop'");
             shopOnly = true;
+        }
+        ResourceLocation steamTwinOf = null;
+        if (json.has("steam_twin_of")) {
+            steamTwinOf = json.get("steam_twin_of").isJsonPrimitive() ? ResourceLocation.tryParse(json.get("steam_twin_of").getAsString()) : null;
+            if (steamTwinOf == null) throw new IllegalArgumentException("steam_twin_of must be a pattern id, not " + json.get("steam_twin_of"));
         }
         if (!json.has("palette") || !json.get("palette").isJsonObject()) throw new IllegalArgumentException("Missing palette object");
         Map<Character, BlockState> palette = new HashMap<>();
@@ -100,7 +106,7 @@ public final class PatternJson {
         }
         long helms = blocks.stream().filter(cell -> helm.test(cell.state())).count();
         if (helms != 1) throw new IllegalArgumentException("A pattern needs exactly one helm, found " + helms);
-        return new ShipPattern(id, name, description, tier, blocks, shopOnly);
+        return new ShipPattern(id, name, description, tier, blocks, shopOnly, steamTwinOf);
     }
 
     /** Palette characters come from {@link #CHARACTERS}; a block that appears both as hull and decoration gets two. */
@@ -123,6 +129,7 @@ public final class PatternJson {
         json.addProperty("description", pattern.description());
         json.addProperty("tier", pattern.tier().key());
         if (pattern.shopOnly()) json.addProperty("unlock", "shop");
+        if (pattern.steamTwinOf() != null) json.addProperty("steam_twin_of", pattern.steamTwinOf().toString());
         JsonObject palette = new JsonObject();
         JsonArray decorations = new JsonArray();
         for (Map.Entry<ShipPattern.Block, Character> entry : keys.entrySet()) {

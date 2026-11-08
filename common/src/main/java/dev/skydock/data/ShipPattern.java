@@ -1,10 +1,16 @@
 package dev.skydock.data;
 
+import dev.skydock.Skydock;
+import dev.skydock.engine.EngineBodyBlock;
+import dev.skydock.engine.EngineDesign;
+import dev.skydock.engine.EnginePartBlock;
+import dev.skydock.engine.EngineShape;
 import dev.skydock.ship.FlightDynamics;
 import dev.skydock.ship.Handling;
 import dev.skydock.ship.HullStats;
 import dev.skydock.ship.NozzleJob;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -18,12 +24,22 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 
 /** An immutable ship recipe in north-frame dock-local coordinates, built in or loaded from a datapack. {@code name} and {@code description} are translation keys or plain text;
- * a {@code shopOnly} pattern is hidden from players who have not unlocked it in the cargo shop. */
-public record ShipPattern(ResourceLocation id, String name, String description, DockTier tier, List<Block> blocks, boolean shopOnly) {
+ * a {@code shopOnly} pattern is hidden from players who have not unlocked it in the cargo shop. A {@code steamTwinOf} pattern (null for
+ * any other) is the steam-engined twin of that pattern, shown in its place when the pack has no fuel oil and unlocked with it.
+ * A formed engine is stored formed: its controller with its {@code formed} value and every other cell as the engine's body state,
+ * each body cell charged as the part of its role.
+ */
+public record ShipPattern(ResourceLocation id, String name, String description, DockTier tier, List<Block> blocks, boolean shopOnly,
+                          ResourceLocation steamTwinOf) {
     public ShipPattern(ResourceLocation id, String name, String description, DockTier tier, List<Block> blocks) { this(id, name, description, tier, blocks, false); }
+    public ShipPattern(ResourceLocation id, String name, String description, DockTier tier, List<Block> blocks, boolean shopOnly) {
+        this(id, name, description, tier, blocks, shopOnly, null);
+    }
 
     public ShipPattern {
         Objects.requireNonNull(id, "id");
@@ -41,13 +57,38 @@ public record ShipPattern(ResourceLocation id, String name, String description, 
                     || pos.getZ() < 0 || pos.getZ() >= tier.length)
                 throw new IllegalArgumentException("Pattern block outside " + tier.key() + " dock: " + pos);
             if (cell.state().isAir()) throw new IllegalArgumentException("Patterns cannot contain air cells: " + pos);
-            if (Item.byBlock(cell.state().getBlock()) == Items.AIR)
+            if (itemFor(cell.state()) == Items.AIR)
                 throw new IllegalArgumentException("Pattern block has no inventory item: " + cell.state().getBlock());
             if (!occupied.add(pos)) throw new IllegalArgumentException("Duplicate pattern cell: " + pos);
             checked.add(new Block(pos, cell.state(), cell.decoration()));
         }
         if (checked.isEmpty()) throw new IllegalArgumentException("Pattern cannot be empty");
         blocks = List.copyOf(checked);
+    }
+
+    /** The id a twin unlocks under: its original's, so buying the original in the cargo shop unlocks both; any other pattern's own. */
+    public ResourceLocation unlockId() { return steamTwinOf != null ? steamTwinOf : id; }
+
+    /**
+     * The item a cell is built from and charged as: an engine body cell's is the part of its role in the engine's era (the
+     * {@code instanceof} check works before tags are bound, as pattern files load); any other block's is its own item, air for none.
+     */
+    public static Item itemFor(BlockState state) {
+        if (state.getBlock() instanceof EngineBodyBlock body) {
+            String id = itemIdFor(BuiltInRegistries.BLOCK.getKey(body).toString(), body.cellOf(state).index(), ignored -> Optional.of(body.design()));
+            return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+        }
+        return Item.byBlock(state.getBlock());
+    }
+
+    /**
+     * {@link #itemFor} by id, free of the registries: when {@code designs} names {@code blockId} an engine body, the id of the part of
+     * {@code cell}'s role in that engine's era; otherwise {@code blockId} itself. {@code cell} is read only for an engine body.
+     */
+    public static String itemIdFor(String blockId, int cell, Function<String, Optional<EngineDesign>> designs) {
+        return designs.apply(blockId)
+                .map(design -> Skydock.id(EnginePartBlock.idOf(design.era(), EngineShape.of(design).cells().get(cell).role())).toString())
+                .orElse(blockId);
     }
 
     public record Block(BlockPos pos, BlockState state, boolean decoration) {
@@ -84,9 +125,14 @@ public record ShipPattern(ResourceLocation id, String name, String description, 
     }
 
     /** Cost and preview are deliberately derived from the same cell list. */
-    public Map<Item, Integer> cost(boolean decorations) {
-        Map<Item, Integer> cost = new LinkedHashMap<>();
-        for (Block cell : included(decorations)) cost.merge(Item.byBlock(cell.state().getBlock()), 1, Integer::sum);
+    public Map<Item, Integer> cost(boolean decorations) { return tally(included(decorations), ShipPattern::itemFor); }
+
+    /** {@link #cost} keyed by whatever {@code item} names each cell's item with: the seam that lets tests charge stand-in cells. */
+    static Map<String, Integer> costIds(List<Block> cells, Function<BlockState, String> item) { return tally(cells, item); }
+
+    private static <K> Map<K, Integer> tally(List<Block> cells, Function<BlockState, K> item) {
+        Map<K, Integer> cost = new LinkedHashMap<>();
+        for (Block cell : cells) cost.merge(item.apply(cell.state()), 1, Integer::sum);
         return Collections.unmodifiableMap(cost);
     }
 

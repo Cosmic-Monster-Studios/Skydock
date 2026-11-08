@@ -1,5 +1,7 @@
 package dev.skydock.ship;
 
+import dev.skydock.data.ShipPattern;
+import dev.skydock.engine.EngineControllerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,7 +18,11 @@ import net.minecraft.world.phys.Vec3;
 import java.util.*;
 import java.util.function.Predicate;
 
-/** The Shipwright's Hammer: restores blueprint cells the hull has lost, paying for them in materials. */
+/**
+ * The Shipwright's Hammer: restores blueprint cells the hull has lost, paying for them in materials. A lost engine cell is paid for
+ * with its part and comes back so that a formed controller only ever stands over its whole body (as a body while its controller stands
+ * formed, else as its part); an engine whose shape is all parts again then re-forms aboard.
+ */
 public final class ShipRepair {
     public static final int PER_USE = 16, REACH = 8;
     private static final int FLAGS = dev.skydock.cargo.PodLoading.FLAGS;
@@ -42,26 +48,42 @@ public final class ShipRepair {
         ServerLevel yard = server.getLevel(ShipManager.SHIPYARD), world = player.serverLevel(); if (yard == null) return 0;
         Vec3 near = ship.worldToBlock(player.position());
         List<BlockPos> cells = missing(ship.blueprint, p -> yard.getBlockState(ship.yard.offset(p)).isAir(),
-                p -> Item.byBlock(ship.blueprint.get(p).getBlock()) == Items.AIR || occupied(world, ship, p), near, Integer.MAX_VALUE);
+                p -> ShipPattern.itemFor(ship.blueprint.get(p)) == Items.AIR || occupied(world, ship, p), near, Integer.MAX_VALUE);
         if (cells.isEmpty()) { ShipManager.tell(player, "message.skydock.repair_nothing"); return 0; }
         List<Container> stores = new ArrayList<>();
         for (BlockPos p : ship.blocks.keySet()) if (yard.getBlockEntity(ship.yard.offset(p)) instanceof Container container && isStorage(container)) stores.add(container);
-        List<Item> lacking = new ArrayList<>(); List<BlockPos> done = new ArrayList<>();
-        restore(cells, p -> Item.byBlock(ship.blueprint.get(p).getBlock()), (p, item) -> {
+        List<Item> lacking = new ArrayList<>(); Map<BlockPos, BlockState> done = new LinkedHashMap<>();
+        restore(cells, p -> ShipPattern.itemFor(ship.blueprint.get(p)), (p, item) -> {
             if (hammer.isEmpty()) return false;
             if (!take(stores, player, item)) { lacking.add(item); return false; }
             BlockPos at = ship.yard.offset(p);
+            BlockState state = EngineControllerBlockEntity.repairState(ship.blueprint.get(p), at, yard::getBlockState);
             // Same flags as ShipTransfer: no drops land in the shipyard, neighbours are updated once the batch is in.
-            if (!yard.setBlock(at, ship.blueprint.get(p), FLAGS)) { give(player, item); return false; }
-            hammer.hurtAndBreak(1, player, EquipmentSlot.MAINHAND); done.add(p); return true;
+            if (!yard.setBlock(at, state, FLAGS)) { give(player, item); return false; }
+            hammer.hurtAndBreak(1, player, EquipmentSlot.MAINHAND); done.put(p, state); return true;
         }, PER_USE);
-        for (BlockPos p : done) yard.updateNeighborsAt(ship.yard.offset(p), ship.blueprint.get(p).getBlock());
+        done.forEach((p, state) -> yard.updateNeighborsAt(ship.yard.offset(p), state.getBlock()));
         int restored = done.size();
-        if (restored > 0) { ShipManager.refresh(server, ship); ShipManager.tell(player, "message.skydock.repaired", restored); }
+        if (restored > 0) {
+            ShipManager.refresh(server, ship);
+            reform(server, yard, ship, done.keySet());
+            ShipManager.tell(player, "message.skydock.repaired", restored);
+        }
         else if (!lacking.isEmpty()) ShipManager.tell(player, "message.skydock.repair_needs_materials", lacking.get(0).getDescription());
         else ShipManager.tell(player, "message.skydock.repair_nothing");
         return restored;
     }
+    /** Re-forms each engine a restored cell belongs to whose shape is all parts again (deviation 17), one hull edit per engine. */
+    private static void reform(net.minecraft.server.MinecraftServer server, ServerLevel yard, Ship ship, Set<BlockPos> restored) {
+        Set<BlockPos> controllers = new LinkedHashSet<>();
+        for (BlockPos p : restored) {
+            BlockPos controller = EngineControllerBlockEntity.controllerOf(ship.blueprint.get(p), p);
+            if (controller != null) controllers.add(controller);
+        }
+        for (BlockPos controller : controllers)
+            if (yard.getBlockEntity(ship.yard.offset(controller)) instanceof EngineControllerBlockEntity engine) engine.reformAboard(server, ship);
+    }
+
     /**
      * Walks {@code sorted} (nearest first) and restores cells until {@code limit} succeed. A kind whose attempt fails
      * (unaffordable) is skipped for the rest of the batch, so it cannot block farther cells of other kinds.
@@ -79,7 +101,7 @@ public final class ShipRepair {
     private static void give(ServerPlayer player, Item item) { if (!player.getInventory().add(new ItemStack(item))) player.drop(new ItemStack(item), false); }
     /** Chests, barrels and the like; engine fuel slots, fuel bunkers and furnaces are machines, not stores. */
     private static boolean isStorage(Container container) {
-        return !(container instanceof dev.skydock.block.EngineBlockEntity) && !(container instanceof dev.skydock.part.FuelBunkerBlockEntity) && !(container instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity)
+        return !(container instanceof dev.skydock.block.EngineBlockEntity) && !(container instanceof EngineControllerBlockEntity) && !(container instanceof dev.skydock.part.FuelBunkerBlockEntity) && !(container instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity)
                 && !(container instanceof net.minecraft.world.level.block.entity.HopperBlockEntity) && !(container instanceof net.minecraft.world.level.block.entity.BrewingStandBlockEntity)
                 && !(container instanceof net.minecraft.world.level.block.entity.DispenserBlockEntity) && !(container instanceof net.minecraft.world.level.block.entity.CrafterBlockEntity);
     }

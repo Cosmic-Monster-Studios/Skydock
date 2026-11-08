@@ -58,7 +58,8 @@ public final class AssemblyManager {
             String name = catalog == null ? job.pattern.getPath() : catalog.name();
             String description = catalog == null ? "pattern.skydock.restored.description" : catalog.description();
             return new ShipPattern(job.pattern, name, description, dock.tier(), job.cells.stream()
-                    .map(cell -> new ShipPattern.Block(cell.pos(), cell.state(), cell.decoration())).toList(), catalog != null && catalog.shopOnly());
+                    .map(cell -> new ShipPattern.Block(cell.pos(), cell.state(), cell.decoration())).toList(), catalog != null && catalog.shopOnly(),
+                    catalog == null ? null : catalog.steamTwinOf());
         }
         return ShipPatterns.get(dock.selectedPattern()).filter(pattern -> pattern.tier() == dock.tier())
                 .orElseGet(() -> ShipPatterns.defaultFor(dock.tier()));
@@ -182,7 +183,7 @@ public final class AssemblyManager {
         while (!job.complete()) {
             AssemblyJob.Cell cell = job.cells.get(job.placed);
             if (!level.getBlockState(frame.toWorld(cell.pos())).equals(placed(frame, cell))) break;
-            if (!job.spend(Item.byBlock(cell.state().getBlock()))) { fail(level, dock, "error.skydock.assembly_escrow"); return; }
+            if (!job.spend(ShipPattern.itemFor(cell.state()))) { fail(level, dock, "error.skydock.assembly_escrow"); return; }
             job.placed++;
             recovered = true;
         }
@@ -194,7 +195,7 @@ public final class AssemblyManager {
             AssemblyJob.Cell cell = job.cells.get(job.placed);
             BlockPos worldPos = frame.toWorld(cell.pos());
             if (!level.getBlockState(worldPos).isAir()) { fail(level, dock, "error.skydock.assembly_obstructed"); return; }
-            if (!job.spend(Item.byBlock(cell.state().getBlock()))) { fail(level, dock, "error.skydock.assembly_escrow"); return; }
+            if (!job.spend(ShipPattern.itemFor(cell.state()))) { fail(level, dock, "error.skydock.assembly_escrow"); return; }
             if (!level.setBlock(worldPos, placed(frame, cell), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) {
                 AssemblyInventory.merge(job.escrow, job.undoLastSpend());
                 fail(level, dock, "error.skydock.assembly_place"); return;

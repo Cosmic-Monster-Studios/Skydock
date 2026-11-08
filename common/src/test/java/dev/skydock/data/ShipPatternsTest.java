@@ -143,6 +143,71 @@ class ShipPatternsTest {
         assertEquals(builtIns, ShipPatterns.merge(builtIns, Map.of(first.id(), retiered)), "a replacement must keep the built-in's tier");
     }
 
+    @Test void steamTwinOfRoundTripsThroughJson() {
+        ShipPattern original = catalog().getFirst();
+        net.minecraft.resources.ResourceLocation twinOf = net.minecraft.resources.ResourceLocation.parse("skydock:cruiser_cutter");
+        ShipPattern twin = new ShipPattern(Skydock.id("cruiser_cutter_steam"), "Twin", "", original.tier(), original.blocks(), false, twinOf);
+        assertEquals(twinOf, reparse(twin).steamTwinOf(), "the marker survives a write and a parse");
+        assertEquals(twinOf.toString(), PatternJson.write(twin, net.minecraft.commands.arguments.blocks.BlockStateParser::serialize).get("steam_twin_of").getAsString());
+        assertEquals(null, reparse(original).steamTwinOf(), "a pattern without it stays without it");
+        assertFalse(PatternJson.write(original, net.minecraft.commands.arguments.blocks.BlockStateParser::serialize).has("steam_twin_of"));
+    }
+
+    private static ShipPattern reparse(ShipPattern pattern) {
+        return PatternJson.parse(pattern.id(), PatternJson.write(pattern, net.minecraft.commands.arguments.blocks.BlockStateParser::serialize),
+                PatternJson::state, state -> state.is(Blocks.LECTERN));
+    }
+
+    @Test void aTwinUnlocksAsItsOriginal() {
+        ShipPattern original = catalog().getFirst();
+        ShipPattern twin = new ShipPattern(Skydock.id("scout_cutter_steam"), "Twin", "", original.tier(), original.blocks(), true, original.id());
+        assertEquals(original.id(), twin.unlockId());
+        assertEquals(original.id(), original.unlockId());
+        assertEquals(null, original.steamTwinOf(), "the older arities pass no marker");
+    }
+
+    @Test void steamTwinFindsTheTwinOfAnOriginal() {
+        ShipPattern original = catalog().get(6);
+        ShipPattern twin = new ShipPattern(Skydock.id(original.id().getPath() + "_steam"), "Twin", "", original.tier(), original.blocks(), false, original.id());
+        // The production catalog needs Skydock's registered blocks, so the lookup runs over the merge setData makes with the test catalog.
+        List<ShipPattern> loaded = ShipPatterns.merge(catalog(), Map.of(twin.id(), twin));
+        assertEquals(java.util.Optional.of(twin), ShipPatterns.steamTwin(loaded, original.id()));
+        assertEquals(java.util.Optional.empty(), ShipPatterns.steamTwin(loaded, catalog().getFirst().id()), "a pattern with no twin");
+        assertEquals(java.util.Optional.empty(), ShipPatterns.steamTwin(loaded, twin.id()), "a twin has no twin of its own");
+    }
+
+    /** Stand-ins: a lectern is the steam small's controller, and each note block state is one body cell, as the registered body's cell property would be. */
+    @Test void aPatternWithAFormedEngineCostsItsParts() {
+        dev.skydock.engine.EngineDesign small = dev.skydock.engine.EngineDesign.byId("steam_engine_small").orElseThrow();
+        dev.skydock.engine.EngineShape shape = dev.skydock.engine.EngineShape.of(small);
+        List<BlockState> cellStates = Blocks.NOTE_BLOCK.getStateDefinition().getPossibleStates();
+        Map<BlockState, Integer> cellOf = new java.util.IdentityHashMap<>();
+        List<ShipPattern.Block> cells = new java.util.ArrayList<>();
+        for (dev.skydock.engine.EngineShape.Cell c : shape.cells()) {
+            BlockState state = c.role() == dev.skydock.engine.EngineShape.Role.CONTROLLER ? Blocks.LECTERN.defaultBlockState() : cellStates.get(c.index());
+            cellOf.put(state, c.index());
+            cells.add(new ShipPattern.Block(shape.world(new BlockPos(5, 0, 5), Direction.SOUTH, c), state, false));
+        }
+        java.util.function.Function<BlockState, String> ids = state -> state.is(Blocks.LECTERN) ? "skydock:steam_engine_controls"
+                : ShipPattern.itemIdFor("skydock:steam_engine_small", cellOf.get(state), id -> dev.skydock.engine.EngineDesign.byId(id.substring("skydock:".length())));
+        Map<String, Integer> cost = ShipPattern.costIds(cells, ids);
+        Map<dev.skydock.engine.EngineShape.Role, Integer> counts = shape.counts();
+        assertEquals(Map.of("skydock:boiler_plating", counts.get(dev.skydock.engine.EngineShape.Role.CASING),
+                "skydock:steam_cylinder", counts.get(dev.skydock.engine.EngineShape.Role.WORKING),
+                "skydock:steam_outlet", counts.get(dev.skydock.engine.EngineShape.Role.OUTLET),
+                "skydock:steam_engine_controls", 1), cost);
+        assertEquals(small.cells(), cost.values().stream().mapToInt(Integer::intValue).sum(), "every cell is charged once");
+    }
+
+    @Test void itemlessBlocksOtherThanEngineBodiesAreStillRejected() {
+        ShipPattern original = catalog().getFirst();
+        List<ShipPattern.Block> cells = new java.util.ArrayList<>(original.blocks());
+        cells.add(new ShipPattern.Block(new BlockPos(0, 8, 0), Blocks.FIRE.defaultBlockState(), false));
+        assertEquals(net.minecraft.world.item.Items.AIR, ShipPattern.itemFor(Blocks.FIRE.defaultBlockState()));
+        assertEquals(net.minecraft.world.item.Items.OAK_PLANKS, ShipPattern.itemFor(Blocks.OAK_PLANKS.defaultBlockState()));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> new ShipPattern(original.id(), "Fire", "", original.tier(), cells));
+    }
+
     @Test void everyPatternUsesThePromisedCanvasAndHullEnvelope() {
         for (ShipPattern pattern : catalog()) {
             Dimensions expected = DIMENSIONS.get(pattern.tier());

@@ -72,6 +72,14 @@ public final class ShipPatterns {
         return Optional.ofNullable(merged().byId().get(id));
     }
 
+    /** The loaded steam twin of {@code original}: the first pattern whose {@code steamTwinOf} names it. */
+    public static Optional<ShipPattern> steamTwin(ResourceLocation original) { return steamTwin(all(), original); }
+
+    static Optional<ShipPattern> steamTwin(List<ShipPattern> patterns, ResourceLocation original) {
+        for (ShipPattern pattern : patterns) if (original.equals(pattern.steamTwinOf())) return Optional.of(pattern);
+        return Optional.empty();
+    }
+
     /**
      * Replaces the datapack patterns. A data pattern whose id matches a built-in of the same tier takes the
      * built-in's place in the list; the rest follow the built-ins in id order.
