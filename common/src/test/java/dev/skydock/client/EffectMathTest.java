@@ -10,15 +10,17 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import dev.skydock.fuzz.Fuzz;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Smoke rates, colours and where engines and smokestacks may puff from. */
+/** Smoke rates, colours, where engines and smokestacks may puff from, the conduit pulse and the pennant's shape. */
 class EffectMathTest {
     @BeforeAll static void boot() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
 
@@ -156,5 +158,56 @@ class EffectMathTest {
     @Test void aLoopFadesOutAfterItsEngineStopsBurning() {
         assertEquals(1, EffectMath.loopFade(0), 1e-9); assertEquals(.5, EffectMath.loopFade(5), 1e-9);
         assertEquals(0, EffectMath.loopFade(10), 1e-9); assertEquals(0, EffectMath.loopFade(30), 1e-9);
+    }
+    @Test void glowFollowsPower() {
+        assertEquals(0, EffectMath.glowLevel(false, 1), 1e-9); assertEquals(.2, EffectMath.glowLevel(true, 0), 1e-9);
+        assertEquals(.6, EffectMath.glowLevel(true, .5), 1e-9); assertEquals(1, EffectMath.glowLevel(true, -1), 1e-9);
+    }
+    @Test void hopsCountFromTheNearestEngineAndStopAtTheCap() {
+        Set<BlockPos> line = new HashSet<>(); for (int x = 1; x <= 300; x++) line.add(new BlockPos(x, 0, 0));
+        Map<BlockPos, Integer> hops = EffectMath.hops(line, Set.of(BlockPos.ZERO), EffectMath.MAX_GLOWING);
+        assertEquals(0, hops.get(new BlockPos(1, 0, 0))); assertEquals(9, hops.get(new BlockPos(10, 0, 0)));
+        assertEquals(128, hops.size()); assertFalse(hops.containsKey(new BlockPos(200, 0, 0)));
+        assertTrue(EffectMath.hops(Set.of(new BlockPos(5, 5, 5)), Set.of(BlockPos.ZERO), 128).isEmpty(), "a conduit joined to no engine stays dark");
+    }
+    @Test void thePulseTravelsOutward() {
+        double crestAtHopOne = 20 * (1.0 / EffectMath.PULSE_SPACING) / EffectMath.PULSE_HZ;
+        assertEquals(1, EffectMath.conduitGlow(true, 1, 0, 0), 1e-9);
+        assertEquals(1, EffectMath.conduitGlow(true, 1, 1, crestAtHopOne), 1e-9);
+        assertTrue(EffectMath.conduitGlow(true, 1, 3, 0) < EffectMath.conduitGlow(true, 1, 0, 0));
+        assertEquals(0, EffectMath.conduitGlow(false, 1, 0, 0), 1e-9);
+    }
+    @Test void theConduitTintRunsFromTheUnlitBandToTheEngineColour() {
+        int violet = EffectMath.kindColour(EngineKind.AETHER);
+        assertEquals(EffectMath.CONDUIT_BAND, EffectMath.conduitTint(violet, 0), "the trough is the unlit band");
+        assertEquals(violet, EffectMath.conduitTint(violet, 1), "the crest is the engine's colour");
+        assertEquals(0x808080, EffectMath.lerpColour(0xFFFFFF, 0x000000, .5), "halfway is the mean, rounded");
+        assertEquals(0x000000, EffectMath.lerpColour(0xFFFFFF, 0x000000, 2), "the share is clamped");
+    }
+    @Test void pennantStretchesAndFluttersWithSpeed() {
+        assertEquals(.4, EffectMath.pennantLength(0), 1e-9); assertEquals(.7, EffectMath.pennantLength(4), 1e-9);
+        assertEquals(1, EffectMath.pennantLength(8), 1e-9); assertEquals(1, EffectMath.pennantLength(20), 1e-9);
+        assertEquals(1, EffectMath.flutterHz(0), 1e-9); assertEquals(3.5, EffectMath.flutterHz(6), 1e-9); assertEquals(6, EffectMath.flutterHz(12), 1e-9);
+    }
+    @Test void pennantStreamsAgainstTheAirflowAndRestsAlongItsFacing() {
+        assertTrue(EffectMath.pennantPoints(Direction.NORTH, new Vec3(.4, 0, 0), 8, 0).getLast().x < -.5, "flying east, it streams west");
+        assertTrue(EffectMath.pennantPoints(Direction.SOUTH, Vec3.ZERO, 0, 0).getLast().z > .5, "at rest it trails along FACING");
+        assertNear(EffectMath.PENNANT_FINIAL, EffectMath.pennantPoints(Direction.EAST, Vec3.ZERO, 0, 7).getFirst());
+        assertEquals(EffectMath.PENNANT_SEGMENTS + 1, EffectMath.pennantPoints(Direction.EAST, Vec3.ZERO, 0, 0).size(), "the finial and one joint per segment");
+    }
+    @Test void flutterPhaseIsContinuousInSpeed() {
+        Vec3 airflow = new Vec3(.3, 0, 0);
+        assertTrue(EffectMath.pennantPoints(Direction.NORTH, airflow, 6, .3).getLast().distanceTo(EffectMath.pennantPoints(Direction.NORTH, airflow, 6.1, .3).getLast()) < .05,
+                "a small change of speed at the same phase moves the tip a little");
+    }
+    @Test void pennantNeverReachesMoreThanOneBlockBeyondItsCell() {
+        Fuzz.check("pennant stays within one block", 5000, (r, log) -> {
+            Direction facing = Fuzz.pick(r, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST);
+            Vec3 airflow = new Vec3(r.nextGaussian() * .4, r.nextGaussian() * .1, r.nextGaussian() * .4);
+            double speed = r.nextDouble() * 20, cycles = r.nextDouble() * 10_000;
+            log.append(facing).append(' ').append(airflow).append(' ').append(speed).append(' ').append(cycles);
+            for (Vec3 p : EffectMath.pennantPoints(facing, airflow, speed, cycles))
+                assertTrue(p.x >= -1 && p.x <= 2 && p.y >= -1 && p.y <= 2 && p.z >= -1 && p.z <= 2, p.toString());
+        });
     }
 }

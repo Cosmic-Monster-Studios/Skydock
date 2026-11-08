@@ -17,7 +17,10 @@ import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
 
-/** Pure rules behind engine and smokestack effects: colours by engine kind, smoke by era, emission rates, emitter points and engine and wind sound. */
+/**
+ * Pure rules behind engine and smokestack effects: colours by engine kind, smoke by era, emission rates, emitter points, engine and wind
+ * sound, the conduit glow pulse and the speed pennant's streamer.
+ */
 public final class EffectMath {
     public static final int AMBER = 0xE8A63A, COPPER = 0xD9733B, BLUE_WHITE = 0x9FD8FF, VIOLET = 0xB36BFF;
     /** FLANK extras, per second: large smoke per steam-era exhaust, and one plume per stack top. */
@@ -31,6 +34,17 @@ public final class EffectMath {
     /** The chance per tick that a heard, burning aether drive chimes: about one every 20 s. */
     public static final double CHIME_CHANCE = 1 / 400.0;
     private static final double WIND_SILENT = 2, WIND_FULL = 12;
+    /** The conduit pulse: 1.5 Hz, crests six conduits apart, at most 128 glowing conduits per ship. */
+    public static final double PULSE_HZ = 1.5, PULSE_SPACING = 6;
+    public static final int MAX_GLOWING = 128;
+    /** The mean colour of {@code palette_v2/conduit_glass.png} (17, 53, 56): the unlit glass band, where the pulse's trough rests. */
+    public static final int CONDUIT_BAND = 0x113538;
+    /** The streamer: 1.4 blocks long at full stretch in 7 segments, hung from the finial at the top of the mast. */
+    public static final double PENNANT_LENGTH = 1.4;
+    public static final int PENNANT_SEGMENTS = 7;
+    public static final Vec3 PENNANT_FINIAL = new Vec3(.5, .9375, .5);
+    /** Speed in b/s at full stretch and level flight, at 6 Hz flutter; the rest droop; the tip's sideways sway; airflow below this trails along FACING. */
+    private static final double PENNANT_FULL = 8, FLUTTER_FULL = 12, REST_DROOP = Math.toRadians(60), SWAY = .08, STILL_AIR = .025;
     private EffectMath() {}
 
     public enum Smoke { SOOT, STEAM, SPARK }
@@ -175,5 +189,73 @@ public final class EffectMath {
     /** Whether a heard engine chimes this tick: only a burning aether drive, never the old Aether Drive. */
     public static boolean chimes(EngineKind kind, boolean powered, double roll) {
         return kind == EngineKind.AETHER_DRIVE && powered && roll < CHIME_CHANCE;
+    }
+    /** A glow's strength: 0 while not POWERED, else 0.2 + 0.8 × min(1, |output|), so a ship that is only turning glows faintly. */
+    public static double glowLevel(boolean powered, double output) { return powered ? .2 + .8 * Math.min(1, Math.abs(output)) : 0; }
+    /** A conduit's brightness {@code hops} conduits from an engine: the glow × (0.4 + 0.6 × a wave running outward at {@link #PULSE_HZ}). */
+    public static double conduitGlow(boolean powered, double output, int hops, double timeTicks) {
+        double wave = .5 + .5 * Math.cos(2 * Math.PI * (timeTicks / 20 * PULSE_HZ - hops / PULSE_SPACING));
+        return glowLevel(powered, output) * (.4 + .6 * wave);
+    }
+    /** A conduit's glow colour: the unlit band at no glow, the engine's colour at full glow. */
+    public static int conduitTint(int kindColour, double glow) { return lerpColour(CONDUIT_BAND, kindColour, glow); }
+    /** The RGB colour {@code t} of the way from {@code from} to {@code to}, {@code t} clamped to 0..1. */
+    public static int lerpColour(int from, int to, double t) {
+        double k = Math.clamp(t, 0, 1);
+        int rgb = 0;
+        for (int shift = 16; shift >= 0; shift -= 8) {
+            int a = from >> shift & 0xFF, b = to >> shift & 0xFF;
+            rgb |= (int) Math.round(a + (b - a) * k) << shift;
+        }
+        return rgb;
+    }
+    /**
+     * Each conduit's distance in conduits from the nearest engine: 0 beside an engine, then a breadth-first walk over face-adjacent
+     * conduits. At most {@code cap} conduits are assigned, nearest first; conduits joined to no engine are absent.
+     */
+    public static Map<BlockPos, Integer> hops(Set<BlockPos> conduits, Set<BlockPos> engines, int cap) {
+        Map<BlockPos, Integer> hops = new HashMap<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        for (BlockPos engine : engines) {
+            for (Direction face : Direction.values()) {
+                if (hops.size() >= cap) return hops;
+                BlockPos next = engine.relative(face);
+                if (conduits.contains(next) && hops.putIfAbsent(next, 0) == null) queue.add(next);
+            }
+        }
+        while (!queue.isEmpty()) {
+            BlockPos at = queue.poll(); int hop = hops.get(at) + 1;
+            for (Direction face : Direction.values()) {
+                if (hops.size() >= cap) return hops;
+                BlockPos next = at.relative(face);
+                if (conduits.contains(next) && hops.putIfAbsent(next, hop) == null) queue.add(next);
+            }
+        }
+        return hops;
+    }
+
+    /** The streamer's share of its full length: 40 % at rest, full from 8 b/s. */
+    public static double pennantLength(double speedBps) { return .4 + .6 * Math.min(1, speedBps / PENNANT_FULL); }
+    /** Flutter cycles a second: 1 at rest, 6 from 12 b/s. */
+    public static double flutterHz(double speedBps) { return 1 + 5 * Math.min(1, speedBps / FLUTTER_FULL); }
+    /**
+     * The streamer's joints, the finial first and the tip last, relative to the cell's lower north-west corner. It trails against the
+     * horizontal airflow (b/t), or along {@code facing} in still air, droops 60° at rest and flies level from 8 b/s, and each joint sways
+     * sideways with the flutter phase {@code flutterCycles} (in cycles, accumulated by the caller), up to 0.08 block at the tip.
+     */
+    public static List<Vec3> pennantPoints(Direction facing, Vec3 airflow, double speedBps, double flutterCycles) {
+        double tx = -airflow.x, tz = -airflow.z, horizontal = Math.sqrt(tx * tx + tz * tz);
+        if (horizontal >= STILL_AIR) { tx /= horizontal; tz /= horizontal; }
+        else { tx = facing.getStepX(); tz = facing.getStepZ(); }
+        double speed = Math.max(0, speedBps);
+        double droop = REST_DROOP * (1 - Math.min(1, speed / PENNANT_FULL));
+        double segment = PENNANT_LENGTH * pennantLength(speed) / PENNANT_SEGMENTS;
+        double along = segment * Math.cos(droop), down = segment * Math.sin(droop);
+        List<Vec3> points = new ArrayList<>(PENNANT_SEGMENTS + 1);
+        for (int i = 0; i <= PENNANT_SEGMENTS; i++) {
+            double side = SWAY * i / PENNANT_SEGMENTS * Math.sin(2 * Math.PI * flutterCycles - .9 * i);
+            points.add(PENNANT_FINIAL.add(tx * along * i - tz * side, -down * i, tz * along * i + tx * side));
+        }
+        return List.copyOf(points);
     }
 }

@@ -4,10 +4,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import dev.skydock.block.SkydockBlocks;
+import dev.skydock.client.part.BrassConduitRenderer;
 import dev.skydock.client.part.EngineTelegraphRenderer;
 import dev.skydock.client.part.FuelBunkerRenderer;
 import dev.skydock.client.part.InstrumentPanelRenderer;
 import dev.skydock.client.part.RudderFinRenderer;
+import dev.skydock.client.part.SpeedPennantRenderer;
 import dev.skydock.client.part.StabiliserRenderer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.Direction;
@@ -36,6 +38,8 @@ public final class ShipPartRenderers {
         SkydockBlocks.RUDDER_FIN.listen(block -> register(block, new RudderFinRenderer()));
         SkydockBlocks.STABILISER.listen(block -> register(block, new StabiliserRenderer()));
         SkydockBlocks.FUEL_BUNKER.listen(block -> register(block, new FuelBunkerRenderer()));
+        SkydockBlocks.SPEED_PENNANT.listen(block -> register(block, new SpeedPennantRenderer()));
+        SkydockBlocks.BRASS_CONDUIT.listen(block -> register(block, new BrassConduitRenderer()));
         SkydockBlocks.PART_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.FUEL_BUNKER_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
     }
