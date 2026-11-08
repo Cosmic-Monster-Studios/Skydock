@@ -187,6 +187,25 @@ class FuelOilsTest {
         assertEquals(0, FuelOils.energy(Fluids.LAVA));
     }
 
+    @Test void availableIsWorkedOutOncePerTickOrReload() {
+        lavaOil();
+        assertTrue(FuelOils.available());
+        FuelOils.tagged = f -> false;
+        assertTrue(FuelOils.available(), "the answer holds for the rest of the tick");
+        FuelOils.newTick();
+        assertFalse(FuelOils.available(), "and is worked out again on the next");
+        FuelOils.tagged = f -> true;
+        FuelOils.use(Map.of(LAVA, 50.0));
+        assertTrue(FuelOils.available(), "a reload works it out again at once");
+    }
+
+    @Test void theClientClaimsOnlyBucketsTheServerWouldTake() {
+        FuelOils.tagged = f -> f.isSame(Fluids.LAVA);
+        assertTrue(OilTankBlock.claims(Fluids.EMPTY), "an empty bucket");
+        assertTrue(OilTankBlock.claims(Fluids.LAVA), "a bucket of a fuel oil");
+        assertFalse(OilTankBlock.claims(Fluids.WATER), "water is placed against the face as usual");
+    }
+
     private static final ToIntBiFunction<Integer, Boolean> NO_STORES = (ticks, simulate) -> 0;
 
     @Test void aTurbineBurnsADieselBucketIn15000TicksFromItsTank() {

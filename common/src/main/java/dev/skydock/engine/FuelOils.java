@@ -43,6 +43,8 @@ public final class FuelOils extends SimpleJsonResourceReloadListener {
     /** Tagged fluids already warned about for lacking a table entry, since the last reload. */
     private static final Set<ResourceLocation> warned = new HashSet<>();
     private static boolean tagChecked;
+    /** {@link #available()} as worked out this server tick, or null until asked; cleared every tick and on every reload. */
+    private static volatile Boolean availableNow;
 
     public FuelOils() { super(new Gson(), "skydock_fuel_oils"); }
 
@@ -55,7 +57,11 @@ public final class FuelOils extends SimpleJsonResourceReloadListener {
         table = Map.copyOf(parsed);
         warned.clear();
         tagChecked = false;
+        availableNow = null;
     }
+
+    /** A new server tick: {@link #available()} is worked out again on its first call, so a tag reload shows within a tick. */
+    public static void newTick() { availableNow = null; }
 
     /** The table {@code files} give, keeping the entries whose fluid id is {@code usable}; a bad file is logged and skipped. */
     static Map<ResourceLocation, Double> parse(Map<ResourceLocation, JsonElement> files, Predicate<ResourceLocation> usable) {
@@ -98,11 +104,18 @@ public final class FuelOils extends SimpleJsonResourceReloadListener {
         return ticks != null && tagged.test(source) ? ticks : 0;
     }
 
-    /** Whether the pack has any usable fuel oil: a table entry whose fluid is tagged. */
+    /**
+     * Whether the pack has any usable fuel oil: a table entry whose fluid is tagged. Every turbine asks several times a tick, so the
+     * answer is worked out once per server tick (and again after a reload).
+     */
     public static boolean available() {
+        Boolean known = availableNow;
+        if (known != null) return known;
         checkTag();
-        for (ResourceLocation id : table.keySet()) if (usable(id)) return true;
-        return false;
+        boolean any = false;
+        for (ResourceLocation id : table.keySet()) if (usable(id)) { any = true; break; }
+        availableNow = any;
+        return any;
     }
 
     /** The usable fuel oil giving the most energy, ties going to the lower registry id; empty when the pack has none. */

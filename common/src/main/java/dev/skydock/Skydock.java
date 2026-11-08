@@ -47,6 +47,7 @@ public final class Skydock {
         LifecycleEvent.SERVER_STOPPED.register(dev.skydock.cargo.TerminalSites::stopped);
         LifecycleEvent.SERVER_STOPPED.register(ShipManager::stop);
         LifecycleEvent.SERVER_STOPPED.register(AssemblyManager::stop);
+        TickEvent.SERVER_PRE.register(server -> dev.skydock.engine.FuelOils.newTick());
         TickEvent.SERVER_PRE.register(ShipManager::tick);
         TickEvent.SERVER_PRE.register(dev.skydock.part.EnvelopePops::tick);
         TickEvent.SERVER_PRE.register(dev.skydock.ship.Ramps::tick);

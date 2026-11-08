@@ -55,15 +55,18 @@ public final class OilTankBlock extends HorizontalDirectionalBlock implements En
     }
 
     /**
-     * A bucket used on an oil store: a full bucket of a fuel oil pours in 1,000 mB when all of it fits and leaves an empty bucket; an empty
-     * bucket takes 1,000 mB when the store holds that much of an oil that has a bucket. Nothing is ever taken in part. The client
-     * claims every bucket use, so the bucket never also places or scoops fluid beside the block; the server decides what happens.
+     * A bucket used on an oil store: a full bucket of a fuel oil pours in 1,000 mB when all of it fits and leaves an empty bucket (in
+     * creative the full bucket stays, as vanilla pours); an empty bucket takes 1,000 mB when the store holds that much of an oil that
+     * has a bucket. Nothing is ever taken in part. Both sides claim the use for an empty bucket or a bucket of a tagged fuel oil, so the
+     * bucket never also places or scoops fluid beside the block, and the server decides what happens; any other bucket (water, say)
+     * passes and is placed against the face as usual.
      */
     static ItemInteractionResult useBucket(OilStore tank, ItemStack stack, Level level, BlockPos pos, Player player, InteractionHand hand) {
         if (!(stack.getItem() instanceof BucketItem bucket)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        Fluid poured = FluidBucketHooks.getFluid(bucket);
+        if (!claims(poured)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         if (tank == null) return ItemInteractionResult.CONSUME;
-        Fluid poured = FluidBucketHooks.getFluid(bucket);
         if (poured == Fluids.EMPTY) {
             Fluid held = tank.fluid();
             Item filled = held.getBucket();
@@ -74,12 +77,20 @@ public final class OilTankBlock extends HorizontalDirectionalBlock implements En
         } else {
             if (tank.fill(poured, BUCKET, true) != BUCKET) return ItemInteractionResult.CONSUME;
             tank.fill(poured, BUCKET, false);
-            player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
+            player.setItemInHand(hand, BucketItem.getEmptySuccessItem(stack, player));
             level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1, 1);
         }
         BlockState state = level.getBlockState(pos);
         level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
         return ItemInteractionResult.CONSUME;
+    }
+
+    /**
+     * Whether a bucket of {@code poured} is one an oil store deals with: empty, or holding a fluid in the fuel-oil tag. Read from the
+     * tag alone, which the client has too, so both sides agree.
+     */
+    static boolean claims(Fluid poured) {
+        return poured == Fluids.EMPTY || FuelOils.tagged.test(FluidTank.source(poured));
     }
 
     @Override public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {

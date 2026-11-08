@@ -2,13 +2,13 @@ package dev.skydock.neoforge;
 
 import com.mojang.serialization.MapCodec;
 import dev.skydock.Skydock;
+import dev.skydock.block.Era;
 import dev.skydock.block.SkydockBlocks;
 import dev.skydock.engine.EngineBodyBlock;
 import dev.skydock.engine.EngineControllerBlockEntity;
 import dev.skydock.engine.FuelOils;
 import dev.skydock.engine.OilStore;
 import dev.skydock.engine.OilTankBlockEntity;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -43,22 +43,22 @@ public final class SkydockFluids {
         EngineControllerBlockEntity.capabilitiesChanged = (level, pos) -> level.invalidateCapabilities(pos);
     }
 
+    /**
+     * Each provider answers null only for what never changes for that block: a controller of another era, or the engine's south face.
+     * Everything that can change (the engine forming, its controller's chunk loading, an assembly or redock placing the controller
+     * after its cells) is left to the handler, which looks its tank up on every call and reads an absent one as empty: a null here
+     * would be cached by every pipe beside it until something invalidated that very cell.
+     */
     private static void capabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, SkydockBlocks.ENGINE_CONTROLLER_ENTITY.get(),
-                (engine, side) -> engine.oilStore(side) == null ? null : new OilHandler(() -> engine.oilStore(side)));
+                (engine, side) -> engine.era() == Era.TURBINE && side != engine.facing() ? new OilHandler(() -> engine.oilStore(side)) : null);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, SkydockBlocks.OIL_TANK_ENTITY.get(),
                 (tank, side) -> new OilHandler(() -> tank.isRemoved() ? null : tank.oilStore()));
-        // A formed turbine's body cells reach its controller's tank; each call looks the controller up again, so a handler cached
-        // before the engine unformed or left in a hull transfer holds nothing rather than a removed controller's tank.
+        // A formed turbine's body cells reach its controller's tank. Only the turbine bodies carry one; the other three never do.
         event.registerBlock(Capabilities.FluidHandler.BLOCK,
-                (level, pos, state, entity, side) -> EngineBodyBlock.oilStore(level, pos, side) == null ? null
-                        : new OilHandler(() -> EngineBodyBlock.oilStore(level, pos, side)),
-                bodies());
-    }
-
-    private static Block[] bodies() {
-        return new Block[] {SkydockBlocks.STEAM_ENGINE_SMALL.get(), SkydockBlocks.STEAM_ENGINE_MEDIUM.get(), SkydockBlocks.TURBINE_ENGINE_MEDIUM.get(),
-                SkydockBlocks.TURBINE_ENGINE_LARGE.get(), SkydockBlocks.AETHER_ENGINE_LARGE.get()};
+                (level, pos, state, entity, side) -> side != state.getValue(EngineBodyBlock.FACING)
+                        ? new OilHandler(() -> EngineBodyBlock.oilStore(level, pos, side)) : null,
+                SkydockBlocks.TURBINE_ENGINE_MEDIUM.get(), SkydockBlocks.TURBINE_ENGINE_LARGE.get());
     }
 
     /**
