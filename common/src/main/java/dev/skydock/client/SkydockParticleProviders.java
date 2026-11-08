@@ -1,6 +1,6 @@
 package dev.skydock.client;
 
-import dev.architectury.registry.client.particle.ParticleProviderRegistry;
+import dev.architectury.registry.registries.RegistrySupplier;
 import dev.skydock.block.SkydockParticles;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -11,6 +11,7 @@ import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
+import java.util.function.Function;
 
 /** Client providers for Skydock's three particles: an eight-frame sprite advanced by age, untinted. */
 public final class SkydockParticleProviders {
@@ -23,13 +24,23 @@ public final class SkydockParticleProviders {
     static final Spec SOOT = new Spec(40, 60, 0.03f, 0.98f, 0.3f, 0.8f, 0.9f, 0f, false);
     static final Spec SPARK = new Spec(12, 20, 0f, 0.9f, 0.12f, 0.04f, 1f, 0f, true);
 
-    public static void init() {
-        ParticleProviderRegistry.register(SkydockParticles.STEAM_PUFF, sprites -> new Provider(sprites, STEAM));
-        ParticleProviderRegistry.register(SkydockParticles.SOOT_PUFF, sprites -> new Provider(sprites, SOOT));
-        ParticleProviderRegistry.register(SkydockParticles.AETHER_SPARK, sprites -> new Provider(sprites, SPARK));
+    /** Hands one particle type's provider, built from the type's sprite set, to the particle engine. */
+    public interface Registrar {
+        void register(RegistrySupplier<SimpleParticleType> type, Function<SpriteSet, ParticleProvider<SimpleParticleType>> provider);
     }
 
-    private record Provider(SpriteSet sprites, Spec spec) implements ParticleProvider<SimpleParticleType> {
+    /**
+     * Registers the three providers. The platform calls this from its own provider event (NeoForge: RegisterParticleProvidersEvent),
+     * because Architectury 13.0.11's {@code ParticleProviderRegistry.register(ParticleType, ...)} is an empty method on NeoForge: its
+     * platform hook is not wired, so providers given to it never reach the particle engine and the particles never appear.
+     */
+    public static void register(Registrar registrar) {
+        registrar.register(SkydockParticles.STEAM_PUFF, sprites -> new Provider(sprites, STEAM));
+        registrar.register(SkydockParticles.SOOT_PUFF, sprites -> new Provider(sprites, SOOT));
+        registrar.register(SkydockParticles.AETHER_SPARK, sprites -> new Provider(sprites, SPARK));
+    }
+
+    record Provider(SpriteSet sprites, Spec spec) implements ParticleProvider<SimpleParticleType> {
         @Override public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double dx, double dy, double dz) {
             return new Puff(level, x, y, z, dx, dy, dz, sprites, spec);
         }

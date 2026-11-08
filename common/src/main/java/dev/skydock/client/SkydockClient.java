@@ -56,7 +56,6 @@ public final class SkydockClient {
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(SkydockBlocks.POD, PodEntityRenderer::new);
         SkydockBlocks.CRATE_ENTITY.listen(type -> dev.architectury.registry.client.rendering.BlockEntityRendererRegistry.register(type, CrateRenderer::new));
         ShipPartRenderers.init();
-        SkydockParticleProviders.init();
         ClientLifecycleEvent.CLIENT_SETUP.register(mc -> ShipRenderLayers.install());
         KeyMappingRegistry.register(RELEASE);
         KeyMappingRegistry.register(CRUISE);
