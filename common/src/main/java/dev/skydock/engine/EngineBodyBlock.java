@@ -29,8 +29,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * One formed engine: every cell but the controller becomes a state of this block, {@code cell} naming the slice of the engine model
- * it draws and {@code FACING} the controller's facing. A cell collides as its slice, outlines as the whole engine, drops the part of
- * its role, cannot be pushed, and lets hoppers reach the controller through every face but the engine's south face.
+ * it draws and {@code FACING} the controller's facing. A cell collides, outlines and is aimed at as its own slice (a cell holding only
+ * moving or glowing pieces as a whole cell), drops the part of its role, cannot be pushed, and lets hoppers reach the controller
+ * through every face but the engine's south face.
  */
 public final class EngineBodyBlock extends Block implements WorldlyContainerHolder {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -39,7 +40,7 @@ public final class EngineBodyBlock extends Block implements WorldlyContainerHold
     private static final ThreadLocal<EngineDesign> BUILDING = new ThreadLocal<>();
     private final EngineDesign design;
     private final IntegerProperty cell;
-    private final Map<BlockState, VoxelShape> collisions = new ConcurrentHashMap<>(), outlines = new ConcurrentHashMap<>();
+    private final Map<BlockState, VoxelShape> collisions = new ConcurrentHashMap<>(), selections = new ConcurrentHashMap<>();
 
     public EngineBodyBlock(EngineDesign design, Properties properties) {
         super(building(design, properties));
@@ -80,15 +81,21 @@ public final class EngineBodyBlock extends Block implements WorldlyContainerHold
     }
 
     @Override protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return collisions.computeIfAbsent(state, s -> {
-            VoxelShape shape = Shapes.empty();
-            for (AABB box : collision(cellOf(s), s.getValue(FACING))) shape = Shapes.or(shape, Shapes.create(box));
-            return shape.optimize();
-        });
+        return collisions.computeIfAbsent(state, s -> shape(collision(cellOf(s), s.getValue(FACING))));
     }
 
+    /**
+     * The outline and the aim are the cell itself, never the whole engine: the server refuses a use whose hit point lies more than a
+     * block from the clicked cell's centre, so a shape reaching beyond the cell would drop clicks.
+     */
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return outlines.computeIfAbsent(state, s -> Shapes.create(outline(EngineShape.of(design), cellOf(s), s.getValue(FACING))));
+        return selections.computeIfAbsent(state, s -> shape(selection(cellOf(s), s.getValue(FACING))));
+    }
+
+    private static VoxelShape shape(List<AABB> boxes) {
+        VoxelShape shape = Shapes.empty();
+        for (AABB box : boxes) shape = Shapes.or(shape, Shapes.create(box));
+        return shape.optimize();
     }
 
     /** Players, explosions and a shattered hull all drop the part this cell was built from, never the body itself. */
@@ -135,16 +142,9 @@ public final class EngineBodyBlock extends Block implements WorldlyContainerHold
         return boxes;
     }
 
-    /** The whole engine's box relative to {@code cell}, for a controller facing {@code facing}: every cell outlines the same engine. */
-    static AABB outline(EngineShape shape, EngineShape.Cell cell, Direction facing) {
-        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
-        int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
-        for (EngineShape.Cell c : shape.cells()) {
-            BlockPos p = shape.world(BlockPos.ZERO, facing, c);
-            minX = Math.min(minX, p.getX()); minY = Math.min(minY, p.getY()); minZ = Math.min(minZ, p.getZ());
-            maxX = Math.max(maxX, p.getX()); maxY = Math.max(maxY, p.getY()); maxZ = Math.max(maxZ, p.getZ());
-        }
-        BlockPos at = shape.world(BlockPos.ZERO, facing, cell);
-        return new AABB(minX - at.getX(), minY - at.getY(), minZ - at.getZ(), maxX + 1 - at.getX(), maxY + 1 - at.getY(), maxZ + 1 - at.getZ());
+    /** A cell's outline and aim: its collision boxes, or the whole cell when it has none, so every cell can be aimed at and broken. */
+    static List<AABB> selection(EngineShape.Cell cell, Direction facing) {
+        List<AABB> boxes = collision(cell, facing);
+        return boxes.isEmpty() ? List.of(new AABB(0, 0, 0, 1, 1, 1)) : boxes;
     }
 }

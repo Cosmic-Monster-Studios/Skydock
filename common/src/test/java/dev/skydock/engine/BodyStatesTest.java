@@ -21,7 +21,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Every body cell and facing, and every controller state, has a model that exists; cells turn, collide and outline with their engine. */
+/** Every body cell and facing, and every controller state, has a model that exists; cells turn with their engine and collide and outline as themselves. */
 class BodyStatesTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/skydock");
     private static final List<String> FACINGS = List.of("north", "east", "south", "west");
@@ -118,27 +118,26 @@ class BodyStatesTest {
         }
     }
 
-    /** The outline is the whole engine, so cells holding only moving or glowing pieces (no collision) can still be aimed at and broken. */
-    @Test void everyCellOutlinesTheWholeEngine() {
-        for (EngineDesign d : EngineDesign.ALL) {
-            EngineShape shape = EngineShape.of(d);
+    /**
+     * A cell outlines and is aimed at as itself, so a hit point never lies more than half a block from the clicked cell's centre (the
+     * server refuses a use beyond one block); a cell with no collision, holding only moving or glowing pieces, is aimed at as a whole cell.
+     */
+    @Test void everyCellOutlinesItselfAndCanBeAimedAt() {
+        AABB whole = new AABB(0, 0, 0, 1, 1, 1);
+        int empty = 0;
+        for (EngineDesign d : EngineDesign.ALL) for (EngineShape.Cell cell : EngineShape.of(d).cells()) {
+            if (cell.boxes().isEmpty()) empty++;
             for (Direction facing : HORIZONTAL) {
-                AABB world = null;
-                for (EngineShape.Cell cell : shape.cells()) {
-                    AABB box = EngineBodyBlock.outline(shape, cell, facing);
-                    String at = d.id() + " " + facing + " cell " + cell.index();
-                    assertTrue(box.minX <= 0 && box.minY <= 0 && box.minZ <= 0 && box.maxX >= 1 && box.maxY >= 1 && box.maxZ >= 1, at + " holds its cell");
-                    boolean across = facing.getAxis() == Direction.Axis.X;
-                    assertEquals(across ? d.length() : d.width(), box.getXsize(), 1e-9, at + " x");
-                    assertEquals(d.height(), box.getYsize(), 1e-9, at + " y");
-                    assertEquals(across ? d.width() : d.length(), box.getZsize(), 1e-9, at + " z");
-                    BlockPos pos = shape.world(BlockPos.ZERO, facing, cell);
-                    AABB inWorld = box.move(pos.getX(), pos.getY(), pos.getZ());
-                    if (world == null) world = inWorld;
-                    assertBox(world, inWorld, at + " outlines the same engine");
-                }
+                List<AABB> selection = EngineBodyBlock.selection(cell, facing);
+                String at = d.id() + " " + facing + " cell " + cell.index();
+                assertTrue(!selection.isEmpty(), at + " can be aimed at");
+                for (AABB box : selection)
+                    assertTrue(box.minX >= 0 && box.minY >= 0 && box.minZ >= 0 && box.maxX <= 1 && box.maxY <= 1 && box.maxZ <= 1, at + " stays in its cell: " + box);
+                if (cell.boxes().isEmpty()) assertEquals(List.of(whole), selection, at + " has no collision, so it selects as a whole cell");
+                else assertEquals(EngineBodyBlock.collision(cell, facing), selection, at + " selects as it collides");
             }
         }
+        assertEquals(9, empty, "the cells holding only moving or glowing pieces");
     }
 
     private static void assertBox(AABB expected, AABB actual, String message) {

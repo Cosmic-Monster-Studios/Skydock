@@ -2,9 +2,10 @@ package dev.skydock.engine;
 
 import com.mojang.serialization.MapCodec;
 import dev.skydock.block.Era;
-import dev.skydock.block.SkydockBlocks;
+import dev.skydock.Skydock;
 import dev.skydock.engine.EngineShape.Role;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -55,28 +56,10 @@ public final class EnginePartBlock extends Block {
         };
     }
 
-    /** The part block for that era and role; CONTROLLER gives the era's controller, unformed. */
+    /** The part block for that era and role, found by {@link #idOf}; CONTROLLER gives the era's controller, unformed. */
     public static BlockState of(Era era, Role role) {
-        Block block = switch (era) {
-            case STEAM -> switch (role) {
-                case CASING -> SkydockBlocks.BOILER_PLATING.get();
-                case WORKING -> SkydockBlocks.STEAM_CYLINDER.get();
-                case OUTLET -> SkydockBlocks.STEAM_OUTLET.get();
-                case CONTROLLER -> SkydockBlocks.STEAM_ENGINE_CONTROLS.get();
-            };
-            case TURBINE -> switch (role) {
-                case CASING -> SkydockBlocks.TURBINE_CASING.get();
-                case WORKING -> SkydockBlocks.TURBINE_ROTOR_HOUSING.get();
-                case OUTLET -> SkydockBlocks.EXHAUST_OUTLET.get();
-                case CONTROLLER -> SkydockBlocks.TURBINE_ENGINE_CONTROLS.get();
-            };
-            case AETHER -> switch (role) {
-                case CASING -> SkydockBlocks.AETHER_FRAME.get();
-                case WORKING -> SkydockBlocks.AETHER_RESONATOR.get();
-                case OUTLET -> SkydockBlocks.AETHER_OUTLET.get();
-                case CONTROLLER -> SkydockBlocks.AETHER_ENGINE_BREECH.get();
-            };
-        };
+        String id = idOf(era, role);
+        Block block = BuiltInRegistries.BLOCK.getOptional(Skydock.id(id)).orElseThrow(() -> new IllegalStateException("skydock:" + id + " is not registered"));
         BlockState state = block.defaultBlockState();
         return state.hasProperty(EngineControllerBlock.FORMED) ? state.setValue(EngineControllerBlock.FORMED, 0) : state;
     }
