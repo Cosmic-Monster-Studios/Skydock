@@ -38,10 +38,9 @@ import org.joml.Quaternionf;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 /**
@@ -52,7 +51,7 @@ import java.util.function.Predicate;
  * <p>
  * The parts are meshed once into one vertex buffer whenever the cells to show change (read at most every 10 ticks), and drawn with
  * two draw calls a frame however many cells there are: a depth-only pass, then the colour at {@link #ALPHA}, so only the front
- * surface shows. Faces that touch another ghost cell or an occluding block are left out of the mesh.
+ * surface shows. A face is left out of the mesh where a neighbouring ghost part fills the facing face or a real block hides it.
  */
 public final class EngineGhost {
     /** Client ticks the ghost lasts after a use. */
@@ -74,6 +73,8 @@ public final class EngineGhost {
     private static List<BlockPos> wrong = List.of();
     private static VertexBuffer mesh;
     private static boolean dirty;
+    /** Per part state, the faces ({@link #bit}) its model fills edge to edge; read from the baked model once, dropped on a reload. */
+    private static final Map<BlockState, Integer> FULL = new java.util.HashMap<>();
 
     private EngineGhost() {}
 
@@ -96,6 +97,8 @@ public final class EngineGhost {
             return;
         }
         int current = same ? design : nearest(now, at, state, used, designs);
+        // A sneak-use always steps, even as the first use on this controller: it steps from the nearest design, so with two sizes
+        // the first sneak-use shows the size that is not nearest.
         int shown = sneaking ? nextDesign(current, designs.size()) : current;
         if (!same) hide();
         level = now;
@@ -113,6 +116,7 @@ public final class EngineGhost {
             hide();
             return;
         }
+        // Counted in client ticks, which run on while a singleplayer game is paused, so the minute runs on too.
         age++;
         BlockState state = level.getBlockState(controller);
         int formed = state.is(block) ? state.getValue(EngineControllerBlock.FORMED) : -1;
@@ -133,25 +137,33 @@ public final class EngineGhost {
         }
         if (dirty) rebuild();
         if (mesh == null) return;
+        // The mesh writes depth, so lines already queued in this pass (these boxes, the docking guides) are drawn first, under it.
+        buffers.endBatch(RenderType.lines());
         Vec3 eye = camera.getPosition();
         Matrix4f view = new Matrix4f().rotation(camera.rotation().conjugate(new Quaternionf()))
                 .translate((float) (controller.getX() - eye.x), (float) (controller.getY() - eye.y), (float) (controller.getZ() - eye.z));
         RenderType type = RenderType.translucent();
         type.setupRenderState();
-        ShaderInstance shader = RenderSystem.getShader();
-        if (shader != null) {
+        try {
+            ShaderInstance shader = RenderSystem.getShader();
+            if (shader == null) return;
             if (shader.CHUNK_OFFSET != null) shader.CHUNK_OFFSET.set(0.0f, 0.0f, 0.0f);
             mesh.bind();
-            // Depth first, then colour where the depth matches, so the parts' inner and hidden faces never show through.
-            RenderSystem.colorMask(false, false, false, false);
-            mesh.drawWithShader(view, RenderSystem.getProjectionMatrix(), shader);
-            RenderSystem.colorMask(true, true, true, true);
-            RenderSystem.depthMask(false);
-            mesh.drawWithShader(view, RenderSystem.getProjectionMatrix(), shader);
-            RenderSystem.depthMask(true);
-            VertexBuffer.unbind();
+            try {
+                // Depth first, then colour where the depth matches, so the parts' inner and hidden faces never show through.
+                RenderSystem.colorMask(false, false, false, false);
+                mesh.drawWithShader(view, RenderSystem.getProjectionMatrix(), shader);
+                RenderSystem.colorMask(true, true, true, true);
+                RenderSystem.depthMask(false);
+                mesh.drawWithShader(view, RenderSystem.getProjectionMatrix(), shader);
+            } finally {
+                RenderSystem.colorMask(true, true, true, true);
+                RenderSystem.depthMask(true);
+                VertexBuffer.unbind();
+            }
+        } finally {
+            type.clearRenderState();
         }
-        type.clearRenderState();
     }
 
     /** Hides the ghost and frees its mesh. */
@@ -167,6 +179,7 @@ public final class EngineGhost {
 
     /** Remeshes on the next frame, as after a resource reload moves the block atlas. */
     public static void invalidate() {
+        FULL.clear();
         if (controller != null) dirty = true;
     }
 
@@ -190,11 +203,47 @@ public final class EngineGhost {
         return 1 << direction.ordinal();
     }
 
-    /** The faces of the ghost cell {@code at} to draw: each one whose neighbour is not another ghost cell and that {@code open} says shows. */
-    static int faces(BlockPos at, Set<BlockPos> ghosts, Predicate<Direction> open) {
+    /**
+     * The faces of the ghost cell {@code at} to draw. A face is left out when the neighbouring ghost cell's part fills the facing face
+     * edge to edge ({@code full} for its role and that face), so no gap opens between parts that do not, or when {@code open} says a
+     * real block hides it.
+     */
+    static int faces(BlockPos at, Map<BlockPos, Role> ghosts, BiPredicate<Role, Direction> full, Predicate<Direction> open) {
         int faces = 0;
-        for (Direction d : Direction.values()) if (!ghosts.contains(at.relative(d)) && open.test(d)) faces |= bit(d);
+        for (Direction d : Direction.values()) {
+            Role next = ghosts.get(at.relative(d));
+            if (next != null ? !full.test(next, d.getOpposite()) : open.test(d)) faces |= bit(d);
+        }
         return faces;
+    }
+
+    /** Whether a quad's {@code vertices} (BLOCK format) lie on the unit cube's {@code face} and span the whole of it. */
+    static boolean coversFace(int[] vertices, Direction face) {
+        int stride = DefaultVertexFormat.BLOCK.getVertexSize() / 4;
+        int axis = face.getAxis().ordinal(), u = (axis + 1) % 3, v = (axis + 2) % 3;
+        float plane = face.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : 0, eps = 1e-4f;
+        float minU = Float.MAX_VALUE, maxU = -Float.MAX_VALUE, minV = Float.MAX_VALUE, maxV = -Float.MAX_VALUE;
+        for (int i = 0; i + 3 <= vertices.length && i / stride < 4; i += stride) {
+            if (Math.abs(Float.intBitsToFloat(vertices[i + axis]) - plane) > eps) return false;
+            float a = Float.intBitsToFloat(vertices[i + u]), b = Float.intBitsToFloat(vertices[i + v]);
+            minU = Math.min(minU, a); maxU = Math.max(maxU, a); minV = Math.min(minV, b); maxV = Math.max(maxV, b);
+        }
+        return minU <= eps && maxU >= 1 - eps && minV <= eps && maxV >= 1 - eps;
+    }
+
+    /** The faces ({@link #bit}) of {@code part}'s baked model that some quad fills edge to edge. */
+    private static int fullFaces(BlockState part) {
+        return FULL.computeIfAbsent(part, state -> {
+            BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
+            RandomSource random = RandomSource.create();
+            List<BakedQuad> quads = new ArrayList<>();
+            for (Direction d : Direction.values()) { random.setSeed(42L); quads.addAll(model.getQuads(state, d, random)); }
+            random.setSeed(42L);
+            quads.addAll(model.getQuads(state, null, random));
+            int mask = 0;
+            for (BakedQuad quad : quads) for (Direction d : Direction.values()) if (coversFace(quad.getVertices(), d)) mask |= bit(d);
+            return mask;
+        });
     }
 
     private static int nearest(ClientLevel level, BlockPos at, BlockState state, EngineControllerBlock used, List<EngineDesign> designs) {
@@ -213,18 +262,19 @@ public final class EngineGhost {
         design = Math.floorMod(design, designs.size());
         List<Forming.Misfit> misfits = Forming.misfits(loaded(level), controller, state.getValue(EngineControllerBlock.FACING), designs.get(design),
                 (s, role) -> EngineControllerBlockEntity.fits(s, role, block));
-        Set<BlockPos> ghosts = new HashSet<>();
+        Map<BlockPos, Role> ghosts = new java.util.HashMap<>();
         List<BlockPos> foreign = new ArrayList<>();
         for (Forming.Misfit m : misfits) {
             if (m.wrong()) foreign.add(m.pos());
-            else if (m.role() != Role.CONTROLLER) ghosts.add(m.pos());
+            else if (m.role() != Role.CONTROLLER) ghosts.put(m.pos(), m.role());
         }
         Map<Role, BlockState> parts = parts(era);
+        BiPredicate<Role, Direction> full = (role, d) -> (fullFaces(parts.get(role)) & bit(d)) != 0;
         List<Cell> found = new ArrayList<>(ghosts.size());
         for (Forming.Misfit m : misfits) {
-            if (!ghosts.contains(m.pos())) continue;
+            if (!ghosts.containsKey(m.pos())) continue;
             BlockState part = parts.get(m.role());
-            found.add(new Cell(m.pos(), m.role(), faces(m.pos(), ghosts, d -> Block.shouldRenderFace(part, level, m.pos(), d, m.pos().relative(d)))));
+            found.add(new Cell(m.pos(), m.role(), faces(m.pos(), ghosts, full, d -> Block.shouldRenderFace(part, level, m.pos(), d, m.pos().relative(d)))));
         }
         wrong = List.copyOf(foreign);
         if (!found.equals(cells)) {
