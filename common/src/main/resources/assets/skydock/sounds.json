@@ -276,5 +276,14 @@
         "type": "event"
       }
     ]
+  },
+  "collision_chime": {
+    "subtitle": "subtitles.skydock.collision_chime",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bit",
+        "type": "event"
+      }
+    ]
   }
 }

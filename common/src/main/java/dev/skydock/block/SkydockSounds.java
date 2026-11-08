@@ -48,6 +48,7 @@ public final class SkydockSounds {
     public static final RegistrySupplier<SoundEvent> ENVELOPE_POP = sound("envelope_pop");
     public static final RegistrySupplier<SoundEvent> SKID_TOUCHDOWN = sound("skid_touchdown");
     public static final RegistrySupplier<SoundEvent> RAMP_CHIME = sound("ramp_chime");
+    public static final RegistrySupplier<SoundEvent> COLLISION_CHIME = sound("collision_chime");
 
     public static void init() { SOUNDS.register(); }
 

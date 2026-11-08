@@ -47,8 +47,11 @@ public final class ShipCollision {
         }
         return result;
     }
-    /** The hull's own collision near {@code worldQuery}, without boarding-ramp treads: what ship flight collision and crash damage use, since ramps are down only while moored. */
-    static List<VoxelShape> hullShapes(Ship ship, ShipPose pose, AABB worldQuery) {
+    /**
+     * The hull's own collision near {@code worldQuery}, without boarding-ramp treads: the narrow phase of ship flight
+     * collision and crash damage (and of the client's collision look-ahead), since ramps are down only while moored.
+     */
+    public static List<VoxelShape> hullShapes(Ship ship, ShipPose pose, AABB worldQuery) {
         ShipPose.Transform transform = pose == ship.pose ? ship.transform() : pose.transform();
         AABB hull = pose == ship.pose ? ship.hullWorldBounds() : transform.toWorld(ship.hullBounds());
         if (!hull.inflate(.05).intersects(worldQuery)) return List.of();

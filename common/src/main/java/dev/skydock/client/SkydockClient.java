@@ -120,7 +120,7 @@ public final class SkydockClient {
     private static void tick(Minecraft mc) {
         if (mc.level == null || mc.player == null) {
             // Every per-world client cache goes on disconnect, so nothing from this world shows in the next.
-            if (inWorld) { SHIPS.clear(); levelShips = null; pending.clear(); pendingDeltas.clear(); stale.clear(); motions.clear(); ShipRenderer.clear(); ClientShipState.clear(); DockView.clear(); ClientCargo.clear(); ShipCamera.reset(); }
+            if (inWorld) { SHIPS.clear(); levelShips = null; pending.clear(); pendingDeltas.clear(); stale.clear(); motions.clear(); ShipRenderer.clear(); ClientShipState.clear(); DockView.clear(); ClientCargo.clear(); ShipCamera.reset(); CollisionForecast.syncMinSpeed(Double.NaN); }
             carriedYaw = 0;
             inWorld = false; return;
         }
@@ -134,6 +134,7 @@ public final class SkydockClient {
         if (mc.screen == null && ALTITUDE_HOLD.consumeClick() && piloting) ShipNetwork.input(5, 0, 0, 0);
         if (mc.screen == null && HEADING_LOCK.consumeClick() && piloting) ShipNetwork.input(6, 0, 0, 0);
         HelmKeys.tick(mc);
+        CollisionForecast.tick(mc);
         ShipCamera.tick(mc);
         Ship pilot = piloted();
         if (pilot != null && tick % 2 == 0) {
@@ -176,7 +177,9 @@ public final class SkydockClient {
         }
         if (data.getString("Kind").equals("manifest")) {
             Set<UUID> active = new HashSet<>(); for (Tag e : data.getList("Ships", Tag.TAG_COMPOUND)) active.add(((CompoundTag) e).getUUID("Id"));
-            SHIPS.keySet().retainAll(active); levelShips = null; pending.keySet().retainAll(active); pendingDeltas.keySet().retainAll(active); stale.retainAll(active); motions.keySet().retainAll(active); ShipRenderer.retain(active); ClientShipState.retain(active); return;
+            SHIPS.keySet().retainAll(active); levelShips = null; pending.keySet().retainAll(active); pendingDeltas.keySet().retainAll(active); stale.retainAll(active); motions.keySet().retainAll(active); ShipRenderer.retain(active); ClientShipState.retain(active);
+            if (data.contains("MinSpeed")) CollisionForecast.syncMinSpeed(data.getDouble("MinSpeed"));
+            return;
         }
         UUID id = data.getUUID("Id");
         if (data.getString("Kind").equals("blocks")) {

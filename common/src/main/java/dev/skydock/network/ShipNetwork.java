@@ -214,7 +214,10 @@ public final class ShipNetwork {
         }
         seen.keySet().retainAll(active); left.keySet().retainAll(active);
         if (!always && active.equals(before)) return;
-        CompoundTag msg = new CompoundTag(); msg.putString("Kind", "manifest"); msg.put("Ships", manifest); send(player, msg);
+        CompoundTag msg = new CompoundTag(); msg.putString("Kind", "manifest"); msg.put("Ships", manifest);
+        // The client's collision warnings go red only above the speed that breaks blocks here; with crash damage off, never.
+        msg.putDouble("MinSpeed", player.serverLevel().getGameRules().getBoolean(ShipDamage.RULE) ? dev.skydock.data.MassTable.collision().minSpeed() : Double.MAX_VALUE);
+        send(player, msg);
     }
     /** Sends a full hull ({@code "blocks"}) or the cells changed since {@code from} ({@code "blocks_delta"}), in parts. */
     private static void sendShip(ServerPlayer player, Ship ship, String kind, List<ListTag> cells, int from) {

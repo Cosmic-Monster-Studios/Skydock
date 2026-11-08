@@ -422,6 +422,8 @@
   "hud.skydock.telegraph_flank": "FLANK",
   "hud.skydock.alert_landed": "LANDED",
   "hud.skydock.alert_ramp": "RAMP OCCUPIED",
+  "hud.skydock.alert_terrain": "TERRAIN AHEAD %s s",
+  "hud.skydock.alert_ship": "SHIP AHEAD %s s",
   "error.skydock.berth_not_clear": "Clear the berth first. Blocks in the way: %s, the first at %s.",
   "error.skydock.berth_fluid": "Clear the berth first. Blocks or fluids in the way: %s, the first at %s.",
   "error.skydock.berth_height": "The berth would cross the world build height.",
@@ -570,5 +572,6 @@
   "subtitles.skydock.wind_loop": "Wind rushes past",
   "subtitles.skydock.envelope_pop": "Envelope bursts",
   "subtitles.skydock.skid_touchdown": "Landing skids touch down",
-  "subtitles.skydock.ramp_chime": "Boarding ramp chimes"
+  "subtitles.skydock.ramp_chime": "Boarding ramp chimes",
+  "subtitles.skydock.collision_chime": "Collision warning chimes"
 }
