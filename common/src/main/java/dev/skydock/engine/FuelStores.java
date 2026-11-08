@@ -2,7 +2,6 @@ package dev.skydock.engine;
 
 import dev.skydock.part.FuelBunkerBlockEntity;
 import dev.skydock.ship.Ship;
-import dev.skydock.ship.ShipPhysics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
@@ -31,7 +30,13 @@ public record FuelStores(IntSupplier solid, ToIntBiFunction<Integer, Boolean> oi
         List<IntSupplier> bunkers = new ArrayList<>();
         for (BlockPos p : ship.bunkerPositions())
             if (yard.getBlockEntity(ship.yard.offset(p)) instanceof FuelBunkerBlockEntity bunker) bunkers.add(bunker::draw);
-        return ShipPhysics.firstDraw(bunkers);
+        return firstDraw(bunkers);
+    }
+
+    /** The first non-zero draw, asking the bunkers in order and stopping there; 0 when all are empty. */
+    static int firstDraw(Iterable<IntSupplier> bunkers) {
+        for (IntSupplier bunker : bunkers) { int ticks = bunker.getAsInt(); if (ticks > 0) return ticks; }
+        return 0;
     }
 
     /**

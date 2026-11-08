@@ -60,14 +60,12 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
     public static boolean changing;
     private static final int[] NONE = {};
     private NonNullList<ItemStack> items;
-    /** Ticks between two fuel checks (the {@code LIT} state and the out-of-fuel sputter). */
-    private static final int FUEL_CHECK_TICKS = 20;
-    private static final long NEVER = Long.MIN_VALUE / 2;
-    private FuelBurner fuel = new FuelBurner();
+    /** Ticks between two fuel checks (the lit flag and the out-of-fuel sputter). */
+    private static final int FUEL_CHECK_TICKS = EngineFuel.WINDOW;
+    private EngineFuel fuel = new EngineFuel();
     private boolean checkRequested;
-    // Transient: the game time of the last tick this engine burned, whether its last burn failed, and ticks since the last fuel check.
-    private long lastBurned = NEVER;
-    private boolean stalled;
+    /** Whether the engine shows lit; aboard this flag, not the block's {@code LIT}, carries it (saved and in the update tag). */
+    private boolean lit;
     private int sinceFuelCheck;
 
     public EngineControllerBlockEntity(BlockPos pos, BlockState state) {
@@ -91,11 +89,14 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
     public Era era() { return era(getBlockState()); }
 
     /** Furnace ticks of energy drawn into the engine and not yet burned. */
-    public double burn() { return fuel.remaining; }
+    public double burn() { return fuel.burner.remaining; }
+
+    /** Whether the engine shows lit, as of the last fuel check. */
+    public boolean lit() { return lit; }
 
     /** Sets the energy drawn into the engine, in furnace ticks, as for a ship spawned ready to fly. */
     public void presetBurn(double furnaceTicks) {
-        fuel.remaining = Double.isFinite(furnaceTicks) && furnaceTicks > 0 ? furnaceTicks : 0;
+        fuel.burner.remaining = Double.isFinite(furnaceTicks) && furnaceTicks > 0 ? furnaceTicks : 0;
         setChanged();
     }
 
@@ -122,15 +123,9 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
         EngineDesign design = design();
         if (design == null || load <= 0) return false;
         double perTick = burnPerTick(load, design);
-        boolean burned = fuel.burn(perTick, () -> nextFuel(design, perTick, stores));
-        stalled = !burned;
-        if (burned) {
-            if (level != null) lastBurned = level.getGameTime();
-        } else {
-            if (fuel.remaining == 0) return false;
-            fuel.remaining = 0;
-        }
-        setChanged();
+        double before = fuel.burner.remaining;
+        boolean burned = fuel.burn(perTick, () -> nextFuel(design, perTick, stores), level == null ? 0 : level.getGameTime());
+        if (burned || before != fuel.burner.remaining) setChanged();
         return burned;
     }
 
@@ -153,7 +148,7 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
     }
 
     private double fuelTicks(EngineDesign design) {
-        double total = fuel.remaining;
+        double total = fuel.burner.remaining;
         if (design.era() == Era.STEAM) for (ItemStack stack : items) total += (double) FuelRegistry.get(stack) * stack.getCount();
         return total / burnPerTick(1, design);
     }
@@ -178,22 +173,22 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
     }
 
     /**
-     * Lights the controller while formed and holding fuel, writing the state only when it changes (aboard, the ship's next hull
-     * refresh picks the write up), and sputters when an engine that burned within the last second has stopped with nothing left.
+     * Lights the controller while formed and holding fuel or running ({@link EngineFuel#lit}), and sputters when an engine that burned
+     * within the last second has stopped with nothing left. In the world the block's {@code LIT} follows, written only when it changes;
+     * aboard only the block entity's flag changes, so the hull is not edited.
      */
     private void checkFuel() {
         if (!(level instanceof ServerLevel server)) return;
         BlockState state = getBlockState();
         if (!(state.getBlock() instanceof EngineControllerBlock)) return;
         double held = fuelTicks();
-        boolean lit = design() != null && held > 0;
-        if (state.getValue(EngineControllerBlock.LIT) != lit) {
-            server.setBlock(worldPosition, state.setValue(EngineControllerBlock.LIT, lit), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        long now = server.getGameTime();
+        boolean nowLit = fuel.lit(design() != null, held, now);
+        if (nowLit != lit) { lit = nowLit; setChanged(); }
+        if (EngineFuel.writesState(inShipyard(server), state.getValue(EngineControllerBlock.LIT), nowLit)) {
+            server.setBlock(worldPosition, state.setValue(EngineControllerBlock.LIT, nowLit), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
-        if (stalled && held == 0 && server.getGameTime() - lastBurned <= FUEL_CHECK_TICKS) {
-            lastBurned = NEVER;
-            sputter(server);
-        }
+        if (fuel.sputters(held, now)) sputter(server);
     }
 
     /** The out-of-fuel sputter, heard where the engine is: aboard, at its cell on the ship in the ship's world. */
@@ -347,7 +342,8 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
         BlockPos self = worldPosition.subtract(ship.yard);
         // Every cell must be one the hull already has, or the edit would form a controller over a partial body.
         if (!ship.blocks.containsKey(self) || !local.keySet().stream().allMatch(ship.blocks::containsKey)) return false;
-        local.put(self, state.setValue(EngineControllerBlock.FORMED, design.formed()).setValue(EngineControllerBlock.LIT, fuelTicks(design) > 0));
+        // LIT stays as it is aboard: the block entity's lit flag carries it there.
+        local.put(self, state.setValue(EngineControllerBlock.FORMED, design.formed()));
         Set<BlockPos> changed;
         changing = true;
         try {
@@ -473,19 +469,21 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
     /** Automation takes out only what is not fuel, such as the empty bucket a lava bucket leaves. */
     @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) { return !canPlaceItem(slot, stack); }
 
-    // NBT, §9.1: Items (when the era has slots) and Burn (when above zero).
+    // NBT, §9.1: Items (when the era has slots), Burn (when above zero) and Lit (when lit).
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (!items.isEmpty()) ContainerHelper.saveAllItems(tag, items, registries);
-        if (fuel.remaining > 0) tag.putDouble("Burn", fuel.remaining);
+        if (fuel.burner.remaining > 0) tag.putDouble("Burn", fuel.burner.remaining);
+        if (lit) tag.putBoolean("Lit", true);
     }
 
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         items = NonNullList.withSize(slots(era()), ItemStack.EMPTY);
         if (!items.isEmpty()) ContainerHelper.loadAllItems(tag, items, registries);
-        fuel = new FuelBurner();
-        fuel.remaining = loadBurn(tag);
+        fuel = new EngineFuel();
+        fuel.burner.remaining = loadBurn(tag);
+        lit = tag.getBoolean("Lit");
     }
 
     /** {@code Burn}, never negative and never NaN; absent is zero. */
@@ -497,7 +495,8 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
     /** Clients see only what the sight glass and the screen show; inventories never travel. */
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
-        if (fuel.remaining > 0) tag.putDouble("Burn", fuel.remaining);
+        if (fuel.burner.remaining > 0) tag.putDouble("Burn", fuel.burner.remaining);
+        if (lit) tag.putBoolean("Lit", true);
         return tag;
     }
 

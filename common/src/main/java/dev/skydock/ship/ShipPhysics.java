@@ -19,7 +19,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.IntSupplier;
 import java.util.function.ToDoubleFunction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -201,15 +200,12 @@ public final class ShipPhysics {
             if (burner.direct()) direct += thrust;
             else { multiblock += thrust; burnedAt.put(entry.getKey(), thrust); }
             maxSpeed = Math.max(maxSpeed, burner.maxSpeed());
+            // A Burner that burned has a kind: an unformed controller, whose kind is null, never burns.
             EngineKind kind = burner.kind();
+            assert kind != null : "a burning engine without a kind at " + entry.getKey();
             if (best == null || kind.rank() > best.rank()) best = kind;
         }
         return new Burned(direct, multiblock, maxSpeed, best, Collections.unmodifiableMap(burnedAt));
-    }
-    /** The first non-zero draw, asking the bunkers in order and stopping there; 0 when all are empty. */
-    public static int firstDraw(Iterable<IntSupplier> bunkers) {
-        for (IntSupplier bunker : bunkers) { int ticks = bunker.getAsInt(); if (ticks > 0) return ticks; }
-        return 0;
     }
     /** Whether the engines are asked to burn this tick: cruise, held input, residual throttle, steering or a telegraph demand. */
     static boolean burnGate(boolean cruise, float throttle, double appliedThrottle, double steeringInput, double demand) {
