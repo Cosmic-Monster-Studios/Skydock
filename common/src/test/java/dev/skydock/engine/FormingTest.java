@@ -288,4 +288,43 @@ class FormingTest {
         assertEquals(Optional.of(medium), match(countedSteam, Direction.WEST, Era.STEAM));
         assertTrue(reads.get() <= 112, reads.get() + " reads for the steam medium");
     }
+    @Test void aMissingTotalSumsEveryRole() {
+        assertEquals(0, new Forming.Missing(Map.of(), java.util.List.of()).total());
+        assertEquals(7, new Forming.Missing(Map.of(Role.CASING, 4, Role.WORKING, 2, Role.OUTLET, 1), java.util.List.of()).total());
+    }
+
+    @Test void theNearestIndexHasFewestMissingAndTiesGoToTheLarger() {
+        assertEquals(0, Forming.nearestIndex(new int[]{3, 9}));
+        assertEquals(1, Forming.nearestIndex(new int[]{9, 3}));
+        assertEquals(1, Forming.nearestIndex(new int[]{5, 5}), "a tie goes to the larger design");
+        assertEquals(2, Forming.nearestIndex(new int[]{4, 4, 4}));
+        assertEquals(0, Forming.nearestIndex(new int[]{2}));
+        assertEquals(-1, Forming.nearestIndex(new int[]{}));
+    }
+
+    @Test void aBareControllerIsNearestToTheSmallerDesign() {
+        Map<BlockPos, BlockState> world = new HashMap<>(Map.of(AT, part(Role.CONTROLLER)));
+        EngineDesign small = design("steam_engine_small");
+        Forming.Nearest nearest = Forming.nearest(air(world), AT, Direction.SOUTH, Era.STEAM, FITS).orElseThrow();
+        assertEquals(small, nearest.design());
+        assertEquals(small.cells() - 1, nearest.missing().total());
+        assertEquals(design("turbine_engine_medium"), Forming.nearest(air(world), AT, Direction.SOUTH, Era.TURBINE, FITS).orElseThrow().design());
+    }
+
+    @Test void anAlmostBuiltLargerDesignIsNearest() {
+        EngineDesign medium = design("steam_engine_medium");
+        Map<BlockPos, BlockState> world = build(medium, Direction.EAST);
+        world.remove(firstOf(medium, Direction.EAST, Role.WORKING));
+        world.remove(firstOf(medium, Direction.EAST, Role.OUTLET));
+        Forming.Nearest nearest = Forming.nearest(air(world), AT, Direction.EAST, Era.STEAM, FITS).orElseThrow();
+        assertEquals(medium, nearest.design());
+        assertEquals(Map.of(Role.CASING, 0, Role.WORKING, 1, Role.OUTLET, 1, Role.CONTROLLER, 0), nearest.missing().counts());
+    }
+
+    @Test void aCompleteDesignIsNearestWithNothingMissing() {
+        EngineDesign large = design("turbine_engine_large");
+        Forming.Nearest nearest = Forming.nearest(air(build(large, Direction.NORTH)), AT, Direction.NORTH, Era.TURBINE, FITS).orElseThrow();
+        assertEquals(large, nearest.design());
+        assertTrue(nearest.missing().complete());
+    }
 }

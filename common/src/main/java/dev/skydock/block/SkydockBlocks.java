@@ -167,6 +167,7 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<MenuType<EngineMenu>> ENGINE_MENU = MENUS.register("engine", () -> new MenuType<>(EngineMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
     public static final RegistrySupplier<MenuType<FuelBunkerMenu>> FUEL_BUNKER_MENU = MENUS.register("fuel_bunker", () -> new MenuType<>(FuelBunkerMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
     public static final RegistrySupplier<MenuType<CrystalRackMenu>> CRYSTAL_RACK_MENU = MENUS.register("crystal_rack", () -> new MenuType<>(CrystalRackMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
+    public static final RegistrySupplier<MenuType<dev.skydock.engine.EngineControlsMenu>> ENGINE_CONTROLS_MENU = MENUS.register("engine_controls", () -> MenuRegistry.ofExtended(dev.skydock.engine.EngineControlsMenu::new));
     public static final RegistrySupplier<net.minecraft.world.level.levelgen.feature.Feature<?>> AETHER_OUTCROP = FEATURES.register("aether_outcrop", () ->
             new AetherOutcropFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
     public static final RegistrySupplier<MenuType<dev.skydock.cargo.TerminalMenu>> TERMINAL_MENU = MENUS.register("terminal", () -> MenuRegistry.ofExtended(dev.skydock.cargo.TerminalMenu::new));

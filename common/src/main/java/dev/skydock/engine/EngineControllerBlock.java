@@ -1,13 +1,17 @@
 package dev.skydock.engine;
 
 import com.mojang.serialization.MapCodec;
+import dev.architectury.registry.menu.MenuRegistry;
 import dev.skydock.block.Era;
 import dev.skydock.assembly.AssemblyManager;
 import dev.skydock.block.SkydockBlocks;
 import dev.skydock.ship.ShipTransfer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -101,10 +105,26 @@ public final class EngineControllerBlock extends HorizontalDirectionalBlock impl
 
     /**
      * An empty-hand use (both hands empty when sneaking, as vanilla only then calls this). On the client an unformed controller's use
-     * toggles the build guide and a sneak-use cycles its size; a formed controller shows none. The server opens nothing yet.
+     * toggles the build guide and a sneak-use cycles its size; a formed controller shows none. The server opens the engine screen
+     * ({@link #opensMenu}).
      */
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        return useResult(pos, state.getValue(FORMED) > 0, player.isSecondaryUseActive(), level.isClientSide);
+        boolean formed = state.getValue(FORMED) > 0, sneaking = player.isSecondaryUseActive();
+        if (player instanceof ServerPlayer server && opensMenu(formed, sneaking) && level.getBlockEntity(pos) instanceof EngineControllerBlockEntity engine) {
+            EngineDesign design = design(state);
+            Component title = design != null ? EngineControllerBlockEntity.name(design) : getName();
+            MenuRegistry.openExtendedMenu(server, new SimpleMenuProvider((id, inventory, ignored) -> new EngineControlsMenu(id, inventory, engine), title),
+                    buffer -> {
+                        buffer.writeBlockPos(pos);
+                        buffer.writeVarInt(era.ordinal());
+                    });
+        }
+        return useResult(pos, formed, sneaking, level.isClientSide);
+    }
+
+    /** Whether a use opens the engine screen on the server: always on a formed controller; on an unformed one unless sneaking, which only cycles the guide. */
+    static boolean opensMenu(boolean formed, boolean sneaking) {
+        return formed || !sneaking;
     }
 
     /** The use's result and its client-side guide call, free of any level. */

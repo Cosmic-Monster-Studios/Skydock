@@ -1,0 +1,213 @@
+package dev.skydock.engine;
+
+import dev.skydock.block.Era;
+import dev.skydock.block.FuelBurner;
+import dev.skydock.block.FuelSlots;
+import dev.skydock.block.SkydockBlocks;
+import dev.skydock.engine.EngineShape.Role;
+import dev.skydock.ship.Ship;
+import dev.skydock.ship.ShipManager;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.function.Predicate;
+
+/**
+ * The engine controller's screen: its fuel or crystal slots (the turbine has none) over the player's inventory, and data slots for the
+ * fuel, the output aboard, the formed design and, while unformed, the parts still missing for the nearest design
+ * ({@link Forming#nearest}). The server refreshes the data every tick and the missing counts when the menu opens and once a second.
+ */
+public final class EngineControlsMenu extends AbstractContainerMenu {
+    /** Fuel bar, 0-1000 of {@link #FULL_BAR_TICKS}. */
+    public static final int FUEL = 0;
+    /** The ship's output aboard × 100, signed; 0 in the world. */
+    public static final int OUTPUT = 1;
+    /** The formed design's index in {@link EngineDesign#of} + 1; 0 unformed. */
+    public static final int DESIGN = 2;
+    public static final int MISSING_CASING = 3, MISSING_WORKING = 4, MISSING_OUTLET = 5;
+    /** 1 when the pack has fuel oil. */
+    public static final int OIL_AVAILABLE = 6;
+    /** Five nozzle counts by job (main, reverse, side, lift, trim) and the blocked nozzles; plan 6b fills them, 0 until then. */
+    public static final int NOZZLES = 7, JOBS = 5, BLOCKED = NOZZLES + JOBS;
+    /** Tenths of a minute of full-load burning held, rounded down. */
+    public static final int FUEL_TENTHS = BLOCKED + 1;
+    /** The turbine's oil in mB, for the sight glass. */
+    public static final int OIL = FUEL_TENTHS + 1;
+    /** The design the missing counts are for, as {@link #DESIGN}; 0 when formed. */
+    public static final int TARGET = OIL + 1;
+    public static final int COUNT = TARGET + 1;
+    /** The fuel bar's full mark: 20 minutes, as the helm's fuel gauge. */
+    static final double FULL_BAR_TICKS = 24_000;
+    private static final int REFRESH_TICKS = 20;
+
+    public final BlockPos pos;
+    public final Era era;
+    private final Container container;
+    private final SimpleContainerData data = new SimpleContainerData(COUNT);
+    private final int engineSlots;
+    private final @Nullable EngineControllerBlockEntity controller;
+    private @Nullable Ship ship;
+    private long lastSlowRefresh = Long.MIN_VALUE;
+
+    /** The client's menu, from the controller's position and era the server wrote. */
+    public EngineControlsMenu(int id, Inventory inventory, FriendlyByteBuf extra) {
+        this(id, inventory, extra.readBlockPos(), era(extra.readVarInt()), null);
+    }
+
+    public EngineControlsMenu(int id, Inventory inventory, EngineControllerBlockEntity controller) {
+        this(id, inventory, controller.getBlockPos(), controller.era(), controller);
+    }
+
+    private EngineControlsMenu(int id, Inventory inventory, BlockPos pos, Era era, @Nullable EngineControllerBlockEntity controller) {
+        super(SkydockBlocks.ENGINE_CONTROLS_MENU.get(), id);
+        this.pos = pos;
+        this.era = era;
+        this.controller = controller;
+        engineSlots = EngineControllerBlockEntity.slots(era);
+        container = controller != null ? controller : new SimpleContainer(engineSlots);
+        checkContainerSize(container, engineSlots);
+        Predicate<ItemStack> accepts = accepts(era);
+        int left = 141 - engineSlots * 9;
+        for (int slot = 0; slot < engineSlots; slot++) addSlot(new Slot(container, slot, left + slot * 18, 68) {
+            @Override public boolean mayPlace(ItemStack stack) { return accepts.test(stack); }
+        });
+        for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++)
+            addSlot(new Slot(inventory, column + row * 9 + 9, 60 + column * 18, 105 + row * 18));
+        for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column, 60 + column * 18, 163));
+        addDataSlots(data);
+        if (controller != null) {
+            refresh();
+            container.startOpen(inventory.player);
+        }
+    }
+
+    /** What the era's slots take: furnace fuel for steam, aether crystals for the breech, nothing for the turbine. */
+    static Predicate<ItemStack> accepts(Era era) {
+        return switch (era) {
+            case STEAM -> FuelBurner::isFuel;
+            case TURBINE -> stack -> false;
+            case AETHER -> CrystalRackBlockEntity::isCrystal;
+        };
+    }
+
+    /** The era a client reads from the wire; an unknown value reads as steam. */
+    static Era era(int ordinal) {
+        Era[] eras = Era.values();
+        return ordinal >= 0 && ordinal < eras.length ? eras[ordinal] : Era.STEAM;
+    }
+
+    /** The fuel bar for {@code ticks} of full-load burning, 0-1000. */
+    static int fuelBar(double ticks) {
+        if (!(ticks > 0)) return 0;
+        return (int) Math.min(1000, Math.round(ticks / FULL_BAR_TICKS * 1000));
+    }
+
+    /** Tenths of a minute in {@code ticks}, rounded down so the screen never shows more than is there, and capped to the wire. */
+    static int fuelTenths(double ticks) {
+        if (!(ticks > 0)) return 0;
+        return (int) Math.min(Short.MAX_VALUE, Math.floor(ticks / 120));
+    }
+
+    /** An output as signed hundredths, clamped to the wire. */
+    static int outputSlot(double output) {
+        if (Double.isNaN(output)) return 0;
+        return (int) Math.clamp(Math.round(output * 100), Short.MIN_VALUE, Short.MAX_VALUE);
+    }
+
+    /** {@code design}'s index in its era + 1, or 0 for none or another era's. */
+    static int designSlot(Era era, @Nullable EngineDesign design) {
+        return design == null ? 0 : EngineDesign.of(era).indexOf(design) + 1;
+    }
+
+    /** The design a {@link #designSlot} value names, or null for 0 or a value out of range. */
+    static @Nullable EngineDesign designOf(Era era, int slot) {
+        List<EngineDesign> designs = EngineDesign.of(era);
+        return slot >= 1 && slot <= designs.size() ? designs.get(slot - 1) : null;
+    }
+
+    /** Every tick on the server: the fuel, oil and output now, and once a second the ship and the missing parts. */
+    @Override public void broadcastChanges() {
+        if (controller != null) refresh();
+        super.broadcastChanges();
+    }
+
+    private void refresh() {
+        EngineControllerBlockEntity engine = controller;
+        if (engine == null || engine.isRemoved()) return;
+        EngineDesign design = EngineControllerBlock.design(engine.getBlockState());
+        long now = engine.getLevel() == null ? 0 : engine.getLevel().getGameTime();
+        if (lastSlowRefresh == Long.MIN_VALUE || now - lastSlowRefresh >= REFRESH_TICKS || now < lastSlowRefresh) {
+            lastSlowRefresh = now;
+            slowRefresh(engine, design);
+        }
+        double held = engine.fuelTicks();
+        data.set(FUEL, fuelBar(held));
+        data.set(FUEL_TENTHS, fuelTenths(held));
+        data.set(DESIGN, designSlot(era, design));
+        OilStore oil = engine.oilStore();
+        data.set(OIL, oil == null ? 0 : Math.min(Short.MAX_VALUE, oil.amount()));
+        data.set(OIL_AVAILABLE, FuelOils.available() ? 1 : 0);
+        data.set(OUTPUT, ship == null ? 0 : outputSlot(ship.output));
+    }
+
+    /** The engine's ship (null in the world) and, while unformed, the nearest design's missing parts; at most 353 block reads. */
+    private void slowRefresh(EngineControllerBlockEntity engine, @Nullable EngineDesign design) {
+        ship = engine.getLevel() instanceof ServerLevel level && level.dimension().equals(ShipManager.SHIPYARD)
+                ? ShipManager.byYard(level.getServer(), engine.getBlockPos()) : null;
+        Forming.Nearest nearest = design == null ? engine.nearest() : null;
+        data.set(TARGET, nearest == null ? 0 : designSlot(era, nearest.design()));
+        data.set(MISSING_CASING, nearest == null ? 0 : nearest.missing().counts().get(Role.CASING));
+        data.set(MISSING_WORKING, nearest == null ? 0 : nearest.missing().counts().get(Role.WORKING));
+        data.set(MISSING_OUTLET, nearest == null ? 0 : nearest.missing().counts().get(Role.OUTLET));
+    }
+
+    /** The fuel bar's fill, 0 to 1. */
+    public double fuelBar() { return Math.clamp(data.get(FUEL), 0, 1000) / 1000.0; }
+    /** Minutes of full-load burning held. */
+    public double fuelMinutes() { return Math.max(0, data.get(FUEL_TENTHS)) / 10.0; }
+    /** The ship's output aboard, -1 to 1 (more at FLANK); 0 in the world. */
+    public double output() { return data.get(OUTPUT) / 100.0; }
+    /** The formed design, or null while unformed. */
+    public @Nullable EngineDesign design() { return designOf(era, data.get(DESIGN)); }
+    /** The design the missing counts are for, or null when formed. */
+    public @Nullable EngineDesign target() { return designOf(era, data.get(TARGET)); }
+    /** The parts of {@code role} still missing from {@link #target}; 0 for the controller. */
+    public int missing(Role role) {
+        return switch (role) {
+            case CASING -> data.get(MISSING_CASING);
+            case WORKING -> data.get(MISSING_WORKING);
+            case OUTLET -> data.get(MISSING_OUTLET);
+            case CONTROLLER -> 0;
+        };
+    }
+    public boolean oilAvailable() { return data.get(OIL_AVAILABLE) != 0; }
+    /** The turbine's oil, in mB. */
+    public int oil() { return Math.max(0, data.get(OIL)); }
+    /** The nozzles of job {@code job} (0 main, 1 reverse, 2 side, 3 lift, 4 trim) the engine feeds; 0 until plan 6b. */
+    public int nozzles(int job) { return job >= 0 && job < JOBS ? data.get(NOZZLES + job) : 0; }
+    /** The engine's nozzles that blow into the hull; 0 until plan 6b. */
+    public int blocked() { return data.get(BLOCKED); }
+
+    @Override public boolean stillValid(Player player) { return controller == null || controller.stillValid(player); }
+
+    /** Shift-click: the engine's slots empty into the inventory, and fuel or crystals from the inventory go into the engine's slots. */
+    @Override public ItemStack quickMoveStack(Player player, int index) {
+        return FuelSlots.quickMove(slots, index, engineSlots, accepts(era), this::moveItemStackTo);
+    }
+
+    @Override public void removed(Player player) {
+        super.removed(player);
+        container.stopOpen(player);
+    }
+}

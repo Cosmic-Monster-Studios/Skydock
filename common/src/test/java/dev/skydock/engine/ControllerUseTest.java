@@ -16,22 +16,28 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** An empty-hand use on a controller drives the client's build guide as deviation 14 says, and a broken body cell drops its role's part. */
 class ControllerUseTest {
     private static final BlockPos AT = new BlockPos(3, 70, -9);
-    private static final BiConsumer<BlockPos, Boolean> NONE = EngineControllerBlock.clientGhost;
+    /** The hook as it stood, read after bootstrapping: reading it initialises the block class, which needs the registries. */
+    private static BiConsumer<BlockPos, Boolean> none;
     private final List<String> calls = new ArrayList<>();
 
-    @BeforeAll static void boot() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
+    @BeforeAll static void boot() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        none = EngineControllerBlock.clientGhost;
+    }
 
     private void record() {
         EngineControllerBlock.clientGhost = (pos, sneaking) -> calls.add(pos.toShortString() + " " + sneaking);
     }
 
-    @AfterEach void restore() { EngineControllerBlock.clientGhost = NONE; }
+    @AfterEach void restore() { EngineControllerBlock.clientGhost = none; }
 
     @Test void aUseOnAnUnformedControllerTogglesTheGhost() {
         record();
@@ -77,5 +83,11 @@ class ControllerUseTest {
                 assertEquals(PARTS.get(design.era()).get(role), EngineBodyBlock.drop(design, last.index()), design.id() + " " + role);
             }
         }
+    }
+    @Test void theServerOpensTheScreenUnlessASneakUseCyclesTheGhost() {
+        assertTrue(EngineControllerBlock.opensMenu(false, false), "an unformed controller opens and shows the ghost");
+        assertFalse(EngineControllerBlock.opensMenu(false, true), "a sneak-use on an unformed controller only cycles the ghost");
+        assertTrue(EngineControllerBlock.opensMenu(true, false));
+        assertTrue(EngineControllerBlock.opensMenu(true, true), "a formed controller opens whether sneaking or not");
     }
 }

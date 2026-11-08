@@ -51,6 +51,7 @@ public final class SkydockClient {
         SkydockBlocks.DOCK_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, DockScreen::new));
         SkydockBlocks.DEVICE_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, DeviceScreen::new));
         SkydockBlocks.ENGINE_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, EngineScreen::new));
+        SkydockBlocks.ENGINE_CONTROLS_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, EngineControlsScreen::new));
         SkydockBlocks.FUEL_BUNKER_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, FuelBunkerScreen::new));
         SkydockBlocks.CRYSTAL_RACK_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, CrystalRackScreen::new));
         SkydockBlocks.TERMINAL_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, TerminalScreen::new));

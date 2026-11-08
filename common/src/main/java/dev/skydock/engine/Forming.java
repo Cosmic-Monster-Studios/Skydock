@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -39,7 +40,15 @@ public final class Forming {
         public boolean complete() {
             return counts.values().stream().allMatch(n -> n == 0);
         }
+
+        /** Every misfit cell, whatever its role. */
+        public int total() {
+            return counts.values().stream().mapToInt(Integer::intValue).sum();
+        }
     }
+
+    /** The design a builder is closest to finishing, and what it still lacks. */
+    public record Nearest(EngineDesign design, Missing missing) {}
 
     /** The largest design of {@code era} whose every cell fits, reading each design only up to its first misfit. */
     public static Optional<EngineDesign> match(Function<BlockPos, BlockState> at, BlockPos controller, Direction facing, Era era,
@@ -60,6 +69,32 @@ public final class Forming {
             if (s == null || !fits.test(s, c.role())) return false;
         }
         return true;
+    }
+
+    /**
+     * The era's design with the fewest misfit cells, a tie going to the larger, so the hammer, the engine screen and the build ghost
+     * name the engine closest to done. Reads each design in full, larger first, and stops at a complete one.
+     */
+    public static Optional<Nearest> nearest(Function<BlockPos, BlockState> at, BlockPos controller, Direction facing, Era era,
+                                            BiPredicate<BlockState, Role> fits) {
+        List<EngineDesign> designs = EngineDesign.of(era);
+        Missing[] missing = new Missing[designs.size()];
+        int[] totals = new int[designs.size()];
+        Arrays.fill(totals, Integer.MAX_VALUE);
+        for (int i = designs.size() - 1; i >= 0; i--) {
+            missing[i] = missing(at, controller, facing, designs.get(i), fits);
+            totals[i] = missing[i].total();
+            if (totals[i] == 0) break;
+        }
+        int best = nearestIndex(totals);
+        return best < 0 ? Optional.empty() : Optional.of(new Nearest(designs.get(best), missing[best]));
+    }
+
+    /** The index of the fewest misfits among designs listed smaller first, a tie going to the larger (later) one; -1 for none. */
+    static int nearestIndex(int[] totals) {
+        int best = -1;
+        for (int i = totals.length - 1; i >= 0; i--) if (best < 0 || totals[i] < totals[best]) best = i;
+        return best;
     }
 
     /**

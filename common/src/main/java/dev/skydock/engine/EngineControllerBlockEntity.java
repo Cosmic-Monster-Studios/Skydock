@@ -36,7 +36,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -427,38 +426,36 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
     }
 
     /**
-     * The hammer's check: forms the engine if it can, then tells {@code player} it is formed or what the nearest design still lacks.
-     * Unlike a shape check it reads each design in full (up to 353 reads for the turbine), stopping at a complete one; it runs only on
-     * a hammer click.
+     * The hammer's check: forms the engine if it can, then tells {@code player} it is formed or what the nearest design still lacks
+     * ({@link Forming#nearest}, as the engine screen shows). Unlike a shape check it reads each design in full (up to 353 reads for the
+     * turbine), stopping at a complete one; it runs only on a hammer click.
      */
     void report(Player player) {
         check();
         BlockState state = getBlockState();
-        if (!(state.getBlock() instanceof EngineControllerBlock controller)) return;
+        if (!(state.getBlock() instanceof EngineControllerBlock)) return;
         EngineDesign formed = EngineControllerBlock.design(state);
         if (formed != null) {
             player.displayClientMessage(Component.translatable("message.skydock.engine_formed", name(formed)), true);
             return;
         }
-        Direction facing = state.getValue(EngineControllerBlock.FACING);
-        EngineDesign nearest = null;
-        Forming.Missing lacks = null;
-        List<EngineDesign> designs = EngineDesign.of(controller.era());
-        for (int i = designs.size() - 1; i >= 0; i--) {
-            Forming.Missing m = Forming.missing(loaded(level), worldPosition, facing, designs.get(i), (s, role) -> fits(s, role, controller));
-            if (lacks == null || total(m) < total(lacks)) { nearest = designs.get(i); lacks = m; }
-            if (m.complete()) break;
-        }
+        Forming.Nearest nearest = nearest();
         if (nearest == null) return;
-        player.displayClientMessage(Component.translatable("message.skydock.engine_missing", name(nearest), lacks.counts().get(Role.CASING),
-                lacks.counts().get(Role.WORKING), lacks.counts().get(Role.OUTLET)), true);
+        Map<Role, Integer> lacks = nearest.missing().counts();
+        player.displayClientMessage(Component.translatable("message.skydock.engine_missing", name(nearest.design()), lacks.get(Role.CASING),
+                lacks.get(Role.WORKING), lacks.get(Role.OUTLET)), true);
     }
 
-    private static int total(Forming.Missing missing) {
-        return missing.counts().values().stream().mapToInt(Integer::intValue).sum();
+    /** The era's design this unformed controller is closest to finishing and what it lacks, over loaded cells only; null when formed. */
+    @Nullable Forming.Nearest nearest() {
+        BlockState state = getBlockState();
+        if (level == null || !(state.getBlock() instanceof EngineControllerBlock controller) || state.getValue(EngineControllerBlock.FORMED) != 0) return null;
+        return Forming.nearest(loaded(level), worldPosition, state.getValue(EngineControllerBlock.FACING), controller.era(),
+                (s, role) -> fits(s, role, controller)).orElse(null);
     }
 
-    private static Component name(EngineDesign design) { return Component.translatable("block.skydock." + design.id()); }
+    /** The block name of {@code design}'s formed engine. */
+    public static Component name(EngineDesign design) { return Component.translatable("block.skydock." + design.id()); }
 
     @Override public void setLevel(Level level) {
         super.setLevel(level);
