@@ -19,6 +19,12 @@ import java.util.UUID;
 public final class SpeedPennantRenderer implements ShipPartRenderer {
     /** The segment piece's length along +Z from its joint at (8, 8, 0) px to the next joint, in blocks. */
     private static final double SEGMENT = EffectMath.PENNANT_LENGTH / EffectMath.PENNANT_SEGMENTS;
+    /**
+     * Each segment overlaps the next by 0.8 px, and every segment's cloth is the same 7.9-8.1 px panel, so in a straight streamer the
+     * two side faces of consecutive segments would lie in one plane and z-fight. Odd segments are drawn this much thicker about the
+     * cloth's centre plane (0.4 px instead of 0.2), which puts their side faces 0.1 px outside their neighbours'.
+     */
+    static final float ODD_THICKNESS = 2;
 
     /** One ship's flutter phase, in cycles, advanced at most once per frame clock value. */
     static final class Flutter {
@@ -44,23 +50,24 @@ public final class SpeedPennantRenderer implements ShipPartRenderer {
         BlockState segment = SkydockBlocks.SPEED_PENNANT_SEGMENT.get().defaultBlockState();
         for (int i = 0; i + 1 < joints.size(); i++) {
             poses.pushPose();
-            if (segmentPose(poses, joints.get(i), joints.get(i + 1))) PieceBuffers.draw(context, segment, poses, buffers);
+            if (segmentPose(poses, joints.get(i), joints.get(i + 1), i)) PieceBuffers.draw(context, segment, poses, buffers);
             poses.popPose();
         }
     }
     /**
      * Moves {@code poses} so the segment piece, authored along +Z from its joint at (8, 8, 0) px to the next at (8, 8, 3.2) px, runs from
      * {@code from} to {@code to}: yaw about Y, then elevation about X, which keeps the cloth's height in the vertical plane through the step
-     * (no roll), and Z scaled to the step's length. False, leaving {@code poses} unchanged, for a step too short to aim.
+     * (no roll), and Z scaled to the step's length. Segment {@code index} is {@link #ODD_THICKNESS} times as thick when odd. False,
+     * leaving {@code poses} unchanged, for a step too short to aim.
      */
-    static boolean segmentPose(PoseStack poses, Vec3 from, Vec3 to) {
+    static boolean segmentPose(PoseStack poses, Vec3 from, Vec3 to, int index) {
         Vec3 step = to.subtract(from);
         double length = step.length();
         if (length < 1e-6) return false;
         poses.translate(from.x, from.y, from.z);
         poses.mulPose(Axis.YP.rotation((float) Math.atan2(step.x, step.z)));
         poses.mulPose(Axis.XP.rotation((float) -Math.atan2(step.y, Math.sqrt(step.x * step.x + step.z * step.z))));
-        poses.scale(1, 1, (float) (length / SEGMENT));
+        poses.scale(index % 2 == 1 ? ODD_THICKNESS : 1, 1, (float) (length / SEGMENT));
         poses.translate(-.5, -.5, 0);
         return true;
     }
