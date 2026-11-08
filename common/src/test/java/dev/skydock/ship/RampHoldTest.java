@@ -31,4 +31,14 @@ class RampHoldTest {
     }
     @Test void aRampClearedDuringTheHoldCastsOff() { assertEquals(Moorings.Unmoor.NOW, Moorings.holdOutcome(100, 130, false)); }
     @Test void aClockThatRanBackwardsEndsTheHold() { assertEquals(Moorings.Unmoor.REFUSED, Moorings.holdOutcome(500, 100, true)); }
+    @Test void aLaterHelmRequestTakesOverAPendingHoldOnTheSameClock() {
+        java.util.UUID ship = java.util.UUID.randomUUID(), clamp = java.util.UUID.randomUUID(), helm = java.util.UUID.randomUUID();
+        Ramps.clear();
+        Ramps.record(ship, new Ramps.Hold(clamp, 100, false));
+        Ramps.join(ship, java.util.UUID.randomUUID(), false);
+        assertEquals(new Ramps.Hold(clamp, 100, false), Ramps.pending(ship), "a second clamp request leaves the hold as it was");
+        Ramps.join(ship, helm, true);
+        assertEquals(new Ramps.Hold(helm, 100, true), Ramps.pending(ship));
+        Ramps.clear();
+    }
 }

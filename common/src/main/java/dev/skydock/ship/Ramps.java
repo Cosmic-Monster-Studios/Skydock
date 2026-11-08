@@ -25,7 +25,7 @@ public final class Ramps {
     private static final ShipPose LOCAL = new ShipPose(0, 0, 0, 0);
     private static final double SKIN = 1e-3;
     /** An unmooring held while someone clears a ramp: who asked, the overworld tick it began, and whether they took the helm. */
-    private record Hold(UUID requester, long since, boolean helm) {}
+    record Hold(UUID requester, long since, boolean helm) {}
     private static final Map<UUID, Hold> HOLDS = new HashMap<>();
     private static final Comparator<BlockPos> ORDER = Comparator.<BlockPos>comparingInt(BlockPos::getY).thenComparingInt(BlockPos::getX).thenComparingInt(BlockPos::getZ);
 
@@ -108,9 +108,17 @@ public final class Ramps {
     static boolean holding(Ship ship) { return HOLDS.containsKey(ship.id); }
     static void cancelHold(Ship ship) { HOLDS.remove(ship.id); }
     static void clear() { HOLDS.clear(); }
+    /** The pending hold on the ship with this id, or null. */
+    static Hold pending(UUID shipId) { return HOLDS.get(shipId); }
+    static void record(UUID shipId, Hold hold) { HOLDS.put(shipId, hold); }
+    /** A later request on a pending hold: one taking the helm takes the hold over, on the same clock, so it resolves for the new pilot. */
+    static void join(UUID shipId, UUID requester, boolean helm) {
+        Hold old = HOLDS.get(shipId);
+        if (old != null && helm && requester != null) HOLDS.put(shipId, new Hold(requester, old.since(), true));
+    }
     /** Holds the unmooring of {@code ship}, chimes at its first deployed ramp and tells the requester. */
     static void startHold(MinecraftServer server, Ship ship, ServerPlayer requester, boolean helm) {
-        HOLDS.put(ship.id, new Hold(requester == null ? null : requester.getUUID(), server.overworld().getGameTime(), helm && requester != null));
+        record(ship.id, new Hold(requester == null ? null : requester.getUUID(), server.overworld().getGameTime(), helm && requester != null));
         ServerLevel level = server.getLevel(ship.dimension);
         BlockPos first = null;
         for (var entry : ship.blocks.entrySet())
@@ -131,7 +139,7 @@ public final class Ramps {
             Hold hold = HOLDS.get(id); if (hold == null) continue;
             Ship ship = ShipManager.get(server, id);
             ServerLevel level = ship == null ? null : server.getLevel(ship.dimension);
-            if (level == null || !ship.phase.equals("active") || !ship.moored || hold.helm() && !hold.requester().equals(ship.pilot)) { HOLDS.remove(id); continue; }
+            if (level == null || !ship.phase.equals("active") || !ship.moored || (hold.helm() && !hold.requester().equals(ship.pilot))) { HOLDS.remove(id); continue; }
             Moorings.Unmoor outcome = Moorings.holdOutcome(hold.since(), now, occupied(level, ship));
             if (outcome == Moorings.Unmoor.HELD) continue;
             HOLDS.remove(id);

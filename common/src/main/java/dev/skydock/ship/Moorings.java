@@ -71,7 +71,11 @@ public final class Moorings {
      */
     public static Unmoor requestUnmoor(MinecraftServer server, Ship ship, ServerPlayer requester, boolean helm) {
         if (!ship.moored) return Unmoor.NOW;
-        if (Ramps.holding(ship)) return Unmoor.HELD;
+        if (Ramps.holding(ship)) {
+            Ramps.join(ship.id, requester == null ? null : requester.getUUID(), helm);
+            if (requester != null) ShipManager.tell(requester, "message.skydock.ramp_held");
+            return Unmoor.HELD;
+        }
         ServerLevel level = server.getLevel(ship.dimension);
         if (level != null && Ramps.occupied(level, ship)) { Ramps.startHold(server, ship, requester, helm); return Unmoor.HELD; }
         unmoor(server, ship);
