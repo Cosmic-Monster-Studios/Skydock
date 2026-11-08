@@ -131,6 +131,7 @@ public final class ShipNetwork {
                 case HEADING_LOCK -> ShipManager.toggleHeadingLock(player);
                 case SLIDE -> ShipManager.slide(player, packet.thrust);
                 case TELEGRAPH -> ShipManager.telegraph(player, (int) Math.signum(packet.yaw));
+                case GLIDE -> ShipManager.glide(player);
             }
         }));
     }

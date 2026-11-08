@@ -6,13 +6,16 @@ import dev.skydock.network.ShipNetwork;
 import dev.skydock.ship.Ship;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 
-/** The Up and Down arrow keys ring the engine telegraph, and this class sends the pilot's queued wheel and key steps to the server. */
+/** The Up and Down arrow keys ring the engine telegraph, B glides in, and this class sends the pilot's queued wheel and key steps to the server. */
 public final class HelmKeys {
     static final KeyMapping TELEGRAPH_AHEAD = new KeyMapping("key.skydock.telegraph_ahead", InputConstants.KEY_UP, "key.categories.skydock");
     static final KeyMapping TELEGRAPH_ASTERN = new KeyMapping("key.skydock.telegraph_astern", InputConstants.KEY_DOWN, "key.categories.skydock");
     static final KeyMapping SLIDE_LEFT = new KeyMapping("key.skydock.slide_left", InputConstants.KEY_Q, "key.categories.skydock");
     static final KeyMapping SLIDE_RIGHT = new KeyMapping("key.skydock.slide_right", InputConstants.KEY_E, "key.categories.skydock");
+    /** B: glide in to the berth, a mooring post or the ground; again at the berth, redock. */
+    public static final KeyMapping GLIDE = new KeyMapping("key.skydock.glide", InputConstants.KEY_B, "key.categories.skydock");
     /** The server takes one step per 2 ticks, so one per 3 keeps a tick of jitter. */
     private static final int TICKS_PER_STEP = 3;
     private static int sinceStep = TICKS_PER_STEP;
@@ -25,6 +28,7 @@ public final class HelmKeys {
         KeyMappingRegistry.register(TELEGRAPH_ASTERN);
         KeyMappingRegistry.register(SLIDE_LEFT);
         KeyMappingRegistry.register(SLIDE_RIGHT);
+        KeyMappingRegistry.register(GLIDE);
     }
     /** Side nozzles on the ship the player pilots, 0 when piloting none. */
     private static int sideNozzles(Ship ship) { return ship == null ? 0 : ship.handling().sideNozzles(); }
@@ -45,6 +49,8 @@ public final class HelmKeys {
     public static void tick(Minecraft mc) {
         Ship piloted = SkydockClient.piloted();
         tickSlide(mc, piloted);
+        // Drained before the helm check below returns, so presses made away from the helm never queue up for it; Ctrl+B is the narrator.
+        while (GLIDE.consumeClick()) if (mc.screen == null && piloted != null && !Screen.hasControlDown()) ShipNetwork.input(ShipNetwork.GLIDE, 0, 0, 0);
         boolean helm = mc.screen == null && piloted != null;
         if (!helm) {
             while (TELEGRAPH_AHEAD.consumeClick()) { /* drained */ }

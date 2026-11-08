@@ -37,6 +37,8 @@ public final class ShipManager {
     private static final Map<GlobalPos, Long> LAST_TRANSFER = new HashMap<>();
     /** The game tick each player was last told why the telegraph refused, so a spun wheel answers once a second. */
     private static final Map<UUID, Long> LAST_REFUSAL = new HashMap<>();
+    /** The game tick of each player's last glide key press the server acted on. */
+    private static final Map<UUID, Long> LAST_GLIDE_PRESS = new HashMap<>();
     public static Collection<Ship> ships(Level level) {
         if (level.isClientSide) return ClientShipAccess.ships(level);
         ShipSavedData data = SERVERS.get(level.getServer());
@@ -158,7 +160,7 @@ public final class ShipManager {
             if (held.contains(container) || container instanceof CompoundContainer both && held.stream().anyMatch(both::contains)) return true;
         return false;
     }
-    public static void stop(MinecraftServer server) { SERVERS.remove(server); WORLD_TICKETS.clear(); BOARDING.clear(); JOINED.clear(); LAST_TRANSFER.clear(); LAST_REFUSAL.clear(); fleetChanged(); ShipDamage.clear(); dev.skydock.part.EnvelopePops.clear(); ShipInteractions.clear(); Ramps.clear(); }
+    public static void stop(MinecraftServer server) { SERVERS.remove(server); WORLD_TICKETS.clear(); BOARDING.clear(); JOINED.clear(); LAST_TRANSFER.clear(); LAST_REFUSAL.clear(); LAST_GLIDE_PRESS.clear(); fleetChanged(); ShipDamage.clear(); dev.skydock.part.EnvelopePops.clear(); ShipInteractions.clear(); Ramps.clear(); }
     /** Launch and redock each flush the journal and chunks to disk, so one berth cannot be cycled every tick. */
     private static boolean settling(ServerPlayer player, BlockPos pos) {
         Long last = LAST_TRANSFER.get(GlobalPos.of(player.level().dimension(), pos));
@@ -396,38 +398,49 @@ public final class ShipManager {
     }
     public static void redockNearest(ServerPlayer player, BlockPos pos) {
         DockBlockEntity dock = dock(player, pos); if (dock == null) return;
-        if (dock.assemblyJob() != null) { tell(player, "message.skydock.cancel_before_redock"); return; }
-        if (settling(player, pos)) return;
         Ship ship = ships(player.level()).stream().filter(s -> permitted(player, s))
                 .min(Comparator.comparingDouble(s -> s.bounds().getCenter().distanceToSqr(Vec3.atCenterOf(pos)))).orElse(null);
         if (ship == null) { tell(player, "message.skydock.no_owned_ship"); return; }
+        redock(player, ship, dock, true);
+    }
+    /**
+     * Redocks {@code ship} into {@code dock}, from the controller or from the helm at the end of a glide. {@code needReach}: the player
+     * must be in reach of the dock, as at its controller. True once the transfer starts.
+     */
+    public static boolean redock(ServerPlayer player, Ship ship, DockBlockEntity dock, boolean needReach) {
+        if (needReach && !canReachDock(player, dock)) { tell(player, "message.skydock.dock_out_of_reach"); return false; }
+        if (!dock.canManage(player)) { tell(player, "message.skydock.dock_not_owner"); return false; }
+        BlockPos pos = dock.getBlockPos();
+        if (dock.assemblyJob() != null) { tell(player, "message.skydock.cancel_before_redock"); return false; }
+        if (settling(player, pos)) return false;
         wake(player.getServer(), ship);
-        if (dock.tier().ordinal() < ship.tier.ordinal()) { tell(player, "message.skydock.berth_too_small"); return; }
+        if (dock.tier().ordinal() < ship.tier.ordinal()) { tell(player, "message.skydock.berth_too_small"); return false; }
         ShipSavedData data = ShipSavedData.get(player.getServer());
-        if (data.reserves(ship.dimension, pos, ship.id)) { tell(player, "message.skydock.berth_reserved_other"); return; }
-        if (data.transferHolds(ship.dimension, pos, dock.frame().envelope())) { tell(player, "message.skydock.berth_transfer_pending"); return; }
+        if (data.reserves(ship.dimension, pos, ship.id)) { tell(player, "message.skydock.berth_reserved_other"); return false; }
+        if (data.transferHolds(ship.dimension, pos, dock.frame().envelope())) { tell(player, "message.skydock.berth_transfer_pending"); return false; }
         // A smaller hull is centred in the berth's local frame, then the whole berth is turned to the dock's facing.
         DockFrame frame = dock.frame();
         BlockPos offset = new BlockPos((frame.tier().width - ship.tier.width) / 2, 0, (frame.tier().length - ship.tier.length) / 2);
         BlockPos origin = frame.toWorld(offset);
         ShipPose berth = Ship.berthPose(frame, offset, ship.center());
         if (!Navigation.redockReady(Navigation.berth(ship.pose, new Vec3(berth.x(), berth.y(), berth.z()), frame.yaw()), ship.velocity.length())) {
-            tell(player, "message.skydock.redock_alignment"); return;
+            tell(player, "message.skydock.redock_alignment"); return false;
         }
         ServerLevel world = player.serverLevel();
-        if (Ramps.occupied(world, ship)) { tell(player, "message.skydock.ramp_occupied"); return; }
+        if (Ramps.occupied(world, ship)) { tell(player, "message.skydock.ramp_occupied"); return false; }
         Set<BlockPos> solid = new HashSet<>();
         for (var entry : ship.blocks.entrySet()) {
             BlockPos at = DockFrame.toWorld(origin, frame.rotation(), entry.getKey());
-            if (!world.getBlockState(at).isAir()) { tell(player, "message.skydock.berth_obstructed", at.toShortString()); return; }
+            if (!world.getBlockState(at).isAir()) { tell(player, "message.skydock.berth_obstructed", at.toShortString()); return false; }
             if (!entry.getValue().isAir()) solid.add(at);
         }
         // The hull's blocks would land on anything alive standing where they go; its own riders move with it.
         Entity standing = world.getEntities((Entity) null, frame.envelope(), e -> e instanceof net.minecraft.world.entity.LivingEntity living && living.isAlive()
                 && !living.isSpectator() && !rides(e, ship) && inCells(solid, e.getBoundingBox())).stream().findFirst().orElse(null);
-        if (standing != null) { tell(player, "message.skydock.berth_occupied", standing.getDisplayName(), standing.blockPosition().toShortString()); return; }
+        if (standing != null) { tell(player, "message.skydock.berth_occupied", standing.getDisplayName(), standing.blockPosition().toShortString()); return false; }
         // The berth receives the hull with its ramps stowed.
         Ramps.retract(player.getServer(), ship);
+        Autopilot.end(player.getServer(), ship, null);
         refresh(player.getServer(), ship); ShipTransfer.snapshot(ship, player.getServer().getLevel(SHIPYARD), ship.yard, net.minecraft.world.level.block.Rotation.NONE);
         ShipPose old = ship.pose; ship.pose = berth;
         carry(world, ship, old);
@@ -440,6 +453,7 @@ public final class ShipManager {
             tell(player, "message.skydock.redocked");
         }
         catch (Exception ex) { Skydock.LOGGER.error("Redock retained in journal for {}", ship.id, ex); closeMenus(player.getServer(), ship); tell(player, "message.skydock.transfer_paused"); }
+        return true;
     }
     /** Whether {@code box} overlaps any of {@code cells}; touching a cell's face does not count. */
     static boolean inCells(Set<BlockPos> cells, AABB box) {
@@ -691,6 +705,67 @@ public final class ShipManager {
         ShipNetwork.syncPose(player.getServer(), ship);
     }
     private static Ship piloting(ServerPlayer player) { return ships(player.level()).stream().filter(s -> player.getUUID().equals(s.pilot)).findFirst().orElse(null); }
+    /**
+     * The pilot's glide key: starts a glide to the berth, the nearest mooring post or the ground, in that order; during a glide it cancels,
+     * or redocks once the berth hold has lasted {@link Glide#REDOCK_DELAY}. One press per {@link Glide#PRESS_GAP} ticks counts.
+     */
+    public static void glide(ServerPlayer player) {
+        Ship ship = piloting(player); MinecraftServer server = player.getServer();
+        if (ship == null || server == null) { tell(player, "message.skydock.glide_helm"); return; }
+        long now = server.overworld().getGameTime();
+        Long last = LAST_GLIDE_PRESS.get(player.getUUID());
+        if (last != null && now - last >= 0 && now - last < Glide.PRESS_GAP) return;
+        LAST_GLIDE_PRESS.put(player.getUUID(), now);
+        if (ship.autopilot instanceof GlideController running) {
+            switch (Glide.press(running.target().kind(), running.holdSince(), now)) {
+                case CANCEL -> Autopilot.end(server, ship, "message.skydock.glide_cancelled");
+                case REDOCK -> glideRedock(player, ship);
+                case IGNORE -> {}
+            }
+            return;
+        }
+        if (ship.autopilot != null) { Autopilot.onInput(server, ship, Autopilot.Input.GLIDE_KEY); return; }
+        if (ship.engines == 0) { tell(player, "message.skydock.glide_no_engine"); return; }
+        // A landed hull with no lift to spare cannot lift off, so a glide would sit out its two minutes.
+        if (ship.landed && ship.lift < ship.mass) { tell(player, "message.skydock.glide_overweight"); return; }
+        ServerLevel level = player.serverLevel();
+        // isLoaded first: getBlockEntity would load the berth's chunk on the server thread.
+        Optional<ShipPose> berth = ship.dock != null && level.isLoaded(ship.dock) && level.getBlockEntity(ship.dock) instanceof DockBlockEntity
+                ? Optional.of(ship.homePose()) : Optional.empty();
+        Optional<BlockPos> post = Moorings.nearestPost(level, ship.hullWorldBounds(), Glide.POST_RANGE);
+        Optional<ShipPose> postPose = Optional.empty();
+        double postRise = 0;
+        if (post.isPresent()) {
+            Vec3 centre = Vec3.atCenterOf(post.get()), cell = Glide.nearestCell(ship, centre);
+            postPose = Optional.of(Glide.postTarget(ship.pose, cell, centre));
+            postRise = centre.y - ship.pose.toWorld(cell).y;
+        }
+        boolean skids = ship.blocks.values().stream().anyMatch(s -> s.is(SkydockBlocks.SKIDS));
+        OptionalDouble drop = Glide.skidDrop(Glide.skidPoints(ship, s -> s.is(SkydockBlocks.SKIDS)), ship.pose, level, Glide.LANDING_RANGE);
+        Glide.Choice choice = Glide.choose(ship.pose, ship.velocity, berth, postPose, postRise, skids, ship.landed, drop, ship.handling().sideNozzles() > 0);
+        if (!choice.admitted()) {
+            if (choice.detail() == null) tell(player, choice.refusal());
+            else tell(player, choice.refusal(), choice.detail());
+            return;
+        }
+        // On HELD or REFUSED the moorings have already told the pilot why.
+        if (ship.moored && Moorings.requestUnmoor(server, ship, player) != Moorings.Unmoor.NOW) return;
+        Glide.Target target = choice.target();
+        GlideController.prepare(ship);
+        Autopilot.engage(server, ship, new GlideController(target, target.kind() == Glide.Kind.POST ? post.orElse(null) : null, now));
+        String started = switch (target.kind()) {
+            case BERTH -> "message.skydock.glide_berth";
+            case POST -> "message.skydock.glide_post";
+            case LANDING -> "message.skydock.glide_landing";
+        };
+        tell(player, Component.translatable(started, Component.keybind("key.skydock.glide")));
+    }
+    /** The second press at the berth: the redock rules apply as at the controller, without its reach. */
+    private static void glideRedock(ServerPlayer player, Ship ship) {
+        ServerLevel level = player.serverLevel();
+        if (ship.dock == null || !level.isLoaded(ship.dock) || !(level.getBlockEntity(ship.dock) instanceof DockBlockEntity dock)) { tell(player, "message.skydock.no_dock"); return; }
+        redock(player, ship, dock, false);
+    }
     /**
      * Steps the telegraph one notch, from the nearest step when cruising (which it turns off). Returns whether anything changed and, if so,
      * rings the bell at {@code bellAt} and resyncs the pose.

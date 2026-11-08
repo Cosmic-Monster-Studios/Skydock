@@ -152,7 +152,7 @@ class GlideTest {
         void step(Glide.Command command) {
             Vec3 forward = ShipPose.rotate(new Vec3(0, 0, -1), pose.yaw()), right = ShipPose.rotate(new Vec3(1, 0, 0), pose.yaw());
             double turnFactor = Handling.turnFactor(craft.fins(), Handling.airflow(velocity.horizontalDistance()), 0);
-            // Neither the plant nor ShipPhysics.burnGate counts slide, so a pure sideways command opens the gate here.
+            // ShipPhysics.burnGate has no slide term yet (side nozzles push nothing in game), so the plant adds one: a pure sideways command opens the gate.
             boolean powered = ShipPhysics.burnGate(false, command.throttle(), appliedThrottle, command.steering(), command.throttle())
                     || Math.abs(command.slide()) > .01;
             appliedThrottle = FlightDynamics.approach(appliedThrottle, Math.clamp(command.throttle(), -1, 1), .1);

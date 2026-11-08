@@ -105,8 +105,15 @@ public final class Autopilot {
     }
     /** The ship struck something: a glide ends and says so, a route ends silently, an NPC holds still for {@link #NPC_PAUSE}. */
     public static void collided(MinecraftServer server, Ship ship) { stopped(server, ship, "message.skydock.glide_collision"); }
-    /** The ship touched down on its skids. */
-    static void touchedDown(MinecraftServer server, Ship ship) { stopped(server, ship, "message.skydock.glide_touchdown"); }
+    /** The ship touched down on its skids: a landing glide ends there and moors with a clamp aboard; any other glide just ends. */
+    static void touchedDown(MinecraftServer server, Ship ship) {
+        if (ship.autopilot instanceof GlideController glide && glide.target().kind() == Glide.Kind.LANDING) {
+            if (Moorings.hasClamp(ship)) { end(server, ship, "message.skydock.glide_landed"); Moorings.moor(server, ship); }
+            else end(server, ship, "message.skydock.glide_no_clamp");
+            return;
+        }
+        stopped(server, ship, "message.skydock.glide_touchdown");
+    }
     private static void stopped(MinecraftServer server, Ship ship, String glideKey) {
         if (ship.autopilot == null) return;
         switch (ship.autopilot.mode()) {
