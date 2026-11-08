@@ -6,6 +6,7 @@ import dev.skydock.data.MassTable;
 import dev.skydock.ship.Ship;
 import dev.skydock.ship.ShipBlockView;
 import dev.skydock.ship.ShipCollision;
+import dev.skydock.ship.ShipDamage;
 import dev.skydock.ship.ShipPose;
 import dev.skydock.ship.Touchdown;
 import net.minecraft.client.Minecraft;
@@ -119,6 +120,14 @@ public final class CollisionForecast {
         for (int k = 1; k <= SAMPLES; k++) {
             ShipPose previous = k == 1 ? ship.pose : poses.get(k - 2), pose = poses.get(k - 1);
             ShipPose.Transform from = previous.transform(), to = pose.transform();
+            AABB swept = to.toWorld(hull).minmax(from.toWorld(hull));
+            boolean terrain = probe.solidNear(swept);
+            List<Integer> near = new ArrayList<>();
+            for (int i = 0; i < obstacles.size(); i++) {
+                Ship other = obstacles.get(i); ShipPose at = otherPoses.get(i).get(k - 1);
+                if (at.transform().toWorld(other.hullBounds()).inflate(.05).intersects(swept)) near.add(i);
+            }
+            if (!terrain && near.isEmpty()) continue;
             Vec3 motion = ShipPose.rotate(velocity, -pose.yaw());
             List<Face> leading = new ArrayList<>();
             for (Face face : faces) {
@@ -131,14 +140,6 @@ public final class CollisionForecast {
                 leading.sort(Comparator.comparingDouble((Face face) -> face.box().getCenter().dot(motion)).reversed());
                 leading = leading.subList(0, budget);
             }
-            AABB swept = to.toWorld(hull).minmax(from.toWorld(hull));
-            boolean terrain = probe.solidNear(swept);
-            List<Integer> near = new ArrayList<>();
-            for (int i = 0; i < obstacles.size(); i++) {
-                Ship other = obstacles.get(i); ShipPose at = otherPoses.get(i).get(k - 1);
-                if (at.transform().toWorld(other.hullBounds()).inflate(.05).intersects(swept)) near.add(i);
-            }
-            if (!terrain && near.isEmpty()) continue;
             Map<BlockPos, Boolean> struck = new LinkedHashMap<>();
             int used = 0;
             for (Face face : leading) {
@@ -192,14 +193,9 @@ public final class CollisionForecast {
         return false;
     }
     /** Blocks per second, as crash damage judges an impact: the speed plus the turn at the hull radius. */
-    static double impactSpeed(Vec3 velocity, double yawRate, double radius) {
-        return (velocity.length() + Math.abs(Math.toRadians(yawRate)) * radius) * 20;
-    }
+    static double impactSpeed(Vec3 velocity, double yawRate, double radius) { return ShipDamage.impactSpeed(velocity, yawRate, radius); }
     /** The horizontal reach of the hull's corners from the pivot, as crash damage and physics take it. */
-    static double hullRadius(Ship ship) {
-        AABB hull = ship.hullBounds();
-        return Math.hypot(Math.max(Math.abs(hull.minX), Math.abs(hull.maxX)), Math.max(Math.abs(hull.minZ), Math.abs(hull.maxZ)));
-    }
+    static double hullRadius(Ship ship) { return ShipDamage.hullRadius(ship); }
     /** A forecast warns at {@link #QUIET_BELOW} or faster, unless every contact is a skid touchdown. */
     static boolean warns(Forecast forecast, double speedBps) {
         return speedBps >= QUIET_BELOW && !forecast.contacts().isEmpty() && !forecast.contacts().stream().allMatch(Contact::skidTouchdown);

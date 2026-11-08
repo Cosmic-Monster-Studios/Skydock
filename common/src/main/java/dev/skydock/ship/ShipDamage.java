@@ -55,13 +55,21 @@ public final class ShipDamage {
         return hardness >= 0 && excessSpeed > 0 && excessSpeed >= hardness * rules.speedPerHardness();
     }
 
+    /** The horizontal reach of the hull's corners from the pivot: the lever arm a turn strikes with. */
+    public static double hullRadius(Ship ship) {
+        AABB hull = ship.hullBounds();
+        return Math.hypot(Math.max(Math.abs(hull.minX), Math.abs(hull.maxX)), Math.max(Math.abs(hull.minZ), Math.abs(hull.maxZ)));
+    }
+    /** Blocks per second an impact is judged by: the speed plus the turn (degrees/tick) at {@code radius}, the same for every contact. */
+    public static double impactSpeed(Vec3 velocity, double turn, double radius) {
+        return (velocity.length() + Math.abs(Math.toRadians(turn)) * radius) * 20;
+    }
     /** {@code pose} is the pose the ship could not move into; {@code velocity} and {@code turn} are what it carried into the hit. */
     static void impact(MinecraftServer server, ServerLevel world, Ship ship, ShipPose pose, Vec3 velocity, double turn, List<Ship> neighbors) {
         if (!world.getGameRules().getBoolean(RULE)) return;
         CollisionRules rules = MassTable.collision();
         AABB hull = ship.hullBounds();
-        double radius = Math.hypot(Math.max(Math.abs(hull.minX), Math.abs(hull.maxX)), Math.max(Math.abs(hull.minZ), Math.abs(hull.maxZ)));
-        double speed = (velocity.length() + Math.abs(Math.toRadians(turn)) * radius) * 20;
+        double radius = hullRadius(ship), speed = impactSpeed(velocity, turn, radius);
         if (speed <= rules.minSpeed()) return;
         Set<Ship> struck = new LinkedHashSet<>();
         List<BlockPos> contacts = contacts(world, ship, pose, neighbors, struck);
@@ -78,7 +86,7 @@ public final class ShipDamage {
         boolean[] ejected = {false};
         int broken = damageHull(server, world, ship, pose, contacts, speed - rules.minSpeed(), velocity, rules, ejected);
         if (rules.damageOtherShips()) for (Ship other : struck) {
-            double relative = (velocity.subtract(other.velocity).length() + Math.abs(Math.toRadians(turn)) * radius) * 20;
+            double relative = impactSpeed(velocity.subtract(other.velocity), turn, radius);
             ShipManager.wake(server, other);
             damageHull(server, world, other, other.pose, cellsTouching(other, ship, pose), relative - rules.minSpeed(), velocity.reverse(), rules, ejected);
         }

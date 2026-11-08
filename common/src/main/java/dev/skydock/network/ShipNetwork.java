@@ -4,6 +4,7 @@ import dev.architectury.networking.NetworkManager;
 import dev.architectury.platform.Platform;
 import dev.architectury.utils.Env;
 import dev.skydock.Skydock;
+import dev.skydock.data.MassTable;
 import dev.skydock.ship.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.*;
@@ -216,7 +217,7 @@ public final class ShipNetwork {
         if (!always && active.equals(before)) return;
         CompoundTag msg = new CompoundTag(); msg.putString("Kind", "manifest"); msg.put("Ships", manifest);
         // The client's collision warnings go red only above the speed that breaks blocks here; with crash damage off, never.
-        msg.putDouble("MinSpeed", player.serverLevel().getGameRules().getBoolean(ShipDamage.RULE) ? dev.skydock.data.MassTable.collision().minSpeed() : Double.MAX_VALUE);
+        msg.putDouble("MinSpeed", player.serverLevel().getGameRules().getBoolean(ShipDamage.RULE) ? MassTable.collision().minSpeed() : Double.MAX_VALUE);
         send(player, msg);
     }
     /** Sends a full hull ({@code "blocks"}) or the cells changed since {@code from} ({@code "blocks_delta"}), in parts. */
