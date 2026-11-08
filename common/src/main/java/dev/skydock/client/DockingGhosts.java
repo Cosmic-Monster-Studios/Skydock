@@ -46,9 +46,12 @@ public final class DockingGhosts {
      * centre with no helm), where the berth's approach line starts.
      */
     record Guide(Optional<Glide.Target> ghost, Glide.Choice glide, Optional<Vec3> post, Vec3 postCell, Vec3 helmCell) {}
-    /** The cached guide of one ship, its skid sample points for one hull revision, and the kind of glide it is running. */
+    /**
+     * The cached guide of one ship; its skid sample points and the surface cells searched for the one nearest a post, for one hull
+     * revision; and the kind of glide it is running.
+     */
     private static final class Entry {
-        Ship hull; int revision; List<Vec3> skidPoints; boolean skids; Vec3 helmCell;
+        Ship hull; int revision; List<Vec3> skidPoints, postCells; boolean skids; Vec3 helmCell;
         long refreshed; Guide guide; Optional<Glide.Kind> gliding = Optional.empty();
     }
     private static final Map<UUID, Entry> ENTRIES = ClientShipState.map();
@@ -108,10 +111,12 @@ public final class DockingGhosts {
             entry.skidPoints = Glide.skidPoints(ship, s -> s.is(SkydockBlocks.SKIDS));
             entry.skids = ship.blocks.values().stream().anyMatch(s -> s.is(SkydockBlocks.SKIDS));
             entry.helmCell = helmCell(ship);
+            entry.postCells = Glide.sampleCells(Glide.surfaceCells(ship), Glide.CELL_SAMPLES);
         }
         Optional<ShipPose> berth = ship.dock == null ? Optional.empty() : Optional.of(ship.homePose());
         Optional<Vec3> centre = Moorings.nearestPost(mc.level, ship.hullWorldBounds(), Glide.POST_RANGE).map(Vec3::atCenterOf);
-        Vec3 cell = centre.map(c -> Glide.nearestCell(ship, c)).orElse(Vec3.ZERO);
+        // A capped search, so a large hull costs no more each refresh; the server's glide searches every surface cell.
+        Vec3 cell = centre.map(c -> Glide.nearestOf(entry.postCells, ship.pose, c)).orElse(Vec3.ZERO);
         Optional<ShipPose> post = centre.map(c -> Glide.postTarget(ship.pose, cell, c));
         double rise = centre.map(c -> c.y - ship.pose.toWorld(cell).y).orElse(0.0);
         OptionalDouble drop = ship.landed ? OptionalDouble.empty() : Glide.skidDrop(entry.skidPoints, ship.pose, mc.level, Glide.LANDING_RANGE);

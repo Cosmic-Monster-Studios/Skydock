@@ -54,6 +54,8 @@ public final class Glide {
     public static final int PRESS_GAP = 4;
     /** At most this many skid cells are sampled for the drop to the ground. */
     public static final int SKID_SAMPLES = 64;
+    /** The helm's guide searches at most this many surface cells, plus the hull's extreme cells, for the one nearest a post. */
+    public static final int CELL_SAMPLES = 256;
 
     /** How a ship decelerates while coasting, in blocks/tick lost per tick; a post glide needs this much run to stop. */
     private static final double COAST_DECELERATION = .03;
@@ -217,16 +219,53 @@ public final class Glide {
     }
 
     /** The pivot-relative centre of the surface cell nearest {@code point} in 3D, at the ship's pose; the pivot itself for a hull with no surface. */
-    public static Vec3 nearestCell(Ship ship, Vec3 point) {
-        Vec3 center = ship.center(), best = Vec3.ZERO;
-        double bestDistance = Double.MAX_VALUE;
+    public static Vec3 nearestCell(Ship ship, Vec3 point) { return nearestOf(surfaceCells(ship), ship.pose, point); }
+
+    /** The pivot-relative centres of the hull's surface cells, each once, in surface order. */
+    public static List<Vec3> surfaceCells(Ship ship) {
+        Vec3 center = ship.center();
+        List<Vec3> cells = new ArrayList<>();
         BlockPos last = null;
         for (Ship.Surface surface : ship.surfaceCollisionBoxes()) {
             BlockPos cell = surface.cell();
             if (cell.equals(last)) continue;
             last = cell;
-            Vec3 local = new Vec3(cell.getX() + .5 - center.x, cell.getY() + .5, cell.getZ() + .5 - center.z);
-            double distance = ship.pose.toWorld(local).distanceToSqr(point);
+            cells.add(new Vec3(cell.getX() + .5 - center.x, cell.getY() + .5, cell.getZ() + .5 - center.z));
+        }
+        return cells;
+    }
+
+    /**
+     * At most {@code max} of {@code cells}, strided evenly, plus the first cell with the least and with the greatest x, y and z, so the
+     * hull's ends are always among them; all of {@code cells} when there are no more than {@code max}.
+     */
+    public static List<Vec3> sampleCells(List<Vec3> cells, int max) {
+        if (cells.size() <= max) return List.copyOf(cells);
+        int stride = Mth.ceil(cells.size() / (double) max);
+        int[] extremes = new int[6];
+        for (int i = 1; i < cells.size(); i++) {
+            Vec3 c = cells.get(i);
+            if (c.x < cells.get(extremes[0]).x) extremes[0] = i;
+            if (c.x > cells.get(extremes[1]).x) extremes[1] = i;
+            if (c.y < cells.get(extremes[2]).y) extremes[2] = i;
+            if (c.y > cells.get(extremes[3]).y) extremes[3] = i;
+            if (c.z < cells.get(extremes[4]).z) extremes[4] = i;
+            if (c.z > cells.get(extremes[5]).z) extremes[5] = i;
+        }
+        TreeSet<Integer> picked = new TreeSet<>();
+        for (int i = 0; i < cells.size(); i += stride) picked.add(i);
+        for (int i : extremes) picked.add(i);
+        List<Vec3> sample = new ArrayList<>(picked.size());
+        for (int i : picked) sample.add(cells.get(i));
+        return sample;
+    }
+
+    /** The one of the pivot-relative {@code cells} nearest {@code point} in 3D at {@code pose}, the first on a tie; the pivot when there are none. */
+    public static Vec3 nearestOf(List<Vec3> cells, ShipPose pose, Vec3 point) {
+        Vec3 best = Vec3.ZERO;
+        double bestDistance = Double.MAX_VALUE;
+        for (Vec3 local : cells) {
+            double distance = pose.toWorld(local).distanceToSqr(point);
             if (distance < bestDistance) { bestDistance = distance; best = local; }
         }
         return best;

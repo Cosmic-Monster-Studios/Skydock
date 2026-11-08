@@ -11,6 +11,7 @@ import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -133,6 +134,17 @@ class GlideTest {
         ship.initializePivot(); ship.pose = new ShipPose(0, 70, 0, 0);   // pivot (2.5, 0, .5): cell centres at world (-2, 70.5, 0) and (2, 72.5, 0)
         assertEquals(new Vec3(2, 2.5, 0), Glide.nearestCell(ship, new Vec3(-1.5, 76, 0)), "horizontally the low cell is nearer, but in 3D the high one is");
         assertEquals(new Vec3(-2, .5, 0), Glide.nearestCell(ship, new Vec3(-2, 70, 0)));
+    }
+    @Test void theGuidesCellSearchIsCappedButKeepsTheHullsEnds() {
+        List<Vec3> line = new ArrayList<>();
+        for (int i = 0; i < 1001; i++) line.add(new Vec3(i % 2 == 0 ? i : -i, i % 7, (i * 37) % 101));
+        List<Vec3> sample = Glide.sampleCells(line, Glide.CELL_SAMPLES);
+        assertTrue(sample.size() <= Glide.CELL_SAMPLES + 6, "at most the cap plus six extremes: " + sample.size());
+        assertTrue(sample.contains(new Vec3(1000, 1000 % 7, (1000 * 37) % 101)) && sample.contains(new Vec3(-999, 999 % 7, (999 * 37) % 101)), "both ends along x");
+        assertEquals(line.subList(0, 10), Glide.sampleCells(line.subList(0, 10), Glide.CELL_SAMPLES), "a small hull is searched whole");
+        ShipPose pose = new ShipPose(0, 70, 0, 0);
+        assertEquals(new Vec3(1000, 1000 % 7, (1000 * 37) % 101), Glide.nearestOf(sample, pose, new Vec3(1200, 70, 0)));
+        assertEquals(Vec3.ZERO, Glide.nearestOf(List.of(), pose, new Vec3(5, 5, 5)), "no cells: the pivot");
     }
 
     private static final Glide.Craft SCOUT = craft(4000, 1, 16, 0), CUTTER = craft(8000, 2, 24, 0), HEAVY = craft(300000, 12.8, 96, 0),
