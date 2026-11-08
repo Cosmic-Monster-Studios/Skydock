@@ -22,7 +22,7 @@ public record ShipState(UUID id, long tick, double x, double y, double z, double
                         Map<UUID, BlockPos> seated, double mass, double lift, double holdAltitude, double headingLock, Drive drive)
         implements CustomPacketPayload {
     public static final Type<ShipState> TYPE = new Type<>(Skydock.id("pose"));
-    private static final int CRUISE = 1, MOORED = 2, BLOCKED = 4, PILOT = 8, ANCHOR = 16, POWERED = 32;
+    private static final int CRUISE = 1, MOORED = 2, BLOCKED = 4, PILOT = 8, ANCHOR = 16, POWERED = 32, LANDED = 64;
     public static final StreamCodec<FriendlyByteBuf, ShipState> CODEC = StreamCodec.of(ShipState::write, ShipState::read);
 
     public static ShipState of(Ship ship, long tick) {
@@ -51,7 +51,7 @@ public record ShipState(UUID id, long tick, double x, double y, double z, double
         b.writeFloat((float) s.cruiseSpeed); b.writeFloat((float) s.mass); b.writeFloat((float) s.lift);
         b.writeFloat((float) s.holdAltitude); b.writeFloat((float) s.headingLock);
         boolean anchored = s.pilot != null && s.pilotAnchor != null;
-        b.writeByte((s.cruise ? CRUISE : 0) | (s.moored ? MOORED : 0) | (s.blocked ? BLOCKED : 0) | (s.pilot != null ? PILOT : 0) | (anchored ? ANCHOR : 0) | (s.drive.powered ? POWERED : 0));
+        b.writeByte((s.cruise ? CRUISE : 0) | (s.moored ? MOORED : 0) | (s.blocked ? BLOCKED : 0) | (s.pilot != null ? PILOT : 0) | (anchored ? ANCHOR : 0) | (s.drive.powered ? POWERED : 0) | (s.drive.landed ? LANDED : 0));
         b.writeByte(s.drive.driveByte()); b.writeByte((int) Math.round(s.drive.output * 127)); b.writeShort(s.drive.endurance);
         if (s.pilot != null) b.writeUUID(s.pilot);
         if (anchored) { b.writeFloat((float) s.pilotAnchor.x); b.writeFloat((float) s.pilotAnchor.y); b.writeFloat((float) s.pilotAnchor.z); }
@@ -75,14 +75,15 @@ public record ShipState(UUID id, long tick, double x, double y, double z, double
                 Drive.read(flags, driveByte, outputByte, endurance));
     }
     /** The drive state every player's gauges and parts need; the output is quantised to 1/127 so it round-trips exactly. */
-    public record Drive(int telegraph, boolean powered, int bestKind, int autopilot, double output, int endurance) {
-        public static final Drive NONE = new Drive(0, false, -1, 0, 0, 65535);
+    public record Drive(int telegraph, boolean powered, int bestKind, int autopilot, double output, int endurance, boolean landed) {
+        public static final Drive NONE = new Drive(0, false, -1, 0, 0, 65535, false);
+        public Drive(int telegraph, boolean powered, int bestKind, int autopilot, double output, int endurance) { this(telegraph, powered, bestKind, autopilot, output, endurance, false); }
         static Drive of(Ship ship) {
             return new Drive(ship.telegraph, ship.powered, ship.powered && ship.bestKind != null ? ship.bestKind.ordinal() : -1, ship.autopilotMode,
-                    Math.round(ship.output * 127) / 127.0, ship.endurance);
+                    Math.round(ship.output * 127) / 127.0, ship.endurance, ship.landed);
         }
         void apply(Ship ship) {
-            ship.telegraph = telegraph; ship.output = output; ship.powered = powered; ship.endurance = endurance; ship.autopilotMode = autopilot;
+            ship.telegraph = telegraph; ship.output = output; ship.powered = powered; ship.endurance = endurance; ship.autopilotMode = autopilot; ship.landed = landed;
             ship.bestKind = bestKind >= 0 ? EngineKind.byId(bestKind) : null;
         }
         // The kind's low two bits sit where plan 1 put the tier, so the four old kinds write plan 1's byte; its third bit takes bit 7.
@@ -93,7 +94,7 @@ public record ShipState(UUID id, long tick, double x, double y, double z, double
         static Drive read(int flags, int driveByte, int outputByte, int endurance) {
             boolean powered = (flags & POWERED) != 0;
             return new Drive(Math.min(driveByte & 7, 5) - 1, powered, powered ? ((driveByte >> 3) & 3) | (((driveByte >> 7) & 1) << 2) : -1, (driveByte >> 5) & 3,
-                    Math.max(outputByte, -127) / 127.0, endurance);
+                    Math.max(outputByte, -127) / 127.0, endurance, (flags & LANDED) != 0);
         }
     }
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }

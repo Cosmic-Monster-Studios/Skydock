@@ -53,7 +53,7 @@ class ShipPersistenceFuzzTest {
         s.cruise = r.nextBoolean(); s.cruiseSpeed = (r.nextDouble() * 2 - 1) * FlightDynamics.MAX_TIER_SPEED;
         s.telegraph = r.nextInt(6) - 1;
         s.holdAltitude = r.nextBoolean() ? Double.NaN : d.getAsDouble(); s.headingLock = r.nextBoolean() ? Double.NaN : d.getAsDouble();
-        s.mass = d.getAsDouble(); s.lift = d.getAsDouble(); s.moored = r.nextBoolean(); s.blocked = r.nextBoolean();
+        s.mass = d.getAsDouble(); s.lift = d.getAsDouble(); s.moored = r.nextBoolean(); s.landed = r.nextBoolean(); s.blocked = r.nextBoolean();
         s.revision = Fuzz.edgyInt(r); s.cells = Fuzz.edgyInt(r); s.engines = Fuzz.edgyInt(r); s.phase = Fuzz.pick(r, "active", "transfer", "dormant", "");
         if (r.nextBoolean()) { s.transferOrigin = BlockPos.of(Fuzz.edgyLong(r)); s.transferDock = BlockPos.of(Fuzz.edgyLong(r)); s.transferDimension = dimension(r); s.transferFacing = Fuzz.pick(r, Direction.Plane.HORIZONTAL.stream().toList()); }
         if (r.nextBoolean()) { s.pilot = uuid(r); if (r.nextBoolean()) s.pilotAnchor = new Vec3(d.getAsDouble(), d.getAsDouble(), d.getAsDouble()); }
@@ -78,7 +78,7 @@ class ShipPersistenceFuzzTest {
         same(Math.clamp(a.cruiseSpeed, -FlightDynamics.MAX_TIER_SPEED, FlightDynamics.MAX_TIER_SPEED), b.cruiseSpeed, "cruise speed");
         assertEquals(a.telegraph, b.telegraph, "telegraph");
         same(a.holdAltitude, b.holdAltitude, "hold altitude"); same(a.headingLock, b.headingLock, "heading lock");
-        same(a.mass, b.mass, "mass"); same(a.lift, b.lift, "lift"); assertEquals(a.moored, b.moored); assertEquals(a.blocked, b.blocked);
+        same(a.mass, b.mass, "mass"); same(a.lift, b.lift, "lift"); assertEquals(a.moored, b.moored); assertEquals(a.landed, b.landed, "landed"); assertEquals(a.blocked, b.blocked);
         assertEquals(a.revision, b.revision); assertEquals(a.cells, b.cells); assertEquals(a.engines, b.engines); assertEquals(a.phase, b.phase);
         assertEquals(a.transferOrigin, b.transferOrigin); assertEquals(a.transferDock, b.transferDock); assertEquals(a.transferDimension, b.transferDimension);
         if (a.transferOrigin != null) assertEquals(a.transferFacing, b.transferFacing);

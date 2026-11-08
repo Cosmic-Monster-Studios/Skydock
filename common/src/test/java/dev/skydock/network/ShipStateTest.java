@@ -24,6 +24,21 @@ class ShipStateTest {
         assertEquals(0, buf.readableBytes());
         return decoded;
     }
+    @Test void landedTravelsInTheFlagByte() {
+        ShipState base = state(UUID.randomUUID(), new Vec3(2.5, 1, 4.5), Map.of());
+        ShipState landed = new ShipState(base.id(), base.tick(), base.x(), base.y(), base.z(), base.yaw(), base.velocity(), base.yawVelocity(),
+                base.cruise(), base.cruiseSpeed(), base.moored(), base.blocked(), base.pilot(), base.pilotAnchor(), base.seated(), base.mass(),
+                base.lift(), base.holdAltitude(), base.headingLock(), new ShipState.Drive(Telegraph.FULL, true, 2, 0, 1.0, 600, true));
+        assertEquals(landed, roundTrip(landed));
+        assertTrue(roundTrip(landed).drive().landed());
+        assertFalse(base.sameMotion(landed), "landing sends a pose at once");
+        FriendlyByteBuf a = new FriendlyByteBuf(Unpooled.buffer()), b = new FriendlyByteBuf(Unpooled.buffer());
+        ShipState.CODEC.encode(a, base); ShipState.CODEC.encode(b, landed);
+        assertEquals(a.readableBytes(), b.readableBytes(), "LANDED is a flag bit, not a field");
+        Ship server = new Ship(), client = new Ship(); server.landed = true;
+        ShipState.Drive.of(server).apply(client);
+        assertTrue(client.landed);
+    }
     @Test void roundTripsEveryField() {
         Map<UUID, BlockPos> seated = new LinkedHashMap<>();
         seated.put(UUID.randomUUID(), new BlockPos(3, 4, 5)); seated.put(UUID.randomUUID(), new BlockPos(-1, 2, 9));

@@ -75,6 +75,8 @@ public final class Ship {
     /** Transient: when the last slide packet arrived; the slide lapses on its own clock. */
     long slideTick;
     public boolean moored = true, blocked;
+    /** Resting on its skids, with the engines held off. Saved (in the hull header too) only when true. */
+    public boolean landed;
     /** Transient: a dormant ship skips ticking and holds no chunk tickets. Never saved; every ship starts awake. */
     public boolean dormant;
     public long idleTicks;
@@ -282,6 +284,7 @@ public final class Ship {
         if (pilot != null && pilotAnchor != null) {
             tag.putDouble("AnchorX", pilotAnchor.x); tag.putDouble("AnchorY", pilotAnchor.y); tag.putDouble("AnchorZ", pilotAnchor.z);
         }
+        if (landed) tag.putBoolean("Landed", true);
         if (includeBlocks) {
             writeStates(tag, "Palette", "BlockPositions", "BlockStates", blocks);
             writeStates(tag, "BlueprintPalette", "BlueprintPositions", "BlueprintStates", blueprint);
@@ -351,7 +354,7 @@ public final class Ship {
         ship.telegraph = Telegraph.clamp(tag.getInt("Telegraph"));
         ship.holdAltitude = tag.contains("HoldAltitude") ? tag.getDouble("HoldAltitude") : Double.NaN;
         ship.headingLock = tag.contains("HeadingLock") ? tag.getDouble("HeadingLock") : Double.NaN;
-        ship.mass = tag.getDouble("Mass"); ship.lift = tag.getDouble("Lift"); ship.moored = tag.getBoolean("Moored");
+        ship.mass = tag.getDouble("Mass"); ship.lift = tag.getDouble("Lift"); ship.moored = tag.getBoolean("Moored"); ship.landed = tag.getBoolean("Landed");
         ship.blocked = tag.getBoolean("Blocked"); ship.revision = tag.getInt("Revision"); ship.cells = tag.getInt("Cells"); ship.engines = tag.getInt("Engines");
         ship.phase = tag.getString("Phase");
         if (tag.contains("TransferOrigin")) {
