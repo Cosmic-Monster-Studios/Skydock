@@ -37,8 +37,8 @@ public final class EffectMath {
     /** The conduit pulse: 1.5 Hz, crests six conduits apart, at most 128 glowing conduits per ship. */
     public static final double PULSE_HZ = 1.5, PULSE_SPACING = 6;
     public static final int MAX_GLOWING = 128;
-    /** The mean colour of {@code palette_v2/conduit_glass.png} (17, 53, 56): the unlit glass band, where the pulse's trough rests. */
-    public static final int CONDUIT_BAND = 0x113538;
+    /** The dimmest a lit conduit glows, as a share of the engine's colour, so the pulse's trough never goes near black. */
+    public static final double CONDUIT_FLOOR = .35;
     /** The streamer: 1.4 blocks long at full stretch in 7 segments, hung from the finial at the top of the mast. */
     public static final double PENNANT_LENGTH = 1.4;
     public static final int PENNANT_SEGMENTS = 7;
@@ -199,16 +199,14 @@ public final class EffectMath {
         double wave = .5 + .5 * Math.cos(2 * Math.PI * (timeTicks / 20 * PULSE_HZ - hops / PULSE_SPACING));
         return glowLevel(powered, output) * (.4 + .6 * wave);
     }
-    /** A conduit's glow colour: the unlit band at no glow, the engine's colour at full glow. */
-    public static int conduitTint(int kindColour, double glow) { return lerpColour(CONDUIT_BAND, kindColour, glow); }
-    /** The RGB colour {@code t} of the way from {@code from} to {@code to}, {@code t} clamped to 0..1. */
-    public static int lerpColour(int from, int to, double t) {
-        double k = Math.clamp(t, 0, 1);
+    /**
+     * A conduit's glow colour: the engine's colour dimmed to {@code glow}, never below {@link #CONDUIT_FLOOR} nor above full, so the
+     * pulse dims and brightens without changing hue.
+     */
+    public static int conduitTint(int kindColour, double glow) {
+        double k = Math.clamp(glow, CONDUIT_FLOOR, 1);
         int rgb = 0;
-        for (int shift = 16; shift >= 0; shift -= 8) {
-            int a = from >> shift & 0xFF, b = to >> shift & 0xFF;
-            rgb |= (int) Math.round(a + (b - a) * k) << shift;
-        }
+        for (int shift = 16; shift >= 0; shift -= 8) rgb |= (int) Math.round((kindColour >> shift & 0xFF) * k) << shift;
         return rgb;
     }
     /**

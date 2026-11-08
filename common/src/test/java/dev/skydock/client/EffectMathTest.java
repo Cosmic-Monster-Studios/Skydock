@@ -177,12 +177,17 @@ class EffectMathTest {
         assertTrue(EffectMath.conduitGlow(true, 1, 3, 0) < EffectMath.conduitGlow(true, 1, 0, 0));
         assertEquals(0, EffectMath.conduitGlow(false, 1, 0, 0), 1e-9);
     }
-    @Test void theConduitTintRunsFromTheUnlitBandToTheEngineColour() {
-        int violet = EffectMath.kindColour(EngineKind.AETHER);
-        assertEquals(EffectMath.CONDUIT_BAND, EffectMath.conduitTint(violet, 0), "the trough is the unlit band");
+    @Test void theConduitTintIsTheEngineColourDimmedToTheGlowWithAFloor() {
+        int violet = EffectMath.kindColour(EngineKind.AETHER); // 0xB36BFF
         assertEquals(violet, EffectMath.conduitTint(violet, 1), "the crest is the engine's colour");
-        assertEquals(0x808080, EffectMath.lerpColour(0xFFFFFF, 0x000000, .5), "halfway is the mean, rounded");
-        assertEquals(0x000000, EffectMath.lerpColour(0xFFFFFF, 0x000000, 2), "the share is clamped");
+        assertEquals(0x5A3680, EffectMath.conduitTint(violet, .5), "half glow is half the colour, rounded per channel");
+        assertEquals(0x3F2559, EffectMath.conduitTint(violet, .35), "the floor");
+        assertEquals(0x3F2559, EffectMath.conduitTint(violet, .08), "a dimmer glow stays at the floor, never near black");
+        assertEquals(EffectMath.conduitTint(violet, .35), EffectMath.conduitTint(violet, 0), "zero glow is the floor too");
+        assertEquals(violet, EffectMath.conduitTint(violet, 2), "the glow is capped at full");
+        int amber = EffectMath.kindColour(EngineKind.BRASS);
+        // Full output, at the pulse's trough (0.4 glow): amber at 40 %, not a blend toward another hue.
+        assertEquals(0x5D4217, EffectMath.conduitTint(amber, EffectMath.conduitGlow(true, 1, 0, 20.0 / 3)), "the trough is the engine's colour, dimmed");
     }
     @Test void pennantStretchesAndFluttersWithSpeed() {
         assertEquals(.4, EffectMath.pennantLength(0), 1e-9); assertEquals(.7, EffectMath.pennantLength(4), 1e-9);

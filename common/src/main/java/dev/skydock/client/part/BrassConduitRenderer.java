@@ -22,8 +22,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Runs a glow pulse along the conduits joined to an engine while the drive is POWERED: brighter with output, from the unlit band at its
- * trough to the best burning engine's colour at its crest. Dark in the world and while nothing burns.
+ * Runs a glow pulse along the conduits joined to an engine while the drive is POWERED: the best burning engine's colour, dimming and
+ * brightening with the pulse and brighter with output, never below a floor. Dark in the world and while nothing burns.
  */
 public final class BrassConduitRenderer implements ShipPartRenderer {
     /** A ship's conduit hops for one hull revision. */
