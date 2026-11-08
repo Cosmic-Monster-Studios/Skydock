@@ -29,6 +29,7 @@ public final class Skydock {
     public static void init() {
         SkydockBlocks.init();
         dev.skydock.ship.ShipDamage.init();
+        dev.skydock.engine.AetherGrowth.init();
         ShipNetwork.init();
         DockNetwork.init();
         dev.skydock.cargo.CargoNetwork.init();

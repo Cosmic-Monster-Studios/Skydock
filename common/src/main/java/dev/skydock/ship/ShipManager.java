@@ -982,7 +982,7 @@ public final class ShipManager {
             }
             return;
         }
-        boolean changed = false; double fuelTicks = 0, oilTicks = 0; long bunkerTicks = 0;
+        boolean changed = false; double fuelTicks = 0, oilTicks = 0, crystalTicks = 0; long bunkerTicks = 0;
         // Burn rates (furnace ticks per full-load tick) of the engines on each shared store: furnace fuel, oil and crystals.
         DoubleStream.Builder solidRates = DoubleStream.builder(), oilRates = DoubleStream.builder(), crystalRates = DoubleStream.builder();
         HullStats stats = new HullStats(HullStats.Classifier.TAGS);
@@ -1012,13 +1012,16 @@ public final class ShipManager {
             } else if (now.is(SkydockBlocks.OIL_TANKS)) {
                 if (yard.getBlockEntity(worldPos) instanceof dev.skydock.engine.OilTankBlockEntity tank)
                     oilTicks += tank.amount() * dev.skydock.engine.FuelOils.energy(tank.fluid());
+            } else if (now.is(SkydockBlocks.CRYSTAL_RACKS)) {
+                if (yard.getBlockEntity(worldPos) instanceof dev.skydock.engine.CrystalRackBlockEntity rack)
+                    crystalTicks += (double) rack.crystals() * FuelStores.CRYSTAL_TICKS;
             }
         }
         ship.mass = stats.mass(); ship.lift = stats.lift(); ship.cells = stats.liftSources(); ship.engines = stats.engines();
         if (ship.engines == 0) ship.telegraph = Telegraph.STOP;
-        // Crystal Racks hold no energy yet, so the bunkers and Oil Tanks add to what the engines hold.
+        // The bunkers, Oil Tanks and Crystal Racks add to what the engines hold, each at the rate of the engines that burn it.
         double stores = FuelStores.fullLoadTicks(bunkerTicks, solidRates.build().toArray()) + FuelStores.fullLoadTicks(oilTicks, oilRates.build().toArray())
-                + FuelStores.fullLoadTicks(0, crystalRates.build().toArray());
+                + FuelStores.fullLoadTicks(crystalTicks, crystalRates.build().toArray());
         ship.endurance = DriveTelemetry.endurance(fuelTicks + stores, ship.engines);
         ServerLevel shipWorld = server.getLevel(ship.dimension);
         if (shipWorld != null) dev.skydock.part.EnvelopePops.fireCheck(server, shipWorld, ship);

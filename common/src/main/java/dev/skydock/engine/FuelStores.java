@@ -17,12 +17,22 @@ import java.util.function.ToIntBiFunction;
  * Each returns 0 when its stores are empty.
  */
 public record FuelStores(IntSupplier solid, ToIntBiFunction<Integer, Boolean> oil, IntSupplier crystal) {
+    /** Furnace ticks of energy in one aether crystal. */
+    public static final int CRYSTAL_TICKS = 24_000;
     /** No stores at all, as for an engine standing in the world. */
     public static final FuelStores NONE = new FuelStores(() -> 0, (ticks, simulate) -> 0, () -> 0);
 
-    /** The stores aboard {@code ship}, read from its shipyard blocks when drawn. Crystal Racks hold nothing yet. */
+    /** The stores aboard {@code ship}, read from its shipyard blocks when drawn. */
     public static FuelStores of(ServerLevel yard, Ship ship) {
-        return new FuelStores(() -> drawBunker(yard, ship), (ticks, simulate) -> drainOil(oilTanks(yard, ship), ticks, simulate), NONE.crystal());
+        return new FuelStores(() -> drawBunker(yard, ship), (ticks, simulate) -> drainOil(oilTanks(yard, ship), ticks, simulate), () -> drawRack(yard, ship));
+    }
+
+    /** One crystal's energy from the first Crystal Rack aboard that holds any; 0 when every rack is empty. */
+    private static int drawRack(ServerLevel yard, Ship ship) {
+        List<IntSupplier> racks = new ArrayList<>();
+        for (BlockPos p : ship.crystalRackPositions())
+            if (yard.getBlockEntity(ship.yard.offset(p)) instanceof CrystalRackBlockEntity rack) racks.add(rack::take);
+        return firstDraw(racks);
     }
 
     /** The Oil Tanks aboard, in the hull's order. */

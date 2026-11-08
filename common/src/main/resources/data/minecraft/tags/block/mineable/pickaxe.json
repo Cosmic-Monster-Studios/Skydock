@@ -40,6 +40,9 @@
     "skydock:steam_engine_medium",
     "skydock:turbine_engine_medium",
     "skydock:turbine_engine_large",
-    "skydock:aether_engine_large"
+    "skydock:aether_engine_large",
+    "skydock:crystal_rack",
+    "skydock:aether_crystal_cluster",
+    "skydock:budding_aether"
   ]
 }

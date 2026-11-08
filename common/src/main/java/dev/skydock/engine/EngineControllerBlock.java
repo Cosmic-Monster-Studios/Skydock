@@ -121,14 +121,22 @@ public final class EngineControllerBlock extends HorizontalDirectionalBlock impl
     }
 
     /**
-     * A bucket pours fuel oil into a turbine's tank or takes it out; the Shipwright Hammer checks the shape now and says whether the
-     * engine formed or what it still lacks.
+     * A bucket pours fuel oil into a turbine's tank or takes it out; aether crystals go into the breech's slots as far as they fit; the
+     * Shipwright Hammer checks the shape now and says whether the engine formed or what it still lacks.
      */
     @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                                         InteractionHand hand, BlockHitResult hit) {
         if (era == Era.TURBINE && stack.getItem() instanceof net.minecraft.world.item.BucketItem) {
             OilStore tank = level.getBlockEntity(pos) instanceof EngineControllerBlockEntity engine ? engine.oilStore() : null;
             return OilTankBlock.useBucket(tank, stack, level, pos, player, hand);
+        }
+        if (era == Era.AETHER && CrystalRackBlockEntity.isCrystal(stack)) {
+            if (!level.isClientSide && level.getBlockEntity(pos) instanceof EngineControllerBlockEntity engine) {
+                // Creative players keep their crystals, as they keep anything they place.
+                ItemStack given = player.getAbilities().instabuild ? stack.copy() : stack;
+                engine.insertCrystals(given);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         if (!stack.is(SkydockBlocks.SHIPWRIGHT_HAMMER.get())) return super.useItemOn(stack, state, level, pos, player, hand, hit);
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof EngineControllerBlockEntity engine) engine.report(player);

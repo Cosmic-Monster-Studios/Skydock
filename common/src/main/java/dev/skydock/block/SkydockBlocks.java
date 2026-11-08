@@ -5,6 +5,12 @@ import dev.architectury.registry.menu.MenuRegistry;
 import dev.architectury.registry.CreativeTabRegistry;
 import dev.skydock.Skydock;
 import dev.skydock.data.DockTier;
+import dev.skydock.engine.AetherClusterBlock;
+import dev.skydock.engine.AetherOutcropFeature;
+import dev.skydock.engine.BuddingAetherBlock;
+import dev.skydock.engine.CrystalRackBlock;
+import dev.skydock.engine.CrystalRackBlockEntity;
+import dev.skydock.engine.CrystalRackMenu;
 import dev.skydock.engine.EngineBodyBlock;
 import dev.skydock.engine.EngineControllerBlock;
 import dev.skydock.engine.EngineControllerBlockEntity;
@@ -48,6 +54,7 @@ public final class SkydockBlocks {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Skydock.ID, Registries.MENU);
     private static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Skydock.ID, Registries.ENTITY_TYPE);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Skydock.ID, Registries.CREATIVE_MODE_TAB);
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES = DeferredRegister.create(Skydock.ID, Registries.FEATURE);
     private static final DeferredRegister<net.minecraft.world.level.storage.loot.predicates.LootItemConditionType> LOOT_CONDITIONS =
             DeferredRegister.create(Skydock.ID, Registries.LOOT_CONDITION_TYPE);
     public static final TagKey<Block> NOT_SHIP = TagKey.create(Registries.BLOCK, Skydock.id("not_ship"));
@@ -110,6 +117,18 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<Block> TURBINE_ENGINE_LARGE = engineBody("turbine_engine_large");
     public static final RegistrySupplier<Block> AETHER_ENGINE_LARGE = engineBody("aether_engine_large");
     public static final RegistrySupplier<OilTankBlock> OIL_TANK = register("oil_tank", () -> new OilTankBlock(props().strength(4)));
+    public static final RegistrySupplier<CrystalRackBlock> CRYSTAL_RACK = register("crystal_rack", () -> new CrystalRackBlock(props()));
+    /** An aether crystal: the aether drive's fuel, 24,000 furnace ticks each; not furnace fuel. */
+    public static final RegistrySupplier<Item> AETHER_CRYSTAL = ITEMS.register("aether_crystal", () -> new Item(new Item.Properties()));
+    /** A cluster growing on budding aether: no item, never crafted; only a large one drops crystals. */
+    public static final RegistrySupplier<AetherClusterBlock> AETHER_CRYSTAL_CLUSTER = BLOCKS.register("aether_crystal_cluster", () -> new AetherClusterBlock(
+            BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.COLOR_PURPLE).noOcclusion().strength(1.5f)
+                    .sound(SoundType.AMETHYST_CLUSTER).lightLevel(s -> AetherClusterBlock.light(s.getValue(AetherClusterBlock.STAGE)))
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    /** World generation only: it drops nothing, never moves, and ship assembly refuses it; its item is for creative building. */
+    public static final RegistrySupplier<BuddingAetherBlock> BUDDING_AETHER = register("budding_aether", () -> new BuddingAetherBlock(
+            BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.COLOR_PURPLE).strength(1.5f).sound(SoundType.AMETHYST)
+                    .requiresCorrectToolForDrops().randomTicks().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistrySupplier<DeviceBlock> BALLAST = register("ballast", () -> new DeviceBlock(DeviceBlock.Kind.BALLAST, props().strength(5)));
     public static final RegistrySupplier<DeviceBlock> CLAMP = register("mooring_clamp", () -> new DeviceBlock(DeviceBlock.Kind.CLAMP, props()));
     public static final RegistrySupplier<DeviceBlock> SEAT = register("seat", () -> new DeviceBlock(DeviceBlock.Kind.SEAT, props().strength(2)));
@@ -135,6 +154,8 @@ public final class SkydockBlocks {
             BlockEntityType.Builder.of(EngineControllerBlockEntity::new, STEAM_ENGINE_CONTROLS.get(), TURBINE_ENGINE_CONTROLS.get(), AETHER_ENGINE_BREECH.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<OilTankBlockEntity>> OIL_TANK_ENTITY = ENTITIES.register("oil_tank", () ->
             BlockEntityType.Builder.of(OilTankBlockEntity::new, OIL_TANK.get()).build(null));
+    public static final RegistrySupplier<BlockEntityType<CrystalRackBlockEntity>> CRYSTAL_RACK_ENTITY = ENTITIES.register("crystal_rack", () ->
+            BlockEntityType.Builder.of(CrystalRackBlockEntity::new, CRYSTAL_RACK.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<FuelBunkerBlockEntity>> FUEL_BUNKER_ENTITY = ENTITIES.register("fuel_bunker", () ->
             BlockEntityType.Builder.of(FuelBunkerBlockEntity::new, FUEL_BUNKER.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<PartBlockEntity>> PART_ENTITY = ENTITIES.register("part", () ->
@@ -145,6 +166,9 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<MenuType<DeviceMenu>> DEVICE_MENU = MENUS.register("device", () -> MenuRegistry.ofExtended(DeviceMenu::new));
     public static final RegistrySupplier<MenuType<EngineMenu>> ENGINE_MENU = MENUS.register("engine", () -> new MenuType<>(EngineMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
     public static final RegistrySupplier<MenuType<FuelBunkerMenu>> FUEL_BUNKER_MENU = MENUS.register("fuel_bunker", () -> new MenuType<>(FuelBunkerMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
+    public static final RegistrySupplier<MenuType<CrystalRackMenu>> CRYSTAL_RACK_MENU = MENUS.register("crystal_rack", () -> new MenuType<>(CrystalRackMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
+    public static final RegistrySupplier<net.minecraft.world.level.levelgen.feature.Feature<?>> AETHER_OUTCROP = FEATURES.register("aether_outcrop", () ->
+            new AetherOutcropFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
     public static final RegistrySupplier<MenuType<dev.skydock.cargo.TerminalMenu>> TERMINAL_MENU = MENUS.register("terminal", () -> MenuRegistry.ofExtended(dev.skydock.cargo.TerminalMenu::new));
     public static final RegistrySupplier<Item> SHIPWRIGHT_HAMMER = ITEMS.register("shipwright_hammer", () -> new dev.skydock.item.ShipwrightHammerItem(new Item.Properties().durability(250).stacksTo(1)));
     public static final RegistrySupplier<Item> WARP_ANCHOR = ITEMS.register("warp_anchor", () -> new dev.skydock.item.WarpAnchorItem(new Item.Properties().durability(64)));
@@ -194,9 +218,10 @@ public final class SkydockBlocks {
     public static void init() {
         SkydockSounds.init(); SkydockParticles.init(); EnginePieces.init();
         LOOT_CONDITIONS.register("fuel_oil_available", () -> FuelOilCondition.TYPE);
-        BLOCKS.register(); ITEMS.register(); ENTITIES.register(); ENTITY_TYPES.register(); MENUS.register(); TABS.register(); LOOT_CONDITIONS.register();
+        BLOCKS.register(); ITEMS.register(); ENTITIES.register(); ENTITY_TYPES.register(); MENUS.register(); TABS.register(); LOOT_CONDITIONS.register(); FEATURES.register();
         CreativeTabRegistry.appendStack(TAB, ALL_ITEMS.stream().map(i -> (Supplier<ItemStack>) () -> new ItemStack(i.get())));
         CreativeTabRegistry.appendStack(TAB, () -> new ItemStack(SHIPWRIGHT_HAMMER.get()));
         CreativeTabRegistry.appendStack(TAB, () -> new ItemStack(WARP_ANCHOR.get()));
+        CreativeTabRegistry.appendStack(TAB, () -> new ItemStack(AETHER_CRYSTAL.get()));
     }
 }

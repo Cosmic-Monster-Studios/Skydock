@@ -23,7 +23,8 @@ public final class ShipRenderLayers {
             Map.entry("steam_engine_small", Layer.CUTOUT), Map.entry("steam_engine_medium", Layer.CUTOUT),
             Map.entry("turbine_engine_medium", Layer.CUTOUT), Map.entry("turbine_engine_large", Layer.CUTOUT),
             Map.entry("aether_engine_large", Layer.CUTOUT), Map.entry("steam_engine_controls", Layer.CUTOUT),
-            Map.entry("turbine_engine_controls", Layer.CUTOUT), Map.entry("aether_engine_breech", Layer.CUTOUT));
+            Map.entry("turbine_engine_controls", Layer.CUTOUT), Map.entry("aether_engine_breech", Layer.CUTOUT),
+            Map.entry("aether_crystal_cluster", Layer.CUTOUT));
     private static final Map<Block, Layer> LAYERS = new IdentityHashMap<>();
 
     public record Classified(RenderType layer, boolean inStaticMesh, boolean hasPartRenderer) {}

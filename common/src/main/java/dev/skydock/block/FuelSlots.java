@@ -3,8 +3,9 @@ package dev.skydock.block;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import java.util.List;
+import java.util.function.Predicate;
 
-/** What the engine and fuel bunker menus share: fuel-only shift-clicking, and a burn time sent as two 16-bit data slots. */
+/** What the engine, fuel bunker and crystal rack menus share: shift-clicking into slots that take one kind of item, and a burn time sent as two 16-bit data slots. */
 public final class FuelSlots {
     private FuelSlots() {}
 
@@ -16,10 +17,14 @@ public final class FuelSlots {
      * a fuel slot empties into the inventory, fuel from the inventory goes into the fuel slots, and anything else stays put.
      */
     public static ItemStack quickMove(List<Slot> slots, int index, int fuelSlots, Mover mover) {
+        return quickMove(slots, index, fuelSlots, FuelBurner::isFuel, mover);
+    }
+    /** As {@link #quickMove(List, int, int, Mover)}, for slots that take what {@code accepts}. */
+    public static ItemStack quickMove(List<Slot> slots, int index, int fuelSlots, Predicate<ItemStack> accepts, Mover mover) {
         Slot slot = slots.get(index); if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack source = slot.getItem(), copy = source.copy();
         if (index < fuelSlots) { if (!mover.move(source, fuelSlots, slots.size(), true)) return ItemStack.EMPTY; }
-        else if (FuelBurner.isFuel(source)) { if (!mover.move(source, 0, fuelSlots, false)) return ItemStack.EMPTY; }
+        else if (accepts.test(source)) { if (!mover.move(source, 0, fuelSlots, false)) return ItemStack.EMPTY; }
         else return ItemStack.EMPTY;
         if (source.isEmpty()) slot.set(ItemStack.EMPTY); else slot.setChanged();
         return copy;

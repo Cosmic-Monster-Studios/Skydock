@@ -267,6 +267,93 @@ class EngineFilesTest {
         assertEquals("No fuel oil in this pack", lang.get("gui.skydock.engine_no_fuel_oil").getAsString());
     }
 
+    /** The aether crystal, its cluster, budding aether and the Crystal Rack ship their states, models, drops, recipe, tags, mass and names. */
+    @Test void theCrystalsShipTheirResources() throws IOException {
+        // The cluster: six facings by three stages, turned as amethyst clusters are from the stage models that grow upward.
+        JsonObject variants = json("assets/skydock/blockstates/aether_crystal_cluster.json").getAsJsonObject("variants");
+        assertEquals(18, variants.size(), "facing x stage");
+        Map<String, int[]> turns = Map.of("up", new int[] {0, 0}, "down", new int[] {180, 0}, "north", new int[] {90, 0},
+                "east", new int[] {90, 90}, "south", new int[] {90, 180}, "west", new int[] {90, 270});
+        for (Map.Entry<String, int[]> facing : turns.entrySet()) for (int stage = 0; stage < 3; stage++) {
+            String key = "facing=" + facing.getKey() + ",stage=" + stage;
+            JsonObject v = variants.getAsJsonObject(key);
+            assertTrue(v != null, key);
+            assertEquals("skydock:block/aether_crystal_cluster_" + stage, v.get("model").getAsString(), key);
+            assertTrue(exists("assets/skydock/models/block/aether_crystal_cluster_" + stage + ".json"), key + " model");
+            assertEquals(facing.getValue()[0], v.has("x") ? v.get("x").getAsInt() : 0, key + " x");
+            assertEquals(facing.getValue()[1], v.has("y") ? v.get("y").getAsInt() : 0, key + " y");
+        }
+        assertFalse(exists("assets/skydock/models/item/aether_crystal_cluster.json"), "the cluster has no item");
+
+        // Its drops: a large cluster only, 2-4 with Fortune to a cluster tool, else 1.
+        JsonArray clusterPools = json("data/skydock/loot_table/blocks/aether_crystal_cluster.json").getAsJsonArray("pools");
+        assertEquals(1, clusterPools.size());
+        String loot = clusterPools.toString();
+        assertTrue(loot.contains("\"stage\":\"2\""), "stage 2 only");
+        assertTrue(loot.contains("#minecraft:cluster_max_harvestables"), "cluster tools");
+        assertTrue(loot.contains("minecraft:apply_bonus") && loot.contains("minecraft:ore_drops") && loot.contains("minecraft:fortune"), "Fortune");
+        assertTrue(loot.contains("\"min\":2.0") || loot.contains("\"min\":2"), "at least 2");
+        assertTrue(loot.contains("\"max\":4.0") || loot.contains("\"max\":4"), "at most 4");
+        assertTrue(loot.contains("skydock:aether_crystal"));
+
+        // Budding aether: nothing, Silk Touch included; forbidden aboard.
+        assertEquals(0, json("data/skydock/loot_table/blocks/budding_aether.json").getAsJsonArray("pools").size(), "budding aether drops nothing");
+        assertTrue(values("data/skydock/tags/block/forbidden.json").contains("skydock:budding_aether"), "assembly refuses budding aether");
+        assertFalse(exists("data/skydock/recipe/budding_aether.json"), "budding aether is never crafted");
+
+        // The crystal item.
+        JsonObject itemModel = json("assets/skydock/models/item/aether_crystal.json");
+        assertEquals("minecraft:item/generated", itemModel.get("parent").getAsString());
+        assertEquals("skydock:item/aether_crystal", itemModel.getAsJsonObject("textures").get("layer0").getAsString());
+        BufferedImage icon = ImageIO.read(RESOURCES.resolve("assets/skydock/textures/item/aether_crystal.png").toFile());
+        assertEquals(16, icon.getWidth());
+        assertEquals(16, icon.getHeight());
+
+        // The Crystal Rack.
+        String id = "crystal_rack";
+        assertTrue(exists("assets/skydock/blockstates/" + id + ".json"), "blockstate");
+        assertTrue(exists("assets/skydock/models/item/" + id + ".json"), "item model");
+        JsonObject pool = json("data/skydock/loot_table/blocks/" + id + ".json").getAsJsonArray("pools").get(0).getAsJsonObject();
+        assertEquals("skydock:" + id, pool.getAsJsonArray("entries").get(0).getAsJsonObject().get("name").getAsString(), "drops itself");
+        JsonObject recipe = json("data/skydock/recipe/" + id + ".json");
+        assertEquals("minecraft:crafting_shaped", recipe.get("type").getAsString());
+        assertEquals(List.of("GBG", "B B", "GBG"), recipe.getAsJsonArray("pattern").asList().stream().map(JsonElement::getAsString).toList());
+        assertEquals("minecraft:gold_ingot", recipe.getAsJsonObject("key").getAsJsonObject("G").get("item").getAsString());
+        assertEquals("minecraft:iron_bars", recipe.getAsJsonObject("key").getAsJsonObject("B").get("item").getAsString());
+        assertEquals("skydock:" + id, recipe.getAsJsonObject("result").get("id").getAsString());
+        assertEquals(1, recipe.getAsJsonObject("result").get("count").getAsInt());
+        assertFalse(recipe.has("neoforge:conditions"), "not gated");
+        assertEquals(Set.of("skydock:crystal_rack"), values("data/skydock/tags/block/crystal_racks.json"));
+        assertEquals(80, json("data/skydock/skydock_mass/default.json").getAsJsonObject("blocks").get("skydock:" + id).getAsDouble(), "mass");
+
+        Set<String> pickaxe = values("data/minecraft/tags/block/mineable/pickaxe.json");
+        for (String block : List.of("crystal_rack", "aether_crystal_cluster", "budding_aether")) assertTrue(pickaxe.contains("skydock:" + block), block + " pickaxe");
+
+        // World generation (registry §6.11).
+        assertEquals("skydock:aether_outcrop", json("data/skydock/worldgen/configured_feature/aether_outcrop.json").get("type").getAsString());
+        JsonObject placed = json("data/skydock/worldgen/placed_feature/aether_outcrop.json");
+        assertEquals("skydock:aether_outcrop", placed.get("feature").getAsString());
+        List<String> placement = placed.getAsJsonArray("placement").asList().stream().map(e -> e.getAsJsonObject().get("type").getAsString()).toList();
+        assertEquals(List.of("minecraft:rarity_filter", "minecraft:in_square", "minecraft:heightmap", "minecraft:biome"), placement);
+        assertEquals(64, placed.getAsJsonArray("placement").get(0).getAsJsonObject().get("chance").getAsInt());
+        assertEquals("WORLD_SURFACE_WG", placed.getAsJsonArray("placement").get(2).getAsJsonObject().get("heightmap").getAsString());
+        JsonObject modifier = json("data/skydock/neoforge/biome_modifier/aether_outcrop.json");
+        assertEquals("neoforge:add_features", modifier.get("type").getAsString());
+        assertEquals("#minecraft:is_overworld", modifier.get("biomes").getAsString());
+        assertEquals("skydock:aether_outcrop", modifier.get("features").getAsString());
+        assertEquals("underground_decoration", modifier.get("step").getAsString());
+
+        JsonObject lang = json("assets/skydock/lang/en_us.json");
+        assertEquals("Aether Crystal", lang.get("item.skydock.aether_crystal").getAsString());
+        assertEquals("Aether Crystal Cluster", lang.get("block.skydock.aether_crystal_cluster").getAsString());
+        assertEquals("Budding Aether", lang.get("block.skydock.budding_aether").getAsString());
+        assertEquals("Crystal Rack", lang.get("block.skydock.crystal_rack").getAsString());
+        assertEquals("Aether crystal growth (1 in N per random tick)", lang.get("gamerule.skydockAetherGrowth").getAsString());
+        assertTrue(lang.has("gamerule.skydockAetherGrowth.description"));
+        assertTrue(lang.has("gui.skydock.crystal_rack_crystals"));
+        assertTrue(lang.has("gui.skydock.crystal_rack_hint"));
+    }
+
     /** The shipped oils: every table entry is an optional member of the tag, at the values the design sets. */
     @Test void theShippedFuelOilsMatchTheirTag() throws IOException {
         Map<String, Double> expected = Map.of("modern_industrialization:diesel", 50.0, "modern_industrialization:light_fuel", 38.0,

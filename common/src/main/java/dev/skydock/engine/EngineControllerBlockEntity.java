@@ -153,7 +153,7 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
         return burned;
     }
 
-    /** Furnace ticks of the next fuel: one slot item or bunker item (steam) or one crystal (aether); 0 when none. Turbines draw oil. */
+    /** Furnace ticks of the next fuel: one slot item or bunker item (steam) or one crystal from the breech or a rack (aether); 0 when none. Turbines draw oil. */
     private int nextFuel(EngineDesign design, FuelStores stores) {
         return switch (design.era()) {
             case STEAM -> {
@@ -161,12 +161,15 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
                 yield slot > 0 ? slot : stores.solid().getAsInt();
             }
             case TURBINE -> 0;
-            case AETHER -> stores.crystal().getAsInt();
+            case AETHER -> {
+                int breech = CrystalRackBlockEntity.takeOne(items);
+                yield breech > 0 ? breech : stores.crystal().getAsInt();
+            }
         };
     }
 
     /**
-     * Ticks of full-load burning held here: the energy drawn plus every furnace-fuel item in the slots, or the oil in the turbine's
+     * Ticks of full-load burning held here: the energy drawn plus every furnace-fuel item or crystal in the slots, or the oil in the turbine's
      * tank; 0 while unformed, and 0 for a turbine in a pack without fuel oil, which cannot burn what it holds.
      */
     @Override public double fuelTicks() {
@@ -179,6 +182,7 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
         double total = fuel.burner.remaining;
         if (design.era() == Era.TURBINE) total += tank.amount() * FuelOils.energy(tank.fluid());
         if (design.era() == Era.STEAM) for (ItemStack stack : items) total += (double) FuelRegistry.get(stack) * stack.getCount();
+        if (design.era() == Era.AETHER) total += (double) CrystalRackBlockEntity.count(items) * FuelStores.CRYSTAL_TICKS;
         return total / burnPerTick(1, design);
     }
 
@@ -218,11 +222,11 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
         if (EngineFuel.writesState(inShipyard(server), state.getValue(EngineControllerBlock.LIT), nowLit)) {
             server.setBlock(worldPosition, state.setValue(EngineControllerBlock.LIT, nowLit), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
-        if (fuel.sputters(held, now)) sputter(server);
+        if (fuel.sputters(held, now)) playAt(server, SkydockSounds.ENGINE_OUT_OF_FUEL.get());
     }
 
-    /** The out-of-fuel sputter, heard where the engine is: aboard, at its cell on the ship in the ship's world. */
-    private void sputter(ServerLevel server) {
+    /** {@code sound}, heard where the engine is: aboard, at its cell on the ship in the ship's world. */
+    private void playAt(ServerLevel server, net.minecraft.sounds.SoundEvent sound) {
         ServerLevel world = server;
         Vec3 at = Vec3.atCenterOf(worldPosition);
         if (inShipyard(server)) {
@@ -231,7 +235,7 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
             if (world == null) return;
             at = ship.blockToWorld(Vec3.atCenterOf(worldPosition.subtract(ship.yard)));
         }
-        world.playSound(null, at.x, at.y, at.z, SkydockSounds.ENGINE_OUT_OF_FUEL.get(), SoundSource.BLOCKS, 1, 1);
+        world.playSound(null, at.x, at.y, at.z, sound, SoundSource.BLOCKS, 1, 1);
     }
 
     /**
@@ -480,13 +484,46 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
         return stack;
     }
     @Override public ItemStack removeItemNoUpdate(int slot) { return ContainerHelper.takeItem(items, slot); }
+    /** Sets a slot; a breech slot set to more crystals than it held plays the cartridge going in. */
     @Override public void setItem(int slot, ItemStack stack) {
+        int before = items.get(slot).getCount();
+        boolean crystal = CrystalRackBlockEntity.isCrystal(stack);
         items.set(slot, stack);
         stack.limitSize(getMaxStackSize(stack));
         setChanged();
+        if (crystal && stack.getCount() > before && era() == Era.AETHER && level instanceof ServerLevel server) playAt(server, SkydockSounds.ENGINE_AETHER_CARTRIDGE.get());
     }
-    /** Steam slots take furnace fuel; the aether breech takes nothing until crystals exist. */
-    @Override public boolean canPlaceItem(int slot, ItemStack stack) { return era() == Era.STEAM && FuelBurner.isFuel(stack); }
+    /** Steam slots take furnace fuel and the aether breech's take aether crystals; the turbine has no slots. */
+    @Override public boolean canPlaceItem(int slot, ItemStack stack) {
+        return switch (era()) {
+            case STEAM -> FuelBurner.isFuel(stack);
+            case TURBINE -> false;
+            case AETHER -> CrystalRackBlockEntity.isCrystal(stack);
+        };
+    }
+
+    /**
+     * Puts as much of {@code stack} as fits into the breech's slots, filling stacks already there first, and returns how many went in.
+     * Each slot that gains crystals goes through {@link #setItem}, so the cartridge sounds. Only aether crystals go in.
+     */
+    public int insertCrystals(ItemStack stack) {
+        if (era() != Era.AETHER || !CrystalRackBlockEntity.isCrystal(stack)) return 0;
+        int moved = 0;
+        for (int pass = 0; pass < 2 && !stack.isEmpty(); pass++) {
+            for (int slot = 0; slot < items.size() && !stack.isEmpty(); slot++) {
+                ItemStack held = items.get(slot);
+                // First pass tops up stacks already there, the second fills empty slots.
+                if (pass == 0 ? held.isEmpty() || !ItemStack.isSameItemSameComponents(held, stack) : !held.isEmpty()) continue;
+                int room = getMaxStackSize(stack) - held.getCount();
+                if (room <= 0) continue;
+                int n = Math.min(room, stack.getCount());
+                setItem(slot, stack.copyWithCount(held.getCount() + n));
+                stack.shrink(n);
+                moved += n;
+            }
+        }
+        return moved;
+    }
     @Override public boolean stillValid(Player player) { return Container.stillValidBlockEntity(this, player); }
     @Override public void clearContent() { items.clear(); setChanged(); }
 
@@ -496,7 +533,7 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
         return IntStream.range(0, items.size()).toArray();
     }
     @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) { return canPlaceItem(slot, stack); }
-    /** Automation takes out only what is not fuel, such as the empty bucket a lava bucket leaves. */
+    /** Automation takes out only what the slots would not take, such as the empty bucket a lava bucket leaves; never fuel or crystals. */
     @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) { return !canPlaceItem(slot, stack); }
 
     // NBT, §9.1: Items (when the era has slots), Burn (when above zero), Lit (when lit) and Fluid (when the turbine's tank holds oil).

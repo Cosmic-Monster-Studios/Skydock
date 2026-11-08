@@ -1,0 +1,21 @@
+{
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "B": {
+      "item": "minecraft:iron_bars"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GBG",
+    "B B",
+    "GBG"
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:crystal_rack",
+    "count": 1
+  }
+}
