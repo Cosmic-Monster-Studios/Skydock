@@ -23,44 +23,48 @@ public final class ShipEffects {
         EffectMath.Emitters emitters;
         List<EffectMath.Puff> sootExhausts;
         EffectMath.Smoke stackSmoke;
-        /** Fractional particles owed: engine smoke, FLANK large smoke, stack puffs, FLANK plumes. */
-        final double[] owed = new double[4];
+        /** Engine smoke, FLANK large smoke, stack puffs and FLANK plumes. */
+        final ParticleBudget.Pace engine = new ParticleBudget.Pace(), large = new ParticleBudget.Pace(), stack = new ParticleBudget.Pace(), plume = new ParticleBudget.Pace();
     }
-    private static final int ENGINE = 0, LARGE = 1, STACK = 2, PLUME = 3;
     private static final Map<UUID, State> STATES = ClientShipState.map();
+    /** This tick's ships and their camera distances, nearest first; reused so a tick allocates nothing for the ordering. */
+    private static Ship[] order = new Ship[8];
+    private static double[] distances = new double[8];
     private ShipEffects() {}
 
     public static void tick(Minecraft mc) {
-        // Paused, the particle engine does not tick, so anything made now would burst out on unpause.
-        if (mc.isPaused() || mc.level == null) return;
+        if (mc.level == null) return;
+        // Paused, the particle engine does not tick, so anything made now would burst out on unpause; the pacing owes nothing then.
+        boolean paused = mc.isPaused();
+        long clientTick = SkydockClient.clientTick();
         double setting = ParticleBudget.settingScale(mc.options.particles().get());
         Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
-        List<Ship> ships = new ArrayList<>(); Map<Ship, Double> distances = new HashMap<>();
+        int count = 0;
         for (Ship ship : SkydockClient.SHIPS.values()) {
             if (!ship.dimension.equals(mc.level.dimension())) continue;
-            ships.add(ship); distances.put(ship, distance(ship.hullWorldBounds(), eye));
+            if (count == order.length) { order = Arrays.copyOf(order, count * 2); distances = Arrays.copyOf(distances, count * 2); }
+            // Insertion by distance: ship counts are small, and this keeps the ordering free of boxing and comparators.
+            double d = distance(ship.hullWorldBounds(), eye);
+            int i = count++;
+            while (i > 0 && distances[i - 1] > d) { order[i] = order[i - 1]; distances[i] = distances[i - 1]; i--; }
+            order[i] = ship; distances[i] = d;
         }
-        ships.sort(Comparator.comparingDouble(distances::get));
-        int used = 0;
         RandomSource random = mc.level.random;
-        for (Ship ship : ships) {
-            double d = distances.get(ship), scale = ParticleBudget.rateScale(d) * setting / 20;
+        for (int k = 0; k < count; k++) {
+            Ship ship = order[k]; double d = distances[k], scale = ParticleBudget.rateScale(d) * setting;
+            order[k] = null;
             State state = state(ship);
             EffectMath.Emitters e = state.emitters;
             boolean fuelled = DriveTelemetry.fuelled(ship.endurance), flank = EffectMath.flank(ship.telegraph, ship.cruise, ship.powered);
             int stacks = state.stackSmoke == null ? 0 : e.stackTops().size();
-            state.owed[ENGINE] += EffectMath.engineSmokeRate(fuelled, ship.powered, ship.output, flank) * e.exhausts().size() * scale;
-            state.owed[LARGE] += (flank && fuelled ? EffectMath.LARGE_SMOKE_RATE : 0) * state.sootExhausts.size() * scale;
-            state.owed[STACK] += EffectMath.stackRate(fuelled, ship.powered, ship.output, flank) * stacks * scale;
-            state.owed[PLUME] += (flank && fuelled ? EffectMath.PLUME_RATE : 0) * stacks * scale;
 
-            int n = take(state, ENGINE, d, used); used += n;
+            int n = ParticleBudget.spend(clientTick, state.engine.due(EffectMath.engineSmokeRate(fuelled, ship.powered, ship.output, flank) * e.exhausts().size() * scale, paused), d);
             for (int i = 0; i < n; i++) { EffectMath.Puff p = e.exhausts().get(random.nextInt(e.exhausts().size())); exhaust(mc, ship, p, particle(EffectMath.smoke(p.era()))); }
-            n = take(state, LARGE, d, used); used += n;
+            n = ParticleBudget.spend(clientTick, state.large.due((flank && fuelled ? EffectMath.LARGE_SMOKE_RATE : 0) * state.sootExhausts.size() * scale, paused), d);
             for (int i = 0; i < n; i++) exhaust(mc, ship, state.sootExhausts.get(random.nextInt(state.sootExhausts.size())), ParticleTypes.LARGE_SMOKE);
-            n = take(state, STACK, d, used); used += n;
+            n = ParticleBudget.spend(clientTick, state.stack.due(EffectMath.stackRate(fuelled, ship.powered, ship.output, flank) * stacks * scale, paused), d);
             for (int i = 0; i < n; i++) rise(mc, ship, e.stackTops().get(random.nextInt(e.stackTops().size())), particle(state.stackSmoke));
-            n = take(state, PLUME, d, used); used += n;
+            n = ParticleBudget.spend(clientTick, state.plume.due((flank && fuelled ? EffectMath.PLUME_RATE : 0) * stacks * scale, paused), d);
             ParticleOptions plume = state.stackSmoke == EffectMath.Smoke.SOOT ? ParticleTypes.CAMPFIRE_COSY_SMOKE : SkydockParticles.STEAM_PUFF.get();
             for (int i = 0; i < n; i++) rise(mc, ship, e.stackTops().get(random.nextInt(e.stackTops().size())), plume);
         }
@@ -76,12 +80,6 @@ public final class ShipEffects {
             state.stackSmoke = EffectMath.stackSmoke(state.emitters.eras());
         }
         return state;
-    }
-    /** Whole particles owed by a group, granted by the budget; the fraction stays owed, and whatever the budget denies is dropped. */
-    private static int take(State state, int group, double distance, int used) {
-        int n = (int) Math.floor(state.owed[group]);
-        state.owed[group] -= n;
-        return ParticleBudget.allowed(n, distance, used);
     }
     private static ParticleOptions particle(EffectMath.Smoke smoke) {
         return switch (smoke) {

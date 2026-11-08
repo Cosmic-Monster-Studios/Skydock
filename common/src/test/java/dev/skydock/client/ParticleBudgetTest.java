@@ -28,4 +28,34 @@ class ParticleBudgetTest {
     @Test void nothingWantedOrNothingLeftGivesNothing() {
         assertEquals(0, ParticleBudget.allowed(0, 5, 0)); assertEquals(0, ParticleBudget.allowed(-3, 5, 0)); assertEquals(0, ParticleBudget.allowed(4, 5, 70));
     }
+    @Test void theSharedCountStartsAfreshEachTick() {
+        var budget = new ParticleBudget.Counter();
+        assertEquals(40, budget.spend(1, 40, 10), "the old engines spend first");
+        assertEquals(24, budget.spend(1, 40, 10), "a formed engine's renderer gets what the tick has left");
+        assertEquals(0, budget.spend(1, 5, 10));
+        assertEquals(5, budget.spend(2, 5, 10), "a new tick, a new budget");
+        assertEquals(0, budget.spend(2, 5, 128.01), "too far spends nothing");
+        assertEquals(59, budget.spend(2, 100, 10));
+    }
+    @Test void pacingKeepsTheFractionAndOwesWholeParticles() {
+        var pace = new ParticleBudget.Pace(); int total = 0;
+        for (int t = 0; t < 20; t++) total += pace.due(1, false);
+        assertEquals(1, total, "1 a second is one particle in twenty ticks");
+        total = 0;
+        for (int t = 0; t < 20; t++) total += pace.due(30, false);
+        assertEquals(30, total, "1.5 a tick alternates 1 and 2");
+    }
+    @Test void deniedParticlesAreNotCarriedOver() {
+        var pace = new ParticleBudget.Pace(); var budget = new ParticleBudget.Counter();
+        budget.spend(1, 64, 10);
+        assertEquals(0, budget.spend(1, pace.due(40, false), 10), "the tick's budget is gone");
+        assertEquals(2, budget.spend(2, pace.due(40, false), 10), "the next tick owes only its own two");
+    }
+    @Test void pausedTicksOweNothingSoUnpausingNeverBursts() {
+        var pace = new ParticleBudget.Pace();
+        for (int t = 0; t < 200; t++) assertEquals(0, pace.due(12, true));
+        assertEquals(0, pace.due(12, false), "0.6 owed after the first unpaused tick");
+        assertEquals(1, pace.due(12, false));
+        assertEquals(0, pace.due(0, false)); assertEquals(0, pace.due(-5, false));
+    }
 }

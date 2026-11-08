@@ -77,6 +77,8 @@ public final class SkydockClient {
     public static String altitudeKeys() { var options = Minecraft.getInstance().options; return keyLabel(options.keyJump) + "/" + keyLabel(options.keyShift); }
     public static String cruiseKey() { return keyLabel(CRUISE); }
     public static String releaseKey() { return keyLabel(RELEASE); }
+    /** Client ticks counted while in a world, paused or not; keys per-tick budgets such as {@link ParticleBudget#spend}. */
+    public static long clientTick() { return tick; }
     public static Ship piloted() {
         var player = Minecraft.getInstance().player;
         if (player == null) return null;
