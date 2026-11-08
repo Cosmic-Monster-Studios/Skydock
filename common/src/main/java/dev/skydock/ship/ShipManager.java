@@ -765,6 +765,8 @@ public final class ShipManager {
                 if (ship.dormant && near) wake(server, ship);
                 if (!ship.dormant) {
                     forceTickets(server, ship); refresh(server, ship);
+                    // A landed ship that never moves is not probed by physics; its ground may have gone.
+                    if (ship.landed) ship.landed = Touchdown.stillLanded(ShipPhysics.skidClearances(level, ship, ship.pose));
                     // An unattended cruising ship would fly on for ever, loading chunks as it goes.
                     ship.unattendedTicks = ShipSleep.nextUnattended(playerWithin(server, ship.dimension, ship.hullWorldBounds(), ShipSleep.ATTEND_RANGE), ship.unattendedTicks);
                     ShipSleep.lapseDrive(ship, false, false, ship.unattendedTicks);

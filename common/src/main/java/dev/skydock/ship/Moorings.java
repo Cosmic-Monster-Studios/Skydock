@@ -29,6 +29,7 @@ public final class Moorings {
         return berthDistanceSq <= BERTH_RANGE * BERTH_RANGE || landed || postDistance <= POST_RANGE && speedBps < POST_SPEED_BPS;
     }
     public static boolean canMoor(ServerLevel level, Ship ship) {
+        if (ship.landed) ship.landed = Touchdown.stillLanded(ShipPhysics.skidClearances(level, ship, ship.pose));
         ShipPose berth = Ship.berthPose(ship.berthFrame(), BlockPos.ZERO, ship.center());
         double berthSq = new Vec3(berth.x(), berth.y(), berth.z()).distanceToSqr(new Vec3(ship.pose.x(), ship.pose.y(), ship.pose.z()));
         AABB hull = ship.hullWorldBounds(), reach = hull.inflate(POST_RANGE);
