@@ -46,9 +46,10 @@ import java.util.stream.IntStream;
 
 /**
  * The block entity of all three engine controllers. It holds the era's fuel store (steam 5 fuel slots, aether 6 crystal slots, the
- * turbine none) and the energy drawn but not yet burned ({@code Burn}, furnace ticks). Hoppers reach the slots through every face but
- * the engine's south face, here and through the formed engine's body cells. A formed engine burns only aboard, through the ship's
- * engine loop; in the world it idles, lit while it holds fuel.
+ * turbine an 8,000 mB oil tank) and the energy drawn but not yet burned ({@code Burn}, furnace ticks). Hoppers reach the slots, and
+ * pipes the turbine's tank, through every face but the engine's south face, here and through the formed engine's body cells. A formed
+ * engine burns only aboard, through the ship's engine loop; in the world it idles, lit while it holds fuel. A turbine never burns, nor
+ * shows lit, in a pack without fuel oil, whatever energy it holds.
  */
 public final class EngineControllerBlockEntity extends BlockEntity implements Burner, WorldlyContainer {
     /**
@@ -67,6 +68,10 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
     /** Whether the engine shows lit; aboard this flag, not the block's {@code LIT}, carries it (saved and in the update tag). */
     private boolean lit;
     private int sinceFuelCheck;
+    /** The turbine's tank, one object for the block entity's life so a capability built on it never goes stale; unused by other eras. */
+    private final FluidTank tank = new FluidTank(TURBINE_TANK, this::setChanged);
+    /** A turbine controller's tank, in millibuckets. */
+    public static final int TURBINE_TANK = 8000;
 
     public EngineControllerBlockEntity(BlockPos pos, BlockState state) {
         super(SkydockBlocks.ENGINE_CONTROLLER_ENTITY.get(), pos, state);
@@ -87,6 +92,17 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
     }
 
     public Era era() { return era(getBlockState()); }
+
+    /** The engine's south face, which no hopper or pipe reaches. */
+    public Direction facing() { return getBlockState().getValue(EngineControllerBlock.FACING); }
+
+    /** The turbine's oil tank; null for the other eras. */
+    public @Nullable OilStore oilStore() { return era() == Era.TURBINE ? tank : null; }
+
+    /** The turbine's oil tank as a pipe on {@code side} reaches it: every face but the engine's south face, and nothing once removed. */
+    public @Nullable OilStore oilStore(@Nullable Direction side) {
+        return !isRemoved() && side != facing() ? oilStore() : null;
+    }
 
     /** Furnace ticks of energy drawn into the engine and not yet burned. */
     public double burn() { return fuel.burner.remaining; }
@@ -124,31 +140,44 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
         if (design == null || load <= 0) return false;
         double perTick = burnPerTick(load, design);
         double before = fuel.burner.remaining;
-        boolean burned = fuel.burn(perTick, () -> nextFuel(design, perTick, stores), level == null ? 0 : level.getGameTime());
+        long now = level == null ? 0 : level.getGameTime();
+        boolean burned;
+        if (design.era() == Era.TURBINE) {
+            // No fuel oil in the pack: the turbine stands cold, keeping whatever it holds.
+            if (!FuelOils.available()) return false;
+            burned = fuel.burnOil(perTick, tank, stores.oil(), now);
+        } else {
+            burned = fuel.burn(perTick, () -> nextFuel(design, stores), now);
+        }
         if (burned || before != fuel.burner.remaining) setChanged();
         return burned;
     }
 
-    /** Furnace ticks of the next fuel: one slot item or bunker item (steam), oil energy (turbine) or one crystal (aether); 0 when none. */
-    private int nextFuel(EngineDesign design, double perTick, FuelStores stores) {
+    /** Furnace ticks of the next fuel: one slot item or bunker item (steam) or one crystal (aether); 0 when none. Turbines draw oil. */
+    private int nextFuel(EngineDesign design, FuelStores stores) {
         return switch (design.era()) {
             case STEAM -> {
                 int slot = FuelBurner.takeOne(items, FuelRegistry::get);
                 yield slot > 0 ? slot : stores.solid().getAsInt();
             }
-            case TURBINE -> stores.oil().applyAsInt((int) Math.ceil(perTick), false);
+            case TURBINE -> 0;
             case AETHER -> stores.crystal().getAsInt();
         };
     }
 
-    /** Ticks of full-load burning held here: the energy drawn plus every furnace-fuel item in the slots; 0 while unformed. */
+    /**
+     * Ticks of full-load burning held here: the energy drawn plus every furnace-fuel item in the slots, or the oil in the turbine's
+     * tank; 0 while unformed, and 0 for a turbine in a pack without fuel oil, which cannot burn what it holds.
+     */
     @Override public double fuelTicks() {
         EngineDesign design = design();
         return design == null ? 0 : fuelTicks(design);
     }
 
     private double fuelTicks(EngineDesign design) {
+        if (design.era() == Era.TURBINE && !FuelOils.available()) return 0;
         double total = fuel.burner.remaining;
+        if (design.era() == Era.TURBINE) total += tank.amount() * FuelOils.energy(tank.fluid());
         if (design.era() == Era.STEAM) for (ItemStack stack : items) total += (double) FuelRegistry.get(stack) * stack.getCount();
         return total / burnPerTick(1, design);
     }
@@ -183,7 +212,8 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
         if (!(state.getBlock() instanceof EngineControllerBlock)) return;
         double held = fuelTicks();
         long now = server.getGameTime();
-        boolean nowLit = fuel.lit(design() != null, held, now);
+        EngineDesign design = design();
+        boolean nowLit = fuel.lit(design != null && (design.era() != Era.TURBINE || FuelOils.available()), held, now);
         if (nowLit != lit) { lit = nowLit; setChanged(); }
         if (EngineFuel.writesState(inShipyard(server), state.getValue(EngineControllerBlock.LIT), nowLit)) {
             server.setBlock(worldPosition, state.setValue(EngineControllerBlock.LIT, nowLit), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
@@ -469,12 +499,13 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
     /** Automation takes out only what is not fuel, such as the empty bucket a lava bucket leaves. */
     @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) { return !canPlaceItem(slot, stack); }
 
-    // NBT, §9.1: Items (when the era has slots), Burn (when above zero) and Lit (when lit).
+    // NBT, §9.1: Items (when the era has slots), Burn (when above zero), Lit (when lit) and Fluid (when the turbine's tank holds oil).
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (!items.isEmpty()) ContainerHelper.saveAllItems(tag, items, registries);
         if (fuel.burner.remaining > 0) tag.putDouble("Burn", fuel.burner.remaining);
         if (lit) tag.putBoolean("Lit", true);
+        tank.save(tag);
     }
 
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -484,6 +515,7 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
         fuel = new EngineFuel();
         fuel.burner.remaining = loadBurn(tag);
         lit = tag.getBoolean("Lit");
+        tank.read(tag);
     }
 
     /** {@code Burn}, never negative and never NaN; absent is zero. */
@@ -497,6 +529,7 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
         CompoundTag tag = new CompoundTag();
         if (fuel.burner.remaining > 0) tag.putDouble("Burn", fuel.burner.remaining);
         if (lit) tag.putBoolean("Lit", true);
+        tank.save(tag);
         return tag;
     }
 

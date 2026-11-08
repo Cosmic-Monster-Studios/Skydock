@@ -1,0 +1,89 @@
+package dev.skydock.engine;
+
+import com.mojang.serialization.MapCodec;
+import dev.architectury.hooks.fluid.FluidBucketHooks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+
+import java.util.List;
+
+/** A drum of fuel oil aboard a ship; its sight glass looks out along {@code FACING}, toward whoever placed it. */
+public final class OilTankBlock extends HorizontalDirectionalBlock implements EntityBlock {
+    /** One bucket, in millibuckets. */
+    static final int BUCKET = 1000;
+
+    public OilTankBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    @Override protected MapCodec<OilTankBlock> codec() { return MapCodec.unit(this); }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING); }
+    @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+    @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new OilTankBlockEntity(pos, state); }
+
+    @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                                        InteractionHand hand, BlockHitResult hit) {
+        if (!(stack.getItem() instanceof BucketItem)) return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        OilStore tank = level.getBlockEntity(pos) instanceof OilTankBlockEntity entity ? entity.oilStore() : null;
+        return useBucket(tank, stack, level, pos, player, hand);
+    }
+
+    /**
+     * A bucket used on an oil store: a full bucket of a fuel oil pours in 1,000 mB when all of it fits and leaves an empty bucket; an empty
+     * bucket takes 1,000 mB when the store holds that much of an oil that has a bucket. Nothing is ever taken in part. The client
+     * claims every bucket use, so the bucket never also places or scoops fluid beside the block; the server decides what happens.
+     */
+    static ItemInteractionResult useBucket(OilStore tank, ItemStack stack, Level level, BlockPos pos, Player player, InteractionHand hand) {
+        if (!(stack.getItem() instanceof BucketItem bucket)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+        if (tank == null) return ItemInteractionResult.CONSUME;
+        Fluid poured = FluidBucketHooks.getFluid(bucket);
+        if (poured == Fluids.EMPTY) {
+            Fluid held = tank.fluid();
+            Item filled = held.getBucket();
+            if (filled == Items.AIR || tank.drain(BUCKET, true) != BUCKET) return ItemInteractionResult.CONSUME;
+            tank.drain(BUCKET, false);
+            player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(filled)));
+            level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1, 1);
+        } else {
+            if (tank.fill(poured, BUCKET, true) != BUCKET) return ItemInteractionResult.CONSUME;
+            tank.fill(poured, BUCKET, false);
+            player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
+            level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1, 1);
+        }
+        BlockState state = level.getBlockState(pos);
+        level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+        return ItemInteractionResult.CONSUME;
+    }
+
+    @Override public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        FuelOils.tooltip(tooltip);
+    }
+}

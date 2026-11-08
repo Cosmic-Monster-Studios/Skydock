@@ -1,4 +1,9 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "skydock:fuel_oil_available"
+    }
+  ],
   "key": {
     "R": {
       "item": "minecraft:blaze_rod"

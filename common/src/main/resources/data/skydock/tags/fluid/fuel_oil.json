@@ -1,0 +1,24 @@
+{
+  "values": [
+    {
+      "id": "modern_industrialization:diesel",
+      "required": false
+    },
+    {
+      "id": "modern_industrialization:light_fuel",
+      "required": false
+    },
+    {
+      "id": "modern_industrialization:heavy_fuel",
+      "required": false
+    },
+    {
+      "id": "modern_industrialization:crude_oil",
+      "required": false
+    },
+    {
+      "id": "createaddition:bioethanol",
+      "required": false
+    }
+  ]
+}

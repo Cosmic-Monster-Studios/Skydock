@@ -237,8 +237,11 @@ public final class ShipTransfer {
         for (BlockPos p : ship.blocks.keySet()) {
             BlockPos at = DockFrame.toWorld(origin, rotation, p);
             // Removing the BE before its block avoids Container.onRemove duplicating inventory drops.
+            boolean body = level.getBlockState(at).getBlock() instanceof dev.skydock.engine.EngineBodyBlock;
             level.removeBlockEntity(at);
             level.setBlock(at, Blocks.AIR.defaultBlockState(), FLAGS);
+            // A body cell has no block entity, so nothing else tells pipes beside it that the engine's tank is gone.
+            if (body) dev.skydock.engine.EngineControllerBlockEntity.capabilitiesChanged.accept(level, at);
         }
         for (BlockPos p : ship.blocks.keySet()) level.updateNeighborsAt(DockFrame.toWorld(origin, rotation, p), Blocks.AIR);
     }
@@ -262,6 +265,7 @@ public final class ShipTransfer {
             BlockState before = level.getBlockState(at); BlockEntity live = level.getBlockEntity(at);
             CompoundTag liveTag = live == null ? null : live.saveWithFullMetadata(level.registryAccess());
             level.removeBlockEntity(at); level.setBlock(at, state, FLAGS);
+            if (state.getBlock() instanceof dev.skydock.engine.EngineBodyBlock) dev.skydock.engine.EngineControllerBlockEntity.capabilitiesChanged.accept(level, at);
             if (data == null) return;
             try {
                 CompoundTag tag = data.copy(); tag.putInt("x", at.getX()); tag.putInt("y", at.getY()); tag.putInt("z", at.getZ());

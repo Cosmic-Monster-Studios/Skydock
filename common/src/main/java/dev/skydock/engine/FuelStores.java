@@ -12,17 +12,43 @@ import java.util.function.ToIntBiFunction;
 
 /**
  * A ship's shared fuel stores, which engines draw on once their own fuel runs short. {@code solid} takes one furnace-fuel item from
- * the first fuel bunker holding any and returns its raw burn ticks; {@code oil.applyAsInt(ticks, simulate)} drains up to that many
- * furnace ticks of energy from the Oil Tanks and returns what it drained; {@code crystal} takes one aether crystal (24,000 ticks).
+ * the first fuel bunker holding any and returns its raw burn ticks; {@code oil.applyAsInt(ticks, simulate)} drains at least that many
+ * furnace ticks of energy from the Oil Tanks when they hold it, in whole millibuckets, and returns what it drained; {@code crystal} takes one aether crystal (24,000 ticks).
  * Each returns 0 when its stores are empty.
  */
 public record FuelStores(IntSupplier solid, ToIntBiFunction<Integer, Boolean> oil, IntSupplier crystal) {
     /** No stores at all, as for an engine standing in the world. */
     public static final FuelStores NONE = new FuelStores(() -> 0, (ticks, simulate) -> 0, () -> 0);
 
-    /** The stores aboard {@code ship}, read from its shipyard blocks when drawn. Oil Tanks and Crystal Racks hold nothing yet. */
+    /** The stores aboard {@code ship}, read from its shipyard blocks when drawn. Crystal Racks hold nothing yet. */
     public static FuelStores of(ServerLevel yard, Ship ship) {
-        return new FuelStores(() -> drawBunker(yard, ship), NONE.oil(), NONE.crystal());
+        return new FuelStores(() -> drawBunker(yard, ship), (ticks, simulate) -> drainOil(oilTanks(yard, ship), ticks, simulate), NONE.crystal());
+    }
+
+    /** The Oil Tanks aboard, in the hull's order. */
+    private static List<OilStore> oilTanks(ServerLevel yard, Ship ship) {
+        List<OilStore> tanks = new ArrayList<>();
+        for (BlockPos p : ship.oilTankPositions())
+            if (yard.getBlockEntity(ship.yard.offset(p)) instanceof OilTankBlockEntity tank) tanks.add(tank.oilStore());
+        return tanks;
+    }
+
+    /**
+     * Drains up to {@code ticks} furnace ticks of energy from {@code tanks} in order, in whole millibuckets of each tank's own oil at its
+     * {@link FuelOils#energy}, and returns the ticks drained (or, simulating, that would be): possibly a little more than asked, since a
+     * millibucket is not split. A tank whose oil is no longer usable gives nothing and keeps it.
+     */
+    static int drainOil(List<? extends OilStore> tanks, int ticks, boolean simulate) {
+        double got = 0;
+        for (OilStore tank : tanks) {
+            if (got >= ticks) break;
+            double energy = FuelOils.energy(tank.fluid());
+            if (energy <= 0 || tank.amount() <= 0) continue;
+            int mb = (int) Math.min(tank.amount(), Math.ceil((ticks - got) / energy));
+            got += tank.drain(mb, simulate) * energy;
+        }
+        // Whole ticks only; with a fractional ticks-per-mB value the fraction of a tick past the last whole one is not counted.
+        return (int) Math.min(Integer.MAX_VALUE, Math.floor(got + 1e-9));
     }
 
     /** One fuel item's raw burn ticks from the first bunker aboard that holds any; 0 when every bunker is empty. */

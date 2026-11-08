@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "skydock:fuel_oil_available"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "B B",
+    "IGI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "B": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "result": {
+    "id": "skydock:oil_tank",
+    "count": 1
+  }
+}

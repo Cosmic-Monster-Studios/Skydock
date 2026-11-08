@@ -35,7 +35,8 @@
     "skydock:aether_engine_large": 51.09,
     "skydock:steam_engine_controls": 50,
     "skydock:turbine_engine_controls": 50,
-    "skydock:aether_engine_breech": 50
+    "skydock:aether_engine_breech": 50,
+    "skydock:oil_tank": 600
   },
   "lift": {
     "skydock:aether_envelope": 1500

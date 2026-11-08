@@ -29,6 +29,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -37,8 +39,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * One formed engine: every cell but the controller becomes a state of this block, {@code cell} naming the slice of the engine model
  * it draws and {@code FACING} the controller's facing. A cell collides, outlines and is aimed at as its own slice (a cell holding only
- * moving or glowing pieces as a whole cell), drops the part of its role, cannot be pushed, and lets hoppers reach the controller
- * through every face but the engine's south face.
+ * moving or glowing pieces as a whole cell), drops the part of its role, cannot be pushed, and lets hoppers (and pipes, a turbine's
+ * tank) reach the controller through every face but the engine's south face.
  */
 public final class EngineBodyBlock extends Block implements WorldlyContainerHolder {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -155,11 +157,29 @@ public final class EngineBodyBlock extends Block implements WorldlyContainerHold
 
     /** The formed controller's slots, for hoppers; the engine's south face refuses them, as the controller's own does. */
     @Override public WorldlyContainer getContainer(BlockState state, LevelAccessor level, BlockPos pos) {
+        return controller(level, pos, state);
+    }
+
+    /** The block entity of the controller standing formed over the body cell {@code state} at {@code pos}, or null. */
+    private @Nullable EngineControllerBlockEntity controller(BlockGetter level, BlockPos pos, BlockState state) {
         Direction facing = state.getValue(FACING);
         BlockPos controller = pos.subtract(cellOf(state).offset().rotate(EngineShape.rotation(facing)));
+        // Never load a chunk to find it.
+        if (level instanceof net.minecraft.world.level.LevelReader reader && !reader.hasChunkAt(controller)) return null;
         BlockState controllerState = level.getBlockState(controller);
         if (EngineControllerBlock.design(controllerState) != design || controllerState.getValue(EngineControllerBlock.FACING) != facing) return null;
-        return level.getBlockEntity(controller) instanceof EngineControllerBlockEntity engine ? engine : null;
+        return level.getBlockEntity(controller) instanceof EngineControllerBlockEntity engine && !engine.isRemoved() ? engine : null;
+    }
+
+    /**
+     * The formed turbine's oil tank as a pipe on {@code side} of the body cell at {@code pos} reaches it, read afresh on every call:
+     * null when the cell is no body cell of a formed turbine any more, or on the engine's south face.
+     */
+    public static @Nullable OilStore oilStore(BlockGetter level, BlockPos pos, @Nullable Direction side) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof EngineBodyBlock body) || body.design.era() != dev.skydock.block.Era.TURBINE) return null;
+        EngineControllerBlockEntity engine = body.controller(level, pos, state);
+        return engine == null ? null : engine.oilStore(side);
     }
 
     /** A cell's facing after its hull turns by {@code rotation}, as a controller's turns. */

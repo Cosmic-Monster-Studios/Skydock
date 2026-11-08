@@ -200,6 +200,9 @@ public final class AssemblyManager {
                 AssemblyInventory.merge(job.escrow, job.undoLastSpend());
                 fail(level, dock, "error.skydock.assembly_place"); return;
             }
+            // A formed engine's body cell has no block entity, so pipes beside it learn of its controller's tank only from this.
+            if (level.getBlockState(worldPos).getBlock() instanceof dev.skydock.engine.EngineBodyBlock)
+                dev.skydock.engine.EngineControllerBlockEntity.capabilitiesChanged.accept(level, worldPos);
             job.placed++;
             level.sendParticles(ParticleTypes.END_ROD, worldPos.getX() + .5, worldPos.getY() + .5, worldPos.getZ() + .5,
                     3, .22, .22, .22, .015);

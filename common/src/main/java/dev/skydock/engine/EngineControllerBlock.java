@@ -83,7 +83,7 @@ public final class EngineControllerBlock extends HorizontalDirectionalBlock impl
     }
 
     /**
-     * A removed controller drops its slots (oil is lost) and, when formed, turns its engine back into parts, except while a hull
+     * A removed controller drops its slots (a turbine's oil is lost) and, when formed, turns its engine back into parts, except while a hull
      * transfer or a cancelled assembly takes the whole engine away cell by cell, or inside a running assembly, which takes its cells
      * back itself.
      */
@@ -113,9 +113,23 @@ public final class EngineControllerBlock extends HorizontalDirectionalBlock impl
         return InteractionResult.sidedSuccess(client);
     }
 
-    /** The Shipwright Hammer checks the shape now and says whether the engine formed or what it still lacks. */
+    /** A turbine's controls say they burn fuel oil, and when the pack has none. */
+    @Override public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, java.util.List<net.minecraft.network.chat.Component> tooltip,
+                                          net.minecraft.world.item.TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        if (era == Era.TURBINE) FuelOils.tooltip(tooltip);
+    }
+
+    /**
+     * A bucket pours fuel oil into a turbine's tank or takes it out; the Shipwright Hammer checks the shape now and says whether the
+     * engine formed or what it still lacks.
+     */
     @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                                         InteractionHand hand, BlockHitResult hit) {
+        if (era == Era.TURBINE && stack.getItem() instanceof net.minecraft.world.item.BucketItem) {
+            OilStore tank = level.getBlockEntity(pos) instanceof EngineControllerBlockEntity engine ? engine.oilStore() : null;
+            return OilTankBlock.useBucket(tank, stack, level, pos, player, hand);
+        }
         if (!stack.is(SkydockBlocks.SHIPWRIGHT_HAMMER.get())) return super.useItemOn(stack, state, level, pos, player, hand, hit);
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof EngineControllerBlockEntity engine) engine.report(player);
         return ItemInteractionResult.sidedSuccess(level.isClientSide);

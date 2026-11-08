@@ -12,6 +12,9 @@ import dev.skydock.engine.EngineDesign;
 import dev.skydock.engine.EnginePartBlock;
 import dev.skydock.engine.EnginePieces;
 import dev.skydock.engine.EngineShape;
+import dev.skydock.engine.FuelOilCondition;
+import dev.skydock.engine.OilTankBlock;
+import dev.skydock.engine.OilTankBlockEntity;
 import dev.skydock.menu.DockMenu;
 import dev.skydock.menu.DeviceMenu;
 import dev.skydock.menu.EngineMenu;
@@ -45,6 +48,8 @@ public final class SkydockBlocks {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Skydock.ID, Registries.MENU);
     private static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Skydock.ID, Registries.ENTITY_TYPE);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Skydock.ID, Registries.CREATIVE_MODE_TAB);
+    private static final DeferredRegister<net.minecraft.world.level.storage.loot.predicates.LootItemConditionType> LOOT_CONDITIONS =
+            DeferredRegister.create(Skydock.ID, Registries.LOOT_CONDITION_TYPE);
     public static final TagKey<Block> NOT_SHIP = TagKey.create(Registries.BLOCK, Skydock.id("not_ship"));
     public static final TagKey<Block> FORBIDDEN = TagKey.create(Registries.BLOCK, Skydock.id("forbidden"));
     public static final TagKey<Block> ENGINES = TagKey.create(Registries.BLOCK, Skydock.id("engines"));
@@ -104,6 +109,7 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<Block> TURBINE_ENGINE_MEDIUM = engineBody("turbine_engine_medium");
     public static final RegistrySupplier<Block> TURBINE_ENGINE_LARGE = engineBody("turbine_engine_large");
     public static final RegistrySupplier<Block> AETHER_ENGINE_LARGE = engineBody("aether_engine_large");
+    public static final RegistrySupplier<OilTankBlock> OIL_TANK = register("oil_tank", () -> new OilTankBlock(props().strength(4)));
     public static final RegistrySupplier<DeviceBlock> BALLAST = register("ballast", () -> new DeviceBlock(DeviceBlock.Kind.BALLAST, props().strength(5)));
     public static final RegistrySupplier<DeviceBlock> CLAMP = register("mooring_clamp", () -> new DeviceBlock(DeviceBlock.Kind.CLAMP, props()));
     public static final RegistrySupplier<DeviceBlock> SEAT = register("seat", () -> new DeviceBlock(DeviceBlock.Kind.SEAT, props().strength(2)));
@@ -127,6 +133,8 @@ public final class SkydockBlocks {
             BlockEntityType.Builder.of(EngineBlockEntity::new, ENGINE.get(), ENGINE_REINFORCED.get(), ENGINE_TURBINE.get(), ENGINE_AETHER.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<EngineControllerBlockEntity>> ENGINE_CONTROLLER_ENTITY = ENTITIES.register("engine_controller", () ->
             BlockEntityType.Builder.of(EngineControllerBlockEntity::new, STEAM_ENGINE_CONTROLS.get(), TURBINE_ENGINE_CONTROLS.get(), AETHER_ENGINE_BREECH.get()).build(null));
+    public static final RegistrySupplier<BlockEntityType<OilTankBlockEntity>> OIL_TANK_ENTITY = ENTITIES.register("oil_tank", () ->
+            BlockEntityType.Builder.of(OilTankBlockEntity::new, OIL_TANK.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<FuelBunkerBlockEntity>> FUEL_BUNKER_ENTITY = ENTITIES.register("fuel_bunker", () ->
             BlockEntityType.Builder.of(FuelBunkerBlockEntity::new, FUEL_BUNKER.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<PartBlockEntity>> PART_ENTITY = ENTITIES.register("part", () ->
@@ -185,7 +193,8 @@ public final class SkydockBlocks {
     }
     public static void init() {
         SkydockSounds.init(); SkydockParticles.init(); EnginePieces.init();
-        BLOCKS.register(); ITEMS.register(); ENTITIES.register(); ENTITY_TYPES.register(); MENUS.register(); TABS.register();
+        LOOT_CONDITIONS.register("fuel_oil_available", () -> FuelOilCondition.TYPE);
+        BLOCKS.register(); ITEMS.register(); ENTITIES.register(); ENTITY_TYPES.register(); MENUS.register(); TABS.register(); LOOT_CONDITIONS.register();
         CreativeTabRegistry.appendStack(TAB, ALL_ITEMS.stream().map(i -> (Supplier<ItemStack>) () -> new ItemStack(i.get())));
         CreativeTabRegistry.appendStack(TAB, () -> new ItemStack(SHIPWRIGHT_HAMMER.get()));
         CreativeTabRegistry.appendStack(TAB, () -> new ItemStack(WARP_ANCHOR.get()));

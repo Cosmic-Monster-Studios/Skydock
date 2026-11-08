@@ -222,8 +222,65 @@ class EngineFilesTest {
             JsonObject key = recipe.getAsJsonObject("key");
             assertEquals(KEYS.get(id).keySet(), key.keySet(), id + " key letters");
             KEYS.get(id).forEach((letter, item) -> assertEquals(item, key.getAsJsonObject(letter).get("item").getAsString(), id + " " + letter));
-            assertFalse(recipe.has("neoforge:conditions"), id + " carries no load condition yet");
+            assertEquals(id.startsWith("turbine_") || id.equals("exhaust_outlet"), recipe.has("neoforge:conditions"), id + " load condition");
         }
+    }
+
+    /** Turbine parts, the turbine controller and the Oil Tank are crafted only in a pack with fuel oil; nothing else is gated. */
+    @Test void turbineRecipesNeedFuelOil() throws IOException {
+        Set<String> gated = Set.of("turbine_casing", "turbine_rotor_housing", "exhaust_outlet", "turbine_engine_controls", "oil_tank");
+        for (String id : concat(concat(PARTS, CONTROLLERS), List.of("oil_tank"))) {
+            JsonObject recipe = json("data/skydock/recipe/" + id + ".json");
+            if (!gated.contains(id)) { assertFalse(recipe.has("neoforge:conditions"), id); continue; }
+            JsonArray conditions = recipe.getAsJsonArray("neoforge:conditions");
+            assertEquals(1, conditions.size(), id);
+            assertEquals("skydock:fuel_oil_available", conditions.get(0).getAsJsonObject().get("type").getAsString(), id);
+        }
+        for (Role role : Role.values()) assertTrue(gated.contains(EnginePartBlock.idOf(Era.TURBINE, role)), role + " of the turbine era");
+    }
+
+    @Test void theOilTankShipsItsResources() throws IOException {
+        String id = "oil_tank";
+        assertTrue(exists("assets/skydock/blockstates/" + id + ".json"), "blockstate");
+        assertTrue(exists("assets/skydock/models/block/" + id + ".json"), "block model");
+        assertTrue(exists("assets/skydock/models/item/" + id + ".json"), "item model");
+        JsonObject pool = json("data/skydock/loot_table/blocks/" + id + ".json").getAsJsonArray("pools").get(0).getAsJsonObject();
+        assertEquals("minecraft:survives_explosion", pool.getAsJsonArray("conditions").get(0).getAsJsonObject().get("condition").getAsString());
+        assertEquals("skydock:" + id, pool.getAsJsonArray("entries").get(0).getAsJsonObject().get("name").getAsString(), "drops itself, not its oil");
+        JsonObject recipe = json("data/skydock/recipe/" + id + ".json");
+        assertEquals("minecraft:crafting_shaped", recipe.get("type").getAsString());
+        assertEquals("misc", recipe.get("category").getAsString());
+        assertEquals(List.of("IGI", "B B", "IGI"), recipe.getAsJsonArray("pattern").asList().stream().map(JsonElement::getAsString).toList());
+        JsonObject key = recipe.getAsJsonObject("key");
+        assertEquals(Set.of("I", "G", "B"), key.keySet());
+        assertEquals("minecraft:iron_ingot", key.getAsJsonObject("I").get("item").getAsString());
+        assertEquals("minecraft:glass", key.getAsJsonObject("G").get("item").getAsString());
+        assertEquals("minecraft:bucket", key.getAsJsonObject("B").get("item").getAsString());
+        assertEquals("skydock:" + id, recipe.getAsJsonObject("result").get("id").getAsString());
+        assertEquals(1, recipe.getAsJsonObject("result").get("count").getAsInt());
+        assertEquals(Set.of("skydock:oil_tank"), values("data/skydock/tags/block/oil_tanks.json"));
+        assertTrue(values("data/minecraft/tags/block/mineable/pickaxe.json").contains("skydock:" + id), "pickaxe");
+        assertEquals(600, json("data/skydock/skydock_mass/default.json").getAsJsonObject("blocks").get("skydock:" + id).getAsDouble(), "mass");
+        JsonObject lang = json("assets/skydock/lang/en_us.json");
+        assertEquals("Oil Tank", lang.get("block.skydock.oil_tank").getAsString());
+        assertEquals("Burns fuel oil (from other mods)", lang.get("tooltip.skydock.engine_burns_fuel_oil").getAsString());
+        assertEquals("No fuel oil in this pack", lang.get("gui.skydock.engine_no_fuel_oil").getAsString());
+    }
+
+    /** The shipped oils: every table entry is an optional member of the tag, at the values the design sets. */
+    @Test void theShippedFuelOilsMatchTheirTag() throws IOException {
+        Map<String, Double> expected = Map.of("modern_industrialization:diesel", 50.0, "modern_industrialization:light_fuel", 38.0,
+                "modern_industrialization:heavy_fuel", 30.0, "modern_industrialization:crude_oil", 15.0, "createaddition:bioethanol", 30.0);
+        JsonObject fluids = json("data/skydock/skydock_fuel_oils/default.json").getAsJsonObject("fluids");
+        assertEquals(expected.keySet(), fluids.keySet());
+        expected.forEach((fluid, ticks) -> assertEquals(ticks, fluids.get(fluid).getAsDouble(), fluid));
+        Set<String> tagged = new HashSet<>();
+        for (JsonElement v : json("data/skydock/tags/fluid/fuel_oil.json").getAsJsonArray("values")) {
+            JsonObject entry = v.getAsJsonObject();
+            assertFalse(entry.get("required").getAsBoolean(), entry + " is optional");
+            tagged.add(entry.get("id").getAsString());
+        }
+        assertEquals(expected.keySet(), tagged);
     }
 
     private static List<String> concat(List<String> a, List<String> b) {

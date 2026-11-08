@@ -1,0 +1,9 @@
+{
+  "fluids": {
+    "modern_industrialization:diesel": 50,
+    "modern_industrialization:light_fuel": 38,
+    "modern_industrialization:heavy_fuel": 30,
+    "modern_industrialization:crude_oil": 15,
+    "createaddition:bioethanol": 30
+  }
+}

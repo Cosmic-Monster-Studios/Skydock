@@ -74,6 +74,13 @@ public final class EnginePartBlock extends Block {
         super.onRemove(state, level, pos, next, moved);
     }
 
+    /** A turbine part says turbines burn fuel oil, and when the pack has none. */
+    @Override public void appendHoverText(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.Item.TooltipContext context,
+                                          java.util.List<net.minecraft.network.chat.Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        if (era == Era.TURBINE) FuelOils.tooltip(tooltip);
+    }
+
     /** Every loaded controller near {@code pos} checks its shape on its next tick (server only). */
     static void askNearbyControllers(Level level, BlockPos pos) {
         if (level.isClientSide) return;
