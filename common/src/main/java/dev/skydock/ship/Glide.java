@@ -188,8 +188,9 @@ public final class Glide {
     }
 
     /**
-     * The first of the berth, the post and the ground that admits the ship. If none does: the berth's reason when it is within
-     * {@link #GHOST_RANGE} horizontally, else the post's when there is one, else the ground's when the ship has skids, else nothing to glide to.
+     * The first of the berth, the post and the ground that admits the ship. If none does, the nearer candidate's reason: the berth
+     * when it is within {@link #GHOST_RANGE} horizontally, and the post (looked for within {@link #POST_RANGE}), compared by how far
+     * the hull is from each one's target, horizontally, the berth on a tie; else the ground's when the ship has skids, else nothing to glide to.
      */
     public static Choice choose(ShipPose pose, Vec3 velocity, Optional<ShipPose> berth, Optional<ShipPose> post, double postRise,
                                 boolean skids, boolean landed, OptionalDouble drop, boolean slides) {
@@ -199,7 +200,10 @@ public final class Glide {
         if (toPost != null && toPost.admitted()) return toPost;
         Choice toGround = landing(pose, velocity, skids, landed, drop);
         if (toGround.admitted()) return toGround;
-        if (toBerth != null && Math.hypot(berth.get().x() - pose.x(), berth.get().z() - pose.z()) <= GHOST_RANGE) return toBerth;
+        double berthDistance = berth.map(b -> Math.hypot(b.x() - pose.x(), b.z() - pose.z())).orElse(Double.MAX_VALUE);
+        if (berthDistance > GHOST_RANGE) toBerth = null;
+        double postDistance = post.map(p -> Math.hypot(p.x() - pose.x(), p.z() - pose.z())).orElse(Double.MAX_VALUE);
+        if (toBerth != null && (toPost == null || berthDistance <= postDistance)) return toBerth;
         if (toPost != null) return toPost;
         if (skids) return toGround;
         return Choice.refused("message.skydock.glide_no_target", null);

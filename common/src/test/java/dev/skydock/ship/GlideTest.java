@@ -75,6 +75,19 @@ class GlideTest {
         assertEquals("message.skydock.glide_post_line", Glide.choose(far, Vec3.ZERO, berth, Optional.of(new ShipPose(5, 64, 50, 0)), 0, false, false, OptionalDouble.empty(), false).refusal(), "beyond 48 the post says why");
         assertEquals("message.skydock.glide_no_target", Glide.choose(far, Vec3.ZERO, berth, Optional.empty(), 0, false, false, OptionalDouble.empty(), false).refusal());
     }
+    @Test void withNothingAdmittedTheNearerCandidateSaysWhy() {
+        Optional<ShipPose> berth = Optional.of(new ShipPose(0, 64, 0, 0));
+        ShipPose between = new ShipPose(0, 64, 38, 0);
+        Glide.Choice high = Glide.choose(between, Vec3.ZERO, berth, Optional.of(new ShipPose(0, 64, 51.5, 0)), 6.4, false, false, OptionalDouble.empty(), false);
+        assertEquals("message.skydock.glide_post_height", high.refusal(), "the post 13.5 out is nearer than the berth 38 out");
+        assertEquals("6.4", high.detail());
+        assertEquals("message.skydock.glide_berth_far", Glide.choose(new ShipPose(0, 64, 20, 0), Vec3.ZERO, berth, Optional.of(new ShipPose(0, 64, 41.5, 0)), 6.4, false, false, OptionalDouble.empty(), false).refusal(), "the berth 20 out is nearer than the post 21.5 out");
+        assertEquals("message.skydock.glide_berth_far", Glide.choose(new ShipPose(0, 64, 20, 0), Vec3.ZERO, berth, Optional.of(new ShipPose(0, 64, 40, 0)), 6.4, false, false, OptionalDouble.empty(), false).refusal(), "a tie goes to the berth");
+        assertEquals("message.skydock.glide_post_height", Glide.choose(new ShipPose(0, 64, 60, 0), Vec3.ZERO, berth, Optional.of(new ShipPose(0, 64, 70, 0)), 6.4, true, false, OptionalDouble.empty(), false).refusal(), "the post beats the ground");
+        assertEquals("message.skydock.glide_berth_far", Glide.choose(new ShipPose(0, 64, 37, 0), Vec3.ZERO, berth, Optional.empty(), 0, true, false, OptionalDouble.empty(), false).refusal(), "within 48 of the berth, over water: the berth says why");
+        assertEquals("message.skydock.glide_landing_ground", Glide.choose(new ShipPose(0, 64, 60, 0), Vec3.ZERO, berth, Optional.empty(), 0, true, false, OptionalDouble.empty(), false).refusal(), "beyond 48 with no post, over water: the ground says why");
+        assertEquals("message.skydock.glide_landing_ground", Glide.choose(new ShipPose(0, 64, 60, 0), Vec3.ZERO, Optional.empty(), Optional.empty(), 0, true, false, OptionalDouble.empty(), false).refusal(), "no berth at all");
+    }
     @Test void aPostTargetSnapsTheYawKeepsTheHeightAndStopsTheCellOneAndAHalfOut() {
         ShipPose pose = new ShipPose(0, 70, 0, 37); Vec3 cell = new Vec3(2, 0, -5), post = new Vec3(10.5, 64.5, -20.5);
         ShipPose target = Glide.postTarget(pose, cell, post);
