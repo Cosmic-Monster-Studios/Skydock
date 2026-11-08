@@ -322,8 +322,24 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
         } finally {
             changing = false;
         }
+        updateRim(server, bodies.keySet());
         server.playSound(null, worldPosition, SkydockSounds.ENGINE_FORMED.get(), SoundSource.BLOCKS, 1, 1);
         return true;
+    }
+
+    /**
+     * Tells each loaded block just outside the engine that the body cell beside it changed shape, as a placed block would, so a brass
+     * conduit there links to the engine. The cells themselves were swapped without shape updates and are never touched here, so
+     * nothing runs through the engine. Unforming in the world needs none of this: its cells are set with every update.
+     */
+    private void updateRim(ServerLevel server, Set<BlockPos> bodies) {
+        Set<BlockPos> footprint = new java.util.HashSet<>(bodies);
+        footprint.add(worldPosition);
+        for (Forming.Face face : Forming.rim(footprint)) {
+            BlockPos cell = face.outside().relative(face.toward());
+            if (!server.isLoaded(face.outside()) || !server.isLoaded(cell)) continue;
+            server.neighborShapeChanged(face.toward(), server.getBlockState(cell), face.outside(), cell, Block.UPDATE_CLIENTS, Block.UPDATE_LIMIT);
+        }
     }
 
     /** Whether {@code state} fills {@code role} for {@code controller}: its era's part of that role, or the controller block itself. */

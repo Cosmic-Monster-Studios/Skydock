@@ -158,6 +158,22 @@ public final class Forming {
         return misfits;
     }
 
+    /** A block just outside an engine, {@code outside}, and the side of it, {@code toward}, that touches one of the engine's cells. */
+    public record Face(BlockPos outside, Direction toward) {}
+
+    /**
+     * Every face where a block outside {@code footprint} touches one of its cells, so the blocks around a formed engine can be told its
+     * cells changed shape without any cell inside being touched. A block touching several cells is listed once per face.
+     */
+    public static List<Face> rim(Set<BlockPos> footprint) {
+        List<Face> faces = new ArrayList<>();
+        for (BlockPos cell : footprint) for (Direction d : Direction.values()) {
+            BlockPos outside = cell.relative(d);
+            if (!footprint.contains(outside)) faces.add(new Face(outside, d.getOpposite()));
+        }
+        return faces;
+    }
+
     /** The body state of every cell but the controller's, {@code body} giving the state for a cell index. */
     public static Map<BlockPos, BlockState> formStates(BlockPos controller, Direction facing, EngineDesign design, IntFunction<BlockState> body) {
         EngineShape shape = EngineShape.of(design);

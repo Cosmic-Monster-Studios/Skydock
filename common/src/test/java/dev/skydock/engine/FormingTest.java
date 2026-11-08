@@ -331,6 +331,22 @@ class FormingTest {
         assertEquals(null, once.apply(AT.below()), "a block past the cap reads as unloaded");
     }
 
+    @Test void theRimTouchesOnlyBlocksOutsideTheEngine() {
+        EngineDesign aether = design("aether_engine_large");
+        Set<BlockPos> footprint = build(aether, Direction.EAST).keySet();
+        java.util.List<Forming.Face> rim = Forming.rim(footprint);
+        for (Forming.Face face : rim) {
+            assertFalse(footprint.contains(face.outside()), "a rim block is never one of the engine's cells");
+            assertTrue(footprint.contains(face.outside().relative(face.toward())), "each face looks at one of the engine's cells");
+        }
+        int faces = 0;
+        for (BlockPos cell : footprint) for (Direction d : Direction.values()) if (!footprint.contains(cell.relative(d))) faces++;
+        assertEquals(faces, rim.size(), "every outer face of the engine, once");
+        assertEquals(Set.of(new Forming.Face(AT.north(), Direction.SOUTH), new Forming.Face(AT.south(), Direction.NORTH),
+                new Forming.Face(AT.east(), Direction.WEST), new Forming.Face(AT.west(), Direction.EAST),
+                new Forming.Face(AT.above(), Direction.DOWN), new Forming.Face(AT.below(), Direction.UP)), Set.copyOf(Forming.rim(Set.of(AT))));
+    }
+
     @Test void aMissingTotalSumsEveryRole() {
         assertEquals(0, new Forming.Missing(Map.of(), java.util.List.of()).total());
         assertEquals(7, new Forming.Missing(Map.of(Role.CASING, 4, Role.WORKING, 2, Role.OUTLET, 1), java.util.List.of()).total());
