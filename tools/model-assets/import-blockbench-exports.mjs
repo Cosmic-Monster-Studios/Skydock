@@ -27,10 +27,16 @@ const ids = [
   'engine_telegraph', 'engine_telegraph_lever', 'engine_telegraph_pointer',
   'instrument_panel', 'instrument_panel_needle',
   'rudder_fin', 'rudder_fin_vane', 'stabiliser', 'stabiliser_gyro',
-  'aether_envelope', 'fuel_bunker', 'fuel_bunker_needle'
+  'aether_envelope', 'fuel_bunker', 'fuel_bunker_needle',
+  'brass_conduit', 'brass_conduit_glow'
 ];
 const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker']);
-const railingPartNames = new Set(['post', 'side', 'inventory']);
+// Blocks whose multipart blockstate is Java-owned: each is imported as named part models plus an item model that uses one of them.
+// Only the railing may still be imported as a single legacy model.
+const partSets = {
+  timber_railing: { parts: ['post', 'side', 'inventory'], item: 'inventory', legacy: true },
+  brass_conduit: { parts: ['core', 'arm', 'inventory'], item: 'inventory' }
+};
 const liftBitOrder = ['east', 'west', 'up', 'down', 'south', 'north'];
 const displayDefaults = {
   thirdperson_righthand: { rotation: [75, 45, 0], translation: [0, 2.5, 0], scale: [0.375, 0.375, 0.375] },
@@ -81,6 +87,7 @@ function defaultParticle(id) {
   if (id === 'fuel_bunker') return 'bunker_iron';
   if (id === 'fuel_bunker_needle') return 'bunker_brass';
   if (id.startsWith('timber_railing_')) return 'wood';
+  if (id.startsWith('brass_conduit')) return 'conduit_brass';
   if (new Set(['helm', 'seat', 'mooring_clamp', 'canvas_awning', 'timber_railing', 'signal_flag']).has(id)) return 'wood';
   if (new Set(['scout_dock_controller', 'brig_dock_controller', 'cruiser_dock_controller', 'dreadnought_dock_controller']).has(id)) return 'teal';
   return 'brass';
@@ -174,20 +181,21 @@ async function importModel(input, runtimeId, entry, manifest) {
   await ensure(path.join(sourceArchive, `${runtimeId}.bbmodel`));
   await cp(bbPath, path.join(sourceArchive, `${runtimeId}.bbmodel`));
 }
-async function importConnectedRailing(input, entry, manifest) {
-  if (!entry.parts || typeof entry.parts !== 'object') fail('manifest.json: timber_railing.parts must define post, side, and inventory exports.');
+async function importPartSet(input, id, entry, manifest) {
+  const set = partSets[id];
+  if (!entry.parts || typeof entry.parts !== 'object') fail(`manifest.json: ${id}.parts must define ${set.parts.join(', ')} exports.`);
   const names = Object.keys(entry.parts);
-  if (names.length !== 3 || names.some(name => !railingPartNames.has(name))) {
-    fail('manifest.json: timber_railing.parts accepts exactly post, side, and inventory.');
+  if (names.length !== set.parts.length || names.some(name => !set.parts.includes(name))) {
+    fail(`manifest.json: ${id}.parts accepts exactly ${set.parts.join(', ')}.`);
   }
-  for (const name of ['post', 'side', 'inventory']) {
+  for (const name of set.parts) {
     const part = entry.parts[name];
-    if (!part || typeof part !== 'object') fail(`manifest.json: timber_railing.parts.${name} must be an object.`);
-    await importModel(input, `timber_railing_${name}`, part, manifest);
+    if (!part || typeof part !== 'object') fail(`manifest.json: ${id}.parts.${name} must be an object.`);
+    await importModel(input, `${id}_${name}`, part, manifest);
   }
   // The connected multipart blockstate is Java/blockstate-owned. Deliberately do
   // not write it here: importing geometry must not replace its connections.
-  await writeJson(path.join(runtimeAssets, 'models', 'item', 'timber_railing.json'), { parent: 'skydock:block/timber_railing_inventory' });
+  await writeJson(path.join(runtimeAssets, 'models', 'item', `${id}.json`), { parent: `skydock:block/${id}_${set.item}` });
 }
 async function main() {
   const exportDirectory = process.argv[2];
@@ -207,8 +215,8 @@ async function main() {
       await importLiftCell(input, entry, manifest);
       continue;
     }
-    if (id === 'timber_railing' && entry.parts) {
-      await importConnectedRailing(input, entry, manifest);
+    if (partSets[id] && (entry.parts || !partSets[id].legacy)) {
+      await importPartSet(input, id, entry, manifest);
       continue;
     }
     await importModel(input, id, entry, manifest);

@@ -4,6 +4,7 @@ import dev.skydock.Skydock;
 import dev.skydock.block.FenceConnections;
 import dev.skydock.block.LiftCellBlock;
 import dev.skydock.block.SkydockBlocks;
+import dev.skydock.part.BrassConduitBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -761,6 +762,8 @@ public final class ShipPatterns {
                     state = state.setValue(CrossCollisionBlock.WEST, paneConnects(pane, entry.getKey().west(), Direction.EAST));
                 } else if (state.getBlock() instanceof FenceBlock) {
                     state = FenceConnections.resolve(state, entry.getKey(), this::stateAt, EmptyBlockGetter.INSTANCE);
+                } else {
+                    state = BrassConduitBlock.resolve(state, entry.getKey(), this::stateAt);
                 }
                 entry.setValue(new ShipPattern.Block(entry.getKey(), state, cell.decoration()));
             }

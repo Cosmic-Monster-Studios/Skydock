@@ -34,6 +34,33 @@ final class PartFiles {
         assertEquals(variants, json("assets/skydock/blockstates/" + id + ".json").getAsJsonObject("variants").keySet(), id + " variants");
         assertTrue(exists("assets/skydock/models/block/" + id + ".json"), id + " block model");
         assertTrue(exists("assets/skydock/models/item/" + id + ".json"), id + " item model");
+        assertDrops(id, tool, count);
+        assertEquals(Set.of("skydock:" + id), values("data/skydock/tags/block/" + tag + ".json"), id + " tag");
+        assertEquals(mass, json("data/skydock/skydock_mass/default.json").getAsJsonObject("blocks").get("skydock:" + id).getAsDouble(), id + " mass");
+        assertTrue(json("assets/skydock/lang/en_us.json").has("block.skydock." + id), id + " lang");
+    }
+
+    /**
+     * A decoration with a Java-owned multipart blockstate: every model the blockstate names exists, and the block has an item model,
+     * a self-drop, a recipe making {@code count}, a mining tool, a place in the decorations tag, a name and no mass entry.
+     */
+    static void assertMultipartDecoration(String id, String tool, int count) throws IOException {
+        JsonArray multipart = json("assets/skydock/blockstates/" + id + ".json").getAsJsonArray("multipart");
+        assertNotNull(multipart, id + " multipart blockstate");
+        for (var part : multipart) {
+            String model = part.getAsJsonObject().getAsJsonObject("apply").get("model").getAsString();
+            assertTrue(model.startsWith("skydock:block/"), id + " model " + model);
+            assertTrue(exists("assets/skydock/models/" + model.substring("skydock:".length()) + ".json"), id + " model " + model);
+        }
+        assertTrue(exists("assets/skydock/models/item/" + id + ".json"), id + " item model");
+        assertDrops(id, tool, count);
+        assertTrue(values("data/skydock/tags/block/decorations.json").contains("skydock:" + id), id + " in decorations");
+        assertFalse(json("data/skydock/skydock_mass/default.json").getAsJsonObject("blocks").has("skydock:" + id), id + " has no mass entry");
+        assertTrue(json("assets/skydock/lang/en_us.json").has("block.skydock." + id), id + " lang");
+    }
+
+    /** A self-drop that survives explosions, a recipe making {@code count}, and the one mining tool. */
+    private static void assertDrops(String id, String tool, int count) throws IOException {
         JsonArray pools = json("data/skydock/loot_table/blocks/" + id + ".json").getAsJsonArray("pools");
         assertEquals(1, pools.size(), id + " pools");
         JsonObject pool = pools.get(0).getAsJsonObject();
@@ -48,9 +75,6 @@ final class PartFiles {
         String other = tool.equals("axe") ? "pickaxe" : "axe";
         assertTrue(values("data/minecraft/tags/block/mineable/" + tool + ".json").contains("skydock:" + id), id + " in " + tool);
         assertFalse(values("data/minecraft/tags/block/mineable/" + other + ".json").contains("skydock:" + id), id + " in " + other);
-        assertEquals(Set.of("skydock:" + id), values("data/skydock/tags/block/" + tag + ".json"), id + " tag");
-        assertEquals(mass, json("data/skydock/skydock_mass/default.json").getAsJsonObject("blocks").get("skydock:" + id).getAsDouble(), id + " mass");
-        assertTrue(json("assets/skydock/lang/en_us.json").has("block.skydock." + id), id + " lang");
     }
 
     /** A moving piece: one blockstate variant, a block model and a name, and no loot table, recipe or item model. */

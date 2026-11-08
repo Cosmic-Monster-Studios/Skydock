@@ -18,6 +18,7 @@
     "skydock:cargo_pod",
     "skydock:cargo_terminal",
     "skydock:stabiliser",
-    "skydock:fuel_bunker"
+    "skydock:fuel_bunker",
+    "skydock:brass_conduit"
   ]
 }

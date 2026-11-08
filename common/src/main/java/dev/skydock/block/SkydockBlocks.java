@@ -8,6 +8,7 @@ import dev.skydock.data.DockTier;
 import dev.skydock.menu.DockMenu;
 import dev.skydock.menu.DeviceMenu;
 import dev.skydock.menu.EngineMenu;
+import dev.skydock.part.BrassConduitBlock;
 import dev.skydock.part.FuelBunkerBlock;
 import dev.skydock.part.FuelBunkerBlockEntity;
 import dev.skydock.part.FuelBunkerMenu;
@@ -77,6 +78,8 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<DirectionalDecorationBlock> CANVAS_AWNING = register("canvas_awning", () -> new DirectionalDecorationBlock(DirectionalDecorationBlock.Kind.AWNING, BlockBehaviour.Properties.of().strength(1).sound(SoundType.WOOL).noOcclusion()));
     public static final RegistrySupplier<FenceBlock> TIMBER_RAILING = register("timber_railing", () -> new FenceBlock(BlockBehaviour.Properties.of().strength(2).sound(SoundType.WOOD).noOcclusion()));
     public static final RegistrySupplier<DirectionalDecorationBlock> SIGNAL_FLAG = register("signal_flag", () -> new DirectionalDecorationBlock(DirectionalDecorationBlock.Kind.FLAG, BlockBehaviour.Properties.of().strength(1).sound(SoundType.WOOL).noOcclusion()));
+    public static final RegistrySupplier<BrassConduitBlock> BRASS_CONDUIT = part("brass_conduit", () -> new BrassConduitBlock(props().strength(2)));
+    public static final RegistrySupplier<Block> BRASS_CONDUIT_GLOW = piece("brass_conduit_glow");
     public static final RegistrySupplier<BlockEntityType<DockBlockEntity>> DOCK_ENTITY = ENTITIES.register("dock_controller", () ->
             BlockEntityType.Builder.of(DockBlockEntity::new, DOCKS.values().stream().map(Supplier::get).toArray(Block[]::new)).build(null));
     public static final RegistrySupplier<BlockEntityType<EngineBlockEntity>> ENGINE_ENTITY = ENTITIES.register("engine", () ->

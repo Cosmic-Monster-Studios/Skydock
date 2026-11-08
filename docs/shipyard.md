@@ -45,7 +45,7 @@ Each dock offers three patterns appropriate to its tier: a cutter, twin-hull shi
 
 Choose a pattern in the dock interface. Put its resources in one or more vanilla chests adjacent to the controller; touching double chests also work. The dock removes the full cost only when it can supply every requirement. A player in Creative mode assembles for free, with nothing taken from the chests. Monsters do not spawn inside an assembling ship, and wild monsters and bats in the footprint are removed so the build keeps going. Built-in patterns light their covered floors with brass lanterns that are part of the hull, not decorations.
 
-The decoration toggle controls the four cosmetic blocks: brass lantern, canvas awning, timber railing, and signal flag. When included, they add neither weight nor structural lift demand and they provide no lift. They still use a position in the dock's filled-block cap.
+The decoration toggle controls the five cosmetic blocks: brass lantern, canvas awning, timber railing, signal flag, and brass conduit. When included, they add neither weight nor structural lift demand and they provide no lift. They still use a position in the dock's filled-block cap.
 
 The pattern screen has a 3D preview: drag to orbit it, use the mouse wheel to zoom, and press **R** to reset the view. Its materials list shows both the available and required counts; scroll it to inspect the complete cost. Changing the decoration toggle refreshes the preview and material list. The figures give Lifters (the lift cells and envelopes aboard), turn rate (degrees per second at speed), climb rate (blocks per second at full climb, negative when the design would sink), guns and armour.
 

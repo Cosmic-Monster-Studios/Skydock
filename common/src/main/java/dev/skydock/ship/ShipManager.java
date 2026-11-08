@@ -4,6 +4,7 @@ import dev.skydock.Skydock;
 import dev.skydock.block.*;
 import dev.skydock.data.*;
 import dev.skydock.network.ShipNetwork;
+import dev.skydock.part.BrassConduitBlock;
 import dev.skydock.part.FuelBunkerBlockEntity;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
@@ -829,6 +830,11 @@ public final class ShipManager {
         for (var entry : hull.entrySet()) if (!entry.getValue().isAir()) { if (!now.apply(entry.getKey()).isAir()) return false; any = true; }
         return any;
     }
+    /** A railing's or a conduit's connections as its yard neighbours now stand; any other state comes back unchanged. */
+    private static BlockState resolvedConnections(BlockState state, BlockPos pos, ServerLevel yard) {
+        if (state.is(SkydockBlocks.TIMBER_RAILING.get())) return FenceConnections.resolve(state, pos, yard::getBlockState, yard);
+        return BrassConduitBlock.resolve(state, pos, yard::getBlockState);
+    }
     /** Re-reads the hull from the shipyard. A hull that vanished whole keeps its stored states, and the ship is held dormant for an operator. */
     public static void refresh(MinecraftServer server, Ship ship) {
         ServerLevel yard = server.getLevel(SHIPYARD); if (yard == null) return;
@@ -845,13 +851,11 @@ public final class ShipManager {
         for (var entry : ship.blocks.entrySet()) {
             BlockPos worldPos = ship.yard.offset(entry.getKey());
             BlockState now = yard.getBlockState(worldPos);
-            if (now.is(SkydockBlocks.TIMBER_RAILING.get())) {
-                BlockState connected = FenceConnections.resolve(now, worldPos, yard::getBlockState, yard);
-                if (connected != now) {
-                    yard.setBlock(worldPos, connected, net.minecraft.world.level.block.Block.UPDATE_CLIENTS
-                            | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
-                    now = connected;
-                }
+            BlockState connected = resolvedConnections(now, worldPos, yard);
+            if (connected != now) {
+                yard.setBlock(worldPos, connected, net.minecraft.world.level.block.Block.UPDATE_CLIENTS
+                        | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
+                now = connected;
             }
             if (now != entry.getValue()) { entry.setValue(now); changed = true; }
             if (now.isAir()) continue;
