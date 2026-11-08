@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,formed=0,lit=false": {
+      "model": "skydock:block/steam_engine_controls"
+    },
+    "facing=north,formed=0,lit=true": {
+      "model": "skydock:block/steam_engine_controls"
+    },
+    "facing=north,formed=1,lit=false": {
+      "model": "skydock:block/steam_engine_small/cell_10",
+      "y": 180
+    },
+    "facing=north,formed=1,lit=true": {
+      "model": "skydock:block/steam_engine_small/cell_10",
+      "y": 180
+    },
+    "facing=north,formed=2,lit=false": {
+      "model": "skydock:block/steam_engine_medium/cell_24",
+      "y": 180
+    },
+    "facing=north,formed=2,lit=true": {
+      "model": "skydock:block/steam_engine_medium/cell_24",
+      "y": 180
+    },
+    "facing=east,formed=0,lit=false": {
+      "model": "skydock:block/steam_engine_controls",
+      "y": 90
+    },
+    "facing=east,formed=0,lit=true": {
+      "model": "skydock:block/steam_engine_controls",
+      "y": 90
+    },
+    "facing=east,formed=1,lit=false": {
+      "model": "skydock:block/steam_engine_small/cell_10",
+      "y": 270
+    },
+    "facing=east,formed=1,lit=true": {
+      "model": "skydock:block/steam_engine_small/cell_10",
+      "y": 270
+    },
+    "facing=east,formed=2,lit=false": {
+      "model": "skydock:block/steam_engine_medium/cell_24",
+      "y": 270
+    },
+    "facing=east,formed=2,lit=true": {
+      "model": "skydock:block/steam_engine_medium/cell_24",
+      "y": 270
+    },
+    "facing=south,formed=0,lit=false": {
+      "model": "skydock:block/steam_engine_controls",
+      "y": 180
+    },
+    "facing=south,formed=0,lit=true": {
+      "model": "skydock:block/steam_engine_controls",
+      "y": 180
+    },
+    "facing=south,formed=1,lit=false": {
+      "model": "skydock:block/steam_engine_small/cell_10"
+    },
+    "facing=south,formed=1,lit=true": {
+      "model": "skydock:block/steam_engine_small/cell_10"
+    },
+    "facing=south,formed=2,lit=false": {
+      "model": "skydock:block/steam_engine_medium/cell_24"
+    },
+    "facing=south,formed=2,lit=true": {
+      "model": "skydock:block/steam_engine_medium/cell_24"
+    },
+    "facing=west,formed=0,lit=false": {
+      "model": "skydock:block/steam_engine_controls",
+      "y": 270
+    },
+    "facing=west,formed=0,lit=true": {
+      "model": "skydock:block/steam_engine_controls",
+      "y": 270
+    },
+    "facing=west,formed=1,lit=false": {
+      "model": "skydock:block/steam_engine_small/cell_10",
+      "y": 90
+    },
+    "facing=west,formed=1,lit=true": {
+      "model": "skydock:block/steam_engine_small/cell_10",
+      "y": 90
+    },
+    "facing=west,formed=2,lit=false": {
+      "model": "skydock:block/steam_engine_medium/cell_24",
+      "y": 90
+    },
+    "facing=west,formed=2,lit=true": {
+      "model": "skydock:block/steam_engine_medium/cell_24",
+      "y": 90
+    }
+  }
+}

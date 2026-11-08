@@ -1,0 +1,39 @@
+{
+  "textures": {
+    "cream": "skydock:block/engine/cream",
+    "particle": "skydock:block/engine/cream"
+  },
+  "elements": [
+    {
+      "name": "Boiler casing",
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#cream"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,353 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "cream": "skydock:block/engine/cream",
+    "dark": "skydock:block/engine/gunmetal",
+    "t_gauge_small": "skydock:block/engine/gauge_small",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Boiler casing",
+      "from": [0, 0, 0],
+      "to": [1.5, 14, 1.5],
+      "faces": {
+        "north": {
+          "uv": [14.5, 2, 16, 16],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [0, 2, 1.5, 16],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [14.5, 2, 16, 16],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [0, 2, 1.5, 16],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [0, 0, 1.5, 1.5],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [0, 14.5, 1.5, 16],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Boiler crown",
+      "from": [0, 14, 0],
+      "to": [0.5, 16, 0.5],
+      "faces": {
+        "north": {
+          "uv": [15.5, 0, 16, 2],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 0, 0.5, 2],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [15.5, 0, 16, 2],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 0, 0.5, 2],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 0, 0.5, 0.5],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 15.5, 0.5, 16],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "Casing trim",
+      "from": [0, 13.5, 1.5],
+      "to": [2, 15, 2.5],
+      "faces": {
+        "north": {
+          "uv": [14, 1, 16, 2.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 1, 2, 2.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13.5, 1, 14.5, 2.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 1, 2.5, 2.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 1.5, 2, 2.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 13.5, 2, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Corner trim",
+      "from": [0.5, 0, 1.5],
+      "to": [2, 16, 2.5],
+      "faces": {
+        "north": {
+          "uv": [14, 0, 15.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0.5, 0, 2, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13.5, 0, 14.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 0, 2.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0.5, 1.5, 2, 2.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0.5, 13.5, 2, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Boiler casing",
+      "from": [4.5, 0, 0],
+      "to": [16, 14, 1.5],
+      "faces": {
+        "north": {
+          "uv": [0, 2, 11.5, 16],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [4.5, 2, 16, 16],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [14.5, 2, 16, 16],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [0, 2, 1.5, 16],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [4.5, 0, 16, 1.5],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [4.5, 14.5, 16, 16],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Boiler crown",
+      "from": [5.5, 14, 0],
+      "to": [16, 16, 0.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 10.5, 2],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [5.5, 0, 16, 2],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [15.5, 0, 16, 2],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 0, 0.5, 2],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [5.5, 0, 16, 0.5],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [5.5, 15.5, 16, 16],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "Casing trim",
+      "from": [4, 13.5, 1.5],
+      "to": [16, 15, 2.5],
+      "faces": {
+        "north": {
+          "uv": [0, 1, 12, 2.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [4, 1, 16, 2.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13.5, 1, 14.5, 2.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 1, 2.5, 2.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [4, 1.5, 16, 2.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [4, 13.5, 16, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Corner trim",
+      "from": [4, 0, 1.5],
+      "to": [5.5, 16, 2.5],
+      "faces": {
+        "north": {
+          "uv": [10.5, 0, 12, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [4, 0, 5.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13.5, 0, 14.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 0, 2.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [4, 1.5, 5.5, 2.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [4, 13.5, 5.5, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Gauge board",
+      "from": [7, 0, 1.5],
+      "to": [16, 9, 2.5],
+      "faces": {
+        "north": {
+          "uv": [0, 7, 9, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [7, 7, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [13.5, 7, 14.5, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [1.5, 7, 2.5, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [7, 1.5, 16, 2.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [7, 13.5, 16, 14.5],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Gauge board rim",
+      "from": [6.5, 8.5, 1.5],
+      "to": [16, 9.5, 3],
+      "faces": {
+        "north": {
+          "uv": [0, 6.5, 9.5, 7.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [6.5, 6.5, 16, 7.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13, 6.5, 14.5, 7.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 6.5, 3, 7.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [6.5, 1.5, 16, 3],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [6.5, 13, 16, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Gauge",
+      "from": [7.5, 0, 2.5],
+      "to": [15.5, 6, 3.5],
+      "faces": {
+        "north": {
+          "uv": [0.5, 10, 8.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 0, 8, 6],
+          "texture": "#t_gauge_small"
+        },
+        "east": {
+          "uv": [12.5, 10, 13.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [2.5, 10, 3.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [7.5, 2.5, 15.5, 3.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [7.5, 12.5, 15.5, 13.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

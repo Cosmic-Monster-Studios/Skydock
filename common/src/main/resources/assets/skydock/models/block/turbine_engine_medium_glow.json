@@ -1,0 +1,843 @@
+{
+  "textures": {
+    "amber": "skydock:block/engine/fire",
+    "particle": "skydock:block/engine/fire"
+  },
+  "elements": [
+    {
+      "name": "Oil column",
+      "from": [-6.25, 4.6667, 7.8333],
+      "to": [-4.9167, 14.3333, 8.1667],
+      "faces": {
+        "north": {
+          "uv": [1, 0, 5, 16],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [11, 0, 15, 16],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [7, 0, 8, 16],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [8, 0, 9, 16],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [11, 8, 15, 9],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [11, 7, 15, 8],
+          "texture": "#amber"
+        }
+      }
+    },
+    {
+      "name": "Spilt oil",
+      "from": [-9.25, 1.6667, 8.1667],
+      "to": [-6.25, 1.8333, 9.1667],
+      "faces": {
+        "north": {
+          "uv": [5, 10.5, 14, 11],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [2, 10.5, 11, 11],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [4, 10.5, 7, 11],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [9, 10.5, 12, 11],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [2, 9, 11, 12],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [2, 4, 11, 7],
+          "texture": "#amber"
+        }
+      }
+    },
+    {
+      "name": "Oil flame core x",
+      "from": [-0.0833, 6.3333, 7.1667],
+      "to": [1.5833, 7, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [11, 11, 16, 13],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [11, 11, 16, 13],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 11, 10, 13],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 11, 8, 13],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [11, 6, 16, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [11, 8, 16, 10],
+          "texture": "#amber"
+        }
+      }
+    },
+    {
+      "name": "Oil flame core y",
+      "from": [0.4167, 5.8333, 7.1667],
+      "to": [1.0833, 7.5, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [14, 9.5, 16, 14.5],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [14, 9.5, 16, 14.5],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 9.5, 10, 14.5],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 9.5, 8, 14.5],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [14, 6, 16, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [14, 8, 16, 10],
+          "texture": "#amber"
+        }
+      }
+    },
+    {
+      "name": "Oil flame bevel",
+      "from": [0.0631, 5.9798, 7.1667],
+      "to": [0.7702, 6.6869, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [13.8787, 11.9393, 16, 14.0607],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [13.8787, 11.9393, 16, 14.0607],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 11.9393, 10, 14.0607],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 11.9393, 8, 14.0607],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [13.8787, 6, 16, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [13.8787, 8, 16, 10],
+          "texture": "#amber"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [0.4167, 6.3333, 7.5]
+      }
+    },
+    {
+      "name": "Oil flame bevel",
+      "from": [0.0631, 6.6464, 7.1667],
+      "to": [0.7702, 7.3536, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [13.8787, 9.9393, 16, 12.0607],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [13.8787, 9.9393, 16, 12.0607],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 9.9393, 10, 12.0607],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 9.9393, 8, 12.0607],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [13.8787, 6, 16, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [13.8787, 8, 16, 10],
+          "texture": "#amber"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [0.4167, 7, 7.5]
+      }
+    },
+    {
+      "name": "Oil flame bevel",
+      "from": [0.7298, 5.9798, 7.1667],
+      "to": [1.4369, 6.6869, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [13.8787, 11.9393, 16, 14.0607],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [13.8787, 11.9393, 16, 14.0607],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 11.9393, 10, 14.0607],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 11.9393, 8, 14.0607],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [13.8787, 6, 16, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [13.8787, 8, 16, 10],
+          "texture": "#amber"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [1.0833, 6.3333, 7.5]
+      }
+    },
+    {
+      "name": "Oil flame bevel",
+      "from": [0.7298, 6.6464, 7.1667],
+      "to": [1.4369, 7.3536, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [13.8787, 9.9393, 16, 12.0607],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [13.8787, 9.9393, 16, 12.0607],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 9.9393, 10, 12.0607],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 9.9393, 8, 12.0607],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [13.8787, 6, 16, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [13.8787, 8, 16, 10],
+          "texture": "#amber"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [1.0833, 7, 7.5]
+      }
+    },
+    {
+      "name": "Oil flame core x",
+      "from": [2.9167, 6.3333, 7.1667],
+      "to": [4.5833, 7, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [4.5, 11, 9.5, 13],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [6.5, 11, 11.5, 13],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 11, 10, 13],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 11, 8, 13],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [6.5, 6, 11.5, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [6.5, 8, 11.5, 10],
+          "texture": "#amber"
+        }
+      }
+    },
+    {
+      "name": "Oil flame core y",
+      "from": [3.4167, 5.8333, 7.1667],
+      "to": [4.0833, 7.5, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [6, 9.5, 8, 14.5],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [8, 9.5, 10, 14.5],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 9.5, 10, 14.5],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 9.5, 8, 14.5],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [8, 6, 10, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [8, 8, 10, 10],
+          "texture": "#amber"
+        }
+      }
+    },
+    {
+      "name": "Oil flame bevel",
+      "from": [3.0631, 5.9798, 7.1667],
+      "to": [3.7702, 6.6869, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [6.9393, 11.9393, 9.0607, 14.0607],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [6.9393, 11.9393, 9.0607, 14.0607],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 11.9393, 10, 14.0607],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 11.9393, 8, 14.0607],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [6.9393, 6, 9.0607, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [6.9393, 8, 9.0607, 10],
+          "texture": "#amber"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [3.4167, 6.3333, 7.5]
+      }
+    },
+    {
+      "name": "Oil flame bevel",
+      "from": [3.0631, 6.6464, 7.1667],
+      "to": [3.7702, 7.3536, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [6.9393, 9.9393, 9.0607, 12.0607],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [6.9393, 9.9393, 9.0607, 12.0607],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 9.9393, 10, 12.0607],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 9.9393, 8, 12.0607],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [6.9393, 6, 9.0607, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [6.9393, 8, 9.0607, 10],
+          "texture": "#amber"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [3.4167, 7, 7.5]
+      }
+    },
+    {
+      "name": "Oil flame bevel",
+      "from": [3.7298, 5.9798, 7.1667],
+      "to": [4.4369, 6.6869, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [4.9393, 11.9393, 7.0607, 14.0607],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [8.9393, 11.9393, 11.0607, 14.0607],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 11.9393, 10, 14.0607],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 11.9393, 8, 14.0607],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [8.9393, 6, 11.0607, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [8.9393, 8, 11.0607, 10],
+          "texture": "#amber"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [4.0833, 6.3333, 7.5]
+      }
+    },
+    {
+      "name": "Oil flame bevel",
+      "from": [3.7298, 6.6464, 7.1667],
+      "to": [4.4369, 7.3536, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [4.9393, 9.9393, 7.0607, 12.0607],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [8.9393, 9.9393, 11.0607, 12.0607],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 9.9393, 10, 12.0607],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 9.9393, 8, 12.0607],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [8.9393, 6, 11.0607, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [8.9393, 8, 11.0607, 10],
+          "texture": "#amber"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [4.0833, 7, 7.5]
+      }
+    },
+    {
+      "name": "Oil flame core x",
+      "from": [5.9167, 6.3333, 7.1667],
+      "to": [7.5833, 7, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [11, 11, 16, 13],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [11, 11, 16, 13],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 11, 10, 13],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 11, 8, 13],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [11, 6, 16, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [11, 8, 16, 10],
+          "texture": "#amber"
+        }
+      }
+    },
+    {
+      "name": "Oil flame core y",
+      "from": [6.4167, 5.8333, 7.1667],
+      "to": [7.0833, 7.5, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [13, 9.5, 15, 14.5],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [1, 9.5, 3, 14.5],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 9.5, 10, 14.5],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 9.5, 8, 14.5],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [1, 6, 3, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [1, 8, 3, 10],
+          "texture": "#amber"
+        }
+      }
+    },
+    {
+      "name": "Oil flame bevel",
+      "from": [6.0631, 5.9798, 7.1667],
+      "to": [6.7702, 6.6869, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [13.8787, 11.9393, 16, 14.0607],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [13.8787, 11.9393, 16, 14.0607],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 11.9393, 10, 14.0607],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 11.9393, 8, 14.0607],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [13.8787, 6, 16, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [13.8787, 8, 16, 10],
+          "texture": "#amber"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [6.4167, 6.3333, 7.5]
+      }
+    },
+    {
+      "name": "Oil flame bevel",
+      "from": [6.0631, 6.6464, 7.1667],
+      "to": [6.7702, 7.3536, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [13.8787, 9.9393, 16, 12.0607],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [13.8787, 9.9393, 16, 12.0607],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 9.9393, 10, 12.0607],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 9.9393, 8, 12.0607],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [13.8787, 6, 16, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [13.8787, 8, 16, 10],
+          "texture": "#amber"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [6.4167, 7, 7.5]
+      }
+    },
+    {
+      "name": "Oil flame bevel",
+      "from": [6.7298, 5.9798, 7.1667],
+      "to": [7.4369, 6.6869, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [11.9393, 11.9393, 14.0607, 14.0607],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [1.9393, 11.9393, 4.0607, 14.0607],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 11.9393, 10, 14.0607],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 11.9393, 8, 14.0607],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [1.9393, 6, 4.0607, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [1.9393, 8, 4.0607, 10],
+          "texture": "#amber"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [7.0833, 6.3333, 7.5]
+      }
+    },
+    {
+      "name": "Oil flame bevel",
+      "from": [6.7298, 6.6464, 7.1667],
+      "to": [7.4369, 7.3536, 7.8333],
+      "faces": {
+        "north": {
+          "uv": [11.9393, 9.9393, 14.0607, 12.0607],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [1.9393, 9.9393, 4.0607, 12.0607],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [8, 9.9393, 10, 12.0607],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 9.9393, 8, 12.0607],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [1.9393, 6, 4.0607, 8],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [1.9393, 8, 4.0607, 10],
+          "texture": "#amber"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [7.0833, 7, 7.5]
+      }
+    },
+    {
+      "name": "Indicator lamp",
+      "from": [2.0833, 8.3333, 7.1667],
+      "to": [2.75, 9, 7.5],
+      "faces": {
+        "north": {
+          "uv": [10, 5, 12, 7],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [4, 5, 6, 7],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [9, 5, 10, 7],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 5, 7, 7],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [4, 6, 6, 7],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [4, 9, 6, 10],
+          "texture": "#amber"
+        }
+      }
+    },
+    {
+      "name": "Indicator lamp",
+      "from": [4.75, 8.3333, 7.1667],
+      "to": [5.4167, 9, 7.5],
+      "faces": {
+        "north": {
+          "uv": [2, 5, 4, 7],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [12, 5, 14, 7],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [9, 5, 10, 7],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 5, 7, 7],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [12, 6, 14, 7],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [12, 9, 14, 10],
+          "texture": "#amber"
+        }
+      }
+    },
+    {
+      "name": "Cup glass",
+      "from": [24.5833, 12.8333, 7.1667],
+      "to": [25.25, 13.6667, 7.3333],
+      "faces": {
+        "north": {
+          "uv": [6.5, 7, 8.5, 9.5],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [7.5, 7, 9.5, 9.5],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [9.5, 7, 10, 9.5],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 7, 6.5, 9.5],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [7.5, 6, 9.5, 6.5],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [7.5, 9.5, 9.5, 10],
+          "texture": "#amber"
+        }
+      }
+    },
+    {
+      "name": "Stand lamp",
+      "from": [12.4167, 6.3333, 6.8333],
+      "to": [12.9167, 7, 7.1667],
+      "faces": {
+        "north": {
+          "uv": [11.5, 11, 13, 13],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [3, 11, 4.5, 13],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [10, 11, 11, 13],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [5, 11, 6, 13],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [3, 5, 4.5, 6],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [3, 10, 4.5, 11],
+          "texture": "#amber"
+        }
+      }
+    },
+    {
+      "name": "Stand lamp",
+      "from": [13.9167, 6.3333, 6.8333],
+      "to": [14.4167, 7, 7.1667],
+      "faces": {
+        "north": {
+          "uv": [7, 11, 8.5, 13],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [7.5, 11, 9, 13],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [10, 11, 11, 13],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [5, 11, 6, 13],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [7.5, 5, 9, 6],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [7.5, 10, 9, 11],
+          "texture": "#amber"
+        }
+      }
+    }
+  ]
+}

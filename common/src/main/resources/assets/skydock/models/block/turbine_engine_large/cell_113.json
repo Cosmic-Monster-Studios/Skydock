@@ -1,0 +1,72 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "t_gunmetal_plate": "skydock:block/engine/gunmetal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Gearbox",
+      "from": [2, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 14, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "south": {
+          "uv": [2, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "east": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [2, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [2, 0, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Gearbox band",
+      "from": [1.5, 8, 0],
+      "to": [16, 9.5, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 6.5, 14.5, 8],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [1.5, 6.5, 16, 8],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 6.5, 16, 8],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 6.5, 16, 8],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [1.5, 0, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [1.5, 0, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "LP flange core y",
+      "from": [12.5, 0, 7],
+      "to": [14, 0.5, 16],
+      "faces": {
+        "north": {
+          "uv": [2, 15.5, 3.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12.5, 15.5, 14, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 15.5, 9, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [7, 15.5, 16, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12.5, 7, 14, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12.5, 0, 14, 9],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

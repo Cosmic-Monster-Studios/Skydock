@@ -1,0 +1,174 @@
+{
+  "textures": {
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Frame column",
+      "from": [0, 0, 0],
+      "to": [0.5, 14, 1],
+      "faces": {
+        "north": {
+          "uv": [15.5, 2, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 2, 0.5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [15, 2, 16, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 2, 1, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 0.5, 1],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 15, 0.5, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Frame column",
+      "from": [8, 0, 0],
+      "to": [11, 14, 1],
+      "faces": {
+        "north": {
+          "uv": [5, 2, 8, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [8, 2, 11, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [15, 2, 16, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 2, 1, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [8, 0, 11, 1],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [8, 15, 11, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Entablature",
+      "from": [0, 14, 0],
+      "to": [11, 16, 2],
+      "faces": {
+        "north": {
+          "uv": [5, 0, 16, 2],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 0, 11, 2],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [14, 0, 16, 2],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 2, 2],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 11, 2],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 14, 11, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Cross brace",
+      "from": [-1.5, 0, 1],
+      "to": [10.5, 2, 2],
+      "faces": {
+        "north": {
+          "uv": [4, 14, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [4, 14, 16, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [14, 14, 15, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [1, 14, 2, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [4, 1, 16, 2],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [4, 14, 16, 15],
+          "texture": "#iron"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [4.5, 1, 1.5]
+      }
+    },
+    {
+      "name": "Cross brace",
+      "from": [-1.5, 0, 1],
+      "to": [10.5, 2, 2],
+      "faces": {
+        "north": {
+          "uv": [4, 14, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [4, 14, 16, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [14, 14, 15, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [1, 14, 2, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [4, 1, 16, 2],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [4, 14, 16, 15],
+          "texture": "#iron"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [4.5, 1, 1.5]
+      }
+    }
+  ]
+}

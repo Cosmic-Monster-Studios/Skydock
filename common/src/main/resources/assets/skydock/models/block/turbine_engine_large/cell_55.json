@@ -1,0 +1,205 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Feed pump cap",
+      "from": [9.5, 0, 7.5],
+      "to": [16, 1, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 15, 6.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [9.5, 15, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 15, 8.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [7.5, 15, 16, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9.5, 7.5, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9.5, 0, 16, 8.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Pump air vessel core x",
+      "from": [14, 1, 12],
+      "to": [16, 10, 14],
+      "faces": {
+        "north": {
+          "uv": [0, 6, 2, 15],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [14, 6, 16, 15],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [2, 6, 4, 15],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [12, 6, 14, 15],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [14, 12, 16, 14],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [14, 2, 16, 4],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Air vessel cap core x",
+      "from": [13.5, 9, 11.5],
+      "to": [16, 10.5, 14.5],
+      "faces": {
+        "north": {
+          "uv": [0, 5.5, 2.5, 7],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [13.5, 5.5, 16, 7],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1.5, 5.5, 4.5, 7],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [11.5, 5.5, 14.5, 7],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [13.5, 11.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [13.5, 1.5, 16, 4.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Air vessel cap core z",
+      "from": [15.5, 9, 9.5],
+      "to": [16, 10.5, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 5.5, 0.5, 7],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [15.5, 5.5, 16, 7],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 5.5, 6.5, 7],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9.5, 5.5, 16, 7],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [15.5, 9.5, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [15.5, 0, 16, 6.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Air vessel cap bevel",
+      "from": [14.0858, 9, 10.0858],
+      "to": [16.9142, 10.5, 12.9142],
+      "faces": {
+        "north": {
+          "uv": [13.1716, 5.5, 16, 7],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [13.1716, 5.5, 16, 7],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [3.0858, 5.5, 5.9142, 7],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [10.0858, 5.5, 12.9142, 7],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [13.1716, 10.0858, 16, 12.9142],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [13.1716, 3.0858, 16, 5.9142],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [15.5, 9.75, 11.5]
+      }
+    },
+    {
+      "name": "Air vessel cap bevel",
+      "from": [14.0858, 9, 13.0858],
+      "to": [16.9142, 10.5, 15.9142],
+      "faces": {
+        "north": {
+          "uv": [13.1716, 5.5, 16, 7],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [13.1716, 5.5, 16, 7],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0.0858, 5.5, 2.9142, 7],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13.0858, 5.5, 15.9142, 7],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [13.1716, 13.0858, 16, 15.9142],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [13.1716, 0.0858, 16, 2.9142],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [15.5, 9.75, 14.5]
+      }
+    }
+  ]
+}

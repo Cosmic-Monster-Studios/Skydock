@@ -1,0 +1,195 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Boiler crown",
+      "from": [0, 0, 0],
+      "to": [0.5, 2, 0.5],
+      "faces": {
+        "north": {
+          "uv": [15.5, 14, 16, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 14, 0.5, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [15.5, 14, 16, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 14, 0.5, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 0, 0.5, 0.5],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 15.5, 0.5, 16],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "Crown trim",
+      "from": [0, 1.5, 0],
+      "to": [1, 2.5, 1],
+      "faces": {
+        "north": {
+          "uv": [15, 13.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 13.5, 1, 14.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15, 13.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 13.5, 1, 14.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 1, 1],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 15, 1, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Corner trim",
+      "from": [0.5, 0, 1.5],
+      "to": [2, 2, 2.5],
+      "faces": {
+        "north": {
+          "uv": [14, 14, 15.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0.5, 14, 2, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13.5, 14, 14.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 14, 2.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0.5, 1.5, 2, 2.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0.5, 13.5, 2, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Boiler crown",
+      "from": [5.5, 0, 0],
+      "to": [16, 2, 0.5],
+      "faces": {
+        "north": {
+          "uv": [0, 14, 10.5, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [5.5, 14, 16, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [15.5, 14, 16, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 14, 0.5, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [5.5, 0, 16, 0.5],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [5.5, 15.5, 16, 16],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "Crown trim",
+      "from": [5, 1.5, 0],
+      "to": [16, 2.5, 1],
+      "faces": {
+        "north": {
+          "uv": [0, 13.5, 11, 14.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [5, 13.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15, 13.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 13.5, 1, 14.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [5, 0, 16, 1],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [5, 15, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Corner trim",
+      "from": [4, 0, 1.5],
+      "to": [5.5, 2, 2.5],
+      "faces": {
+        "north": {
+          "uv": [10.5, 14, 12, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [4, 14, 5.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13.5, 14, 14.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 14, 2.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [4, 1.5, 5.5, 2.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [4, 13.5, 5.5, 14.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Rack top rail",
+      "from": [4, 0, 12],
+      "to": [16, 1.5, 14],
+      "faces": {
+        "north": {
+          "uv": [0, 14.5, 12, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [4, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [2, 14.5, 4, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12, 14.5, 14, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [4, 12, 16, 14],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [4, 2, 16, 4],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Gantry post",
+      "from": [2, 0, 4],
+      "to": [6, 16, 10],
+      "faces": {
+        "north": {
+          "uv": [10, 0, 14, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [2, 0, 6, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [6, 0, 12, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [4, 0, 10, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [2, 4, 6, 10],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [2, 6, 6, 12],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

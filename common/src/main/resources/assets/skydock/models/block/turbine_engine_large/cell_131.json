@@ -1,0 +1,457 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "cream": "skydock:block/engine/cream",
+    "dark": "skydock:block/engine/gunmetal",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "HP casing core y",
+      "from": [2, 0, 0],
+      "to": [16, 7, 2.5],
+      "faces": {
+        "north": {
+          "uv": [0, 9, 14, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [2, 9, 16, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [13.5, 9, 16, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 9, 2.5, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [2, 0, 16, 2.5],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [2, 13.5, 16, 16],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "HP casing core z",
+      "from": [2, 0, 0],
+      "to": [16, 0.5, 9],
+      "faces": {
+        "north": {
+          "uv": [0, 15.5, 14, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [2, 15.5, 16, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [7, 15.5, 16, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 15.5, 9, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [2, 0, 16, 9],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [2, 7, 16, 16],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "HP casing bevel",
+      "from": [2, -4.0962, -2.0962],
+      "to": [26, 5.0962, 7.0962],
+      "faces": {
+        "north": {
+          "uv": [0, 6.8076, 16, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 6.8076, 16, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [6.8076, 6.8076, 16, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [6.8076, 6.8076, 16, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 6.8076, 16, 16],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 6.8076, 16, 16],
+          "texture": "#teal"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [14, 0.5, 2.5]
+      }
+    },
+    {
+      "name": "HP flange core y",
+      "from": [2.5, 0, 0],
+      "to": [4, 7.5, 3],
+      "faces": {
+        "north": {
+          "uv": [12, 8.5, 13.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2.5, 8.5, 4, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13, 8.5, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 8.5, 3, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2.5, 0, 4, 3],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2.5, 13, 4, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "HP flange core z",
+      "from": [2.5, 0, 0],
+      "to": [4, 1, 9.5],
+      "faces": {
+        "north": {
+          "uv": [12, 15, 13.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2.5, 15, 4, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6.5, 15, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 15, 9.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2.5, 0, 4, 9.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2.5, 6.5, 4, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "HP flange bevel",
+      "from": [2.5, -3.5962, -1.5962],
+      "to": [4, 5.5962, 7.5962],
+      "faces": {
+        "north": {
+          "uv": [12, 6.8076, 13.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2.5, 6.8076, 4, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6.8076, 6.8076, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [6.8076, 6.8076, 16, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2.5, 6.8076, 4, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2.5, 6.8076, 4, 16],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [3.25, 1, 3]
+      }
+    },
+    {
+      "name": "HP steam chest core y",
+      "from": [0, 0, 0],
+      "to": [2, 3, 1],
+      "faces": {
+        "north": {
+          "uv": [14, 13, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 13, 2, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [15, 13, 16, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 13, 1, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 2, 1],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 15, 2, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Window frame top",
+      "from": [5, 1, 8.5],
+      "to": [16, 2.5, 10.5],
+      "faces": {
+        "north": {
+          "uv": [0, 13.5, 11, 15],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [5, 13.5, 16, 15],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [5.5, 13.5, 7.5, 15],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [8.5, 13.5, 10.5, 15],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [5, 8.5, 16, 10.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [5, 5.5, 16, 7.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Window frame end",
+      "from": [5, 0, 8.5],
+      "to": [6.5, 1, 10.5],
+      "faces": {
+        "north": {
+          "uv": [9.5, 15, 11, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [5, 15, 6.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [5.5, 15, 7.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [8.5, 15, 10.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [5, 8.5, 6.5, 10.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [5, 5.5, 6.5, 7.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Window recess",
+      "from": [6.5, 0, 8],
+      "to": [16, 1, 9.5],
+      "faces": {
+        "north": {
+          "uv": [0, 15, 9.5, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [6.5, 15, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [6.5, 15, 8, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [8, 15, 9.5, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [6.5, 8, 16, 9.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [6.5, 6.5, 16, 8],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Steam drop",
+      "from": [0, 4, 0],
+      "to": [4, 16, 2],
+      "faces": {
+        "north": {
+          "uv": [12, 0, 16, 12],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [0, 0, 4, 12],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [14, 0, 16, 12],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [0, 0, 2, 12],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [0, 0, 4, 2],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [0, 14, 4, 16],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Steam drop band",
+      "from": [0, 6, 0],
+      "to": [4.5, 7, 2.5],
+      "faces": {
+        "north": {
+          "uv": [11.5, 9, 16, 10],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 9, 4.5, 10],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13.5, 9, 16, 10],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 9, 2.5, 10],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 4.5, 2.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 13.5, 4.5, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Steam drop band",
+      "from": [0, 13, 0],
+      "to": [4.5, 14, 2.5],
+      "faces": {
+        "north": {
+          "uv": [11.5, 2, 16, 3],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 2, 4.5, 3],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13.5, 2, 16, 3],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 2, 2.5, 3],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 4.5, 2.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 13.5, 4.5, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Post cap",
+      "from": [5, 2, 15.5],
+      "to": [7, 3, 16],
+      "faces": {
+        "north": {
+          "uv": [9, 13, 11, 14],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [5, 13, 7, 14],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0, 13, 0.5, 14],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [15.5, 13, 16, 14],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [5, 15.5, 7, 16],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [5, 0, 7, 0.5],
+          "texture": "#edge"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_gunmetal_plate": "skydock:block/engine/gunmetal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Barrel saddle",
+      "from": [0, 0, 0],
+      "to": [2, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [14, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 0, 2, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 2, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 0, 2, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Resonance barrel core y",
+      "from": [0, 12, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 4],
+          "texture": "#t_gunmetal_plate"
+        },
+        "south": {
+          "uv": [0, 0, 16, 4],
+          "texture": "#t_gunmetal_plate"
+        },
+        "east": {
+          "uv": [0, 0, 16, 4],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 16, 4],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        }
+      }
+    },
+    {
+      "name": "Barrel band",
+      "from": [4, 11, 0],
+      "to": [8, 14, 16],
+      "faces": {
+        "north": {
+          "uv": [8, 2, 12, 5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [4, 2, 8, 5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 2, 16, 5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 2, 16, 5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [4, 0, 8, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [4, 0, 8, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Muzzle band",
+      "from": [12, 11, 0],
+      "to": [16, 14, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 2, 4, 5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12, 2, 16, 5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 2, 16, 5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 2, 16, 5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12, 0, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12, 0, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Cooling fin",
+      "from": [9, 10, 0],
+      "to": [10, 12, 16],
+      "faces": {
+        "north": {
+          "uv": [6, 4, 7, 6],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [9, 4, 10, 6],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 4, 16, 6],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 4, 16, 6],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [9, 0, 10, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [9, 0, 10, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Cooling fin",
+      "from": [11, 10, 0],
+      "to": [12, 12, 16],
+      "faces": {
+        "north": {
+          "uv": [4, 4, 5, 6],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [11, 4, 12, 6],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 4, 16, 6],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 4, 16, 6],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [11, 0, 12, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [11, 0, 12, 16],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

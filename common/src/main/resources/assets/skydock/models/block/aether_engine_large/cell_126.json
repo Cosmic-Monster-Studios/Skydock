@@ -1,0 +1,327 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_gunmetal_plate": "skydock:block/engine/gunmetal_plate",
+    "particle": "skydock:block/engine/gunmetal"
+  },
+  "elements": [
+    {
+      "name": "Resonance barrel core y",
+      "from": [10, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 6, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "south": {
+          "uv": [10, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "east": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [10, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "down": {
+          "uv": [10, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        }
+      }
+    },
+    {
+      "name": "Resonance barrel core z",
+      "from": [10, 11, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 6, 5],
+          "texture": "#t_gunmetal_plate"
+        },
+        "south": {
+          "uv": [10, 0, 16, 5],
+          "texture": "#t_gunmetal_plate"
+        },
+        "east": {
+          "uv": [0, 0, 16, 5],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 16, 5],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [10, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "down": {
+          "uv": [10, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        }
+      }
+    },
+    {
+      "name": "Breech bore shadow core y",
+      "from": [9, 0, 0],
+      "to": [10, 16, 15],
+      "faces": {
+        "north": {
+          "uv": [6, 0, 7, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [9, 0, 10, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [1, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 15, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [9, 0, 10, 15],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [9, 1, 10, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Breech bore shadow core z",
+      "from": [9, 13, 0],
+      "to": [10, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [6, 0, 7, 3],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [9, 0, 10, 3],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 0, 16, 3],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 16, 3],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [9, 0, 10, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [9, 0, 10, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Breech bore shadow bevel",
+      "from": [9, 3.8076, 5.8076],
+      "to": [10, 22.1924, 24.1924],
+      "faces": {
+        "north": {
+          "uv": [6, 0, 7, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [9, 0, 10, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [9, 0, 10, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [9, 0, 10, 16],
+          "texture": "#dark"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [9.5, 13, 15]
+      }
+    },
+    {
+      "name": "Loading tray",
+      "from": [0, 6, 0],
+      "to": [8, 9, 16],
+      "faces": {
+        "north": {
+          "uv": [8, 7, 16, 10],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 7, 8, 10],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 7, 16, 10],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 7, 16, 10],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 8, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 0, 8, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Tray lip",
+      "from": [0, 9, 14],
+      "to": [8, 11, 16],
+      "faces": {
+        "north": {
+          "uv": [8, 5, 16, 7],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [0, 5, 8, 7],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0, 5, 2, 7],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14, 5, 16, 7],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [0, 14, 8, 16],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [0, 0, 8, 2],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Tray roller",
+      "from": [0, 8, 0],
+      "to": [1, 9.5, 15],
+      "faces": {
+        "north": {
+          "uv": [15, 6.5, 16, 8],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 6.5, 1, 8],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [1, 6.5, 16, 8],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 6.5, 15, 8],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 1, 15],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 1, 1, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Tray roller",
+      "from": [3, 8, 0],
+      "to": [5, 9.5, 15],
+      "faces": {
+        "north": {
+          "uv": [11, 6.5, 13, 8],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [3, 6.5, 5, 8],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [1, 6.5, 16, 8],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 6.5, 15, 8],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [3, 0, 5, 15],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [3, 1, 5, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Tray post",
+      "from": [0.5, 0, 4.5],
+      "to": [3.5, 6, 7.5],
+      "faces": {
+        "north": {
+          "uv": [12.5, 10, 15.5, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0.5, 10, 3.5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [8.5, 10, 11.5, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [4.5, 10, 7.5, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0.5, 4.5, 3.5, 7.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0.5, 8.5, 3.5, 11.5],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

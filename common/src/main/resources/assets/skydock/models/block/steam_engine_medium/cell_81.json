@@ -1,0 +1,260 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Boiler shell core y",
+      "from": [15, 0, 0],
+      "to": [16, 1, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 15, 1, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [15, 15, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [15, 0, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "down": {
+          "uv": [15, 0, 16, 16],
+          "texture": "#t_iron_rivets"
+        }
+      }
+    },
+    {
+      "name": "Boiler band core y",
+      "from": [15, 0, 4],
+      "to": [16, 1.5, 5.5],
+      "faces": {
+        "north": {
+          "uv": [0, 14.5, 1, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [15, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [10.5, 14.5, 12, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4, 14.5, 5.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [15, 4, 16, 5.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [15, 10.5, 16, 12],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Safety valve body",
+      "from": [8.5, 0, 0],
+      "to": [11.5, 5, 3],
+      "faces": {
+        "north": {
+          "uv": [4.5, 11, 7.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8.5, 11, 11.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13, 11, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 11, 3, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8.5, 0, 11.5, 3],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8.5, 13, 11.5, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Safety valve seat",
+      "from": [8, 4.5, 0],
+      "to": [12, 5.5, 3.5],
+      "faces": {
+        "north": {
+          "uv": [4, 10.5, 8, 11.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [8, 10.5, 12, 11.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [12.5, 10.5, 16, 11.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [0, 10.5, 3.5, 11.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [8, 0, 12, 3.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [8, 12.5, 12, 16],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Safety valve body",
+      "from": [13.5, 0, 0],
+      "to": [16, 5, 3],
+      "faces": {
+        "north": {
+          "uv": [0, 11, 2.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [13.5, 11, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13, 11, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 11, 3, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [13.5, 0, 16, 3],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [13.5, 13, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Safety valve seat",
+      "from": [13, 4.5, 0],
+      "to": [16, 5.5, 3.5],
+      "faces": {
+        "north": {
+          "uv": [0, 10.5, 3, 11.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [13, 10.5, 16, 11.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [12.5, 10.5, 16, 11.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [0, 10.5, 3.5, 11.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [13, 0, 16, 3.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [13, 12.5, 16, 16],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Valve lever",
+      "from": [8.5, 5.5, 1],
+      "to": [16, 6.5, 2],
+      "faces": {
+        "north": {
+          "uv": [0, 9.5, 7.5, 10.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [8.5, 9.5, 16, 10.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [14, 9.5, 15, 10.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [1, 9.5, 2, 10.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [8.5, 1, 16, 2],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [8.5, 14, 16, 15],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Lever weight",
+      "from": [6, 4, 0],
+      "to": [9, 7, 3],
+      "faces": {
+        "north": {
+          "uv": [7, 9, 10, 12],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [6, 9, 9, 12],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [13, 9, 16, 12],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 9, 3, 12],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [6, 0, 9, 3],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [6, 13, 9, 16],
+          "texture": "#dark"
+        }
+      }
+    }
+  ]
+}

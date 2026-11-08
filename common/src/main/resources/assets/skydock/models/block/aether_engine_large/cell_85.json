@@ -1,0 +1,230 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_gauge_small": "skydock:block/engine/gauge_small",
+    "t_gunmetal_plate": "skydock:block/engine/gunmetal_plate",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Barrel saddle",
+      "from": [4, 0, 0],
+      "to": [16, 16, 14],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 12, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [4, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [2, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 14, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [4, 0, 16, 14],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [4, 2, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Saddle cheek",
+      "from": [3, 0, 10],
+      "to": [16, 16, 15],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 13, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [3, 0, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [1, 0, 6, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [10, 0, 15, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [3, 10, 16, 15],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [3, 1, 16, 6],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Trunnion cap",
+      "from": [8, 12, 15],
+      "to": [14, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [2, 0, 8, 4],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8, 0, 14, 4],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 0, 1, 4],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [15, 0, 16, 4],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8, 15, 14, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8, 0, 14, 1],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Gauge",
+      "from": [7, 0, 15],
+      "to": [15, 6, 16],
+      "faces": {
+        "north": {
+          "uv": [1, 10, 9, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 0, 8, 6],
+          "texture": "#t_gauge_small"
+        },
+        "east": {
+          "uv": [0, 10, 1, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [15, 10, 16, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [7, 15, 15, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [7, 0, 15, 1],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Resonance barrel core y",
+      "from": [0, 12, 0],
+      "to": [16, 16, 1],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 4],
+          "texture": "#t_gunmetal_plate"
+        },
+        "south": {
+          "uv": [0, 0, 16, 4],
+          "texture": "#t_gunmetal_plate"
+        },
+        "east": {
+          "uv": [15, 0, 16, 4],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 1, 4],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#t_gunmetal_plate"
+        },
+        "down": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        }
+      }
+    },
+    {
+      "name": "Recoil cylinder core y",
+      "from": [0, 15, 7],
+      "to": [4, 16, 9],
+      "faces": {
+        "north": {
+          "uv": [12, 0, 16, 1],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 0, 4, 1],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [7, 0, 9, 1],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [7, 0, 9, 1],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 7, 4, 9],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 7, 4, 9],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Cylinder collar",
+      "from": [2, 14.5, 4.5],
+      "to": [4, 16, 11.5],
+      "faces": {
+        "north": {
+          "uv": [12, 0, 14, 1.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2, 0, 4, 1.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [4.5, 0, 11.5, 1.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4.5, 0, 11.5, 1.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2, 4.5, 4, 11.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2, 4.5, 4, 11.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

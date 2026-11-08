@@ -1,0 +1,166 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Boiler shell",
+      "from": [0, 0, 8],
+      "to": [16, 2, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 14, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [0, 14, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [0, 14, 8, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [8, 14, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [0, 8, 16, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 0, 16, 8],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Boiler crown",
+      "from": [0, 2, 7],
+      "to": [16, 4, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 16, 14],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 12, 16, 14],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 12, 9, 14],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [7, 12, 16, 14],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 7, 16, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 0, 16, 9],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Boiler crown cap",
+      "from": [0, 4, 9],
+      "to": [15, 6, 16],
+      "faces": {
+        "north": {
+          "uv": [1, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 10, 15, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 10, 7, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 9, 15, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 0, 15, 7],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Crown hatch",
+      "from": [6, 6, 11],
+      "to": [13, 7, 16],
+      "faces": {
+        "north": {
+          "uv": [3, 9, 10, 10],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [6, 9, 13, 10],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 9, 5, 10],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [11, 9, 16, 10],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [6, 11, 13, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [6, 0, 13, 5],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Hatch handle",
+      "from": [8, 7, 13.5],
+      "to": [11, 8, 14.5],
+      "faces": {
+        "north": {
+          "uv": [5, 8, 8, 9],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [8, 8, 11, 9],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [1.5, 8, 2.5, 9],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [13.5, 8, 14.5, 9],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [8, 13.5, 11, 14.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [8, 1.5, 11, 2.5],
+          "texture": "#edge"
+        }
+      }
+    }
+  ]
+}

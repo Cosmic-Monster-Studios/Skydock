@@ -1,0 +1,288 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "cream": "skydock:block/engine/cream",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Steam riser",
+      "from": [6, 0, 10],
+      "to": [10, 8, 14],
+      "faces": {
+        "north": {
+          "uv": [6, 8, 10, 16],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [6, 8, 10, 16],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [2, 8, 6, 16],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [10, 8, 14, 16],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [6, 10, 10, 14],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [6, 2, 10, 6],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Steam riser band",
+      "from": [5.5, 3, 9.5],
+      "to": [10.5, 4, 14.5],
+      "faces": {
+        "north": {
+          "uv": [5.5, 12, 10.5, 13],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [5.5, 12, 10.5, 13],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1.5, 12, 6.5, 13],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9.5, 12, 14.5, 13],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [5.5, 9.5, 10.5, 14.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [5.5, 1.5, 10.5, 6.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Steam main",
+      "from": [6, 8, 10],
+      "to": [16, 12, 14],
+      "faces": {
+        "north": {
+          "uv": [0, 4, 10, 8],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [6, 4, 16, 8],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [2, 4, 6, 8],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [10, 4, 14, 8],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [6, 10, 16, 14],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [6, 2, 16, 6],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Steam main band",
+      "from": [8, 7.5, 9.5],
+      "to": [9, 12.5, 14.5],
+      "faces": {
+        "north": {
+          "uv": [7, 3.5, 8, 8.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8, 3.5, 9, 8.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1.5, 3.5, 6.5, 8.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9.5, 3.5, 14.5, 8.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8, 9.5, 9, 14.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8, 1.5, 9, 6.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Steam main band",
+      "from": [14, 7.5, 9.5],
+      "to": [15, 12.5, 14.5],
+      "faces": {
+        "north": {
+          "uv": [1, 3.5, 2, 8.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [14, 3.5, 15, 8.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1.5, 3.5, 6.5, 8.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9.5, 3.5, 14.5, 8.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [14, 9.5, 15, 14.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [14, 1.5, 15, 6.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Main elbow",
+      "from": [5.5, 7.5, 9.5],
+      "to": [10.5, 12.5, 14.5],
+      "faces": {
+        "north": {
+          "uv": [5.5, 3.5, 10.5, 8.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [5.5, 3.5, 10.5, 8.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1.5, 3.5, 6.5, 8.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9.5, 3.5, 14.5, 8.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [5.5, 9.5, 10.5, 14.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [5.5, 1.5, 10.5, 6.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Handwheel rim",
+      "from": [15.5, 14, 9.5],
+      "to": [16, 15, 10.5],
+      "faces": {
+        "north": {
+          "uv": [0, 1, 0.5, 2],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [15.5, 1, 16, 2],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [5.5, 1, 6.5, 2],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9.5, 1, 10.5, 2],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [15.5, 9.5, 16, 10.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [15.5, 5.5, 16, 6.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Handwheel rim",
+      "from": [15.5, 14, 13.5],
+      "to": [16, 15, 14.5],
+      "faces": {
+        "north": {
+          "uv": [0, 1, 0.5, 2],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [15.5, 1, 16, 2],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1.5, 1, 2.5, 2],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13.5, 1, 14.5, 2],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [15.5, 13.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [15.5, 1.5, 16, 2.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Handwheel rim",
+      "from": [15.5, 14, 10.5],
+      "to": [16, 15, 13.5],
+      "faces": {
+        "north": {
+          "uv": [0, 1, 0.5, 2],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [15.5, 1, 16, 2],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [2.5, 1, 5.5, 2],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [10.5, 1, 13.5, 2],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [15.5, 10.5, 16, 13.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [15.5, 2.5, 16, 5.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

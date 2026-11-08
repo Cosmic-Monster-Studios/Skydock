@@ -1,0 +1,133 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Barrel band",
+      "from": [2, 11, 0],
+      "to": [6, 16, 1],
+      "faces": {
+        "north": {
+          "uv": [10, 0, 14, 5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2, 0, 6, 5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15, 0, 16, 5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 0, 1, 5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2, 0, 6, 1],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2, 15, 6, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Glow slot frame",
+      "from": [0, 15, 0],
+      "to": [1, 16, 1],
+      "faces": {
+        "north": {
+          "uv": [15, 0, 16, 1],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 0, 1, 1],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [15, 0, 16, 1],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 0, 1, 1],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 1, 1],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 15, 1, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Glow slot frame",
+      "from": [6, 15, 0],
+      "to": [16, 16, 1],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 10, 1],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [6, 0, 16, 1],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [15, 0, 16, 1],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 0, 1, 1],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [6, 0, 16, 1],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [6, 15, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Railing bar",
+      "from": [0, 3, 12],
+      "to": [16, 4, 13],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [3, 12, 4, 13],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12, 12, 13, 13],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 3, 16, 4],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

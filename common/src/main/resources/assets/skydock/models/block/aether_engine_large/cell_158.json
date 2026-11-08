@@ -1,0 +1,370 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "edge": "skydock:block/engine/brass_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Door handwheel hub",
+      "from": [6, 4, 15],
+      "to": [10, 8, 16],
+      "faces": {
+        "north": {
+          "uv": [6, 8, 10, 12],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [6, 8, 10, 12],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0, 8, 1, 12],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [15, 8, 16, 12],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [6, 15, 10, 16],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [6, 0, 10, 1],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Door handwheel",
+      "from": [5.5, 11, 14.5],
+      "to": [10.5, 12, 15.5],
+      "faces": {
+        "north": {
+          "uv": [5.5, 4, 10.5, 5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [5.5, 4, 10.5, 5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0.5, 4, 1.5, 5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [14.5, 4, 15.5, 5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [5.5, 14.5, 10.5, 15.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [5.5, 0.5, 10.5, 1.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Door handwheel",
+      "from": [5.5, 0, 14.5],
+      "to": [10.5, 1, 15.5],
+      "faces": {
+        "north": {
+          "uv": [5.5, 15, 10.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [5.5, 15, 10.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0.5, 15, 1.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [14.5, 15, 15.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [5.5, 14.5, 10.5, 15.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [5.5, 0.5, 10.5, 1.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Door handwheel",
+      "from": [13, 3.5, 14.5],
+      "to": [14, 8.5, 15.5],
+      "faces": {
+        "north": {
+          "uv": [2, 7.5, 3, 12.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [13, 7.5, 14, 12.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0.5, 7.5, 1.5, 12.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [14.5, 7.5, 15.5, 12.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [13, 14.5, 14, 15.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [13, 0.5, 14, 1.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Door handwheel",
+      "from": [2, 3.5, 14.5],
+      "to": [3, 8.5, 15.5],
+      "faces": {
+        "north": {
+          "uv": [13, 7.5, 14, 12.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2, 7.5, 3, 12.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0.5, 7.5, 1.5, 12.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [14.5, 7.5, 15.5, 12.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2, 14.5, 3, 15.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2, 0.5, 3, 1.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Door handwheel",
+      "from": [1.1109, 1.6109, 14.5],
+      "to": [7.1109, 2.6109, 15.5],
+      "faces": {
+        "north": {
+          "uv": [8.8891, 13.3891, 14.8891, 14.3891],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [1.1109, 13.3891, 7.1109, 14.3891],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0.5, 13.3891, 1.5, 14.3891],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [14.5, 13.3891, 15.5, 14.3891],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [1.1109, 14.5, 7.1109, 15.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [1.1109, 0.5, 7.1109, 1.5],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [4.1109, 2.1109, 15]
+      }
+    },
+    {
+      "name": "Door handwheel",
+      "from": [1.1109, 9.3891, 14.5],
+      "to": [7.1109, 10.3891, 15.5],
+      "faces": {
+        "north": {
+          "uv": [8.8891, 5.6109, 14.8891, 6.6109],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [1.1109, 5.6109, 7.1109, 6.6109],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0.5, 5.6109, 1.5, 6.6109],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [14.5, 5.6109, 15.5, 6.6109],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [1.1109, 14.5, 7.1109, 15.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [1.1109, 0.5, 7.1109, 1.5],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [4.1109, 9.8891, 15]
+      }
+    },
+    {
+      "name": "Door handwheel",
+      "from": [8.8891, 1.6109, 14.5],
+      "to": [14.8891, 2.6109, 15.5],
+      "faces": {
+        "north": {
+          "uv": [1.1109, 13.3891, 7.1109, 14.3891],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8.8891, 13.3891, 14.8891, 14.3891],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0.5, 13.3891, 1.5, 14.3891],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [14.5, 13.3891, 15.5, 14.3891],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8.8891, 14.5, 14.8891, 15.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8.8891, 0.5, 14.8891, 1.5],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [11.8891, 2.1109, 15]
+      }
+    },
+    {
+      "name": "Door handwheel",
+      "from": [8.8891, 9.3891, 14.5],
+      "to": [14.8891, 10.3891, 15.5],
+      "faces": {
+        "north": {
+          "uv": [1.1109, 5.6109, 7.1109, 6.6109],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8.8891, 5.6109, 14.8891, 6.6109],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0.5, 5.6109, 1.5, 6.6109],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [14.5, 5.6109, 15.5, 6.6109],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8.8891, 14.5, 14.8891, 15.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8.8891, 0.5, 14.8891, 1.5],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [11.8891, 9.8891, 15]
+      }
+    },
+    {
+      "name": "Door spoke",
+      "from": [2.5, 5.5, 14.5],
+      "to": [13.5, 6.5, 15.5],
+      "faces": {
+        "north": {
+          "uv": [2.5, 9.5, 13.5, 10.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2.5, 9.5, 13.5, 10.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0.5, 9.5, 1.5, 10.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [14.5, 9.5, 15.5, 10.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2.5, 14.5, 13.5, 15.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2.5, 0.5, 13.5, 1.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Door spoke",
+      "from": [7.5, 0.5, 14.5],
+      "to": [8.5, 11.5, 15.5],
+      "faces": {
+        "north": {
+          "uv": [7.5, 4.5, 8.5, 15.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [7.5, 4.5, 8.5, 15.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0.5, 4.5, 1.5, 15.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [14.5, 4.5, 15.5, 15.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [7.5, 14.5, 8.5, 15.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [7.5, 0.5, 8.5, 1.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

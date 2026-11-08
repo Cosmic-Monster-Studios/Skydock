@@ -1,0 +1,103 @@
+{
+  "textures": {
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "particle": "skydock:block/engine/gunmetal"
+  },
+  "elements": [
+    {
+      "name": "Breech door",
+      "from": [0, 0, 1],
+      "to": [16, 16, 8],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [8, 0, 15, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [1, 0, 8, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 1, 16, 8],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 8, 16, 15],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Door armour face",
+      "from": [0, 0, 8],
+      "to": [16, 16, 9],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [7, 0, 8, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [8, 0, 9, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 8, 16, 9],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 7, 16, 8],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Door outer face",
+      "from": [0, 0, 0],
+      "to": [16, 16, 1],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [15, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 1, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    }
+  ]
+}

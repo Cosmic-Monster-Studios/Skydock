@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "skydock:block/turbine_engine_medium_blades"
+    }
+  }
+}

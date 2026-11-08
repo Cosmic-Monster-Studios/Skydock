@@ -1,0 +1,166 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Boiler crown",
+      "from": [9.5, 0, 5.5],
+      "to": [16, 2, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 14, 6.5, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [9.5, 14, 16, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [0, 14, 10.5, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [5.5, 14, 16, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [9.5, 5.5, 16, 16],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [9.5, 0, 16, 10.5],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "Crown trim",
+      "from": [9, 1.5, 5],
+      "to": [16, 2.5, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 13.5, 7, 14.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [9, 13.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 13.5, 11, 14.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [5, 13.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9, 5, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9, 0, 16, 11],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Uptake trunk",
+      "from": [14, 2, 14],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 2, 14],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [14, 0, 16, 14],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [0, 0, 2, 14],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [14, 0, 16, 14],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [14, 14, 16, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [14, 0, 16, 2],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Uptake band",
+      "from": [13.5, 6, 13.5],
+      "to": [16, 7.5, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 8.5, 2.5, 10],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [13.5, 8.5, 16, 10],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 8.5, 2.5, 10],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13.5, 8.5, 16, 10],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [13.5, 13.5, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [13.5, 0, 16, 2.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "North corner trim",
+      "from": [8, 0, 3.5],
+      "to": [9.5, 2, 4.5],
+      "faces": {
+        "north": {
+          "uv": [6.5, 14, 8, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8, 14, 9.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [11.5, 14, 12.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [3.5, 14, 4.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8, 3.5, 9.5, 4.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8, 11.5, 9.5, 12.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

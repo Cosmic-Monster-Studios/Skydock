@@ -1,0 +1,198 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "t_iron_tread": "skydock:block/engine/iron_tread",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Cast bedplate",
+      "from": [0, 0, 2],
+      "to": [16, 3, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 13, 14, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [2, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 2, 16, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 0, 16, 14],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Bedplate top plate",
+      "from": [0, 3, 3],
+      "to": [16, 4, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 12, 13, 13],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [3, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 3, 16, 16],
+          "texture": "#t_iron_tread"
+        },
+        "down": {
+          "uv": [0, 0, 16, 13],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Boiler shell",
+      "from": [0, 4, 8],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 12],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [0, 0, 16, 12],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [0, 0, 8, 12],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [8, 0, 16, 12],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [0, 8, 16, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 0, 16, 8],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Feedwater pipe",
+      "from": [8, 5, 5.5],
+      "to": [10, 16, 7.5],
+      "faces": {
+        "north": {
+          "uv": [6, 0, 8, 11],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8, 0, 10, 11],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [8.5, 0, 10.5, 11],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [5.5, 0, 7.5, 11],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8, 5.5, 10, 7.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8, 8.5, 10, 10.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Feedwater pipe foot",
+      "from": [8, 5, 5.5],
+      "to": [16, 7, 7.5],
+      "faces": {
+        "north": {
+          "uv": [0, 9, 8, 11],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8, 9, 16, 11],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [8.5, 9, 10.5, 11],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [5.5, 9, 7.5, 11],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8, 5.5, 16, 7.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8, 8.5, 16, 10.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Pipe clip",
+      "from": [7.5, 12, 5],
+      "to": [10.5, 13, 8],
+      "faces": {
+        "north": {
+          "uv": [5.5, 3, 8.5, 4],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [7.5, 3, 10.5, 4],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [8, 3, 11, 4],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [5, 3, 8, 4],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [7.5, 5, 10.5, 8],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [7.5, 8, 10.5, 11],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

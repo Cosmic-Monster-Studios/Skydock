@@ -1,0 +1,104 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "t_gunmetal_grille": "skydock:block/engine/gunmetal_grille",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Hoist trolley",
+      "from": [0, 14, 0],
+      "to": [2, 16, 14],
+      "faces": {
+        "north": {
+          "uv": [14, 0, 16, 2],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 0, 2, 2],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [2, 0, 16, 2],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 0, 14, 2],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 2, 14],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 2, 2, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Hoist motor",
+      "from": [4, 14, 3],
+      "to": [12, 16, 11],
+      "faces": {
+        "north": {
+          "uv": [4, 0, 12, 2],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [4, 0, 12, 2],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [5, 0, 13, 2],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [3, 0, 11, 2],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [4, 3, 12, 11],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [4, 5, 12, 13],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "Motor end plate",
+      "from": [12, 14.5, 3.5],
+      "to": [13, 16, 10.5],
+      "faces": {
+        "north": {
+          "uv": [3, 0, 4, 1.5],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [12, 0, 13, 1.5],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [5.5, 0, 12.5, 1.5],
+          "texture": "#t_gunmetal_grille"
+        },
+        "west": {
+          "uv": [3.5, 0, 10.5, 1.5],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [12, 3.5, 13, 10.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [12, 5.5, 13, 12.5],
+          "texture": "#dark"
+        }
+      }
+    }
+  ]
+}

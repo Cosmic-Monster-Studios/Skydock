@@ -1,0 +1,545 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_gauge_small": "skydock:block/engine/gauge_small",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Boiler shell core x",
+      "from": [0, 0, 0],
+      "to": [16, 6, 4],
+      "faces": {
+        "north": {
+          "uv": [0, 10, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [0, 10, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [12, 10, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [0, 10, 4, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [0, 0, 16, 4],
+          "texture": "#t_iron_rivets"
+        },
+        "down": {
+          "uv": [0, 12, 16, 16],
+          "texture": "#t_iron_rivets"
+        }
+      }
+    },
+    {
+      "name": "Boiler shell core y",
+      "from": [0, 0, 0],
+      "to": [15, 16, 4],
+      "faces": {
+        "north": {
+          "uv": [1, 0, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [0, 0, 15, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [12, 0, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [0, 0, 4, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [0, 0, 15, 4],
+          "texture": "#t_iron_rivets"
+        },
+        "down": {
+          "uv": [0, 12, 15, 16],
+          "texture": "#t_iron_rivets"
+        }
+      }
+    },
+    {
+      "name": "Boiler front plate core x",
+      "from": [0, 0, 4],
+      "to": [16, 5.5, 5],
+      "faces": {
+        "north": {
+          "uv": [0, 10.5, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 10.5, 16, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [11, 10.5, 12, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [4, 10.5, 5, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 4, 16, 5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 11, 16, 12],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Boiler front plate core y",
+      "from": [0, 0, 4],
+      "to": [14.5, 16, 5],
+      "faces": {
+        "north": {
+          "uv": [1.5, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 0, 14.5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [11, 0, 12, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [4, 0, 5, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 4, 14.5, 5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 11, 14.5, 12],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Boiler front plate bevel",
+      "from": [7.0754, -1.9246, 4],
+      "to": [21.9246, 12.9246, 5],
+      "faces": {
+        "north": {
+          "uv": [1.1508, 1.1508, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [1.1508, 1.1508, 16, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [11, 1.1508, 12, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [4, 1.1508, 5, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [1.1508, 4, 16, 5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [1.1508, 11, 16, 12],
+          "texture": "#iron"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [14.5, 5.5, 4.5]
+      }
+    },
+    {
+      "name": "Smokebox",
+      "from": [0, 0, 5],
+      "to": [15, 11, 7],
+      "faces": {
+        "north": {
+          "uv": [1, 5, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 5, 15, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [9, 5, 11, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [5, 5, 7, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 5, 15, 7],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 9, 15, 11],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Smokebox rim",
+      "from": [0, 10.5, 5],
+      "to": [15.5, 12, 7.5],
+      "faces": {
+        "north": {
+          "uv": [0.5, 4, 16, 5.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 4, 15.5, 5.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [8.5, 4, 11, 5.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [5, 4, 7.5, 5.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 5, 15.5, 7.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 8.5, 15.5, 11],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Smokebox door",
+      "from": [0, 0, 7],
+      "to": [6.5, 10, 8],
+      "faces": {
+        "north": {
+          "uv": [9.5, 6, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 6, 6.5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [8, 6, 9, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [7, 6, 8, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 7, 6.5, 8],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 8, 6.5, 9],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Door dog",
+      "from": [2.5, 4, 8],
+      "to": [3.5, 6, 9],
+      "faces": {
+        "north": {
+          "uv": [12.5, 10, 13.5, 12],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [2.5, 10, 3.5, 12],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [7, 10, 8, 12],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [8, 10, 9, 12],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [2.5, 8, 3.5, 9],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [2.5, 7, 3.5, 8],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Smokebox door",
+      "from": [7.5, 0, 7],
+      "to": [14.5, 10, 8],
+      "faces": {
+        "north": {
+          "uv": [1.5, 6, 8.5, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [7.5, 6, 14.5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [8, 6, 9, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [7, 6, 8, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [7.5, 7, 14.5, 8],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [7.5, 8, 14.5, 9],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Door dog",
+      "from": [10.5, 4, 8],
+      "to": [11.5, 6, 9],
+      "faces": {
+        "north": {
+          "uv": [4.5, 10, 5.5, 12],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [10.5, 10, 11.5, 12],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [7, 10, 8, 12],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [8, 10, 9, 12],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [10.5, 8, 11.5, 9],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [10.5, 7, 11.5, 8],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Door hinge",
+      "from": [14, 1, 6.5],
+      "to": [15.5, 2, 8],
+      "faces": {
+        "north": {
+          "uv": [0.5, 14, 2, 15],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [14, 14, 15.5, 15],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [8, 14, 9.5, 15],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [6.5, 14, 8, 15],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [14, 6.5, 15.5, 8],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [14, 8, 15.5, 9.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Door hinge",
+      "from": [14, 8, 6.5],
+      "to": [15.5, 9, 8],
+      "faces": {
+        "north": {
+          "uv": [0.5, 7, 2, 8],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [14, 7, 15.5, 8],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [8, 7, 9.5, 8],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [6.5, 7, 8, 8],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [14, 6.5, 15.5, 8],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [14, 8, 15.5, 9.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Gauge",
+      "from": [0, 12, 4.5],
+      "to": [5, 16, 5.5],
+      "faces": {
+        "north": {
+          "uv": [11, 0, 16, 4],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [3, 4, 8, 8],
+          "texture": "#t_gauge_small"
+        },
+        "east": {
+          "uv": [10.5, 0, 11.5, 4],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4.5, 0, 5.5, 4],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 4.5, 5, 5.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 10.5, 5, 11.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Gauge pipe",
+      "from": [0.5, 8, 4.5],
+      "to": [1.5, 12, 5.5],
+      "faces": {
+        "north": {
+          "uv": [14.5, 4, 15.5, 8],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0.5, 4, 1.5, 8],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [10.5, 4, 11.5, 8],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4.5, 4, 5.5, 8],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0.5, 4.5, 1.5, 5.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0.5, 10.5, 1.5, 11.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Gauge",
+      "from": [9, 12, 4.5],
+      "to": [16, 16, 5.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 7, 4],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 4, 7, 8],
+          "texture": "#t_gauge_small"
+        },
+        "east": {
+          "uv": [10.5, 0, 11.5, 4],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4.5, 0, 5.5, 4],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9, 4.5, 16, 5.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9, 10.5, 16, 11.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Gauge pipe",
+      "from": [12.5, 8, 4.5],
+      "to": [13.5, 12, 5.5],
+      "faces": {
+        "north": {
+          "uv": [2.5, 4, 3.5, 8],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12.5, 4, 13.5, 8],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [10.5, 4, 11.5, 8],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4.5, 4, 5.5, 8],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12.5, 4.5, 13.5, 5.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12.5, 10.5, 13.5, 11.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

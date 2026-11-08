@@ -1,0 +1,104 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_tread": "skydock:block/engine/iron_tread",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Catwalk deck",
+      "from": [0, 6, 12],
+      "to": [16, 8, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 8, 16, 10],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 8, 16, 10],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 8, 4, 10],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [12, 8, 16, 10],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 12, 16, 16],
+          "texture": "#t_iron_tread"
+        },
+        "down": {
+          "uv": [0, 0, 16, 4],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Catwalk post",
+      "from": [4, 0, 13],
+      "to": [6.5, 4, 15.5],
+      "faces": {
+        "north": {
+          "uv": [9.5, 12, 12, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [4, 12, 6.5, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [0.5, 12, 3, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [13, 12, 15.5, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [4, 13, 6.5, 15.5],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [4, 0.5, 6.5, 3],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "Railing bar",
+      "from": [0, 14, 12],
+      "to": [16, 15, 13],
+      "faces": {
+        "north": {
+          "uv": [0, 1, 16, 2],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 1, 16, 2],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [3, 1, 4, 2],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12, 1, 13, 2],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 3, 16, 4],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

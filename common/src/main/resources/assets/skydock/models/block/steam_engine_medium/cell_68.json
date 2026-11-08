@@ -1,0 +1,71 @@
+{
+  "textures": {
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/brass_plate"
+  },
+  "elements": [
+    {
+      "name": "Frame column",
+      "from": [7, 0, 11],
+      "to": [10.5, 16, 14.5],
+      "faces": {
+        "north": {
+          "uv": [5.5, 0, 9, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [7, 0, 10.5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [1.5, 0, 5, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [11, 0, 14.5, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [7, 11, 10.5, 14.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [7, 1.5, 10.5, 5],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Crosshead guide bar",
+      "from": [3, 2, 0],
+      "to": [4, 16, 1.5],
+      "faces": {
+        "north": {
+          "uv": [12, 0, 13, 14],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [3, 0, 4, 14],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [14.5, 0, 16, 14],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [0, 0, 1.5, 14],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [3, 0, 4, 1.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [3, 14.5, 4, 16],
+          "texture": "#edge"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "cream": "skydock:block/engine/cream",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Steam drop",
+      "from": [0, 0, 10],
+      "to": [2, 16, 14],
+      "faces": {
+        "north": {
+          "uv": [14, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [0, 0, 2, 16],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [2, 0, 6, 16],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [10, 0, 14, 16],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [0, 10, 2, 14],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [0, 2, 2, 6],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Steam drop band",
+      "from": [0, 3, 9.5],
+      "to": [2.5, 4, 14.5],
+      "faces": {
+        "north": {
+          "uv": [13.5, 12, 16, 13],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 12, 2.5, 13],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1.5, 12, 6.5, 13],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9.5, 12, 14.5, 13],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 9.5, 2.5, 14.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 1.5, 2.5, 6.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Steam drop band",
+      "from": [0, 9, 9.5],
+      "to": [2.5, 10, 14.5],
+      "faces": {
+        "north": {
+          "uv": [13.5, 6, 16, 7],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 6, 2.5, 7],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1.5, 6, 6.5, 7],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9.5, 6, 14.5, 7],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 9.5, 2.5, 14.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 1.5, 2.5, 6.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Steam drop band",
+      "from": [0, 15, 9.5],
+      "to": [2.5, 16, 14.5],
+      "faces": {
+        "north": {
+          "uv": [13.5, 0, 16, 1],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 0, 2.5, 1],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1.5, 0, 6.5, 1],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9.5, 0, 14.5, 1],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 9.5, 2.5, 14.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 1.5, 2.5, 6.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

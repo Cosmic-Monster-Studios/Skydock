@@ -1,0 +1,138 @@
+{
+  "textures": {
+    "cream": "skydock:block/engine/cream",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/teal_plate"
+  },
+  "elements": [
+    {
+      "name": "LP casing core y",
+      "from": [0, 0, 7.5],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [0, 0, 8.5, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [7.5, 0, 16, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 7.5, 16, 16],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 0, 16, 8.5],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "LP casing core z",
+      "from": [0, 0, 0],
+      "to": [16, 6.5, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 9.5, 16, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 9.5, 16, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [0, 9.5, 16, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 9.5, 16, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "LP casing bevel",
+      "from": [-2, -0.2175, 0.7825],
+      "to": [30, 13.2175, 14.2175],
+      "faces": {
+        "north": {
+          "uv": [0, 2.565, 16, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 2.565, 16, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [1.7825, 2.565, 15.2175, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0.7825, 2.565, 14.2175, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 0.7825, 16, 14.2175],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 1.7825, 16, 15.2175],
+          "texture": "#teal"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [14, 6.5, 7.5]
+      }
+    },
+    {
+      "name": "Crossover drop",
+      "from": [2, 15, 2],
+      "to": [6, 16, 6],
+      "faces": {
+        "north": {
+          "uv": [10, 0, 14, 1],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [2, 0, 6, 1],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [10, 0, 14, 1],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [2, 0, 6, 1],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [2, 2, 6, 6],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [2, 10, 6, 14],
+          "texture": "#cream"
+        }
+      }
+    }
+  ]
+}

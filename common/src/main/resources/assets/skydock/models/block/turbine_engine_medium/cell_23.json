@@ -1,0 +1,200 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "cream": "skydock:block/engine/cream",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_cream_plate": "skydock:block/engine/cream_plate",
+    "t_gunmetal_grille": "skydock:block/engine/gunmetal_grille",
+    "t_iron_tread": "skydock:block/engine/iron_tread",
+    "particle": "skydock:block/engine/gunmetal"
+  },
+  "elements": [
+    {
+      "name": "Cast bedplate",
+      "from": [0, 0, 0],
+      "to": [16, 3, 14],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [2, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 13, 14, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 14],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 2, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Bedplate brass lip",
+      "from": [0, 2, 13.5],
+      "to": [16, 3, 14.5],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 14],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 13, 16, 14],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1.5, 13, 2.5, 14],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13.5, 13, 14.5, 14],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 13.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 1.5, 16, 2.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Bedplate top plate",
+      "from": [0, 3, 0],
+      "to": [16, 4, 13],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [3, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 12, 13, 13],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 16, 13],
+          "texture": "#t_iron_tread"
+        },
+        "down": {
+          "uv": [0, 3, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Floor grating",
+      "from": [0, 4, 7],
+      "to": [12, 5, 12],
+      "faces": {
+        "north": {
+          "uv": [4, 11, 16, 12],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 11, 12, 12],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [4, 11, 9, 12],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [7, 11, 12, 12],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 7, 12, 12],
+          "texture": "#t_gunmetal_grille"
+        },
+        "down": {
+          "uv": [0, 4, 12, 9],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Boiler casing",
+      "from": [0, 4, 0],
+      "to": [16, 16, 6],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 12],
+          "texture": "#t_cream_plate"
+        },
+        "south": {
+          "uv": [0, 0, 16, 12],
+          "texture": "#t_cream_plate"
+        },
+        "east": {
+          "uv": [10, 0, 16, 12],
+          "texture": "#t_cream_plate"
+        },
+        "west": {
+          "uv": [0, 0, 6, 12],
+          "texture": "#t_cream_plate"
+        },
+        "up": {
+          "uv": [0, 0, 16, 6],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [0, 10, 16, 16],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Casing plinth",
+      "from": [0, 4, 0],
+      "to": [16, 7, 7],
+      "faces": {
+        "north": {
+          "uv": [0, 9, 16, 12],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 9, 16, 12],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [9, 9, 16, 12],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 9, 7, 12],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 7],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 9, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    }
+  ]
+}

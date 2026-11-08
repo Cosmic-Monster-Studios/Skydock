@@ -1,0 +1,70 @@
+{
+  "textures": {
+    "dark": "skydock:block/engine/gunmetal",
+    "particle": "skydock:block/engine/gunmetal"
+  },
+  "elements": [
+    {
+      "name": "Hoist chain",
+      "from": [9.5, 0, 6.5],
+      "to": [10.5, 16, 7.5],
+      "faces": {
+        "north": {
+          "uv": [5.5, 0, 6.5, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [9.5, 0, 10.5, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [8.5, 0, 9.5, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [6.5, 0, 7.5, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [9.5, 6.5, 10.5, 7.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [9.5, 8.5, 10.5, 9.5],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Hoist chain",
+      "from": [13.5, 0, 6.5],
+      "to": [14.5, 16, 7.5],
+      "faces": {
+        "north": {
+          "uv": [1.5, 0, 2.5, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [13.5, 0, 14.5, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [8.5, 0, 9.5, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [6.5, 0, 7.5, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [13.5, 6.5, 14.5, 7.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [13.5, 8.5, 14.5, 9.5],
+          "texture": "#dark"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "textures": {
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Gantry post",
+      "from": [2, 0, 4],
+      "to": [6, 16, 10],
+      "faces": {
+        "north": {
+          "uv": [10, 0, 14, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [2, 0, 6, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [6, 0, 12, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [4, 0, 10, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [2, 4, 6, 10],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [2, 6, 6, 12],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

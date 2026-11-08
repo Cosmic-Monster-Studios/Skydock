@@ -1,0 +1,102 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "edge": "skydock:block/engine/brass_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Railing post",
+      "from": [14.5, 0, 12],
+      "to": [15.5, 4, 13],
+      "faces": {
+        "north": {
+          "uv": [0.5, 12, 1.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [14.5, 12, 15.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [3, 12, 4, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12, 12, 13, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [14.5, 12, 15.5, 13],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [14.5, 3, 15.5, 4],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Post cap",
+      "from": [14, 4, 11.5],
+      "to": [16, 5, 13.5],
+      "faces": {
+        "north": {
+          "uv": [0, 11, 2, 12],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [14, 11, 16, 12],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [2.5, 11, 4.5, 12],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [11.5, 11, 13.5, 12],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [14, 11.5, 16, 13.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [14, 2.5, 16, 4.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Railing bar",
+      "from": [0, 3, 12],
+      "to": [15, 4, 13],
+      "faces": {
+        "north": {
+          "uv": [1, 12, 16, 13],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 12, 15, 13],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [3, 12, 4, 13],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12, 12, 13, 13],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 12, 15, 13],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 3, 15, 4],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

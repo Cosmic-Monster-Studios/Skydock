@@ -1,0 +1,71 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "edge": "skydock:block/engine/brass_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Lubricator body",
+      "from": [3, 0, 15],
+      "to": [5, 2, 16],
+      "faces": {
+        "north": {
+          "uv": [11, 14, 13, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [3, 14, 5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 14, 1, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [15, 14, 16, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [3, 15, 5, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [3, 0, 5, 1],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Lubricator cap",
+      "from": [2.5, 2, 14.5],
+      "to": [5.5, 3, 16],
+      "faces": {
+        "north": {
+          "uv": [10.5, 13, 13.5, 14],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [2.5, 13, 5.5, 14],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0, 13, 1.5, 14],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 13, 16, 14],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [2.5, 14.5, 5.5, 16],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [2.5, 0, 5.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    }
+  ]
+}

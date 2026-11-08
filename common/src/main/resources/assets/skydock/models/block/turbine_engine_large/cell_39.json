@@ -1,0 +1,394 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "leather": "skydock:block/engine/spruce_beam",
+    "t_iron_tread": "skydock:block/engine/iron_tread",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Cast bedplate",
+      "from": [0, 0, 0],
+      "to": [16, 3, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Bedplate top plate",
+      "from": [0, 3, 0],
+      "to": [16, 4, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_iron_tread"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Turbine pedestal",
+      "from": [6, 4, 0],
+      "to": [12, 16, 8],
+      "faces": {
+        "north": {
+          "uv": [4, 0, 10, 12],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [6, 0, 12, 12],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [8, 0, 16, 12],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 8, 12],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [6, 0, 12, 8],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [6, 8, 12, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Pedestal cap",
+      "from": [5.5, 15, 0],
+      "to": [12.5, 16, 8.5],
+      "faces": {
+        "north": {
+          "uv": [3.5, 0, 10.5, 1],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [5.5, 0, 12.5, 1],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [7.5, 0, 16, 1],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 0, 8.5, 1],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [5.5, 0, 12.5, 8.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [5.5, 7.5, 12.5, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Pedestal cap",
+      "from": [15.5, 15, 0],
+      "to": [16, 16, 8.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 0.5, 1],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [15.5, 0, 16, 1],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [7.5, 0, 16, 1],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 0, 8.5, 1],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [15.5, 0, 16, 8.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [15.5, 7.5, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "LP flange core y",
+      "from": [14.5, 15.5, 0],
+      "to": [16, 16, 5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 1.5, 0.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [14.5, 0, 16, 0.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [11, 0, 16, 0.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 0, 5, 0.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [14.5, 0, 16, 5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [14.5, 11, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Sand bucket core x",
+      "from": [0, 4, 3],
+      "to": [1.5, 9, 5],
+      "faces": {
+        "north": {
+          "uv": [14.5, 7, 16, 12],
+          "texture": "#leather"
+        },
+        "south": {
+          "uv": [0, 7, 1.5, 12],
+          "texture": "#leather"
+        },
+        "east": {
+          "uv": [11, 7, 13, 12],
+          "texture": "#leather"
+        },
+        "west": {
+          "uv": [3, 7, 5, 12],
+          "texture": "#leather"
+        },
+        "up": {
+          "uv": [0, 3, 1.5, 5],
+          "texture": "#leather"
+        },
+        "down": {
+          "uv": [0, 11, 1.5, 13],
+          "texture": "#leather"
+        }
+      }
+    },
+    {
+      "name": "Sand bucket bevel",
+      "from": [-1.0607, 4, 1.9393],
+      "to": [1.0607, 9, 4.0607],
+      "faces": {
+        "north": {
+          "uv": [13.8787, 7, 16, 12],
+          "texture": "#leather"
+        },
+        "south": {
+          "uv": [13.8787, 7, 16, 12],
+          "texture": "#leather"
+        },
+        "east": {
+          "uv": [11.9393, 7, 14.0607, 12],
+          "texture": "#leather"
+        },
+        "west": {
+          "uv": [1.9393, 7, 4.0607, 12],
+          "texture": "#leather"
+        },
+        "up": {
+          "uv": [13.8787, 1.9393, 16, 4.0607],
+          "texture": "#leather"
+        },
+        "down": {
+          "uv": [13.8787, 11.9393, 16, 14.0607],
+          "texture": "#leather"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [0, 6.5, 3]
+      }
+    },
+    {
+      "name": "Sand bucket bevel",
+      "from": [-1.0607, 4, 3.9393],
+      "to": [1.0607, 9, 6.0607],
+      "faces": {
+        "north": {
+          "uv": [13.8787, 7, 16, 12],
+          "texture": "#leather"
+        },
+        "south": {
+          "uv": [13.8787, 7, 16, 12],
+          "texture": "#leather"
+        },
+        "east": {
+          "uv": [9.9393, 7, 12.0607, 12],
+          "texture": "#leather"
+        },
+        "west": {
+          "uv": [3.9393, 7, 6.0607, 12],
+          "texture": "#leather"
+        },
+        "up": {
+          "uv": [13.8787, 3.9393, 16, 6.0607],
+          "texture": "#leather"
+        },
+        "down": {
+          "uv": [13.8787, 9.9393, 16, 12.0607],
+          "texture": "#leather"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [0, 6.5, 5]
+      }
+    },
+    {
+      "name": "Bucket rim",
+      "from": [0, 8.5, 1.5],
+      "to": [1.5, 9.5, 6.5],
+      "faces": {
+        "north": {
+          "uv": [14.5, 6.5, 16, 7.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 6.5, 1.5, 7.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9.5, 6.5, 14.5, 7.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 6.5, 6.5, 7.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 1.5, 1.5, 6.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 9.5, 1.5, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Oil can",
+      "from": [2.5, 4, 8.5],
+      "to": [5.5, 8, 11.5],
+      "faces": {
+        "north": {
+          "uv": [10.5, 8, 13.5, 12],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [2.5, 8, 5.5, 12],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [4.5, 8, 7.5, 12],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [8.5, 8, 11.5, 12],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [2.5, 8.5, 5.5, 11.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [2.5, 4.5, 5.5, 7.5],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Oil can top",
+      "from": [3, 8, 9],
+      "to": [5, 9, 11],
+      "faces": {
+        "north": {
+          "uv": [11, 7, 13, 8],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [3, 7, 5, 8],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [5, 7, 7, 8],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9, 7, 11, 8],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [3, 9, 5, 11],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [3, 5, 5, 7],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

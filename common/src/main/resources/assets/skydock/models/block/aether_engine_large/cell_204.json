@@ -1,0 +1,107 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "edge": "skydock:block/engine/brass_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Grab yoke",
+      "from": [0, 10, 4],
+      "to": [2, 14, 10],
+      "faces": {
+        "north": {
+          "uv": [14, 2, 16, 6],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 2, 2, 6],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6, 2, 12, 6],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4, 2, 10, 6],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 4, 2, 10],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 6, 2, 12],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Grab claw",
+      "from": [1, 2, 5],
+      "to": [3, 10, 9],
+      "faces": {
+        "north": {
+          "uv": [13, 6, 15, 14],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [1, 6, 3, 14],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [7, 6, 11, 14],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [5, 6, 9, 14],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [1, 5, 3, 9],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [1, 7, 3, 11],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Claw tip",
+      "from": [-0.5, 0, 5],
+      "to": [1.5, 3, 9],
+      "faces": {
+        "north": {
+          "uv": [14, 13, 16, 16],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [14, 13, 16, 16],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [7, 13, 11, 16],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [5, 13, 9, 16],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [14, 5, 16, 9],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [14, 7, 16, 11],
+          "texture": "#edge"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [0.5, 2, 7]
+      }
+    }
+  ]
+}

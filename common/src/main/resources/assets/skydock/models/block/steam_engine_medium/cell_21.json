@@ -1,0 +1,324 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "coal": "skydock:block/engine/coal",
+    "dark": "skydock:block/engine/gunmetal",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_tread": "skydock:block/engine/iron_tread",
+    "wood": "skydock:block/engine/spruce_planks",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Cast bedplate",
+      "from": [0, 0, 0],
+      "to": [16, 3, 14],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [2, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 13, 14, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 14],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 2, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Bedplate brass lip",
+      "from": [0, 2, 13.5],
+      "to": [16, 3, 14.5],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 14],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 13, 16, 14],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1.5, 13, 2.5, 14],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13.5, 13, 14.5, 14],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 13.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 1.5, 16, 2.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Bedplate top plate",
+      "from": [1, 3, 0],
+      "to": [16, 4, 13],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 15, 13],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [1, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [3, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 12, 13, 13],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [1, 0, 16, 13],
+          "texture": "#t_iron_tread"
+        },
+        "down": {
+          "uv": [1, 3, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Bedplate foot bolt",
+      "from": [7, 3, 11.5],
+      "to": [9, 5, 13.5],
+      "faces": {
+        "north": {
+          "uv": [7, 11, 9, 13],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [7, 11, 9, 13],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [2.5, 11, 4.5, 13],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [11.5, 11, 13.5, 13],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [7, 11.5, 9, 13.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [7, 2.5, 9, 4.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Bunker floor",
+      "from": [1, 4, 0],
+      "to": [16, 5, 13],
+      "faces": {
+        "north": {
+          "uv": [0, 11, 15, 12],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [1, 11, 16, 12],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [3, 11, 16, 12],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 11, 13, 12],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [1, 0, 16, 13],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [1, 3, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Bunker plank wall",
+      "from": [1, 4, 12],
+      "to": [16, 16, 13],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 15, 12],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [1, 0, 16, 12],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [3, 0, 4, 12],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [12, 0, 13, 12],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [1, 12, 16, 13],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [1, 3, 16, 4],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "Bunker plank wall",
+      "from": [1, 4, 0],
+      "to": [2, 16, 13],
+      "faces": {
+        "north": {
+          "uv": [14, 0, 15, 12],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [1, 0, 2, 12],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [3, 0, 16, 12],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [0, 0, 13, 12],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [1, 0, 2, 13],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [1, 3, 2, 16],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "Bunker corner strap",
+      "from": [1, 4, 12.5],
+      "to": [2, 16, 13.5],
+      "faces": {
+        "north": {
+          "uv": [14, 0, 15, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [1, 0, 2, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [2.5, 0, 3.5, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12.5, 0, 13.5, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [1, 12.5, 2, 13.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [1, 2.5, 2, 3.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Bunker corner strap",
+      "from": [10, 4, 12.5],
+      "to": [11, 16, 13.5],
+      "faces": {
+        "north": {
+          "uv": [5, 0, 6, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [10, 0, 11, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [2.5, 0, 3.5, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12.5, 0, 13.5, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [10, 12.5, 11, 13.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [10, 2.5, 11, 3.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Coal heap",
+      "from": [2, 5, 0],
+      "to": [16, 16, 12],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 14, 11],
+          "texture": "#coal"
+        },
+        "south": {
+          "uv": [2, 0, 16, 11],
+          "texture": "#coal"
+        },
+        "east": {
+          "uv": [4, 0, 16, 11],
+          "texture": "#coal"
+        },
+        "west": {
+          "uv": [0, 0, 12, 11],
+          "texture": "#coal"
+        },
+        "up": {
+          "uv": [2, 0, 16, 12],
+          "texture": "#coal"
+        },
+        "down": {
+          "uv": [2, 4, 16, 16],
+          "texture": "#coal"
+        }
+      }
+    }
+  ]
+}

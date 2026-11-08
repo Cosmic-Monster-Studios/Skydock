@@ -1,0 +1,142 @@
+{
+  "textures": {
+    "dark": "skydock:block/engine/gunmetal",
+    "particle": "skydock:block/engine/gunmetal"
+  },
+  "elements": [
+    {
+      "name": "Oil tank core x",
+      "from": [1.5, 0, 10],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 14.5, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [1.5, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 0, 6, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [10, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [1.5, 10, 16, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [1.5, 0, 16, 6],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Oil tank core z",
+      "from": [7, 0, 4.5],
+      "to": [15, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [1, 0, 9, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [7, 0, 15, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 0, 11.5, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [4.5, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [7, 4.5, 15, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [7, 0, 15, 11.5],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Oil tank bevel",
+      "from": [3.1109, -11, 6.1109],
+      "to": [10.8891, 22, 13.8891],
+      "faces": {
+        "north": {
+          "uv": [5.1109, 0, 12.8891, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [3.1109, 0, 10.8891, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [2.1109, 0, 9.8891, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [6.1109, 0, 13.8891, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [3.1109, 6.1109, 10.8891, 13.8891],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [3.1109, 2.1109, 10.8891, 9.8891],
+          "texture": "#dark"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [7, -11, 10]
+      }
+    },
+    {
+      "name": "Oil tank bevel",
+      "from": [11.1109, -11, 6.1109],
+      "to": [18.8891, 22, 13.8891],
+      "faces": {
+        "north": {
+          "uv": [8.2218, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [8.2218, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [2.1109, 0, 9.8891, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [6.1109, 0, 13.8891, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [8.2218, 6.1109, 16, 13.8891],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [8.2218, 2.1109, 16, 9.8891],
+          "texture": "#dark"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [15, -11, 10]
+      }
+    }
+  ]
+}

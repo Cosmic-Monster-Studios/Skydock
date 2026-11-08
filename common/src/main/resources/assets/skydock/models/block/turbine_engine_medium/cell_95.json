@@ -1,0 +1,268 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "cream": "skydock:block/engine/cream",
+    "dark": "skydock:block/engine/gunmetal",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Oil tank core x",
+      "from": [2, 0, 0],
+      "to": [16, 16, 0.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 14, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [2, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [15.5, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 0.5, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [2, 0, 16, 0.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [2, 15.5, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Oil tank core z",
+      "from": [8.5, 0, 0],
+      "to": [16, 16, 7],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 7.5, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [8.5, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [9, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 7, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [8.5, 0, 16, 7],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [8.5, 9, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Oil tank bevel",
+      "from": [3.9038, -14, -4.0962],
+      "to": [13.0962, 16, 5.0962],
+      "faces": {
+        "north": {
+          "uv": [2.9038, 0, 12.0962, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [3.9038, 0, 13.0962, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [6.8076, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [6.8076, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [3.9038, 6.8076, 13.0962, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [3.9038, 6.8076, 13.0962, 16],
+          "texture": "#dark"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [8.5, -14, 0.5]
+      }
+    },
+    {
+      "name": "Tank band core x",
+      "from": [1.5, 10, 0],
+      "to": [16, 11.5, 1],
+      "faces": {
+        "north": {
+          "uv": [0, 4.5, 14.5, 6],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [1.5, 4.5, 16, 6],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15, 4.5, 16, 6],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 4.5, 1, 6],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [1.5, 0, 16, 1],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [1.5, 15, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Tank band core z",
+      "from": [8, 10, 0],
+      "to": [16, 11.5, 7.5],
+      "faces": {
+        "north": {
+          "uv": [0, 4.5, 8, 6],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8, 4.5, 16, 6],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [8.5, 4.5, 16, 6],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 4.5, 7.5, 6],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8, 0, 16, 7.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8, 8.5, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Tank band bevel",
+      "from": [3.4038, 10, -3.5962],
+      "to": [12.5962, 11.5, 5.5962],
+      "faces": {
+        "north": {
+          "uv": [3.4038, 4.5, 12.5962, 6],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [3.4038, 4.5, 12.5962, 6],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6.8076, 4.5, 16, 6],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [6.8076, 4.5, 16, 6],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [3.4038, 6.8076, 12.5962, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [3.4038, 6.8076, 12.5962, 16],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [8, 10.75, 1]
+      }
+    },
+    {
+      "name": "Sight glass frame",
+      "from": [9.5, 0, 7],
+      "to": [16, 12, 8.5],
+      "faces": {
+        "north": {
+          "uv": [0, 4, 6.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [9.5, 4, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [7.5, 4, 9, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [7, 4, 8.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9.5, 7, 16, 8.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9.5, 7.5, 16, 9],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Sight glass",
+      "from": [11, 0, 8],
+      "to": [15, 10, 9],
+      "faces": {
+        "north": {
+          "uv": [1, 6, 5, 16],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [11, 6, 15, 16],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [7, 6, 8, 16],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [8, 6, 9, 16],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [11, 8, 15, 9],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [11, 7, 15, 8],
+          "texture": "#cream"
+        }
+      }
+    }
+  ]
+}

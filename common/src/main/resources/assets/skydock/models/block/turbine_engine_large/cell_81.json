@@ -1,0 +1,331 @@
+{
+  "textures": {
+    "dark": "skydock:block/engine/gunmetal",
+    "edge": "skydock:block/engine/brass_plate",
+    "hazard": "skydock:block/engine/hazard",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/gunmetal"
+  },
+  "elements": [
+    {
+      "name": "Oil tank core x",
+      "from": [1.5, 0, 10],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 14.5, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [1.5, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 0, 6, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [10, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [1.5, 10, 16, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [1.5, 0, 16, 6],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Oil tank core z",
+      "from": [7, 0, 4.5],
+      "to": [15, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [1, 0, 9, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [7, 0, 15, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 0, 11.5, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [4.5, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [7, 4.5, 15, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [7, 0, 15, 11.5],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Oil tank bevel",
+      "from": [3.1109, -12, 6.1109],
+      "to": [10.8891, 21, 13.8891],
+      "faces": {
+        "north": {
+          "uv": [5.1109, 0, 12.8891, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [3.1109, 0, 10.8891, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [2.1109, 0, 9.8891, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [6.1109, 0, 13.8891, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [3.1109, 6.1109, 10.8891, 13.8891],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [3.1109, 2.1109, 10.8891, 9.8891],
+          "texture": "#dark"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [7, 21, 10]
+      }
+    },
+    {
+      "name": "Oil tank bevel",
+      "from": [11.1109, -12, 6.1109],
+      "to": [18.8891, 21, 13.8891],
+      "faces": {
+        "north": {
+          "uv": [8.2218, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [8.2218, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [2.1109, 0, 9.8891, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [6.1109, 0, 13.8891, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [8.2218, 6.1109, 16, 13.8891],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [8.2218, 2.1109, 16, 9.8891],
+          "texture": "#dark"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [15, 21, 10]
+      }
+    },
+    {
+      "name": "Fluid inlet stub",
+      "from": [1, 0, 10],
+      "to": [3, 8, 16],
+      "faces": {
+        "north": {
+          "uv": [13, 8, 15, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [1, 8, 3, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 8, 6, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [10, 8, 16, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [1, 10, 3, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [1, 0, 3, 6],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Inlet flange",
+      "from": [0, 7, 9],
+      "to": [1, 9, 16],
+      "faces": {
+        "north": {
+          "uv": [15, 7, 16, 9],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [0, 7, 1, 9],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0, 7, 7, 9],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [9, 7, 16, 9],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [0, 9, 1, 16],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [0, 0, 1, 7],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Inlet flange",
+      "from": [0, 0, 9],
+      "to": [1, 7, 11],
+      "faces": {
+        "north": {
+          "uv": [15, 9, 16, 16],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [0, 9, 1, 16],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [5, 9, 7, 16],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [9, 9, 11, 16],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [0, 9, 1, 11],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [0, 5, 1, 7],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Inlet bore",
+      "from": [0.5, 0, 11],
+      "to": [1, 7, 16],
+      "faces": {
+        "north": {
+          "uv": [15, 9, 15.5, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0.5, 9, 1, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 9, 5, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [11, 9, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0.5, 11, 1, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0.5, 0, 1, 5],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Inlet hazard band",
+      "from": [1, 0.5, 9.5],
+      "to": [2, 2, 16],
+      "faces": {
+        "north": {
+          "uv": [14, 14, 15, 15.5],
+          "texture": "#hazard"
+        },
+        "south": {
+          "uv": [1, 14, 2, 15.5],
+          "texture": "#hazard"
+        },
+        "east": {
+          "uv": [0, 14, 6.5, 15.5],
+          "texture": "#hazard"
+        },
+        "west": {
+          "uv": [9.5, 14, 16, 15.5],
+          "texture": "#hazard"
+        },
+        "up": {
+          "uv": [1, 9.5, 2, 16],
+          "texture": "#hazard"
+        },
+        "down": {
+          "uv": [1, 0, 2, 6.5],
+          "texture": "#hazard"
+        }
+      }
+    },
+    {
+      "name": "Inlet hazard band",
+      "from": [1, 4.5, 9.5],
+      "to": [2, 6, 16],
+      "faces": {
+        "north": {
+          "uv": [14, 10, 15, 11.5],
+          "texture": "#hazard"
+        },
+        "south": {
+          "uv": [1, 10, 2, 11.5],
+          "texture": "#hazard"
+        },
+        "east": {
+          "uv": [0, 10, 6.5, 11.5],
+          "texture": "#hazard"
+        },
+        "west": {
+          "uv": [9.5, 10, 16, 11.5],
+          "texture": "#hazard"
+        },
+        "up": {
+          "uv": [1, 9.5, 2, 16],
+          "texture": "#hazard"
+        },
+        "down": {
+          "uv": [1, 0, 2, 6.5],
+          "texture": "#hazard"
+        }
+      }
+    }
+  ]
+}

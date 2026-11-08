@@ -1,0 +1,83 @@
+{
+  "chuffs": 0,
+  "pieces": [
+    {
+      "id": "blades",
+      "kind": "scroll",
+      "axis": "y",
+      "origin": [16.75, 22, -10.75],
+      "speed": 1,
+      "distance": 1.5,
+      "cycles": 8,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "gear",
+      "kind": "spin",
+      "axis": "z",
+      "pivot": [51, 25, -48],
+      "origin": [43, 17, -0.25],
+      "speed": 0.5,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    }
+  ],
+  "glow": {
+    "origin": [-18.25, 0, -15.5],
+    "scale": 3
+  },
+  "emitters": [
+    {
+      "name": "drip_tray",
+      "kind": "drip",
+      "at": [-42.5, 6, 8.5],
+      "dir": [0, -1, 0],
+      "rate": 0.02
+    },
+    {
+      "name": "burner_port_1",
+      "kind": "spark",
+      "at": [-16, 20, 8],
+      "dir": [0, 0, 1],
+      "rate": 0.08
+    },
+    {
+      "name": "burner_port_2",
+      "kind": "spark",
+      "at": [-7, 20, 8],
+      "dir": [0, 0, 1],
+      "rate": 0.08
+    },
+    {
+      "name": "burner_port_3",
+      "kind": "spark",
+      "at": [2, 20, 8],
+      "dir": [0, 0, 1],
+      "rate": 0.08
+    },
+    {
+      "name": "pipe_joint_1",
+      "kind": "steam",
+      "at": [-8, 76.5, -20],
+      "dir": [0, 1, 0],
+      "rate": 0.05
+    },
+    {
+      "name": "pipe_joint_2",
+      "kind": "steam",
+      "at": [12, 72.5, -12],
+      "dir": [0, 1, 0],
+      "rate": 0.05
+    },
+    {
+      "name": "gland_drain",
+      "kind": "steam",
+      "at": [43, 7, -0.5],
+      "dir": [0, 1, 0],
+      "rate": 0.1
+    }
+  ]
+}

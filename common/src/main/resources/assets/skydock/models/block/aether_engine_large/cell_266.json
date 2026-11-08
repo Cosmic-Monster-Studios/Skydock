@@ -1,0 +1,71 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Gantry post",
+      "from": [0, 0, 4],
+      "to": [4, 16, 10],
+      "faces": {
+        "north": {
+          "uv": [12, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 0, 4, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [6, 0, 12, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [4, 0, 10, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 4, 4, 10],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 6, 4, 12],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Post knee",
+      "from": [0, 12, 2],
+      "to": [4, 16, 4],
+      "faces": {
+        "north": {
+          "uv": [12, 0, 16, 4],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 0, 4, 4],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [12, 0, 14, 4],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [2, 0, 4, 4],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 2, 4, 4],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 12, 4, 14],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "textures": {
+    "coal": "skydock:block/engine/coal",
+    "wood": "skydock:block/engine/spruce_planks",
+    "particle": "skydock:block/engine/coal"
+  },
+  "elements": [
+    {
+      "name": "Bunker plank wall",
+      "from": [1, 0, 8],
+      "to": [2, 4, 16],
+      "faces": {
+        "north": {
+          "uv": [14, 12, 15, 16],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [1, 12, 2, 16],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [0, 12, 8, 16],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [8, 12, 16, 16],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [1, 8, 2, 16],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [1, 0, 2, 8],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "Coal lump",
+      "from": [2, -1, 10],
+      "to": [6, 3, 14],
+      "faces": {
+        "north": {
+          "uv": [10, 12, 14, 16],
+          "texture": "#coal"
+        },
+        "south": {
+          "uv": [2, 12, 6, 16],
+          "texture": "#coal"
+        },
+        "east": {
+          "uv": [2, 12, 6, 16],
+          "texture": "#coal"
+        },
+        "west": {
+          "uv": [10, 12, 14, 16],
+          "texture": "#coal"
+        },
+        "up": {
+          "uv": [2, 10, 6, 14],
+          "texture": "#coal"
+        },
+        "down": {
+          "uv": [2, 2, 6, 6],
+          "texture": "#coal"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [4, 1, 12]
+      }
+    },
+    {
+      "name": "Coal lump",
+      "from": [6.5, -0.5, 9],
+      "to": [10.5, 3.5, 13],
+      "faces": {
+        "north": {
+          "uv": [5.5, 12, 9.5, 16],
+          "texture": "#coal"
+        },
+        "south": {
+          "uv": [6.5, 12, 10.5, 16],
+          "texture": "#coal"
+        },
+        "east": {
+          "uv": [3, 12, 7, 16],
+          "texture": "#coal"
+        },
+        "west": {
+          "uv": [9, 12, 13, 16],
+          "texture": "#coal"
+        },
+        "up": {
+          "uv": [6.5, 9, 10.5, 13],
+          "texture": "#coal"
+        },
+        "down": {
+          "uv": [6.5, 3, 10.5, 7],
+          "texture": "#coal"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [8.5, 1.5, 11]
+      }
+    },
+    {
+      "name": "Coal lump",
+      "from": [10, -1, 12],
+      "to": [14, 3, 16],
+      "faces": {
+        "north": {
+          "uv": [2, 12, 6, 16],
+          "texture": "#coal"
+        },
+        "south": {
+          "uv": [10, 12, 14, 16],
+          "texture": "#coal"
+        },
+        "east": {
+          "uv": [0, 12, 4, 16],
+          "texture": "#coal"
+        },
+        "west": {
+          "uv": [12, 12, 16, 16],
+          "texture": "#coal"
+        },
+        "up": {
+          "uv": [10, 12, 14, 16],
+          "texture": "#coal"
+        },
+        "down": {
+          "uv": [10, 0, 14, 4],
+          "texture": "#coal"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [12, 1, 14]
+      }
+    },
+    {
+      "name": "Coal lump",
+      "from": [8, 2, 14],
+      "to": [11, 5, 17],
+      "faces": {
+        "north": {
+          "uv": [5, 11, 8, 14],
+          "texture": "#coal"
+        },
+        "south": {
+          "uv": [8, 11, 11, 14],
+          "texture": "#coal"
+        },
+        "east": {
+          "uv": [13, 11, 16, 14],
+          "texture": "#coal"
+        },
+        "west": {
+          "uv": [13, 11, 16, 14],
+          "texture": "#coal"
+        },
+        "up": {
+          "uv": [8, 13, 11, 16],
+          "texture": "#coal"
+        },
+        "down": {
+          "uv": [8, 13, 11, 16],
+          "texture": "#coal"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [9.5, 3.5, 15.5]
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "textures": {
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Gantry brace",
+      "from": [6, 4, 5.5],
+      "to": [16, 6, 7.5],
+      "faces": {
+        "north": {
+          "uv": [0, 10, 10, 12],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [6, 10, 16, 12],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [8.5, 10, 10.5, 12],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [5.5, 10, 7.5, 12],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [6, 5.5, 16, 7.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [6, 8.5, 16, 10.5],
+          "texture": "#iron"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [16, 5, 6.5]
+      }
+    }
+  ]
+}

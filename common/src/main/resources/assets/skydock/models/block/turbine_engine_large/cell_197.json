@@ -1,0 +1,133 @@
+{
+  "textures": {
+    "cream": "skydock:block/engine/cream",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/cream"
+  },
+  "elements": [
+    {
+      "name": "Boiler casing",
+      "from": [0, 0, 0],
+      "to": [1.5, 14, 16],
+      "faces": {
+        "north": {
+          "uv": [14.5, 2, 16, 16],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [0, 2, 1.5, 16],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [0, 2, 16, 16],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [0, 2, 16, 16],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [0, 0, 1.5, 16],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [0, 0, 1.5, 16],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Boiler crown",
+      "from": [0, 14, 0],
+      "to": [0.5, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [15.5, 0, 16, 2],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 0, 0.5, 2],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [0, 0, 16, 2],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 0, 16, 2],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 0, 0.5, 16],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 0, 0.5, 16],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "Boiler casing",
+      "from": [4.5, 0, 0],
+      "to": [16, 14, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 2, 11.5, 16],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [4.5, 2, 16, 16],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [0, 2, 16, 16],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [0, 2, 16, 16],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [4.5, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [4.5, 0, 16, 16],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Boiler crown",
+      "from": [5.5, 14, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 10.5, 2],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [5.5, 0, 16, 2],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [0, 0, 16, 2],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 0, 16, 2],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [5.5, 0, 16, 16],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [5.5, 0, 16, 16],
+          "texture": "#teal"
+        }
+      }
+    }
+  ]
+}

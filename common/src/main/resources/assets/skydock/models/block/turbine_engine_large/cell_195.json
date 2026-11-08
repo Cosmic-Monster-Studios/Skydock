@@ -1,0 +1,199 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "cream": "skydock:block/engine/cream",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_tread": "skydock:block/engine/iron_tread",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Oil tank core x",
+      "from": [0, 0, 0],
+      "to": [4.5, 6, 8],
+      "faces": {
+        "north": {
+          "uv": [11.5, 10, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 10, 4.5, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [8, 10, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 10, 8, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 4.5, 8],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 8, 4.5, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Tank band core x",
+      "from": [0, 0, 0],
+      "to": [5, 1.5, 8],
+      "faces": {
+        "north": {
+          "uv": [11, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 14.5, 5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [8, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 14.5, 8, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 5, 8],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 8, 5, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Tank crown",
+      "from": [0, 6, 0],
+      "to": [1.5, 9, 10.5],
+      "faces": {
+        "north": {
+          "uv": [14.5, 7, 16, 10],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 7, 1.5, 10],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [5.5, 7, 16, 10],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 7, 10.5, 10],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 1.5, 10.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 5.5, 1.5, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Tank cross walk",
+      "from": [0, 6, 12],
+      "to": [4, 7, 16],
+      "faces": {
+        "north": {
+          "uv": [12, 9, 16, 10],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 9, 4, 10],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 9, 4, 10],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [12, 9, 16, 10],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 12, 4, 16],
+          "texture": "#t_iron_tread"
+        },
+        "down": {
+          "uv": [0, 0, 4, 4],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Boiler casing",
+      "from": [8.5, 0, 0],
+      "to": [16, 14, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 2, 7.5, 16],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [8.5, 2, 16, 16],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [0, 2, 16, 16],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [0, 2, 16, 16],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [8.5, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [8.5, 0, 16, 16],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Boiler crown",
+      "from": [9.5, 14, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 6.5, 2],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [9.5, 0, 16, 2],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [0, 0, 16, 2],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 0, 16, 2],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [9.5, 0, 16, 16],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [9.5, 0, 16, 16],
+          "texture": "#teal"
+        }
+      }
+    }
+  ]
+}

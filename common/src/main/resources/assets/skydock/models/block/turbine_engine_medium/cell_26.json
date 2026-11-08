@@ -1,0 +1,446 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_gunmetal_grille": "skydock:block/engine/gunmetal_grille",
+    "t_iron_tread": "skydock:block/engine/iron_tread",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Cast bedplate",
+      "from": [0, 0, 0],
+      "to": [16, 3, 14],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [2, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 13, 14, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 14],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 2, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Bedplate brass lip",
+      "from": [0, 2, 13.5],
+      "to": [16, 3, 14.5],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 14],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 13, 16, 14],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1.5, 13, 2.5, 14],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13.5, 13, 14.5, 14],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 13.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 1.5, 16, 2.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Bedplate top plate",
+      "from": [0, 3, 0],
+      "to": [16, 4, 13],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [3, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 12, 13, 13],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 16, 13],
+          "texture": "#t_iron_tread"
+        },
+        "down": {
+          "uv": [0, 3, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Floor grating",
+      "from": [0, 4, 7],
+      "to": [8, 5, 12],
+      "faces": {
+        "north": {
+          "uv": [8, 11, 16, 12],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 11, 8, 12],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [4, 11, 9, 12],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [7, 11, 12, 12],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 7, 8, 12],
+          "texture": "#t_gunmetal_grille"
+        },
+        "down": {
+          "uv": [0, 4, 8, 9],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Gearbox",
+      "from": [9, 4, 0],
+      "to": [16, 16, 4],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 7, 12],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [9, 0, 16, 12],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [12, 0, 16, 12],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 4, 12],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [9, 0, 16, 4],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [9, 12, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Gearbox band",
+      "from": [8.5, 12, 0],
+      "to": [16, 13.5, 4.5],
+      "faces": {
+        "north": {
+          "uv": [0, 2.5, 7.5, 4],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8.5, 2.5, 16, 4],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [11.5, 2.5, 16, 4],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 2.5, 4.5, 4],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8.5, 0, 16, 4.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8.5, 11.5, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Gear case core y",
+      "from": [14, 12.5, 4],
+      "to": [16, 16, 6],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 2, 3.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [14, 0, 16, 3.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [10, 0, 12, 3.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [4, 0, 6, 3.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [14, 4, 16, 6],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [14, 10, 16, 12],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Gear case rim core y",
+      "from": [13.5, 12, 4],
+      "to": [16, 16, 5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 2.5, 4],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [13.5, 0, 16, 4],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [11, 0, 12, 4],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4, 0, 5, 4],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [13.5, 4, 16, 5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [13.5, 11, 16, 12],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Gear face core y",
+      "from": [14.5, 14.5, 5.5],
+      "to": [16, 16, 6.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 1.5, 1.5],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [14.5, 0, 16, 1.5],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [9.5, 0, 10.5, 1.5],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [5.5, 0, 6.5, 1.5],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [14.5, 5.5, 16, 6.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [14.5, 9.5, 16, 10.5],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Drain funnel",
+      "from": [9.5, 4, 0],
+      "to": [12.5, 7, 1],
+      "faces": {
+        "north": {
+          "uv": [3.5, 9, 6.5, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [9.5, 9, 12.5, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15, 9, 16, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 9, 1, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9.5, 0, 12.5, 1],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9.5, 15, 12.5, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Railing post",
+      "from": [3, 4, 12.5],
+      "to": [4, 16, 13.5],
+      "faces": {
+        "north": {
+          "uv": [12, 0, 13, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [3, 0, 4, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [2.5, 0, 3.5, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12.5, 0, 13.5, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [3, 12.5, 4, 13.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [3, 2.5, 4, 3.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Railing post",
+      "from": [11.5, 4, 12.5],
+      "to": [12.5, 16, 13.5],
+      "faces": {
+        "north": {
+          "uv": [3.5, 0, 4.5, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [11.5, 0, 12.5, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [2.5, 0, 3.5, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12.5, 0, 13.5, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [11.5, 12.5, 12.5, 13.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [11.5, 2.5, 12.5, 3.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Railing bar",
+      "from": [0, 15, 12.5],
+      "to": [16, 16, 13.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [2.5, 0, 3.5, 1],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12.5, 0, 13.5, 1],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 12.5, 16, 13.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 2.5, 16, 3.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Railing bar",
+      "from": [0, 10, 12.5],
+      "to": [16, 11, 13.5],
+      "faces": {
+        "north": {
+          "uv": [0, 5, 16, 6],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 5, 16, 6],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [2.5, 5, 3.5, 6],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12.5, 5, 13.5, 6],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 12.5, 16, 13.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 2.5, 16, 3.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

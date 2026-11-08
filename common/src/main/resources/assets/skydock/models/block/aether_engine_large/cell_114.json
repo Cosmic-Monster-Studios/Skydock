@@ -1,0 +1,70 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Conduit coupling",
+      "from": [10, 11, 0],
+      "to": [14, 16, 2],
+      "faces": {
+        "north": {
+          "uv": [2, 0, 6, 5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [10, 0, 14, 5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [14, 0, 16, 5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 0, 2, 5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [10, 0, 14, 2],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [10, 14, 14, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Conduit valve",
+      "from": [9, 10.5, 8],
+      "to": [15, 16, 12],
+      "faces": {
+        "north": {
+          "uv": [1, 0, 7, 5.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [9, 0, 15, 5.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [4, 0, 8, 5.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [8, 0, 12, 5.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9, 8, 15, 12],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9, 4, 15, 8],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

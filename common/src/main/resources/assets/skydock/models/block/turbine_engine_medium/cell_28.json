@@ -1,0 +1,103 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "cream": "skydock:block/engine/cream",
+    "t_cream_plate": "skydock:block/engine/cream_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Boiler casing",
+      "from": [10, 0, 10],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 6, 16],
+          "texture": "#t_cream_plate"
+        },
+        "south": {
+          "uv": [10, 0, 16, 16],
+          "texture": "#t_cream_plate"
+        },
+        "east": {
+          "uv": [0, 0, 6, 16],
+          "texture": "#t_cream_plate"
+        },
+        "west": {
+          "uv": [10, 0, 16, 16],
+          "texture": "#t_cream_plate"
+        },
+        "up": {
+          "uv": [10, 10, 16, 16],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [10, 0, 16, 6],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Casing corner trim",
+      "from": [9.5, 0, 9.5],
+      "to": [11, 16, 10.5],
+      "faces": {
+        "north": {
+          "uv": [5, 0, 6.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [9.5, 0, 11, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [5.5, 0, 6.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9.5, 0, 10.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9.5, 9.5, 11, 10.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9.5, 5.5, 11, 6.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Casing trim",
+      "from": [9.5, 14, 9.5],
+      "to": [16, 15.5, 10.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0.5, 6.5, 2],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [9.5, 0.5, 16, 2],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [5.5, 0.5, 6.5, 2],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9.5, 0.5, 10.5, 2],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9.5, 9.5, 16, 10.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9.5, 5.5, 16, 6.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

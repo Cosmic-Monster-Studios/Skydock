@@ -1,0 +1,600 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Boiler shell",
+      "from": [2, 0, 0],
+      "to": [16, 2, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 14, 14, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [2, 14, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [0, 14, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [0, 14, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [2, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [2, 0, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Boiler crown",
+      "from": [1, 2, 0],
+      "to": [16, 4, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 15, 14],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [1, 12, 16, 14],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 12, 16, 14],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 12, 16, 14],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [1, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [1, 0, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Boiler crown cap",
+      "from": [3, 4, 0],
+      "to": [16, 6, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 10, 13, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [3, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [3, 0, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [3, 0, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Smoke stack core x",
+      "from": [12.5, 6, 5],
+      "to": [16, 16, 9],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 3.5, 10],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [12.5, 0, 16, 10],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [7, 0, 11, 10],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [5, 0, 9, 10],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [12.5, 5, 16, 9],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [12.5, 7, 16, 11],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Smoke stack core z",
+      "from": [15, 6, 2.5],
+      "to": [16, 16, 11.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 1, 10],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [15, 0, 16, 10],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [4.5, 0, 13.5, 10],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [2.5, 0, 11.5, 10],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [15, 2.5, 16, 11.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [15, 4.5, 16, 13.5],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Smoke stack bevel",
+      "from": [13.2322, 6, 3.2322],
+      "to": [16.7678, 16, 6.7678],
+      "faces": {
+        "north": {
+          "uv": [12.4645, 0, 16, 10],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [12.4645, 0, 16, 10],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [9.2322, 0, 12.7678, 10],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [3.2322, 0, 6.7678, 10],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [12.4645, 3.2322, 16, 6.7678],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [12.4645, 9.2322, 16, 12.7678],
+          "texture": "#dark"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [15, 11, 5]
+      }
+    },
+    {
+      "name": "Smoke stack bevel",
+      "from": [13.2322, 6, 7.2322],
+      "to": [16.7678, 16, 10.7678],
+      "faces": {
+        "north": {
+          "uv": [12.4645, 0, 16, 10],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [12.4645, 0, 16, 10],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [5.2322, 0, 8.7678, 10],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [7.2322, 0, 10.7678, 10],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [12.4645, 7.2322, 16, 10.7678],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [12.4645, 5.2322, 16, 8.7678],
+          "texture": "#dark"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [15, 11, 9]
+      }
+    },
+    {
+      "name": "Stack collar core x",
+      "from": [12, 6, 5],
+      "to": [16, 8.5, 9],
+      "faces": {
+        "north": {
+          "uv": [0, 7.5, 4, 10],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12, 7.5, 16, 10],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [7, 7.5, 11, 10],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [5, 7.5, 9, 10],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12, 5, 16, 9],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12, 7, 16, 11],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Stack collar core z",
+      "from": [15, 6, 2],
+      "to": [16, 8.5, 12],
+      "faces": {
+        "north": {
+          "uv": [0, 7.5, 1, 10],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [15, 7.5, 16, 10],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [4, 7.5, 14, 10],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [2, 7.5, 12, 10],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [15, 2, 16, 12],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [15, 4, 16, 14],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Stack collar bevel",
+      "from": [12.8787, 6, 2.8787],
+      "to": [17.1213, 8.5, 7.1213],
+      "faces": {
+        "north": {
+          "uv": [11.7574, 7.5, 16, 10],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [11.7574, 7.5, 16, 10],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [8.8787, 7.5, 13.1213, 10],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [2.8787, 7.5, 7.1213, 10],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [11.7574, 2.8787, 16, 7.1213],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [11.7574, 8.8787, 16, 13.1213],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [15, 7.25, 5]
+      }
+    },
+    {
+      "name": "Stack collar bevel",
+      "from": [12.8787, 6, 6.8787],
+      "to": [17.1213, 8.5, 11.1213],
+      "faces": {
+        "north": {
+          "uv": [11.7574, 7.5, 16, 10],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [11.7574, 7.5, 16, 10],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [4.8787, 7.5, 9.1213, 10],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [6.8787, 7.5, 11.1213, 10],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [11.7574, 6.8787, 16, 11.1213],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [11.7574, 4.8787, 16, 9.1213],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [15, 7.25, 9]
+      }
+    },
+    {
+      "name": "Stack lip core x",
+      "from": [12, 14.5, 5],
+      "to": [16, 16, 9],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 4, 1.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [12, 0, 16, 1.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [7, 0, 11, 1.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [5, 0, 9, 1.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [12, 5, 16, 9],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [12, 7, 16, 11],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Stack lip core z",
+      "from": [15, 14.5, 2],
+      "to": [16, 16, 12],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 1, 1.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [15, 0, 16, 1.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [4, 0, 14, 1.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [2, 0, 12, 1.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [15, 2, 16, 12],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [15, 4, 16, 14],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Stack lip bevel",
+      "from": [12.8787, 14.5, 2.8787],
+      "to": [17.1213, 16, 7.1213],
+      "faces": {
+        "north": {
+          "uv": [11.7574, 0, 16, 1.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [11.7574, 0, 16, 1.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [8.8787, 0, 13.1213, 1.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [2.8787, 0, 7.1213, 1.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [11.7574, 2.8787, 16, 7.1213],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [11.7574, 8.8787, 16, 13.1213],
+          "texture": "#iron"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [15, 15.25, 5]
+      }
+    },
+    {
+      "name": "Stack lip bevel",
+      "from": [12.8787, 14.5, 6.8787],
+      "to": [17.1213, 16, 11.1213],
+      "faces": {
+        "north": {
+          "uv": [11.7574, 0, 16, 1.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [11.7574, 0, 16, 1.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [4.8787, 0, 9.1213, 1.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [6.8787, 0, 11.1213, 1.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [11.7574, 6.8787, 16, 11.1213],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [11.7574, 4.8787, 16, 9.1213],
+          "texture": "#iron"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [15, 15.25, 9]
+      }
+    },
+    {
+      "name": "Whistle stem",
+      "from": [7.5, 6, 13.5],
+      "to": [8.5, 9, 14.5],
+      "faces": {
+        "north": {
+          "uv": [7.5, 7, 8.5, 10],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [7.5, 7, 8.5, 10],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1.5, 7, 2.5, 10],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13.5, 7, 14.5, 10],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [7.5, 13.5, 8.5, 14.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [7.5, 1.5, 8.5, 2.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Whistle bell",
+      "from": [6.5, 9, 12.5],
+      "to": [9.5, 13, 15.5],
+      "faces": {
+        "north": {
+          "uv": [6.5, 3, 9.5, 7],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [6.5, 3, 9.5, 7],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 3, 3.5, 7],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [12.5, 3, 15.5, 7],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [6.5, 12.5, 9.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [6.5, 0.5, 9.5, 3.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Whistle cap",
+      "from": [7, 13, 13],
+      "to": [9, 14, 15],
+      "faces": {
+        "north": {
+          "uv": [7, 2, 9, 3],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [7, 2, 9, 3],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1, 2, 3, 3],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13, 2, 15, 3],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [7, 13, 9, 15],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [7, 1, 9, 3],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

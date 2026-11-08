@@ -1,0 +1,71 @@
+{
+  "textures": {
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Exhaust trunk riser",
+      "from": [4, 0, 0],
+      "to": [16, 4, 4],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 12, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [4, 12, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [12, 12, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [0, 12, 4, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [4, 0, 16, 4],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [4, 12, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Exhaust trunk bend",
+      "from": [4, 0, 0],
+      "to": [16, 4, 4],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 12, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [4, 12, 16, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [12, 12, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [0, 12, 4, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [4, 0, 16, 4],
+          "texture": "#t_iron_rivets"
+        },
+        "down": {
+          "uv": [4, 12, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

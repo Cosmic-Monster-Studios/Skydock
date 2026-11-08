@@ -1,0 +1,222 @@
+{
+  "chuffs": 6,
+  "pieces": [
+    {
+      "id": "piston_1",
+      "kind": "piston",
+      "axis": "y",
+      "origin": [11, 48, -24],
+      "speed": 1,
+      "crank": "crank",
+      "phase": 0,
+      "throw": 4,
+      "rod": 19,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "conrod_1",
+      "kind": "conrod",
+      "axis": "x",
+      "pivot": [19, 50, -16],
+      "origin": [11, 32.25, -24],
+      "speed": 1,
+      "crank": "crank",
+      "phase": 0,
+      "throw": 4,
+      "rod": 19,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "valve_1",
+      "kind": "slide",
+      "axis": "y",
+      "origin": [14.25, 37, -15.5],
+      "speed": 1,
+      "crank": "crank",
+      "phase": 90,
+      "throw": 1.6,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "piston_2",
+      "kind": "piston",
+      "axis": "y",
+      "origin": [25, 48, -24],
+      "speed": 1,
+      "crank": "crank",
+      "phase": 180,
+      "throw": 4,
+      "rod": 19,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "conrod_2",
+      "kind": "conrod",
+      "axis": "x",
+      "pivot": [33, 50, -16],
+      "origin": [25, 32.25, -24],
+      "speed": 1,
+      "crank": "crank",
+      "phase": 180,
+      "throw": 4,
+      "rod": 19,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "valve_2",
+      "kind": "slide",
+      "axis": "y",
+      "origin": [28.75, 37, -14],
+      "speed": 1,
+      "crank": "crank",
+      "phase": 270,
+      "throw": 1.6,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "piston_3",
+      "kind": "piston",
+      "axis": "y",
+      "origin": [40.5, 48, -24],
+      "speed": 1,
+      "crank": "crank",
+      "phase": 90,
+      "throw": 4,
+      "rod": 19,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "conrod_3",
+      "kind": "conrod",
+      "axis": "x",
+      "pivot": [48.5, 50, -16],
+      "origin": [40.5, 32.25, -24],
+      "speed": 1,
+      "crank": "crank",
+      "phase": 90,
+      "throw": 4,
+      "rod": 19,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "valve_3",
+      "kind": "slide",
+      "axis": "y",
+      "origin": [45.25, 37, -12],
+      "speed": 1,
+      "crank": "crank",
+      "phase": 180,
+      "throw": 1.6,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "crank",
+      "kind": "spin",
+      "axis": "x",
+      "pivot": [-48, 27, -16],
+      "origin": [21.75, 11, -32],
+      "speed": 1,
+      "scale": 2,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "governor",
+      "kind": "spin",
+      "axis": "y",
+      "pivot": [13.5, 0, -6],
+      "origin": [5.5, 55.25, -14],
+      "speed": 2,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    }
+  ],
+  "glow": {
+    "origin": [-17, 11, -2.5],
+    "scale": 1
+  },
+  "emitters": [
+    {
+      "name": "furnace_door_1",
+      "kind": "spark",
+      "at": [-17, 17, 7],
+      "dir": [0, 0, 1],
+      "rate": 0.05
+    },
+    {
+      "name": "furnace_door_2",
+      "kind": "spark",
+      "at": [-1, 17, 7],
+      "dir": [0, 0, 1],
+      "rate": 0.05
+    },
+    {
+      "name": "stack",
+      "kind": "smoke",
+      "at": [-9, 96, -26],
+      "dir": [0, 1, 0],
+      "rate": 0.4
+    },
+    {
+      "name": "safety_valve_1",
+      "kind": "steam",
+      "at": [-22, 54.5, -14.5],
+      "dir": [0, 1, 0],
+      "rate": 0.1
+    },
+    {
+      "name": "safety_valve_2",
+      "kind": "steam",
+      "at": [-17, 54.5, -14.5],
+      "dir": [0, 1, 0],
+      "rate": 0.1
+    },
+    {
+      "name": "whistle",
+      "kind": "steam",
+      "at": [8, 58, -22],
+      "dir": [0, 1, 0],
+      "rate": 0.1
+    },
+    {
+      "name": "drain_cock_1",
+      "kind": "steam",
+      "at": [19, 57, -9],
+      "dir": [0, 0, 1],
+      "rate": 0.2
+    },
+    {
+      "name": "drain_cock_2",
+      "kind": "steam",
+      "at": [33, 57, -7.5],
+      "dir": [0, 0, 1],
+      "rate": 0.2
+    },
+    {
+      "name": "drain_cock_3",
+      "kind": "steam",
+      "at": [48.5, 57, -5.5],
+      "dir": [0, 0, 1],
+      "rate": 0.2
+    }
+  ]
+}

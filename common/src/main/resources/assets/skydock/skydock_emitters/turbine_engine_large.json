@@ -1,0 +1,180 @@
+{
+  "chuffs": 0,
+  "pieces": [
+    {
+      "id": "blades_hp",
+      "kind": "scroll",
+      "axis": "y",
+      "origin": [5.25, 20, -14],
+      "speed": 1,
+      "distance": 1.5,
+      "cycles": 8,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "blades_lp",
+      "kind": "scroll",
+      "axis": "y",
+      "origin": [37.25, 23.75, -9],
+      "speed": 1,
+      "distance": 1.5,
+      "cycles": 6,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "gear",
+      "kind": "spin",
+      "axis": "z",
+      "pivot": [81, 34, -64],
+      "origin": [73, 26, 2.5],
+      "speed": 0.5,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "pinion_1",
+      "kind": "spin",
+      "axis": "z",
+      "pivot": [73, 56, -64],
+      "origin": [65, 48, 1.25],
+      "speed": -1.5,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "pinion_2",
+      "kind": "spin",
+      "axis": "z",
+      "pivot": [89, 56, -64],
+      "origin": [81, 48, 1.25],
+      "speed": -1.5,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    }
+  ],
+  "glow": {
+    "origin": [-25.25, 2.5, -42.5],
+    "scale": 4
+  },
+  "emitters": [
+    {
+      "name": "oil_drip",
+      "kind": "drip",
+      "at": [-59.5, 8.5, -15.5],
+      "dir": [0, -1, 0],
+      "rate": 0.02
+    },
+    {
+      "name": "burner_port_24_31.5_24",
+      "kind": "spark",
+      "at": [-48.5, 24, 3.5],
+      "dir": [0, 0, 1],
+      "rate": 0.05
+    },
+    {
+      "name": "burner_port_24_31.5_35",
+      "kind": "spark",
+      "at": [-48.5, 35, 3.5],
+      "dir": [0, 0, 1],
+      "rate": 0.05
+    },
+    {
+      "name": "burner_port_24_31.5_46",
+      "kind": "spark",
+      "at": [-48.5, 46, 3.5],
+      "dir": [0, 0, 1],
+      "rate": 0.05
+    },
+    {
+      "name": "burner_port_24_42.5_24",
+      "kind": "spark",
+      "at": [-37.5, 24, 3.5],
+      "dir": [0, 0, 1],
+      "rate": 0.05
+    },
+    {
+      "name": "burner_port_24_42.5_35",
+      "kind": "spark",
+      "at": [-37.5, 35, 3.5],
+      "dir": [0, 0, 1],
+      "rate": 0.05
+    },
+    {
+      "name": "burner_port_24_42.5_46",
+      "kind": "spark",
+      "at": [-37.5, 46, 3.5],
+      "dir": [0, 0, 1],
+      "rate": 0.05
+    },
+    {
+      "name": "burner_port_52_59.5_24",
+      "kind": "spark",
+      "at": [-20.5, 24, 3.5],
+      "dir": [0, 0, 1],
+      "rate": 0.05
+    },
+    {
+      "name": "burner_port_52_59.5_35",
+      "kind": "spark",
+      "at": [-20.5, 35, 3.5],
+      "dir": [0, 0, 1],
+      "rate": 0.05
+    },
+    {
+      "name": "burner_port_52_59.5_46",
+      "kind": "spark",
+      "at": [-20.5, 46, 3.5],
+      "dir": [0, 0, 1],
+      "rate": 0.05
+    },
+    {
+      "name": "burner_port_52_70.5_24",
+      "kind": "spark",
+      "at": [-9.5, 24, 3.5],
+      "dir": [0, 0, 1],
+      "rate": 0.05
+    },
+    {
+      "name": "burner_port_52_70.5_35",
+      "kind": "spark",
+      "at": [-9.5, 35, 3.5],
+      "dir": [0, 0, 1],
+      "rate": 0.05
+    },
+    {
+      "name": "burner_port_52_70.5_46",
+      "kind": "spark",
+      "at": [-9.5, 46, 3.5],
+      "dir": [0, 0, 1],
+      "rate": 0.05
+    },
+    {
+      "name": "pipe_joint_1",
+      "kind": "steam",
+      "at": [2, 92.5, -16],
+      "dir": [0, 1, 0],
+      "rate": 0.05
+    },
+    {
+      "name": "pipe_joint_2",
+      "kind": "steam",
+      "at": [22, 58.5, -28],
+      "dir": [0, 1, 0],
+      "rate": 0.05
+    },
+    {
+      "name": "pipe_joint_3",
+      "kind": "steam",
+      "at": [36, 58.5, -28],
+      "dir": [0, 1, 0],
+      "rate": 0.05
+    }
+  ]
+}

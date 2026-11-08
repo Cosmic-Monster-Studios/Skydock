@@ -1,0 +1,71 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "LP casing core z",
+      "from": [0, 0, 14],
+      "to": [14, 6.5, 16],
+      "faces": {
+        "north": {
+          "uv": [2, 9.5, 16, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 9.5, 14, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [0, 9.5, 2, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [14, 9.5, 16, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 14, 14, 16],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 0, 14, 2],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "LP flange core z",
+      "from": [12.5, 0, 13.5],
+      "to": [14, 7, 16],
+      "faces": {
+        "north": {
+          "uv": [2, 9, 3.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12.5, 9, 14, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 9, 2.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13.5, 9, 16, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12.5, 13.5, 14, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12.5, 0, 14, 2.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

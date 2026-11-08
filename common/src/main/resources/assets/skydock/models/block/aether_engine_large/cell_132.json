@@ -1,0 +1,237 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Muzzle cone core y",
+      "from": [0, 2, 0],
+      "to": [5, 16, 14.5],
+      "faces": {
+        "north": {
+          "uv": [11, 0, 16, 14],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 0, 5, 14],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [1.5, 0, 16, 14],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 0, 14.5, 14],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 5, 14.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 1.5, 5, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Muzzle cone core z",
+      "from": [0, 13.5, 0],
+      "to": [5, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [11, 0, 16, 2.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 0, 5, 2.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 0, 16, 2.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 0, 16, 2.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 5, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 0, 5, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Muzzle cone bevel",
+      "from": [0, 5.3683, 6.3683],
+      "to": [5, 21.6317, 22.6317],
+      "faces": {
+        "north": {
+          "uv": [11, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 0, 5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 5, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 0, 5, 16],
+          "texture": "#iron"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [2.5, 13.5, 14.5]
+      }
+    },
+    {
+      "name": "Muzzle cap core y",
+      "from": [5, 8, 0],
+      "to": [9, 16, 12],
+      "faces": {
+        "north": {
+          "uv": [7, 0, 11, 8],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [5, 0, 9, 8],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [4, 0, 16, 8],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 12, 8],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [5, 0, 9, 12],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [5, 4, 9, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Muzzle cap rim",
+      "from": [5, 7.5, 0],
+      "to": [7, 9.5, 12],
+      "faces": {
+        "north": {
+          "uv": [9, 6.5, 11, 8.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [5, 6.5, 7, 8.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [4, 6.5, 16, 8.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 6.5, 12, 8.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [5, 0, 7, 12],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [5, 4, 7, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Muzzle cap rim",
+      "from": [5, 11.4541, 9.0459],
+      "to": [7, 13.4541, 22.0459],
+      "faces": {
+        "north": {
+          "uv": [9, 2.5459, 11, 4.5459],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [5, 2.5459, 7, 4.5459],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [3, 2.5459, 16, 4.5459],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [3, 2.5459, 16, 4.5459],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [5, 3, 7, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [5, 3, 7, 16],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "x",
+        "origin": [6, 12.4541, 15.5459]
+      }
+    },
+    {
+      "name": "Conduit elbow",
+      "from": [10, 11, 3],
+      "to": [14, 16, 9],
+      "faces": {
+        "north": {
+          "uv": [2, 0, 6, 5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [10, 0, 14, 5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [7, 0, 13, 5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [3, 0, 9, 5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [10, 3, 14, 9],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [10, 7, 14, 13],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

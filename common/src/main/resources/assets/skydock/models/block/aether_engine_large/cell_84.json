@@ -1,0 +1,104 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_gunmetal_plate": "skydock:block/engine/gunmetal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Resonance barrel core y",
+      "from": [0, 12, 0],
+      "to": [16, 16, 1],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 4],
+          "texture": "#t_gunmetal_plate"
+        },
+        "south": {
+          "uv": [0, 0, 16, 4],
+          "texture": "#t_gunmetal_plate"
+        },
+        "east": {
+          "uv": [15, 0, 16, 4],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 1, 4],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#t_gunmetal_plate"
+        },
+        "down": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        }
+      }
+    },
+    {
+      "name": "Barrel band",
+      "from": [12, 11, 0],
+      "to": [16, 14, 1],
+      "faces": {
+        "north": {
+          "uv": [0, 2, 4, 5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12, 2, 16, 5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15, 2, 16, 5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 2, 1, 5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12, 0, 16, 1],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12, 15, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Recoil cylinder core y",
+      "from": [0, 15, 7],
+      "to": [16, 16, 9],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [7, 0, 9, 1],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [7, 0, 9, 1],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 7, 16, 9],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 7, 16, 9],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

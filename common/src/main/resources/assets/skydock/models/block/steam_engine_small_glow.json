@@ -1,0 +1,39 @@
+{
+  "textures": {
+    "amber": "skydock:block/engine/fire",
+    "particle": "skydock:block/engine/fire"
+  },
+  "elements": [
+    {
+      "name": "Fire",
+      "from": [2, 1, 7.5],
+      "to": [14, 15, 8.5],
+      "faces": {
+        "north": {
+          "uv": [4, 2, 16, 16],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [0, 2, 12, 16],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [9, 2, 10, 16],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [6, 2, 7, 16],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [0, 6, 12, 7],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [0, 9, 12, 10],
+          "texture": "#amber"
+        }
+      }
+    }
+  ]
+}

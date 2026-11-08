@@ -1,0 +1,1527 @@
+{
+  "textures": {
+    "edge": "skydock:block/engine/brass_plate",
+    "particle": "skydock:block/engine/brass_plate"
+  },
+  "elements": [
+    {
+      "name": "Blade tip",
+      "from": [-2.25, 5.25, 7.5],
+      "to": [-1.25, 6.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [12, 2, 13, 3],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [3, 2, 4, 3],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 2, 1.5, 3],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 2, 15.5, 3],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [3, 14.5, 4, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [3, 0.5, 4, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [-2.25, 6.75, 7.5],
+      "to": [-1.25, 7.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [12, 0.5, 13, 1.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [3, 0.5, 4, 1.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 0.5, 1.5, 1.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 0.5, 15.5, 1.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [3, 14.5, 4, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [3, 0.5, 4, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [-2.25, 8.25, 7.5],
+      "to": [-1.25, 9.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [12, 15, 13, 16],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [3, 15, 4, 16],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 15, 1.5, 16],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 15, 15.5, 16],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [3, 14.5, 4, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [3, 0.5, 4, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [-2.25, 9.75, 7.5],
+      "to": [-1.25, 10.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [12, 13.5, 13, 14.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [3, 13.5, 4, 14.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 13.5, 1.5, 14.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 13.5, 15.5, 14.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [3, 14.5, 4, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [3, 0.5, 4, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [0.75, 4.75, 7.5],
+      "to": [1.75, 5.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [9, 2.5, 10, 3.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [6, 2.5, 7, 3.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 2.5, 1.5, 3.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 2.5, 15.5, 3.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [6, 14.5, 7, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [6, 0.5, 7, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [0.75, 6.25, 7.5],
+      "to": [1.75, 7.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [9, 1, 10, 2],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [6, 1, 7, 2],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 1, 1.5, 2],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 1, 15.5, 2],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [6, 14.5, 7, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [6, 0.5, 7, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [0.75, 7.75, 7.5],
+      "to": [1.75, 8.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [9, 15, 10, 16],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [6, 15, 7, 16],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 15, 1.5, 16],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 15, 15.5, 16],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [6, 14.5, 7, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [6, 0.5, 7, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [0.75, 9.25, 7.5],
+      "to": [1.75, 10.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [9, 14, 10, 15],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [6, 14, 7, 15],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 14, 1.5, 15],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 14, 15.5, 15],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [6, 14.5, 7, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [6, 0.5, 7, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [0.75, 10.75, 7.5],
+      "to": [1.75, 11.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [9, 12.5, 10, 13.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [6, 12.5, 7, 13.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 12.5, 1.5, 13.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 12.5, 15.5, 13.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [6, 14.5, 7, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [6, 0.5, 7, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [3.25, 4.25, 7.5],
+      "to": [4.25, 5.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [6.5, 3, 7.5, 4],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [8.5, 3, 9.5, 4],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 3, 1.5, 4],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 3, 15.5, 4],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [8.5, 14.5, 9.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [8.5, 0.5, 9.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [3.25, 5.75, 7.5],
+      "to": [4.25, 6.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [6.5, 1.5, 7.5, 2.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [8.5, 1.5, 9.5, 2.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 1.5, 1.5, 2.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 1.5, 15.5, 2.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [8.5, 14.5, 9.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [8.5, 0.5, 9.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [3.25, 7.25, 7.5],
+      "to": [4.25, 8.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [6.5, 0, 7.5, 1],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [8.5, 0, 9.5, 1],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 0, 1.5, 1],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 0, 15.5, 1],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [8.5, 14.5, 9.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [8.5, 0.5, 9.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [3.25, 8.75, 7.5],
+      "to": [4.25, 9.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [6.5, 14.5, 7.5, 15.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [8.5, 14.5, 9.5, 15.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 14.5, 1.5, 15.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 14.5, 15.5, 15.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [8.5, 14.5, 9.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [8.5, 0.5, 9.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [3.25, 10.25, 7.5],
+      "to": [4.25, 11.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [6.5, 13, 7.5, 14],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [8.5, 13, 9.5, 14],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 13, 1.5, 14],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 13, 15.5, 14],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [8.5, 14.5, 9.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [8.5, 0.5, 9.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [6.25, 3.75, 7.5],
+      "to": [7.25, 4.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [3.5, 3.5, 4.5, 4.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [11.5, 3.5, 12.5, 4.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 3.5, 1.5, 4.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 3.5, 15.5, 4.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [11.5, 14.5, 12.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [11.5, 0.5, 12.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [6.25, 5.25, 7.5],
+      "to": [7.25, 6.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [3.5, 2, 4.5, 3],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [11.5, 2, 12.5, 3],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 2, 1.5, 3],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 2, 15.5, 3],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [11.5, 14.5, 12.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [11.5, 0.5, 12.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [6.25, 6.75, 7.5],
+      "to": [7.25, 7.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [3.5, 0.5, 4.5, 1.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [11.5, 0.5, 12.5, 1.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 0.5, 1.5, 1.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 0.5, 15.5, 1.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [11.5, 14.5, 12.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [11.5, 0.5, 12.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [6.25, 8.25, 7.5],
+      "to": [7.25, 9.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [3.5, 15, 4.5, 16],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [11.5, 15, 12.5, 16],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 15, 1.5, 16],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 15, 15.5, 16],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [11.5, 14.5, 12.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [11.5, 0.5, 12.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [6.25, 9.75, 7.5],
+      "to": [7.25, 10.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [3.5, 13.5, 4.5, 14.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [11.5, 13.5, 12.5, 14.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 13.5, 1.5, 14.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 13.5, 15.5, 14.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [11.5, 14.5, 12.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [11.5, 0.5, 12.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [6.25, 11.25, 7.5],
+      "to": [7.25, 12.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [3.5, 12, 4.5, 13],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [11.5, 12, 12.5, 13],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 12, 1.5, 13],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 12, 15.5, 13],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [11.5, 14.5, 12.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [11.5, 0.5, 12.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [8.75, 3.25, 7.5],
+      "to": [9.75, 4.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [1, 4, 2, 5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [14, 4, 15, 5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 4, 1.5, 5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 4, 15.5, 5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [14, 14.5, 15, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [14, 0.5, 15, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [8.75, 4.75, 7.5],
+      "to": [9.75, 5.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [1, 2.5, 2, 3.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [14, 2.5, 15, 3.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 2.5, 1.5, 3.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 2.5, 15.5, 3.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [14, 14.5, 15, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [14, 0.5, 15, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [8.75, 6.25, 7.5],
+      "to": [9.75, 7.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [1, 1, 2, 2],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [14, 1, 15, 2],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 1, 1.5, 2],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 1, 15.5, 2],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [14, 14.5, 15, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [14, 0.5, 15, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [8.75, 7.75, 7.5],
+      "to": [9.75, 8.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [1, 15, 2, 16],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [14, 15, 15, 16],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 15, 1.5, 16],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 15, 15.5, 16],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [14, 14.5, 15, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [14, 0.5, 15, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [8.75, 9.25, 7.5],
+      "to": [9.75, 10.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [1, 14, 2, 15],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [14, 14, 15, 15],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 14, 1.5, 15],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 14, 15.5, 15],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [14, 14.5, 15, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [14, 0.5, 15, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [8.75, 10.75, 7.5],
+      "to": [9.75, 11.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [1, 12.5, 2, 13.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [14, 12.5, 15, 13.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 12.5, 1.5, 13.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 12.5, 15.5, 13.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [14, 14.5, 15, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [14, 0.5, 15, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [8.75, 12.25, 7.5],
+      "to": [9.75, 13.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [1, 11, 2, 12],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [14, 11, 15, 12],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 11, 1.5, 12],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 11, 15.5, 12],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [14, 14.5, 15, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [14, 0.5, 15, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [11.75, 3.25, 7.5],
+      "to": [12.75, 4.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [14, 4, 15, 5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [1, 4, 2, 5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 4, 1.5, 5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 4, 15.5, 5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [1, 14.5, 2, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [1, 0.5, 2, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [11.75, 4.75, 7.5],
+      "to": [12.75, 5.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [14, 2.5, 15, 3.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [1, 2.5, 2, 3.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 2.5, 1.5, 3.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 2.5, 15.5, 3.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [1, 14.5, 2, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [1, 0.5, 2, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [11.75, 6.25, 7.5],
+      "to": [12.75, 7.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [14, 1, 15, 2],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [1, 1, 2, 2],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 1, 1.5, 2],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 1, 15.5, 2],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [1, 14.5, 2, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [1, 0.5, 2, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [11.75, 7.75, 7.5],
+      "to": [12.75, 8.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [14, 15, 15, 16],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [1, 15, 2, 16],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 15, 1.5, 16],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 15, 15.5, 16],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [1, 14.5, 2, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [1, 0.5, 2, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [11.75, 9.25, 7.5],
+      "to": [12.75, 10.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [14, 14, 15, 15],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [1, 14, 2, 15],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 14, 1.5, 15],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 14, 15.5, 15],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [1, 14.5, 2, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [1, 0.5, 2, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [11.75, 10.75, 7.5],
+      "to": [12.75, 11.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [14, 12.5, 15, 13.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [1, 12.5, 2, 13.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 12.5, 1.5, 13.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 12.5, 15.5, 13.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [1, 14.5, 2, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [1, 0.5, 2, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [11.75, 12.25, 7.5],
+      "to": [12.75, 13.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [14, 11, 15, 12],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [1, 11, 2, 12],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 11, 1.5, 12],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 11, 15.5, 12],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [1, 14.5, 2, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [1, 0.5, 2, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [14.25, 2.75, 7.5],
+      "to": [15.25, 3.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [11.5, 4.5, 12.5, 5.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [3.5, 4.5, 4.5, 5.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 4.5, 1.5, 5.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 4.5, 15.5, 5.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [3.5, 14.5, 4.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [3.5, 0.5, 4.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [14.25, 4.25, 7.5],
+      "to": [15.25, 5.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [11.5, 3, 12.5, 4],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [3.5, 3, 4.5, 4],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 3, 1.5, 4],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 3, 15.5, 4],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [3.5, 14.5, 4.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [3.5, 0.5, 4.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [14.25, 5.75, 7.5],
+      "to": [15.25, 6.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [11.5, 1.5, 12.5, 2.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [3.5, 1.5, 4.5, 2.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 1.5, 1.5, 2.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 1.5, 15.5, 2.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [3.5, 14.5, 4.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [3.5, 0.5, 4.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [14.25, 7.25, 7.5],
+      "to": [15.25, 8.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [11.5, 0, 12.5, 1],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [3.5, 0, 4.5, 1],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 0, 1.5, 1],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 0, 15.5, 1],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [3.5, 14.5, 4.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [3.5, 0.5, 4.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [14.25, 8.75, 7.5],
+      "to": [15.25, 9.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [11.5, 14.5, 12.5, 15.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [3.5, 14.5, 4.5, 15.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 14.5, 1.5, 15.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 14.5, 15.5, 15.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [3.5, 14.5, 4.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [3.5, 0.5, 4.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [14.25, 10.25, 7.5],
+      "to": [15.25, 11.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [11.5, 13, 12.5, 14],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [3.5, 13, 4.5, 14],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 13, 1.5, 14],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 13, 15.5, 14],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [3.5, 14.5, 4.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [3.5, 0.5, 4.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [14.25, 11.75, 7.5],
+      "to": [15.25, 12.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [11.5, 11.5, 12.5, 12.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [3.5, 11.5, 4.5, 12.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 11.5, 1.5, 12.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 11.5, 15.5, 12.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [3.5, 14.5, 4.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [3.5, 0.5, 4.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [17.25, 2.25, 7.5],
+      "to": [18.25, 3.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [8.5, 5, 9.5, 6],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [6.5, 5, 7.5, 6],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 5, 1.5, 6],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 5, 15.5, 6],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [6.5, 14.5, 7.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [6.5, 0.5, 7.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [17.25, 3.75, 7.5],
+      "to": [18.25, 4.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [8.5, 3.5, 9.5, 4.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [6.5, 3.5, 7.5, 4.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 3.5, 1.5, 4.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 3.5, 15.5, 4.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [6.5, 14.5, 7.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [6.5, 0.5, 7.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [17.25, 5.25, 7.5],
+      "to": [18.25, 6.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [8.5, 2, 9.5, 3],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [6.5, 2, 7.5, 3],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 2, 1.5, 3],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 2, 15.5, 3],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [6.5, 14.5, 7.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [6.5, 0.5, 7.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [17.25, 6.75, 7.5],
+      "to": [18.25, 7.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [8.5, 0.5, 9.5, 1.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [6.5, 0.5, 7.5, 1.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 0.5, 1.5, 1.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 0.5, 15.5, 1.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [6.5, 14.5, 7.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [6.5, 0.5, 7.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [17.25, 8.25, 7.5],
+      "to": [18.25, 9.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [8.5, 15, 9.5, 16],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [6.5, 15, 7.5, 16],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 15, 1.5, 16],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 15, 15.5, 16],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [6.5, 14.5, 7.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [6.5, 0.5, 7.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [17.25, 9.75, 7.5],
+      "to": [18.25, 10.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [8.5, 13.5, 9.5, 14.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [6.5, 13.5, 7.5, 14.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 13.5, 1.5, 14.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 13.5, 15.5, 14.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [6.5, 14.5, 7.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [6.5, 0.5, 7.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [17.25, 11.25, 7.5],
+      "to": [18.25, 12.25, 8.5],
+      "faces": {
+        "north": {
+          "uv": [8.5, 12, 9.5, 13],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [6.5, 12, 7.5, 13],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 12, 1.5, 13],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 12, 15.5, 13],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [6.5, 14.5, 7.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [6.5, 0.5, 7.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Blade tip",
+      "from": [17.25, 12.75, 7.5],
+      "to": [18.25, 13.75, 8.5],
+      "faces": {
+        "north": {
+          "uv": [8.5, 10.5, 9.5, 11.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [6.5, 10.5, 7.5, 11.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0.5, 10.5, 1.5, 11.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [14.5, 10.5, 15.5, 11.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [6.5, 14.5, 7.5, 15.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [6.5, 0.5, 7.5, 1.5],
+          "texture": "#edge"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "edge": "skydock:block/engine/brass_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Railing post",
+      "from": [0.5, 0, 9.5],
+      "to": [1.5, 1, 10.5],
+      "faces": {
+        "north": {
+          "uv": [14.5, 15, 15.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0.5, 15, 1.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [5.5, 15, 6.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9.5, 15, 10.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0.5, 9.5, 1.5, 10.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0.5, 5.5, 1.5, 6.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Post cap",
+      "from": [0, 1, 9],
+      "to": [2, 2, 11],
+      "faces": {
+        "north": {
+          "uv": [14, 14, 16, 15],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [0, 14, 2, 15],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [5, 14, 7, 15],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [9, 14, 11, 15],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [0, 9, 2, 11],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [0, 5, 2, 7],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Railing post",
+      "from": [13.5, 0, 9.5],
+      "to": [14.5, 1, 10.5],
+      "faces": {
+        "north": {
+          "uv": [1.5, 15, 2.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [13.5, 15, 14.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [5.5, 15, 6.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9.5, 15, 10.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [13.5, 9.5, 14.5, 10.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [13.5, 5.5, 14.5, 6.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Post cap",
+      "from": [13, 1, 9],
+      "to": [15, 2, 11],
+      "faces": {
+        "north": {
+          "uv": [1, 14, 3, 15],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [13, 14, 15, 15],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [5, 14, 7, 15],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [9, 14, 11, 15],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [13, 9, 15, 11],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [13, 5, 15, 7],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Railing bar",
+      "from": [0, 0, 9.5],
+      "to": [14, 1, 10.5],
+      "faces": {
+        "north": {
+          "uv": [2, 15, 16, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 15, 14, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [5.5, 15, 6.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9.5, 15, 10.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 9.5, 14, 10.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 5.5, 14, 6.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

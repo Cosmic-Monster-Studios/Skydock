@@ -1,0 +1,197 @@
+{
+  "textures": {
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_gunmetal_plate": "skydock:block/engine/gunmetal_plate",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "particle": "skydock:block/engine/gunmetal"
+  },
+  "elements": [
+    {
+      "name": "Gearbox",
+      "from": [2, 0, 0],
+      "to": [16, 2, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 14, 14, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "south": {
+          "uv": [2, 14, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "east": {
+          "uv": [0, 14, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 14, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [2, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [2, 0, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Gearbox lid",
+      "from": [1.5, 1, 0],
+      "to": [16, 3, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 14.5, 15],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [1.5, 13, 16, 15],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 13, 16, 15],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 13, 16, 15],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [1.5, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [1.5, 0, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Exhaust trunk riser",
+      "from": [4, 3, 0],
+      "to": [16, 16, 4],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 12, 13],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [4, 0, 16, 13],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [12, 0, 16, 13],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [0, 0, 4, 13],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [4, 0, 16, 4],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [4, 12, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Exhaust trunk bend",
+      "from": [4, 8, 0],
+      "to": [16, 16, 4],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 12, 8],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [4, 0, 16, 8],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [12, 0, 16, 8],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [0, 0, 4, 8],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [4, 0, 16, 4],
+          "texture": "#t_iron_rivets"
+        },
+        "down": {
+          "uv": [4, 12, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Trunk rib",
+      "from": [3.5, 8, 3.5],
+      "to": [16, 9.5, 4.5],
+      "faces": {
+        "north": {
+          "uv": [0, 6.5, 12.5, 8],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [3.5, 6.5, 16, 8],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [11.5, 6.5, 12.5, 8],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [3.5, 6.5, 4.5, 8],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [3.5, 3.5, 16, 4.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [3.5, 11.5, 16, 12.5],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Trunk rib",
+      "from": [3.5, 14, 3.5],
+      "to": [16, 15.5, 4.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0.5, 12.5, 2],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [3.5, 0.5, 16, 2],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [11.5, 0.5, 12.5, 2],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [3.5, 0.5, 4.5, 2],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [3.5, 3.5, 16, 4.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [3.5, 11.5, 16, 12.5],
+          "texture": "#dark"
+        }
+      }
+    }
+  ]
+}

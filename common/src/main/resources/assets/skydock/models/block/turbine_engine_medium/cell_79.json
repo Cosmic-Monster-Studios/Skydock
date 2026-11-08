@@ -1,0 +1,134 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "cream": "skydock:block/engine/cream",
+    "t_cream_plate": "skydock:block/engine/cream_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Boiler casing",
+      "from": [0, 0, 10],
+      "to": [16, 6, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 10, 16, 16],
+          "texture": "#t_cream_plate"
+        },
+        "south": {
+          "uv": [0, 10, 16, 16],
+          "texture": "#t_cream_plate"
+        },
+        "east": {
+          "uv": [0, 10, 6, 16],
+          "texture": "#t_cream_plate"
+        },
+        "west": {
+          "uv": [10, 10, 16, 16],
+          "texture": "#t_cream_plate"
+        },
+        "up": {
+          "uv": [0, 10, 16, 16],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [0, 0, 16, 6],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Casing crown",
+      "from": [0, 6, 12],
+      "to": [16, 10, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 6, 16, 10],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [0, 6, 16, 10],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [0, 6, 4, 10],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [12, 6, 16, 10],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [0, 12, 16, 16],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [0, 0, 16, 4],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Crown cap",
+      "from": [0, 10, 14],
+      "to": [16, 11, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 5, 16, 6],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 5, 16, 6],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 5, 2, 6],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [14, 5, 16, 6],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 14, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 0, 16, 2],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Casing trim",
+      "from": [0, 4.5, 9.5],
+      "to": [16, 6, 10.5],
+      "faces": {
+        "north": {
+          "uv": [0, 10, 16, 11.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 10, 16, 11.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [5.5, 10, 6.5, 11.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9.5, 10, 10.5, 11.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 9.5, 16, 10.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 5.5, 16, 6.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

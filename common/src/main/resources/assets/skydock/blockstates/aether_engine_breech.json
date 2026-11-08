@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,formed=0,lit=false": {
+      "model": "skydock:block/aether_engine_breech"
+    },
+    "facing=north,formed=0,lit=true": {
+      "model": "skydock:block/aether_engine_breech"
+    },
+    "facing=north,formed=1,lit=false": {
+      "model": "skydock:block/aether_engine_large/cell_58",
+      "y": 180
+    },
+    "facing=north,formed=1,lit=true": {
+      "model": "skydock:block/aether_engine_large/cell_58",
+      "y": 180
+    },
+    "facing=north,formed=2,lit=false": {
+      "model": "skydock:block/aether_engine_breech"
+    },
+    "facing=north,formed=2,lit=true": {
+      "model": "skydock:block/aether_engine_breech"
+    },
+    "facing=east,formed=0,lit=false": {
+      "model": "skydock:block/aether_engine_breech",
+      "y": 90
+    },
+    "facing=east,formed=0,lit=true": {
+      "model": "skydock:block/aether_engine_breech",
+      "y": 90
+    },
+    "facing=east,formed=1,lit=false": {
+      "model": "skydock:block/aether_engine_large/cell_58",
+      "y": 270
+    },
+    "facing=east,formed=1,lit=true": {
+      "model": "skydock:block/aether_engine_large/cell_58",
+      "y": 270
+    },
+    "facing=east,formed=2,lit=false": {
+      "model": "skydock:block/aether_engine_breech",
+      "y": 90
+    },
+    "facing=east,formed=2,lit=true": {
+      "model": "skydock:block/aether_engine_breech",
+      "y": 90
+    },
+    "facing=south,formed=0,lit=false": {
+      "model": "skydock:block/aether_engine_breech",
+      "y": 180
+    },
+    "facing=south,formed=0,lit=true": {
+      "model": "skydock:block/aether_engine_breech",
+      "y": 180
+    },
+    "facing=south,formed=1,lit=false": {
+      "model": "skydock:block/aether_engine_large/cell_58"
+    },
+    "facing=south,formed=1,lit=true": {
+      "model": "skydock:block/aether_engine_large/cell_58"
+    },
+    "facing=south,formed=2,lit=false": {
+      "model": "skydock:block/aether_engine_breech",
+      "y": 180
+    },
+    "facing=south,formed=2,lit=true": {
+      "model": "skydock:block/aether_engine_breech",
+      "y": 180
+    },
+    "facing=west,formed=0,lit=false": {
+      "model": "skydock:block/aether_engine_breech",
+      "y": 270
+    },
+    "facing=west,formed=0,lit=true": {
+      "model": "skydock:block/aether_engine_breech",
+      "y": 270
+    },
+    "facing=west,formed=1,lit=false": {
+      "model": "skydock:block/aether_engine_large/cell_58",
+      "y": 90
+    },
+    "facing=west,formed=1,lit=true": {
+      "model": "skydock:block/aether_engine_large/cell_58",
+      "y": 90
+    },
+    "facing=west,formed=2,lit=false": {
+      "model": "skydock:block/aether_engine_breech",
+      "y": 270
+    },
+    "facing=west,formed=2,lit=true": {
+      "model": "skydock:block/aether_engine_breech",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,351 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Boiler crown",
+      "from": [0, 2, 0],
+      "to": [1, 4, 7],
+      "faces": {
+        "north": {
+          "uv": [15, 12, 16, 14],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 12, 1, 14],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [9, 12, 16, 14],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 12, 7, 14],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 1, 7],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 9, 1, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Steam main",
+      "from": [0, 5, 0],
+      "to": [16, 8, 1.5],
+      "faces": {
+        "north": {
+          "uv": [0, 8, 16, 11],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 8, 16, 11],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [14.5, 8, 16, 11],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 8, 1.5, 11],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 16, 1.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 14.5, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Steam main flange",
+      "from": [4.5, 4.5, 0],
+      "to": [5.5, 8.5, 2],
+      "faces": {
+        "north": {
+          "uv": [10.5, 7.5, 11.5, 11.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [4.5, 7.5, 5.5, 11.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [14, 7.5, 16, 11.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [0, 7.5, 2, 11.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [4.5, 0, 5.5, 2],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [4.5, 14, 5.5, 16],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Steam drop",
+      "from": [7.5, 0, 0],
+      "to": [9.5, 5, 1],
+      "faces": {
+        "north": {
+          "uv": [6.5, 11, 8.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [7.5, 11, 9.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15, 11, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 11, 1, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [7.5, 0, 9.5, 1],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [7.5, 15, 9.5, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Valve stem",
+      "from": [1, 8, 0],
+      "to": [2, 10, 0.5],
+      "faces": {
+        "north": {
+          "uv": [14, 6, 15, 8],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [1, 6, 2, 8],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [15.5, 6, 16, 8],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 6, 0.5, 8],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [1, 0, 2, 0.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [1, 15.5, 2, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Handwheel rim",
+      "from": [0, 10, 1.5],
+      "to": [4, 11, 2.5],
+      "faces": {
+        "north": {
+          "uv": [12, 5, 16, 6],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 5, 4, 6],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13.5, 5, 14.5, 6],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 5, 2.5, 6],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 1.5, 4, 2.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 13.5, 4, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Handwheel rim",
+      "from": [3, 10, 0],
+      "to": [4, 11, 1.5],
+      "faces": {
+        "north": {
+          "uv": [12, 5, 13, 6],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [3, 5, 4, 6],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [14.5, 5, 16, 6],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 5, 1.5, 6],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [3, 0, 4, 1.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [3, 14.5, 4, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Handwheel spoke",
+      "from": [0, 10, 0],
+      "to": [3, 11, 0.5],
+      "faces": {
+        "north": {
+          "uv": [13, 5, 16, 6],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 5, 3, 6],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15.5, 5, 16, 6],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 5, 0.5, 6],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 3, 0.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 15.5, 3, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Handwheel spoke",
+      "from": [1, 10, 0],
+      "to": [2, 11, 1.5],
+      "faces": {
+        "north": {
+          "uv": [14, 5, 15, 6],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [1, 5, 2, 6],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [14.5, 5, 16, 6],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 5, 1.5, 6],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [1, 0, 2, 1.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [1, 14.5, 2, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Main pipe hanger",
+      "from": [12, 8, 0],
+      "to": [13, 10, 0.5],
+      "faces": {
+        "north": {
+          "uv": [3, 6, 4, 8],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [12, 6, 13, 8],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [15.5, 6, 16, 8],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 6, 0.5, 8],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [12, 0, 13, 0.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [12, 15.5, 13, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Governor pedestal",
+      "from": [13.5, 8, 0],
+      "to": [14.5, 9.5, 0.5],
+      "faces": {
+        "north": {
+          "uv": [1.5, 6.5, 2.5, 8],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [13.5, 6.5, 14.5, 8],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [15.5, 6.5, 16, 8],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 6.5, 0.5, 8],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [13.5, 0, 14.5, 0.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [13.5, 15.5, 14.5, 16],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

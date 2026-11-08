@@ -1,0 +1,361 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Muzzle cone core y",
+      "from": [0, 0, 13.5],
+      "to": [5, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [11, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 0, 5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 0, 2.5, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [13.5, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 13.5, 5, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 0, 5, 2.5],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Muzzle cone core z",
+      "from": [0, 0, 2],
+      "to": [5, 14.5, 16],
+      "faces": {
+        "north": {
+          "uv": [11, 1.5, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 1.5, 5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 1.5, 14, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [2, 1.5, 16, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 2, 5, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 0, 5, 14],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Muzzle cone bevel",
+      "from": [0, 6.3683, 5.3683],
+      "to": [5, 22.6317, 21.6317],
+      "faces": {
+        "north": {
+          "uv": [11, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 0, 5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 5, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 0, 5, 16],
+          "texture": "#iron"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [2.5, 14.5, 13.5]
+      }
+    },
+    {
+      "name": "Muzzle cap core z",
+      "from": [5, 0, 8],
+      "to": [9, 12, 16],
+      "faces": {
+        "north": {
+          "uv": [7, 4, 11, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [5, 4, 9, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 4, 8, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [8, 4, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [5, 8, 9, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [5, 0, 9, 8],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Muzzle cap rim",
+      "from": [5, 0, 7.5],
+      "to": [7, 12, 9.5],
+      "faces": {
+        "north": {
+          "uv": [9, 4, 11, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [5, 4, 7, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6.5, 4, 8.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [7.5, 4, 9.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [5, 7.5, 7, 9.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [5, 6.5, 7, 8.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Muzzle cap rim",
+      "from": [5, 14.5459, 5.9541],
+      "to": [7, 16.5459, 18.9541],
+      "faces": {
+        "north": {
+          "uv": [9, 14, 11, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [5, 14, 7, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [3, 14, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [3, 14, 16, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [5, 3, 7, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [5, 3, 7, 16],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "x",
+        "origin": [6, 15.5459, 12.4541]
+      }
+    },
+    {
+      "name": "Conduit coupling",
+      "from": [10, 0, 0],
+      "to": [14, 1, 2],
+      "faces": {
+        "north": {
+          "uv": [2, 15, 6, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [10, 15, 14, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [14, 15, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 15, 2, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [10, 0, 14, 2],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [10, 14, 14, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Conduit coupling",
+      "from": [10, 0, 8],
+      "to": [14, 1, 10],
+      "faces": {
+        "north": {
+          "uv": [2, 15, 6, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [10, 15, 14, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6, 15, 8, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [8, 15, 10, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [10, 8, 14, 10],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [10, 6, 14, 8],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Conduit coupling",
+      "from": [10, 11, 0],
+      "to": [14, 16, 2],
+      "faces": {
+        "north": {
+          "uv": [2, 0, 6, 5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [10, 0, 14, 5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [14, 0, 16, 5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 0, 2, 5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [10, 0, 14, 2],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [10, 14, 14, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Conduit coupling",
+      "from": [10, 11, 8],
+      "to": [14, 16, 10],
+      "faces": {
+        "north": {
+          "uv": [2, 0, 6, 5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [10, 0, 14, 5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6, 0, 8, 5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [8, 0, 10, 5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [10, 8, 14, 10],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [10, 6, 14, 8],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Conduit bracket",
+      "from": [8, 0, 2],
+      "to": [15, 16, 4],
+      "faces": {
+        "north": {
+          "uv": [1, 0, 8, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [8, 0, 15, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [12, 0, 14, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [2, 0, 4, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [8, 2, 15, 4],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [8, 12, 15, 14],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "textures": {
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Piston rod",
+      "from": [7, 1.5, 7],
+      "to": [9, 16, 9],
+      "faces": {
+        "north": {
+          "uv": [11.5, 1.5, 13.5, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [2.5, 1.5, 4.5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [7, 1.5, 9, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [7, 1.5, 9, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [2.5, 7, 4.5, 9],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [2.5, 7, 4.5, 9],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Crosshead",
+      "from": [6, 0, 6.5],
+      "to": [10, 3, 9.5],
+      "faces": {
+        "north": {
+          "uv": [10.5, 3, 14.5, 6],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [1.5, 3, 5.5, 6],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [6.5, 3, 9.5, 6],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [6.5, 3, 9.5, 6],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [1.5, 6.5, 5.5, 9.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [1.5, 6.5, 5.5, 9.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Crosshead pin",
+      "from": [5.5, 1, 7.5],
+      "to": [10.5, 2, 8.5],
+      "faces": {
+        "north": {
+          "uv": [10, 4, 15, 5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [1, 4, 6, 5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [7.5, 4, 8.5, 5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [7.5, 4, 8.5, 5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [1, 7.5, 6, 8.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [1, 7.5, 6, 8.5],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

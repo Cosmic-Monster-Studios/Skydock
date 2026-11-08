@@ -1,0 +1,367 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_gunmetal_plate": "skydock:block/engine/gunmetal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Gearbox",
+      "from": [2, 0, 0],
+      "to": [16, 16, 6],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 14, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "south": {
+          "uv": [2, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "east": {
+          "uv": [10, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 6, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [2, 0, 16, 6],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [2, 10, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Gear case core x",
+      "from": [3.5, 12.5, 6],
+      "to": [16, 16, 8.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 12.5, 3.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [3.5, 0, 16, 3.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [7.5, 0, 10, 3.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [6, 0, 8.5, 3.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [3.5, 6, 16, 8.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [3.5, 7.5, 16, 10],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Gear case core y",
+      "from": [11.5, 4.5, 6],
+      "to": [16, 16, 8.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 4.5, 11.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [11.5, 0, 16, 11.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [7.5, 0, 10, 11.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [6, 0, 8.5, 11.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [11.5, 6, 16, 8.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [11.5, 7.5, 16, 10],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Gear case bevel",
+      "from": [5.8431, 6.8431, 6],
+      "to": [17.1569, 18.1569, 8.5],
+      "faces": {
+        "north": {
+          "uv": [4.6863, 4.6863, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [4.6863, 4.6863, 16, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [7.5, 4.6863, 10, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [6, 4.6863, 8.5, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [4.6863, 6, 16, 8.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [4.6863, 7.5, 16, 10],
+          "texture": "#iron"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [11.5, 12.5, 7.25]
+      }
+    },
+    {
+      "name": "Gear case rim core x",
+      "from": [3, 12, 6],
+      "to": [16, 16, 7],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 13, 4],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [3, 0, 16, 4],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9, 0, 10, 4],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [6, 0, 7, 4],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [3, 6, 16, 7],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [3, 9, 16, 10],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Gear case rim core y",
+      "from": [11, 4, 6],
+      "to": [16, 16, 7],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 5, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [11, 0, 16, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9, 0, 10, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [6, 0, 7, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [11, 6, 16, 7],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [11, 9, 16, 10],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Gear case rim bevel",
+      "from": [5.3431, 6.3431, 6],
+      "to": [16.6569, 17.6569, 7],
+      "faces": {
+        "north": {
+          "uv": [4.6863, 4.6863, 16, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [4.6863, 4.6863, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9, 4.6863, 10, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [6, 4.6863, 7, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [4.6863, 6, 16, 7],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [4.6863, 9, 16, 10],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [11, 12, 6.5]
+      }
+    },
+    {
+      "name": "Gear face core x",
+      "from": [6, 13.5, 8],
+      "to": [16, 16, 9],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 10, 2.5],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [6, 0, 16, 2.5],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [7, 0, 8, 2.5],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [8, 0, 9, 2.5],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [6, 8, 16, 9],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [6, 7, 16, 8],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Gear face core y",
+      "from": [12.5, 7, 8],
+      "to": [16, 16, 9],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 3.5, 9],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [12.5, 0, 16, 9],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [7, 0, 8, 9],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [8, 0, 9, 9],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [12.5, 8, 16, 9],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [12.5, 7, 16, 8],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Gear face bevel",
+      "from": [7.9038, 8.9038, 8],
+      "to": [17.0962, 18.0962, 9],
+      "faces": {
+        "north": {
+          "uv": [6.8076, 6.8076, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [6.8076, 6.8076, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [7, 6.8076, 8, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [8, 6.8076, 9, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [6.8076, 8, 16, 9],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [6.8076, 7, 16, 8],
+          "texture": "#dark"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [12.5, 13.5, 8.5]
+      }
+    },
+    {
+      "name": "Railing post",
+      "from": [0, 6, 0],
+      "to": [0.5, 16, 1],
+      "faces": {
+        "north": {
+          "uv": [15.5, 0, 16, 10],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 0, 0.5, 10],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15, 0, 16, 10],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 0, 1, 10],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 0.5, 1],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 15, 0.5, 16],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

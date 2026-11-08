@@ -1,0 +1,237 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "coal": "skydock:block/engine/coal",
+    "wood": "skydock:block/engine/spruce_planks",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Bunker plank wall",
+      "from": [1, 0, 12],
+      "to": [16, 2, 13],
+      "faces": {
+        "north": {
+          "uv": [0, 14, 15, 16],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [1, 14, 16, 16],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [3, 14, 4, 16],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [12, 14, 13, 16],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [1, 12, 16, 13],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [1, 3, 16, 4],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "Bunker plank wall",
+      "from": [1, 0, 0],
+      "to": [2, 4, 13],
+      "faces": {
+        "north": {
+          "uv": [14, 12, 15, 16],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [1, 12, 2, 16],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [3, 12, 16, 16],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [0, 12, 13, 16],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [1, 0, 2, 13],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [1, 3, 2, 16],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "Bunker corner strap",
+      "from": [1, 0, 12.5],
+      "to": [2, 2.5, 13.5],
+      "faces": {
+        "north": {
+          "uv": [14, 13.5, 15, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [1, 13.5, 2, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [2.5, 13.5, 3.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12.5, 13.5, 13.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [1, 12.5, 2, 13.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [1, 2.5, 2, 3.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Bunker corner strap",
+      "from": [10, 0, 12.5],
+      "to": [11, 2.5, 13.5],
+      "faces": {
+        "north": {
+          "uv": [5, 13.5, 6, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [10, 13.5, 11, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [2.5, 13.5, 3.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12.5, 13.5, 13.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [10, 12.5, 11, 13.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [10, 2.5, 11, 3.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Bunker rim",
+      "from": [0.5, 2, 12.5],
+      "to": [16, 3, 13.5],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 15.5, 14],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0.5, 13, 16, 14],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [2.5, 13, 3.5, 14],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12.5, 13, 13.5, 14],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0.5, 12.5, 16, 13.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0.5, 2.5, 16, 3.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Coal lump",
+      "from": [4.5, 0.5, 0.5],
+      "to": [7.5, 3.5, 3.5],
+      "faces": {
+        "north": {
+          "uv": [8.5, 12.5, 11.5, 15.5],
+          "texture": "#coal"
+        },
+        "south": {
+          "uv": [4.5, 12.5, 7.5, 15.5],
+          "texture": "#coal"
+        },
+        "east": {
+          "uv": [12.5, 12.5, 15.5, 15.5],
+          "texture": "#coal"
+        },
+        "west": {
+          "uv": [0.5, 12.5, 3.5, 15.5],
+          "texture": "#coal"
+        },
+        "up": {
+          "uv": [4.5, 0.5, 7.5, 3.5],
+          "texture": "#coal"
+        },
+        "down": {
+          "uv": [4.5, 12.5, 7.5, 15.5],
+          "texture": "#coal"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [6, 2, 2]
+      }
+    },
+    {
+      "name": "Coal lump",
+      "from": [9.5, 0.5, 5.5],
+      "to": [12.5, 3.5, 8.5],
+      "faces": {
+        "north": {
+          "uv": [3.5, 12.5, 6.5, 15.5],
+          "texture": "#coal"
+        },
+        "south": {
+          "uv": [9.5, 12.5, 12.5, 15.5],
+          "texture": "#coal"
+        },
+        "east": {
+          "uv": [7.5, 12.5, 10.5, 15.5],
+          "texture": "#coal"
+        },
+        "west": {
+          "uv": [5.5, 12.5, 8.5, 15.5],
+          "texture": "#coal"
+        },
+        "up": {
+          "uv": [9.5, 5.5, 12.5, 8.5],
+          "texture": "#coal"
+        },
+        "down": {
+          "uv": [9.5, 7.5, 12.5, 10.5],
+          "texture": "#coal"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [11, 2, 7]
+      }
+    }
+  ]
+}

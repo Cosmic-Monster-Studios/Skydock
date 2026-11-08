@@ -1,0 +1,39 @@
+{
+  "textures": {
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Boiler crown",
+      "from": [0, 2, 7],
+      "to": [1, 4, 16],
+      "faces": {
+        "north": {
+          "uv": [15, 12, 16, 14],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 12, 1, 14],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 12, 9, 14],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [7, 12, 16, 14],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 7, 1, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 0, 1, 9],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

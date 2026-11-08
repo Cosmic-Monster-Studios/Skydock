@@ -1,0 +1,103 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Barrel band",
+      "from": [2, 0, 11],
+      "to": [6, 1, 16],
+      "faces": {
+        "north": {
+          "uv": [10, 15, 14, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2, 15, 6, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 15, 5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [11, 15, 16, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2, 11, 6, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2, 0, 6, 5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Barrel inspection hatch",
+      "from": [10, 0, 10],
+      "to": [16, 1, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 15, 6, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [10, 15, 16, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 15, 6, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [10, 15, 16, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [10, 10, 16, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [10, 0, 16, 6],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Hatch handle",
+      "from": [14, 1, 13],
+      "to": [16, 2, 15],
+      "faces": {
+        "north": {
+          "uv": [0, 14, 2, 15],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [14, 14, 16, 15],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [1, 14, 3, 15],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [13, 14, 15, 15],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [14, 13, 16, 15],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [14, 1, 16, 3],
+          "texture": "#edge"
+        }
+      }
+    }
+  ]
+}

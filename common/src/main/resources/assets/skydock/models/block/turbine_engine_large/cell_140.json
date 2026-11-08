@@ -1,0 +1,733 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "cream": "skydock:block/engine/cream",
+    "iron": "skydock:block/engine/iron_plate",
+    "leather": "skydock:block/engine/spruce_beam",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Boiler casing",
+      "from": [0, 0, 0],
+      "to": [1.5, 16, 1.5],
+      "faces": {
+        "north": {
+          "uv": [14.5, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [0, 0, 1.5, 16],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [14.5, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [0, 0, 1.5, 16],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [0, 0, 1.5, 1.5],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [0, 14.5, 1.5, 16],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Corner trim",
+      "from": [0.5, 0, 1.5],
+      "to": [2, 16, 2.5],
+      "faces": {
+        "north": {
+          "uv": [14, 0, 15.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0.5, 0, 2, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13.5, 0, 14.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 0, 2.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0.5, 1.5, 2, 2.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0.5, 13.5, 2, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Air register lever",
+      "from": [0, 2.5, 2],
+      "to": [1, 3.5, 3],
+      "faces": {
+        "north": {
+          "uv": [15, 12.5, 16, 13.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 12.5, 1, 13.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [13, 12.5, 14, 13.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [2, 12.5, 3, 13.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 2, 1, 3],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 13, 1, 14],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Register knob",
+      "from": [0.5, 2, 2],
+      "to": [1.5, 4, 3.5],
+      "faces": {
+        "north": {
+          "uv": [14.5, 12, 15.5, 14],
+          "texture": "#leather"
+        },
+        "south": {
+          "uv": [0.5, 12, 1.5, 14],
+          "texture": "#leather"
+        },
+        "east": {
+          "uv": [12.5, 12, 14, 14],
+          "texture": "#leather"
+        },
+        "west": {
+          "uv": [2, 12, 3.5, 14],
+          "texture": "#leather"
+        },
+        "up": {
+          "uv": [0.5, 2, 1.5, 3.5],
+          "texture": "#leather"
+        },
+        "down": {
+          "uv": [0.5, 12.5, 1.5, 14],
+          "texture": "#leather"
+        }
+      }
+    },
+    {
+      "name": "Air register lever",
+      "from": [0, 13.5, 2],
+      "to": [1, 14.5, 3],
+      "faces": {
+        "north": {
+          "uv": [15, 1.5, 16, 2.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 1.5, 1, 2.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [13, 1.5, 14, 2.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [2, 1.5, 3, 2.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 2, 1, 3],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 13, 1, 14],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Register knob",
+      "from": [0.5, 13, 2],
+      "to": [1.5, 15, 3.5],
+      "faces": {
+        "north": {
+          "uv": [14.5, 1, 15.5, 3],
+          "texture": "#leather"
+        },
+        "south": {
+          "uv": [0.5, 1, 1.5, 3],
+          "texture": "#leather"
+        },
+        "east": {
+          "uv": [12.5, 1, 14, 3],
+          "texture": "#leather"
+        },
+        "west": {
+          "uv": [2, 1, 3.5, 3],
+          "texture": "#leather"
+        },
+        "up": {
+          "uv": [0.5, 2, 1.5, 3.5],
+          "texture": "#leather"
+        },
+        "down": {
+          "uv": [0.5, 12.5, 1.5, 14],
+          "texture": "#leather"
+        }
+      }
+    },
+    {
+      "name": "Boiler casing",
+      "from": [4.5, 0, 0],
+      "to": [16, 16, 1.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 11.5, 16],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [4.5, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [14.5, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [0, 0, 1.5, 16],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [4.5, 0, 16, 1.5],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [4.5, 14.5, 16, 16],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Corner trim",
+      "from": [4, 0, 1.5],
+      "to": [5.5, 16, 2.5],
+      "faces": {
+        "north": {
+          "uv": [10.5, 0, 12, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [4, 0, 5.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13.5, 0, 14.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 0, 2.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [4, 1.5, 5.5, 2.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [4, 13.5, 5.5, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Burner ring core x",
+      "from": [7.5, 1.5, 1.5],
+      "to": [15.5, 4.5, 3],
+      "faces": {
+        "north": {
+          "uv": [0.5, 11.5, 8.5, 14.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [7.5, 11.5, 15.5, 14.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13, 11.5, 14.5, 14.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 11.5, 3, 14.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [7.5, 1.5, 15.5, 3],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [7.5, 13, 15.5, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Burner ring core y",
+      "from": [10, 0, 1.5],
+      "to": [13, 7, 3],
+      "faces": {
+        "north": {
+          "uv": [3, 9, 6, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [10, 9, 13, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13, 9, 14.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 9, 3, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [10, 1.5, 13, 3],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [10, 13, 13, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Burner ring bevel",
+      "from": [8.2322, -0.2678, 1.5],
+      "to": [11.7678, 3.2678, 3],
+      "faces": {
+        "north": {
+          "uv": [4.2322, 12.4645, 7.7678, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8.2322, 12.4645, 11.7678, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13, 12.4645, 14.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 12.4645, 3, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8.2322, 1.5, 11.7678, 3],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8.2322, 13, 11.7678, 14.5],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [10, 1.5, 2.25]
+      }
+    },
+    {
+      "name": "Burner ring bevel",
+      "from": [8.2322, 2.7322, 1.5],
+      "to": [11.7678, 6.2678, 3],
+      "faces": {
+        "north": {
+          "uv": [4.2322, 9.7322, 7.7678, 13.2678],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8.2322, 9.7322, 11.7678, 13.2678],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13, 9.7322, 14.5, 13.2678],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 9.7322, 3, 13.2678],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8.2322, 1.5, 11.7678, 3],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8.2322, 13, 11.7678, 14.5],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [10, 4.5, 2.25]
+      }
+    },
+    {
+      "name": "Burner ring bevel",
+      "from": [11.2322, -0.2678, 1.5],
+      "to": [14.7678, 3.2678, 3],
+      "faces": {
+        "north": {
+          "uv": [1.2322, 12.4645, 4.7678, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [11.2322, 12.4645, 14.7678, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13, 12.4645, 14.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 12.4645, 3, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [11.2322, 1.5, 14.7678, 3],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [11.2322, 13, 14.7678, 14.5],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [13, 1.5, 2.25]
+      }
+    },
+    {
+      "name": "Burner ring bevel",
+      "from": [11.2322, 2.7322, 1.5],
+      "to": [14.7678, 6.2678, 3],
+      "faces": {
+        "north": {
+          "uv": [1.2322, 9.7322, 4.7678, 13.2678],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [11.2322, 9.7322, 14.7678, 13.2678],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13, 9.7322, 14.5, 13.2678],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 9.7322, 3, 13.2678],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [11.2322, 1.5, 14.7678, 3],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [11.2322, 13, 14.7678, 14.5],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [13, 4.5, 2.25]
+      }
+    },
+    {
+      "name": "Air register lever",
+      "from": [15, 2.5, 2],
+      "to": [16, 3.5, 3],
+      "faces": {
+        "north": {
+          "uv": [0, 12.5, 1, 13.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [15, 12.5, 16, 13.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [13, 12.5, 14, 13.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [2, 12.5, 3, 13.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [15, 2, 16, 3],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [15, 13, 16, 14],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Burner ring core x",
+      "from": [7.5, 12.5, 1.5],
+      "to": [15.5, 15.5, 3],
+      "faces": {
+        "north": {
+          "uv": [0.5, 0.5, 8.5, 3.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [7.5, 0.5, 15.5, 3.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13, 0.5, 14.5, 3.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 0.5, 3, 3.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [7.5, 1.5, 15.5, 3],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [7.5, 13, 15.5, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Burner ring core y",
+      "from": [10, 10, 1.5],
+      "to": [13, 16, 3],
+      "faces": {
+        "north": {
+          "uv": [3, 0, 6, 6],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [10, 0, 13, 6],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13, 0, 14.5, 6],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 0, 3, 6],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [10, 1.5, 13, 3],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [10, 13, 13, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Burner ring bevel",
+      "from": [8.2322, 10.7322, 1.5],
+      "to": [11.7678, 14.2678, 3],
+      "faces": {
+        "north": {
+          "uv": [4.2322, 1.7322, 7.7678, 5.2678],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8.2322, 1.7322, 11.7678, 5.2678],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13, 1.7322, 14.5, 5.2678],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 1.7322, 3, 5.2678],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8.2322, 1.5, 11.7678, 3],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8.2322, 13, 11.7678, 14.5],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [10, 12.5, 2.25]
+      }
+    },
+    {
+      "name": "Burner ring bevel",
+      "from": [8.2322, 13.7322, 1.5],
+      "to": [11.7678, 17.2678, 3],
+      "faces": {
+        "north": {
+          "uv": [4.2322, 12.4645, 7.7678, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8.2322, 12.4645, 11.7678, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13, 12.4645, 14.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 12.4645, 3, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8.2322, 1.5, 11.7678, 3],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8.2322, 13, 11.7678, 14.5],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [10, 15.5, 2.25]
+      }
+    },
+    {
+      "name": "Burner ring bevel",
+      "from": [11.2322, 10.7322, 1.5],
+      "to": [14.7678, 14.2678, 3],
+      "faces": {
+        "north": {
+          "uv": [1.2322, 1.7322, 4.7678, 5.2678],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [11.2322, 1.7322, 14.7678, 5.2678],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13, 1.7322, 14.5, 5.2678],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 1.7322, 3, 5.2678],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [11.2322, 1.5, 14.7678, 3],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [11.2322, 13, 14.7678, 14.5],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [13, 12.5, 2.25]
+      }
+    },
+    {
+      "name": "Burner ring bevel",
+      "from": [11.2322, 13.7322, 1.5],
+      "to": [14.7678, 17.2678, 3],
+      "faces": {
+        "north": {
+          "uv": [1.2322, 12.4645, 4.7678, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [11.2322, 12.4645, 14.7678, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13, 12.4645, 14.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 12.4645, 3, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [11.2322, 1.5, 14.7678, 3],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [11.2322, 13, 14.7678, 14.5],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [13, 15.5, 2.25]
+      }
+    },
+    {
+      "name": "Air register lever",
+      "from": [15, 13.5, 2],
+      "to": [16, 14.5, 3],
+      "faces": {
+        "north": {
+          "uv": [0, 1.5, 1, 2.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [15, 1.5, 16, 2.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [13, 1.5, 14, 2.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [2, 1.5, 3, 2.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [15, 2, 16, 3],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [15, 13, 16, 14],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,428 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Cylinder core x",
+      "from": [0, 0, 0],
+      "to": [9, 12, 3.5],
+      "faces": {
+        "north": {
+          "uv": [7, 4, 16, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 4, 9, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [12.5, 4, 16, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 4, 3.5, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 0, 9, 3.5],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 12.5, 9, 16],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "Cylinder core z",
+      "from": [0, 0, 0],
+      "to": [4, 12, 8.5],
+      "faces": {
+        "north": {
+          "uv": [12, 4, 16, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 4, 4, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [7.5, 4, 16, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 4, 8.5, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 0, 4, 8.5],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 7.5, 4, 16],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "Cylinder bevel",
+      "from": [0.4645, -8, -0.0355],
+      "to": [7.5355, 12, 7.0355],
+      "faces": {
+        "north": {
+          "uv": [8.4645, 0, 15.5355, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0.4645, 0, 7.5355, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [8.9289, 0, 16, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [8.9289, 0, 16, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0.4645, 8.9289, 7.5355, 16],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0.4645, 8.9289, 7.5355, 16],
+          "texture": "#teal"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [4, 2, 3.5]
+      }
+    },
+    {
+      "name": "Cylinder head flange core x",
+      "from": [0, 11, 0],
+      "to": [9.5, 13, 3.5],
+      "faces": {
+        "north": {
+          "uv": [6.5, 3, 16, 5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 3, 9.5, 5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [12.5, 3, 16, 5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 3, 3.5, 5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 9.5, 3.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 12.5, 9.5, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Cylinder head flange core z",
+      "from": [0, 11, 0],
+      "to": [4, 13, 9],
+      "faces": {
+        "north": {
+          "uv": [12, 3, 16, 5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 3, 4, 5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [7, 3, 16, 5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 3, 9, 5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 4, 9],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 7, 4, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Cylinder head flange bevel",
+      "from": [0.1109, 11, -0.3891],
+      "to": [7.8891, 13, 7.3891],
+      "faces": {
+        "north": {
+          "uv": [8.1109, 3, 15.8891, 5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0.1109, 3, 7.8891, 5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [8.2218, 3, 16, 5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [8.2218, 3, 16, 5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0.1109, 8.2218, 7.8891, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0.1109, 8.2218, 7.8891, 16],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [4, 12, 3.5]
+      }
+    },
+    {
+      "name": "Cylinder lagging band core x",
+      "from": [0, 3, 0],
+      "to": [9.5, 4, 3.5],
+      "faces": {
+        "north": {
+          "uv": [6.5, 12, 16, 13],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 12, 9.5, 13],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [12.5, 12, 16, 13],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 12, 3.5, 13],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 9.5, 3.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 12.5, 9.5, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Cylinder lagging band core z",
+      "from": [0, 3, 0],
+      "to": [4, 4, 9],
+      "faces": {
+        "north": {
+          "uv": [12, 12, 16, 13],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 12, 4, 13],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [7, 12, 16, 13],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 12, 9, 13],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 4, 9],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 7, 4, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Cylinder lagging band bevel",
+      "from": [0.1109, 3, -0.3891],
+      "to": [7.8891, 4, 7.3891],
+      "faces": {
+        "north": {
+          "uv": [8.1109, 12, 15.8891, 13],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0.1109, 12, 7.8891, 13],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [8.2218, 12, 16, 13],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [8.2218, 12, 16, 13],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0.1109, 8.2218, 7.8891, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0.1109, 8.2218, 7.8891, 16],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [4, 3.5, 3.5]
+      }
+    },
+    {
+      "name": "Cylinder cover",
+      "from": [0, 13, 0],
+      "to": [6, 14.5, 5.5],
+      "faces": {
+        "north": {
+          "uv": [10, 1.5, 16, 3],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 1.5, 6, 3],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [10.5, 1.5, 16, 3],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 1.5, 5.5, 3],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 6, 5.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 10.5, 6, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Valve chest",
+      "from": [0, 0, 7.5],
+      "to": [4, 9, 11],
+      "faces": {
+        "north": {
+          "uv": [12, 7, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 7, 4, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [5, 7, 8.5, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [7.5, 7, 11, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 7.5, 4, 11],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 5, 4, 8.5],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Valve chest cap",
+      "from": [0, 9, 7],
+      "to": [4.5, 10, 11.5],
+      "faces": {
+        "north": {
+          "uv": [11.5, 6, 16, 7],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 6, 4.5, 7],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [4.5, 6, 9, 7],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [7, 6, 11.5, 7],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 7, 4.5, 11.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 4.5, 4.5, 9],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Lubricator body",
+      "from": [3, 14.5, 0],
+      "to": [5, 16, 1],
+      "faces": {
+        "north": {
+          "uv": [11, 0, 13, 1.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [3, 0, 5, 1.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15, 0, 16, 1.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 0, 1, 1.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [3, 0, 5, 1],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [3, 15, 5, 16],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

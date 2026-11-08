@@ -1,0 +1,71 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "edge": "skydock:block/engine/brass_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Steam riser",
+      "from": [14.5, 0, 0.5],
+      "to": [16, 2, 3.5],
+      "faces": {
+        "north": {
+          "uv": [0, 14, 1.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [14.5, 14, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [12.5, 14, 15.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0.5, 14, 3.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [14.5, 0.5, 16, 3.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [14.5, 12.5, 16, 15.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Riser elbow",
+      "from": [14, 0, 0],
+      "to": [16, 3, 4],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 2, 16],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [14, 13, 16, 16],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [12, 13, 16, 16],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [0, 13, 4, 16],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [14, 0, 16, 4],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [14, 12, 16, 16],
+          "texture": "#edge"
+        }
+      }
+    }
+  ]
+}

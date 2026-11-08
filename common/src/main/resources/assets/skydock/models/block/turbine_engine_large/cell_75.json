@@ -1,0 +1,340 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "iron": "skydock:block/engine/iron_plate",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "HP casing core y",
+      "from": [2, 1, 9.5],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 14, 15],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [2, 0, 16, 15],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [0, 0, 6.5, 15],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [9.5, 0, 16, 15],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [2, 9.5, 16, 16],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [2, 0, 16, 6.5],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "HP casing core z",
+      "from": [2, 7.5, 3],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 14, 8.5],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [2, 0, 16, 8.5],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [0, 0, 13, 8.5],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [3, 0, 16, 8.5],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [2, 3, 16, 16],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [2, 0, 16, 13],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "HP casing bevel",
+      "from": [2, 2.9038, 4.9038],
+      "to": [26, 12.0962, 14.0962],
+      "faces": {
+        "north": {
+          "uv": [0, 3.9038, 16, 13.0962],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 3.9038, 16, 13.0962],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [1.9038, 3.9038, 11.0962, 13.0962],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [4.9038, 3.9038, 14.0962, 13.0962],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 4.9038, 16, 14.0962],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 1.9038, 16, 11.0962],
+          "texture": "#teal"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [14, 7.5, 9.5]
+      }
+    },
+    {
+      "name": "HP flange core y",
+      "from": [2.5, 0.5, 9],
+      "to": [4, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [12, 0, 13.5, 15.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2.5, 0, 4, 15.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 0, 7, 15.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9, 0, 16, 15.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2.5, 9, 4, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2.5, 0, 4, 7],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "HP flange core z",
+      "from": [2.5, 7, 2.5],
+      "to": [4, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [12, 0, 13.5, 9],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2.5, 0, 4, 9],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 0, 13.5, 9],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [2.5, 0, 16, 9],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2.5, 2.5, 4, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2.5, 0, 4, 13.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "HP flange bevel",
+      "from": [2.5, 2.4038, 4.4038],
+      "to": [4, 11.5962, 13.5962],
+      "faces": {
+        "north": {
+          "uv": [12, 4.4038, 13.5, 13.5962],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2.5, 4.4038, 4, 13.5962],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [2.4038, 4.4038, 11.5962, 13.5962],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4.4038, 4.4038, 13.5962, 13.5962],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2.5, 4.4038, 4, 13.5962],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2.5, 2.4038, 4, 11.5962],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [3.25, 7, 9]
+      }
+    },
+    {
+      "name": "HP steam chest core y",
+      "from": [0, 5, 11],
+      "to": [2, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [14, 0, 16, 11],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 0, 2, 11],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 0, 5, 11],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [11, 0, 16, 11],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 11, 2, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 0, 2, 5],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "HP steam chest core z",
+      "from": [0, 9, 7],
+      "to": [2, 15, 16],
+      "faces": {
+        "north": {
+          "uv": [14, 1, 16, 7],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 1, 2, 7],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 1, 9, 7],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [7, 1, 16, 7],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 7, 2, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 0, 2, 9],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "HP steam chest bevel",
+      "from": [-1, 6.1716, 8.1716],
+      "to": [2, 11.8284, 13.8284],
+      "faces": {
+        "north": {
+          "uv": [13, 4.1716, 16, 9.8284],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [13, 4.1716, 16, 9.8284],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [2.1716, 4.1716, 7.8284, 9.8284],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [8.1716, 4.1716, 13.8284, 9.8284],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [13, 8.1716, 16, 13.8284],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [13, 2.1716, 16, 7.8284],
+          "texture": "#iron"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [0.5, 9, 11]
+      }
+    },
+    {
+      "name": "HP steam chest bevel",
+      "from": [-1, 12.1716, 8.1716],
+      "to": [2, 17.8284, 13.8284],
+      "faces": {
+        "north": {
+          "uv": [13, 10.3431, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [13, 10.3431, 16, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [2.1716, 10.3431, 7.8284, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [8.1716, 10.3431, 13.8284, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [13, 8.1716, 16, 13.8284],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [13, 2.1716, 16, 7.8284],
+          "texture": "#iron"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [0.5, 15, 11]
+      }
+    }
+  ]
+}

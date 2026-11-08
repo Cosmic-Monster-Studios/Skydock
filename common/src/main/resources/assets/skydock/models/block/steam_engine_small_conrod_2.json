@@ -1,0 +1,102 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Connecting rod",
+      "from": [7, 5, 7],
+      "to": [9, 12, 9],
+      "faces": {
+        "north": {
+          "uv": [11.5, 4.5, 13.5, 11.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [2.5, 4.5, 4.5, 11.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [7, 4.5, 9, 11.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [7, 4.5, 9, 11.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [2.5, 7, 4.5, 9],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [2.5, 7, 4.5, 9],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Big end",
+      "from": [6.5, 3, 6.5],
+      "to": [9.5, 6, 9.5],
+      "faces": {
+        "north": {
+          "uv": [11, 10.5, 14, 13.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2, 10.5, 5, 13.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6.5, 10.5, 9.5, 13.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [6.5, 10.5, 9.5, 13.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2, 6.5, 5, 9.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2, 6.5, 5, 9.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Small end",
+      "from": [6.5, 11, 7],
+      "to": [9.5, 13, 9],
+      "faces": {
+        "north": {
+          "uv": [11, 3.5, 14, 5.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2, 3.5, 5, 5.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [7, 3.5, 9, 5.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [7, 3.5, 9, 5.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2, 7, 5, 9],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2, 7, 5, 9],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

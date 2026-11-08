@@ -1,0 +1,260 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_tread": "skydock:block/engine/iron_tread",
+    "particle": "skydock:block/engine/brass_plate"
+  },
+  "elements": [
+    {
+      "name": "Cast bedplate",
+      "from": [0, 0, 2],
+      "to": [16, 3, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 13, 14, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [2, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 2, 16, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 0, 16, 14],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Bedplate top plate",
+      "from": [0, 3, 3],
+      "to": [15, 4, 16],
+      "faces": {
+        "north": {
+          "uv": [1, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 12, 15, 13],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 12, 13, 13],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [3, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 3, 15, 16],
+          "texture": "#t_iron_tread"
+        },
+        "down": {
+          "uv": [0, 0, 15, 13],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Outlet trunk",
+      "from": [0, 6, 1.5],
+      "to": [2, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [14, 0, 16, 10],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 0, 2, 10],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 0, 14.5, 10],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 0, 16, 10],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 1.5, 2, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 0, 2, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Outlet ring",
+      "from": [0, 5.5, 8],
+      "to": [2.5, 16, 9],
+      "faces": {
+        "north": {
+          "uv": [13.5, 0, 16, 10.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [0, 0, 2.5, 10.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [7, 0, 8, 10.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [8, 0, 9, 10.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [0, 8, 2.5, 9],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [0, 7, 2.5, 8],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Outlet ring",
+      "from": [0, 5.5, 15],
+      "to": [2.5, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [13.5, 0, 16, 10.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [0, 0, 2.5, 10.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0, 0, 1, 10.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [15, 0, 16, 10.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [0, 15, 2.5, 16],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [0, 0, 2.5, 1],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Outlet flange",
+      "from": [0, 4, 0],
+      "to": [4, 7, 1.5],
+      "faces": {
+        "north": {
+          "uv": [12, 9, 16, 12],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [0, 9, 4, 12],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [14.5, 9, 16, 12],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [0, 9, 1.5, 12],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [0, 0, 4, 1.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [0, 14.5, 4, 16],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Outlet flange",
+      "from": [1, 7, 0],
+      "to": [4, 16, 1.5],
+      "faces": {
+        "north": {
+          "uv": [12, 0, 15, 9],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [1, 0, 4, 9],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [14.5, 0, 16, 9],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [0, 0, 1.5, 9],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [1, 0, 4, 1.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [1, 14.5, 4, 16],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Outlet bore",
+      "from": [0, 7, 1],
+      "to": [1, 16, 1.5],
+      "faces": {
+        "north": {
+          "uv": [15, 0, 16, 9],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 0, 1, 9],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [14.5, 0, 15, 9],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [1, 0, 1.5, 9],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 1, 1, 1.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 14.5, 1, 15],
+          "texture": "#dark"
+        }
+      }
+    }
+  ]
+}

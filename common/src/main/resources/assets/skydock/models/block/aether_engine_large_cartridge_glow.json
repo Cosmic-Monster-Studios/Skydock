@@ -1,0 +1,1081 @@
+{
+  "textures": {
+    "glow": "skydock:block/engine/glow",
+    "violet": "skydock:block/engine/violet_crystal",
+    "particle": "skydock:block/engine/violet_crystal"
+  },
+  "elements": [
+    {
+      "name": "Crystal cartridge core y",
+      "from": [-6.5, -5, 2.5],
+      "to": [14, 21, 13.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [4.5, 0, 15.5, 16],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [0.5, 0, 11.5, 16],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [0, 0.5, 16, 11.5],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [0, 4.5, 16, 15.5],
+          "texture": "#violet"
+        }
+      }
+    },
+    {
+      "name": "Crystal cartridge core z",
+      "from": [-6.5, 2.5, -5],
+      "to": [14, 13.5, 21],
+      "faces": {
+        "north": {
+          "uv": [0, 4.5, 16, 15.5],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [0, 4.5, 16, 15.5],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [0, 4.5, 16, 15.5],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [0, 4.5, 16, 15.5],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#violet"
+        }
+      }
+    },
+    {
+      "name": "Crystal cartridge bevel",
+      "from": [-6.5, -2.8033, -2.8033],
+      "to": [14, 7.8033, 7.8033],
+      "faces": {
+        "north": {
+          "uv": [0, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [0, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [5.3934, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [5.3934, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [0, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [0, 5.3934, 16, 16],
+          "texture": "#violet"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [3.75, 2.5, 2.5]
+      }
+    },
+    {
+      "name": "Crystal cartridge bevel",
+      "from": [-6.5, -2.8033, 8.1967],
+      "to": [14, 7.8033, 18.8033],
+      "faces": {
+        "north": {
+          "uv": [0, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [0, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [5.3934, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [5.3934, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [0, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [0, 5.3934, 16, 16],
+          "texture": "#violet"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [3.75, 2.5, 13.5]
+      }
+    },
+    {
+      "name": "Crystal cartridge bevel",
+      "from": [-6.5, 8.1967, -2.8033],
+      "to": [14, 18.8033, 7.8033],
+      "faces": {
+        "north": {
+          "uv": [0, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [0, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [5.3934, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [5.3934, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [0, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [0, 5.3934, 16, 16],
+          "texture": "#violet"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [3.75, 13.5, 2.5]
+      }
+    },
+    {
+      "name": "Crystal cartridge bevel",
+      "from": [-6.5, 8.1967, 8.1967],
+      "to": [14, 18.8033, 18.8033],
+      "faces": {
+        "north": {
+          "uv": [0, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [0, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [5.3934, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [5.3934, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [0, 5.3934, 16, 16],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [0, 5.3934, 16, 16],
+          "texture": "#violet"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [3.75, 13.5, 13.5]
+      }
+    },
+    {
+      "name": "Cartridge point core y",
+      "from": [14, -2, 4],
+      "to": [17, 18, 12],
+      "faces": {
+        "north": {
+          "uv": [8.5, 0, 11.5, 16],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [4.5, 0, 7.5, 16],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [6, 0, 14, 16],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [2, 0, 10, 16],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [4.5, 2, 7.5, 10],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [4.5, 6, 7.5, 14],
+          "texture": "#violet"
+        }
+      }
+    },
+    {
+      "name": "Cartridge point core z",
+      "from": [14, 4, -2],
+      "to": [17, 12, 18],
+      "faces": {
+        "north": {
+          "uv": [8.5, 6, 11.5, 14],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [4.5, 6, 7.5, 14],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [0, 6, 16, 14],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [0, 6, 16, 14],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [4.5, 0, 7.5, 16],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [4.5, 0, 7.5, 16],
+          "texture": "#violet"
+        }
+      }
+    },
+    {
+      "name": "Cartridge point bevel",
+      "from": [14, -0.2426, -0.2426],
+      "to": [17, 8.2426, 8.2426],
+      "faces": {
+        "north": {
+          "uv": [8.5, 7.5147, 11.5, 16],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [4.5, 7.5147, 7.5, 16],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [7.5147, 7.5147, 16, 16],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [7.5147, 7.5147, 16, 16],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [4.5, 7.5147, 7.5, 16],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [4.5, 7.5147, 7.5, 16],
+          "texture": "#violet"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [15.5, 4, 4]
+      }
+    },
+    {
+      "name": "Cartridge point bevel",
+      "from": [14, -0.2426, 7.7574],
+      "to": [17, 8.2426, 16.2426],
+      "faces": {
+        "north": {
+          "uv": [8.5, 7.5147, 11.5, 16],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [4.5, 7.5147, 7.5, 16],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [1.7574, 7.5147, 10.2426, 16],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [5.7574, 7.5147, 14.2426, 16],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [4.5, 5.7574, 7.5, 14.2426],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [4.5, 1.7574, 7.5, 10.2426],
+          "texture": "#violet"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [15.5, 4, 12]
+      }
+    },
+    {
+      "name": "Cartridge point bevel",
+      "from": [14, 7.7574, -0.2426],
+      "to": [17, 16.2426, 8.2426],
+      "faces": {
+        "north": {
+          "uv": [8.5, 1.7574, 11.5, 10.2426],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [4.5, 1.7574, 7.5, 10.2426],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [7.5147, 1.7574, 16, 10.2426],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [7.5147, 1.7574, 16, 10.2426],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [4.5, 7.5147, 7.5, 16],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [4.5, 7.5147, 7.5, 16],
+          "texture": "#violet"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [15.5, 12, 4]
+      }
+    },
+    {
+      "name": "Cartridge point bevel",
+      "from": [14, 7.7574, 7.7574],
+      "to": [17, 16.2426, 16.2426],
+      "faces": {
+        "north": {
+          "uv": [8.5, 1.7574, 11.5, 10.2426],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [4.5, 1.7574, 7.5, 10.2426],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [1.7574, 1.7574, 10.2426, 10.2426],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [5.7574, 1.7574, 14.2426, 10.2426],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [4.5, 5.7574, 7.5, 14.2426],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [4.5, 1.7574, 7.5, 10.2426],
+          "texture": "#violet"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [15.5, 12, 12]
+      }
+    },
+    {
+      "name": "Cartridge point core y",
+      "from": [17, 1, 5],
+      "to": [21.5, 15, 11],
+      "faces": {
+        "north": {
+          "uv": [4, 2, 8.5, 16],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [7.5, 2, 12, 16],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [7, 2, 13, 16],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [3, 2, 9, 16],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [7.5, 3, 12, 9],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [7.5, 7, 12, 13],
+          "texture": "#violet"
+        }
+      }
+    },
+    {
+      "name": "Cartridge point core z",
+      "from": [17, 5, 1],
+      "to": [21.5, 11, 15],
+      "faces": {
+        "north": {
+          "uv": [4, 7, 8.5, 13],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [7.5, 7, 12, 13],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [2, 7, 16, 13],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [2, 7, 16, 13],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [7.5, 2, 12, 16],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [7.5, 2, 12, 16],
+          "texture": "#violet"
+        }
+      }
+    },
+    {
+      "name": "Cartridge point bevel",
+      "from": [17, 2.1716, 2.1716],
+      "to": [21.5, 7.8284, 7.8284],
+      "faces": {
+        "north": {
+          "uv": [4, 10.1716, 8.5, 15.8284],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [7.5, 10.1716, 12, 15.8284],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [10.1716, 10.1716, 15.8284, 15.8284],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [0.1716, 10.1716, 5.8284, 15.8284],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [7.5, 0.1716, 12, 5.8284],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [7.5, 10.1716, 12, 15.8284],
+          "texture": "#violet"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [19.25, 5, 5]
+      }
+    },
+    {
+      "name": "Cartridge point bevel",
+      "from": [17, 2.1716, 8.1716],
+      "to": [21.5, 7.8284, 13.8284],
+      "faces": {
+        "north": {
+          "uv": [4, 10.1716, 8.5, 15.8284],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [7.5, 10.1716, 12, 15.8284],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [4.1716, 10.1716, 9.8284, 15.8284],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [6.1716, 10.1716, 11.8284, 15.8284],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [7.5, 6.1716, 12, 11.8284],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [7.5, 4.1716, 12, 9.8284],
+          "texture": "#violet"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [19.25, 5, 11]
+      }
+    },
+    {
+      "name": "Cartridge point bevel",
+      "from": [17, 8.1716, 2.1716],
+      "to": [21.5, 13.8284, 7.8284],
+      "faces": {
+        "north": {
+          "uv": [4, 4.1716, 8.5, 9.8284],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [7.5, 4.1716, 12, 9.8284],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [10.1716, 4.1716, 15.8284, 9.8284],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [0.1716, 4.1716, 5.8284, 9.8284],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [7.5, 0.1716, 12, 5.8284],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [7.5, 10.1716, 12, 15.8284],
+          "texture": "#violet"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [19.25, 11, 5]
+      }
+    },
+    {
+      "name": "Cartridge point bevel",
+      "from": [17, 8.1716, 8.1716],
+      "to": [21.5, 13.8284, 13.8284],
+      "faces": {
+        "north": {
+          "uv": [4, 4.1716, 8.5, 9.8284],
+          "texture": "#violet"
+        },
+        "south": {
+          "uv": [7.5, 4.1716, 12, 9.8284],
+          "texture": "#violet"
+        },
+        "east": {
+          "uv": [4.1716, 4.1716, 9.8284, 9.8284],
+          "texture": "#violet"
+        },
+        "west": {
+          "uv": [6.1716, 4.1716, 11.8284, 9.8284],
+          "texture": "#violet"
+        },
+        "up": {
+          "uv": [7.5, 6.1716, 12, 11.8284],
+          "texture": "#violet"
+        },
+        "down": {
+          "uv": [7.5, 4.1716, 12, 9.8284],
+          "texture": "#violet"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [19.25, 11, 11]
+      }
+    },
+    {
+      "name": "Cartridge tip core y",
+      "from": [21.5, 4.5, 6.5],
+      "to": [25.5, 11.5, 9.5],
+      "faces": {
+        "north": {
+          "uv": [0, 6.5, 4, 13.5],
+          "texture": "#glow"
+        },
+        "south": {
+          "uv": [12, 6.5, 16, 13.5],
+          "texture": "#glow"
+        },
+        "east": {
+          "uv": [8.5, 6.5, 11.5, 13.5],
+          "texture": "#glow"
+        },
+        "west": {
+          "uv": [4.5, 6.5, 7.5, 13.5],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [12, 4.5, 16, 7.5],
+          "texture": "#glow"
+        },
+        "down": {
+          "uv": [12, 8.5, 16, 11.5],
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "name": "Cartridge tip core z",
+      "from": [21.5, 6.5, 4.5],
+      "to": [25.5, 9.5, 11.5],
+      "faces": {
+        "north": {
+          "uv": [0, 8.5, 4, 11.5],
+          "texture": "#glow"
+        },
+        "south": {
+          "uv": [12, 8.5, 16, 11.5],
+          "texture": "#glow"
+        },
+        "east": {
+          "uv": [6.5, 8.5, 13.5, 11.5],
+          "texture": "#glow"
+        },
+        "west": {
+          "uv": [2.5, 8.5, 9.5, 11.5],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [12, 2.5, 16, 9.5],
+          "texture": "#glow"
+        },
+        "down": {
+          "uv": [12, 6.5, 16, 13.5],
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "name": "Cartridge tip bevel",
+      "from": [21.5, 5.0858, 5.0858],
+      "to": [25.5, 7.9142, 7.9142],
+      "faces": {
+        "north": {
+          "uv": [0, 10.0858, 4, 12.9142],
+          "texture": "#glow"
+        },
+        "south": {
+          "uv": [12, 10.0858, 16, 12.9142],
+          "texture": "#glow"
+        },
+        "east": {
+          "uv": [10.0858, 10.0858, 12.9142, 12.9142],
+          "texture": "#glow"
+        },
+        "west": {
+          "uv": [3.0858, 10.0858, 5.9142, 12.9142],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [12, 3.0858, 16, 5.9142],
+          "texture": "#glow"
+        },
+        "down": {
+          "uv": [12, 10.0858, 16, 12.9142],
+          "texture": "#glow"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [23.5, 6.5, 6.5]
+      }
+    },
+    {
+      "name": "Cartridge tip bevel",
+      "from": [21.5, 5.0858, 8.0858],
+      "to": [25.5, 7.9142, 10.9142],
+      "faces": {
+        "north": {
+          "uv": [0, 10.0858, 4, 12.9142],
+          "texture": "#glow"
+        },
+        "south": {
+          "uv": [12, 10.0858, 16, 12.9142],
+          "texture": "#glow"
+        },
+        "east": {
+          "uv": [7.0858, 10.0858, 9.9142, 12.9142],
+          "texture": "#glow"
+        },
+        "west": {
+          "uv": [6.0858, 10.0858, 8.9142, 12.9142],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [12, 6.0858, 16, 8.9142],
+          "texture": "#glow"
+        },
+        "down": {
+          "uv": [12, 7.0858, 16, 9.9142],
+          "texture": "#glow"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [23.5, 6.5, 9.5]
+      }
+    },
+    {
+      "name": "Cartridge tip bevel",
+      "from": [21.5, 8.0858, 5.0858],
+      "to": [25.5, 10.9142, 7.9142],
+      "faces": {
+        "north": {
+          "uv": [0, 7.0858, 4, 9.9142],
+          "texture": "#glow"
+        },
+        "south": {
+          "uv": [12, 7.0858, 16, 9.9142],
+          "texture": "#glow"
+        },
+        "east": {
+          "uv": [10.0858, 7.0858, 12.9142, 9.9142],
+          "texture": "#glow"
+        },
+        "west": {
+          "uv": [3.0858, 7.0858, 5.9142, 9.9142],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [12, 3.0858, 16, 5.9142],
+          "texture": "#glow"
+        },
+        "down": {
+          "uv": [12, 10.0858, 16, 12.9142],
+          "texture": "#glow"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [23.5, 9.5, 6.5]
+      }
+    },
+    {
+      "name": "Cartridge tip bevel",
+      "from": [21.5, 8.0858, 8.0858],
+      "to": [25.5, 10.9142, 10.9142],
+      "faces": {
+        "north": {
+          "uv": [0, 7.0858, 4, 9.9142],
+          "texture": "#glow"
+        },
+        "south": {
+          "uv": [12, 7.0858, 16, 9.9142],
+          "texture": "#glow"
+        },
+        "east": {
+          "uv": [7.0858, 7.0858, 9.9142, 9.9142],
+          "texture": "#glow"
+        },
+        "west": {
+          "uv": [6.0858, 7.0858, 8.9142, 9.9142],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [12, 6.0858, 16, 8.9142],
+          "texture": "#glow"
+        },
+        "down": {
+          "uv": [12, 7.0858, 16, 9.9142],
+          "texture": "#glow"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [23.5, 9.5, 9.5]
+      }
+    },
+    {
+      "name": "Inner glow seam",
+      "from": [-5.5, -5.5, 7.5],
+      "to": [0.5, -4.5, 8.5],
+      "faces": {
+        "north": {
+          "uv": [9, 6.5, 15, 7.5],
+          "texture": "#glow"
+        },
+        "south": {
+          "uv": [1, 6.5, 7, 7.5],
+          "texture": "#glow"
+        },
+        "east": {
+          "uv": [9.5, 6.5, 10.5, 7.5],
+          "texture": "#glow"
+        },
+        "west": {
+          "uv": [5.5, 6.5, 6.5, 7.5],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [1, 5.5, 7, 6.5],
+          "texture": "#glow"
+        },
+        "down": {
+          "uv": [1, 9.5, 7, 10.5],
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "name": "Inner glow seam",
+      "from": [-5.5, 7.5, -5.5],
+      "to": [0.5, 8.5, -4.5],
+      "faces": {
+        "north": {
+          "uv": [9, 9.5, 15, 10.5],
+          "texture": "#glow"
+        },
+        "south": {
+          "uv": [1, 9.5, 7, 10.5],
+          "texture": "#glow"
+        },
+        "east": {
+          "uv": [6.5, 9.5, 7.5, 10.5],
+          "texture": "#glow"
+        },
+        "west": {
+          "uv": [8.5, 9.5, 9.5, 10.5],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [1, 8.5, 7, 9.5],
+          "texture": "#glow"
+        },
+        "down": {
+          "uv": [1, 6.5, 7, 7.5],
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "name": "Inner glow seam",
+      "from": [-5.5, 20.5, 7.5],
+      "to": [0.5, 21.5, 8.5],
+      "faces": {
+        "north": {
+          "uv": [9, 12.5, 15, 13.5],
+          "texture": "#glow"
+        },
+        "south": {
+          "uv": [1, 12.5, 7, 13.5],
+          "texture": "#glow"
+        },
+        "east": {
+          "uv": [9.5, 12.5, 10.5, 13.5],
+          "texture": "#glow"
+        },
+        "west": {
+          "uv": [5.5, 12.5, 6.5, 13.5],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [1, 5.5, 7, 6.5],
+          "texture": "#glow"
+        },
+        "down": {
+          "uv": [1, 9.5, 7, 10.5],
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "name": "Inner glow seam",
+      "from": [-5.5, 7.5, 20.5],
+      "to": [0.5, 8.5, 21.5],
+      "faces": {
+        "north": {
+          "uv": [9, 9.5, 15, 10.5],
+          "texture": "#glow"
+        },
+        "south": {
+          "uv": [1, 9.5, 7, 10.5],
+          "texture": "#glow"
+        },
+        "east": {
+          "uv": [12.5, 9.5, 13.5, 10.5],
+          "texture": "#glow"
+        },
+        "west": {
+          "uv": [2.5, 9.5, 3.5, 10.5],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [1, 2.5, 7, 3.5],
+          "texture": "#glow"
+        },
+        "down": {
+          "uv": [1, 12.5, 7, 13.5],
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "name": "Inner glow seam",
+      "from": [3.5, -5.5, 7.5],
+      "to": [12, -4.5, 8.5],
+      "faces": {
+        "north": {
+          "uv": [7.5, 6.5, 16, 7.5],
+          "texture": "#glow"
+        },
+        "south": {
+          "uv": [7.5, 6.5, 16, 7.5],
+          "texture": "#glow"
+        },
+        "east": {
+          "uv": [9.5, 6.5, 10.5, 7.5],
+          "texture": "#glow"
+        },
+        "west": {
+          "uv": [5.5, 6.5, 6.5, 7.5],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [7.5, 5.5, 16, 6.5],
+          "texture": "#glow"
+        },
+        "down": {
+          "uv": [7.5, 9.5, 16, 10.5],
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "name": "Inner glow seam",
+      "from": [3.5, 7.5, -5.5],
+      "to": [12, 8.5, -4.5],
+      "faces": {
+        "north": {
+          "uv": [7.5, 9.5, 16, 10.5],
+          "texture": "#glow"
+        },
+        "south": {
+          "uv": [7.5, 9.5, 16, 10.5],
+          "texture": "#glow"
+        },
+        "east": {
+          "uv": [6.5, 9.5, 7.5, 10.5],
+          "texture": "#glow"
+        },
+        "west": {
+          "uv": [8.5, 9.5, 9.5, 10.5],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [7.5, 8.5, 16, 9.5],
+          "texture": "#glow"
+        },
+        "down": {
+          "uv": [7.5, 6.5, 16, 7.5],
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "name": "Inner glow seam",
+      "from": [3.5, 20.5, 7.5],
+      "to": [12, 21.5, 8.5],
+      "faces": {
+        "north": {
+          "uv": [7.5, 12.5, 16, 13.5],
+          "texture": "#glow"
+        },
+        "south": {
+          "uv": [7.5, 12.5, 16, 13.5],
+          "texture": "#glow"
+        },
+        "east": {
+          "uv": [9.5, 12.5, 10.5, 13.5],
+          "texture": "#glow"
+        },
+        "west": {
+          "uv": [5.5, 12.5, 6.5, 13.5],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [7.5, 5.5, 16, 6.5],
+          "texture": "#glow"
+        },
+        "down": {
+          "uv": [7.5, 9.5, 16, 10.5],
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "name": "Inner glow seam",
+      "from": [3.5, 7.5, 20.5],
+      "to": [12, 8.5, 21.5],
+      "faces": {
+        "north": {
+          "uv": [7.5, 9.5, 16, 10.5],
+          "texture": "#glow"
+        },
+        "south": {
+          "uv": [7.5, 9.5, 16, 10.5],
+          "texture": "#glow"
+        },
+        "east": {
+          "uv": [12.5, 9.5, 13.5, 10.5],
+          "texture": "#glow"
+        },
+        "west": {
+          "uv": [2.5, 9.5, 3.5, 10.5],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [7.5, 2.5, 16, 3.5],
+          "texture": "#glow"
+        },
+        "down": {
+          "uv": [7.5, 12.5, 16, 13.5],
+          "texture": "#glow"
+        }
+      }
+    }
+  ]
+}

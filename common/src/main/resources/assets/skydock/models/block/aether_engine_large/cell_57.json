@@ -1,0 +1,353 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_tread": "skydock:block/engine/iron_tread",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Cast bedplate",
+      "from": [0, 0, 0],
+      "to": [16, 3, 14],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [2, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 13, 14, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 14],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 2, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Bedplate brass lip",
+      "from": [0, 2, 13.5],
+      "to": [16, 3, 14.5],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 14],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 13, 16, 14],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1.5, 13, 2.5, 14],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13.5, 13, 14.5, 14],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 13.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 1.5, 16, 2.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Bedplate top plate",
+      "from": [0, 3, 0],
+      "to": [16, 4, 13],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [3, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 12, 13, 13],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 16, 13],
+          "texture": "#t_iron_tread"
+        },
+        "down": {
+          "uv": [0, 3, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Post foot",
+      "from": [15, 4, 3],
+      "to": [16, 7, 11],
+      "faces": {
+        "north": {
+          "uv": [0, 9, 1, 12],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [15, 9, 16, 12],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [5, 9, 13, 12],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [3, 9, 11, 12],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [15, 3, 16, 11],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [15, 5, 16, 13],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Catwalk post",
+      "from": [12, 4, 11],
+      "to": [14.5, 16, 13.5],
+      "faces": {
+        "north": {
+          "uv": [1.5, 0, 4, 12],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [12, 0, 14.5, 12],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [2.5, 0, 5, 12],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [11, 0, 13.5, 12],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [12, 11, 14.5, 13.5],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [12, 2.5, 14.5, 5],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "Post foot",
+      "from": [11.5, 4, 10.5],
+      "to": [15, 5.5, 14],
+      "faces": {
+        "north": {
+          "uv": [1, 10.5, 4.5, 12],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [11.5, 10.5, 15, 12],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [2, 10.5, 5.5, 12],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [10.5, 10.5, 14, 12],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [11.5, 10.5, 15, 14],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [11.5, 2, 15, 5.5],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Stair tread",
+      "from": [2, 4, 0],
+      "to": [6, 8, 13],
+      "faces": {
+        "north": {
+          "uv": [10, 8, 14, 12],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [2, 8, 6, 12],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [3, 8, 16, 12],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 8, 13, 12],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [2, 0, 6, 13],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [2, 3, 6, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Stair tread",
+      "from": [3.5, 7.5, 0],
+      "to": [7.5, 11.5, 13],
+      "faces": {
+        "north": {
+          "uv": [8.5, 4.5, 12.5, 8.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [3.5, 4.5, 7.5, 8.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [3, 4.5, 16, 8.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 4.5, 13, 8.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [3.5, 0, 7.5, 13],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [3.5, 3, 7.5, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Stair tread",
+      "from": [5, 11, 0],
+      "to": [9, 15, 13],
+      "faces": {
+        "north": {
+          "uv": [7, 1, 11, 5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [5, 1, 9, 5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [3, 1, 16, 5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 1, 13, 5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [5, 0, 9, 13],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [5, 3, 9, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Stair tread",
+      "from": [6.5, 14.5, 0],
+      "to": [10.5, 16, 13],
+      "faces": {
+        "north": {
+          "uv": [5.5, 0, 9.5, 1.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [6.5, 0, 10.5, 1.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [3, 0, 16, 1.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 0, 13, 1.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [6.5, 0, 10.5, 13],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [6.5, 3, 10.5, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Stair stringer",
+      "from": [1, 4, 13],
+      "to": [11, 16, 14],
+      "faces": {
+        "north": {
+          "uv": [5, 0, 15, 12],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [1, 0, 11, 12],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [2, 0, 3, 12],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [13, 0, 14, 12],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [1, 13, 11, 14],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [1, 2, 11, 3],
+          "texture": "#teal"
+        }
+      }
+    }
+  ]
+}

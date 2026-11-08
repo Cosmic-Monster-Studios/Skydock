@@ -55,3 +55,32 @@ The smokestack is a part set too: `segment` and `top` under `smokestack.parts`, 
 A piece is a hidden block that a part renderer draws; it has a blockstate and a block model but no item. Mark its entry `"piece": true` (for example `"models": { "brass_conduit_glow": { "piece": true } }`) and the importer writes no `models/item/<id>.json` for it. Without the flag every plain id gets an item model. Put any new shared material textures below `textures/palette/`, for example `textures/palette/amber.png` or `textures/palette/edge.png`; they import as `skydock:block/palette/amber` and `skydock:block/palette/edge`.
 
 Do not run an import while another change owns the railing blockstate. The import overwrites models, item models, source archives, and imported palette textures; connected-railing imports protect only the multipart blockstate itself.
+
+## Engine slicer
+
+`slice-engines.mjs` turns the five formed engines of `assets-source/blockbench/engines-multiblock.mjs` into runtime resources. It never changes the geometry: each cube is clipped to the block cells it crosses (a rotated cube goes whole to a cell whose model bounds can hold it, or is halved along its longest side until each half fits).
+
+```text
+node tools/model-assets/slice-engines.mjs
+node --test tools/model-assets/slice-engines.test.mjs
+```
+
+It first deletes each engine's old cell models and pieces, then writes, below `common/src/main/resources`:
+
+- `skydock/engines/<id>.json`, the shape map read from the classpath by `EngineShape`: the size in blocks along x, y and z, and per cell its index, offset from the controller (in the frame where the controller faces south), role and collision boxes (in cell pixels). `skydock/engines/index.json` lists every engine's pieces.
+- `assets/skydock/models/block/<id>/cell_<n>.json`, one model per cell, authored facing south, with only the cell's body cubes; and `assets/skydock/blockstates/<id>.json` with one variant per `cell` and `facing` (`y` 0, 90, 180 and 270 for south, west, north and east).
+- One piece per moving rig (`<id>_<rig>`), one for a rig's glowing cubes (`<id>_<rig>_glow`) and one for the engine's other glowing cubes (`<id>_glow`), each as a block model and a blockstate. Glowing materials (`amber`, `glow`, `violet`) never reach a body cell; the renderer draws them at full brightness. A piece too large for model bounds is scaled down by the smallest whole `scale` that fits, which the renderer multiplies back.
+- `assets/skydock/skydock_emitters/<id>.json`: the steam chuffs per crank turn, each rig's motion (`kind`, `axis`, `pivot`, `speed`, `distance`, `cycles`, and the slider-crank `crank`, `phase`, `throw` and `rod`), its `origin` and `scale`, the glow piece's frame and the particle emitters. Every pixel value is in the engine frame relative to the controller cell's lower north-west corner; a piece's model pixel `m` sits at `origin + scale × m`.
+- The blockstates of the three controllers (`facing` × `formed` × `lit`): `formed=0`, and any value with no design, draws the controller's own model (authored facing north, as the importer turns it); `formed=n` draws the controller cell's slice of the era's design `n`. Do not let the importer write these files (`"blockstate": false` in its manifest).
+
+Textures are the engine tiles, `skydock:block/engine/<tile>`, by material (`brass`, `edge` → `brass_plate`, `dark` → `gunmetal`, `iron` → `iron_plate`, `teal` → `teal_plate`, and so on) or by a cube's per-face `tile`. A fixed UV region on a face cut at a cell boundary keeps only its share of the region.
+
+Roles: the controller is the cell at x = ⌊width ÷ 2⌋, y = 0 on the south face; a north-layer cell holding an `outlet` cube is an outlet; a cell with at least 40% of its volume in `working` cubes is working; every other cell is casing. Collision is the cell's body cubes voxelised at 2 px and merged, or their bounding box when that takes more than eight boxes, and nothing below 1 px³. The slicer stops with an error if a sliced size differs from the design or any element falls outside model bounds.
+
+| Engine | Size (x × y × z) | Cubes | Cells | Casing | Working | Outlet | Controller | Pieces |
+|---|---|---|---|---|---|---|---|---|
+| `steam_engine_small` | 4 × 4 × 3 | 259 | 47 | 38 | 6 | 2 | 1 | 9 |
+| `steam_engine_medium` | 7 × 6 × 4 | 405 | 112 | 91 | 16 | 4 | 1 | 12 |
+| `turbine_engine_medium` | 7 × 5 × 4 | 394 | 112 | 97 | 10 | 4 | 1 | 3 |
+| `turbine_engine_large` | 11 × 6 × 5 | 706 | 241 | 211 | 25 | 4 | 1 | 6 |
+| `aether_engine_large` | 9 × 8 × 7 | 592 | 274 | 253 | 17 | 3 | 1 | 4 |

@@ -1,0 +1,227 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Gearbox",
+      "from": [9, 0, 0],
+      "to": [16, 14, 4],
+      "faces": {
+        "north": {
+          "uv": [0, 2, 7, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [9, 2, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [12, 2, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 2, 4, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [9, 0, 16, 4],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [9, 12, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Gearbox lid",
+      "from": [8.5, 13, 0],
+      "to": [16, 15, 4.5],
+      "faces": {
+        "north": {
+          "uv": [0, 1, 7.5, 3],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [8.5, 1, 16, 3],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [11.5, 1, 16, 3],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 1, 4.5, 3],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [8.5, 0, 16, 4.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [8.5, 11.5, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Gearbox band",
+      "from": [8.5, 0, 0],
+      "to": [16, 1.5, 4.5],
+      "faces": {
+        "north": {
+          "uv": [0, 14.5, 7.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8.5, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [11.5, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 14.5, 4.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8.5, 0, 16, 4.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8.5, 11.5, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Gear case core y",
+      "from": [14, 0, 4],
+      "to": [16, 5.5, 6],
+      "faces": {
+        "north": {
+          "uv": [0, 10.5, 2, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [14, 10.5, 16, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [10, 10.5, 12, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [4, 10.5, 6, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [14, 4, 16, 6],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [14, 10, 16, 12],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Gear case rim core y",
+      "from": [13.5, 0, 4],
+      "to": [16, 6, 5],
+      "faces": {
+        "north": {
+          "uv": [0, 10, 2.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [13.5, 10, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [11, 10, 12, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4, 10, 5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [13.5, 4, 16, 5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [13.5, 11, 16, 12],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Gear face core y",
+      "from": [14.5, 0, 5.5],
+      "to": [16, 3.5, 6.5],
+      "faces": {
+        "north": {
+          "uv": [0, 12.5, 1.5, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [14.5, 12.5, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [9.5, 12.5, 10.5, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [5.5, 12.5, 6.5, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [14.5, 5.5, 16, 6.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [14.5, 9.5, 16, 10.5],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Inspection cover",
+      "from": [11, 4, 4],
+      "to": [16, 10, 5],
+      "faces": {
+        "north": {
+          "uv": [0, 6, 5, 12],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [11, 6, 16, 12],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [11, 6, 12, 12],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [4, 6, 5, 12],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [11, 4, 16, 5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [11, 11, 16, 12],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

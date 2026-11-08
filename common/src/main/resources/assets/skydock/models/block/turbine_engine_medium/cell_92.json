@@ -1,0 +1,258 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "cream": "skydock:block/engine/cream",
+    "t_cream_plate": "skydock:block/engine/cream_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Boiler casing",
+      "from": [0, 0, 0],
+      "to": [8, 6, 16],
+      "faces": {
+        "north": {
+          "uv": [8, 10, 16, 16],
+          "texture": "#t_cream_plate"
+        },
+        "south": {
+          "uv": [0, 10, 8, 16],
+          "texture": "#t_cream_plate"
+        },
+        "east": {
+          "uv": [0, 10, 16, 16],
+          "texture": "#t_cream_plate"
+        },
+        "west": {
+          "uv": [0, 10, 16, 16],
+          "texture": "#t_cream_plate"
+        },
+        "up": {
+          "uv": [0, 0, 8, 16],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [0, 0, 8, 16],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Casing crown",
+      "from": [0, 6, 0],
+      "to": [6, 10, 16],
+      "faces": {
+        "north": {
+          "uv": [10, 6, 16, 10],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [0, 6, 6, 10],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [0, 6, 16, 10],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [0, 6, 16, 10],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [0, 0, 6, 16],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [0, 0, 6, 16],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Crown cap",
+      "from": [0, 10, 0],
+      "to": [4, 11, 16],
+      "faces": {
+        "north": {
+          "uv": [12, 5, 16, 6],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 5, 4, 6],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 5, 16, 6],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 5, 16, 6],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 4, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 0, 4, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Steam riser band",
+      "from": [0, 13, 1.5],
+      "to": [0.5, 14, 6.5],
+      "faces": {
+        "north": {
+          "uv": [15.5, 2, 16, 3],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 2, 0.5, 3],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9.5, 2, 14.5, 3],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 2, 6.5, 3],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 1.5, 0.5, 6.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 9.5, 0.5, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Steam drop",
+      "from": [10, 0, 2],
+      "to": [14, 16, 6],
+      "faces": {
+        "north": {
+          "uv": [2, 0, 6, 16],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [10, 0, 14, 16],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [10, 0, 14, 16],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [2, 0, 6, 16],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [10, 2, 14, 6],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [10, 10, 14, 14],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Steam drop band",
+      "from": [9.5, 0, 1.5],
+      "to": [14.5, 1, 6.5],
+      "faces": {
+        "north": {
+          "uv": [1.5, 15, 6.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [9.5, 15, 14.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9.5, 15, 14.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 15, 6.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9.5, 1.5, 14.5, 6.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9.5, 9.5, 14.5, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Steam drop band",
+      "from": [9.5, 6, 1.5],
+      "to": [14.5, 7, 6.5],
+      "faces": {
+        "north": {
+          "uv": [1.5, 9, 6.5, 10],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [9.5, 9, 14.5, 10],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9.5, 9, 14.5, 10],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 9, 6.5, 10],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9.5, 1.5, 14.5, 6.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9.5, 9.5, 14.5, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Steam drop band",
+      "from": [9.5, 12, 1.5],
+      "to": [14.5, 13, 6.5],
+      "faces": {
+        "north": {
+          "uv": [1.5, 3, 6.5, 4],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [9.5, 3, 14.5, 4],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9.5, 3, 14.5, 4],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 3, 6.5, 4],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9.5, 1.5, 14.5, 6.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9.5, 9.5, 14.5, 14.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

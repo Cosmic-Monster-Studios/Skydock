@@ -1,0 +1,205 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Boiler shell core x",
+      "from": [0, 6, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 10],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [0, 0, 16, 10],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [0, 0, 16, 10],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [0, 0, 16, 10],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_iron_rivets"
+        }
+      }
+    },
+    {
+      "name": "Boiler shell core y",
+      "from": [0, 0, 0],
+      "to": [15, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [1, 0, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [0, 0, 15, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [0, 0, 15, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "down": {
+          "uv": [0, 0, 15, 16],
+          "texture": "#t_iron_rivets"
+        }
+      }
+    },
+    {
+      "name": "Boiler shell bevel",
+      "from": [7.2218, -1.7782, -8],
+      "to": [22.7782, 13.7782, 14],
+      "faces": {
+        "north": {
+          "uv": [0.4437, 0.4437, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [0.4437, 0.4437, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [0, 0.4437, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [0, 0.4437, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [0.4437, 0, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "down": {
+          "uv": [0.4437, 0, 16, 16],
+          "texture": "#t_iron_rivets"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [15, 6, 14]
+      }
+    },
+    {
+      "name": "Boiler band core x",
+      "from": [0, 6, 6],
+      "to": [16, 16, 7.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 10],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 0, 16, 10],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [8.5, 0, 10, 10],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [6, 0, 7.5, 10],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 6, 16, 7.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 8.5, 16, 10],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Boiler band core y",
+      "from": [0, 0, 6],
+      "to": [15, 16, 7.5],
+      "faces": {
+        "north": {
+          "uv": [1, 0, 16, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 0, 15, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [8.5, 0, 10, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [6, 0, 7.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 6, 15, 7.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 8.5, 15, 10],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Boiler band bevel",
+      "from": [6.8683, -2.1317, 6],
+      "to": [23.1317, 14.1317, 7.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [8.5, 0, 10, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [6, 0, 7.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 6, 16, 7.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 8.5, 16, 10],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [15, 6, 6.75]
+      }
+    }
+  ]
+}

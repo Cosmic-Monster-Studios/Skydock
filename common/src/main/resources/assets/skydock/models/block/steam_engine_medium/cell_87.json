@@ -1,0 +1,72 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "t_gauge_small": "skydock:block/engine/gauge_small",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "particle": "skydock:block/engine/iron_rivets"
+  },
+  "elements": [
+    {
+      "name": "Boiler shell core y",
+      "from": [15, 0, 0],
+      "to": [16, 1, 4],
+      "faces": {
+        "north": {
+          "uv": [0, 15, 1, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [15, 15, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [12, 15, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [0, 15, 4, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [15, 0, 16, 4],
+          "texture": "#t_iron_rivets"
+        },
+        "down": {
+          "uv": [15, 12, 16, 16],
+          "texture": "#t_iron_rivets"
+        }
+      }
+    },
+    {
+      "name": "Gauge",
+      "from": [13, 0, 4.5],
+      "to": [16, 4, 5.5],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 3, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 0, 3, 4],
+          "texture": "#t_gauge_small"
+        },
+        "east": {
+          "uv": [10.5, 12, 11.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4.5, 12, 5.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [13, 4.5, 16, 5.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [13, 10.5, 16, 11.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

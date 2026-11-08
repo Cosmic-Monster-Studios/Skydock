@@ -1,0 +1,134 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Loading tray",
+      "from": [10, 6, 12],
+      "to": [16, 9, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 7, 6, 10],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [10, 7, 16, 10],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 7, 4, 10],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12, 7, 16, 10],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [10, 12, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [10, 0, 16, 4],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Tray lip",
+      "from": [10, 9, 12],
+      "to": [16, 11, 14],
+      "faces": {
+        "north": {
+          "uv": [0, 5, 6, 7],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [10, 5, 16, 7],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [2, 5, 4, 7],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [12, 5, 14, 7],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [10, 12, 16, 14],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [10, 2, 16, 4],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Tray roller",
+      "from": [11, 8, 13],
+      "to": [13, 9.5, 16],
+      "faces": {
+        "north": {
+          "uv": [3, 6.5, 5, 8],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [11, 6.5, 13, 8],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 6.5, 3, 8],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [13, 6.5, 16, 8],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [11, 13, 13, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [11, 0, 13, 3],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Tray roller",
+      "from": [15, 8, 13],
+      "to": [16, 9.5, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 6.5, 1, 8],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [15, 6.5, 16, 8],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 6.5, 3, 8],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [13, 6.5, 16, 8],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [15, 13, 16, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [15, 0, 16, 3],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

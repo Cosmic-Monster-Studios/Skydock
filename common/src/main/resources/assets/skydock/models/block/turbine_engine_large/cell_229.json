@@ -1,0 +1,133 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "cream": "skydock:block/engine/cream",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Steam main",
+      "from": [0, 8, 14],
+      "to": [4, 12, 16],
+      "faces": {
+        "north": {
+          "uv": [12, 4, 16, 8],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [0, 4, 4, 8],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [0, 4, 2, 8],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [14, 4, 16, 8],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [0, 14, 4, 16],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [0, 0, 4, 2],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Steam drop",
+      "from": [0, 0, 14],
+      "to": [4, 8, 16],
+      "faces": {
+        "north": {
+          "uv": [12, 8, 16, 16],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [0, 8, 4, 16],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [0, 8, 2, 16],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [14, 8, 16, 16],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [0, 14, 4, 16],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [0, 0, 4, 2],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Steam drop band",
+      "from": [0, 0, 13.5],
+      "to": [4.5, 1, 16],
+      "faces": {
+        "north": {
+          "uv": [11.5, 15, 16, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 15, 4.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 15, 2.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13.5, 15, 16, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 13.5, 4.5, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 0, 4.5, 2.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Main elbow",
+      "from": [0, 7.5, 13.5],
+      "to": [4.5, 12.5, 16],
+      "faces": {
+        "north": {
+          "uv": [11.5, 3.5, 16, 8.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 3.5, 4.5, 8.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 3.5, 2.5, 8.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13.5, 3.5, 16, 8.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 13.5, 4.5, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 0, 4.5, 2.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

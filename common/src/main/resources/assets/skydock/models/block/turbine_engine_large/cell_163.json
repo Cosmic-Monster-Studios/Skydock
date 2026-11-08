@@ -1,0 +1,195 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "cream": "skydock:block/engine/cream",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "LP flange core y",
+      "from": [14.5, 0, 7],
+      "to": [16, 0.5, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 15.5, 1.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [14.5, 15.5, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 15.5, 9, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [7, 15.5, 16, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [14.5, 7, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [14.5, 0, 16, 9],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Crossover rise",
+      "from": [4, 0, 2],
+      "to": [8, 6, 6],
+      "faces": {
+        "north": {
+          "uv": [8, 10, 12, 16],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [4, 10, 8, 16],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [10, 10, 14, 16],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [2, 10, 6, 16],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [4, 2, 8, 6],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [4, 10, 8, 14],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Crossover",
+      "from": [4, 6, 2],
+      "to": [16, 10, 6],
+      "faces": {
+        "north": {
+          "uv": [0, 6, 12, 10],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [4, 6, 16, 10],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [10, 6, 14, 10],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [2, 6, 6, 10],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [4, 2, 16, 6],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [4, 10, 16, 14],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Crossover band",
+      "from": [6, 5.5, 1.5],
+      "to": [7, 10.5, 6.5],
+      "faces": {
+        "north": {
+          "uv": [9, 5.5, 10, 10.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [6, 5.5, 7, 10.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9.5, 5.5, 14.5, 10.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 5.5, 6.5, 10.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [6, 1.5, 7, 6.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [6, 9.5, 7, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Crossover band",
+      "from": [12, 5.5, 1.5],
+      "to": [13, 10.5, 6.5],
+      "faces": {
+        "north": {
+          "uv": [3, 5.5, 4, 10.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12, 5.5, 13, 10.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9.5, 5.5, 14.5, 10.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 5.5, 6.5, 10.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12, 1.5, 13, 6.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12, 9.5, 13, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Crossover elbow",
+      "from": [3.5, 5.5, 1.5],
+      "to": [8.5, 10.5, 6.5],
+      "faces": {
+        "north": {
+          "uv": [7.5, 5.5, 12.5, 10.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [3.5, 5.5, 8.5, 10.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9.5, 5.5, 14.5, 10.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 5.5, 6.5, 10.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [3.5, 1.5, 8.5, 6.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [3.5, 9.5, 8.5, 14.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

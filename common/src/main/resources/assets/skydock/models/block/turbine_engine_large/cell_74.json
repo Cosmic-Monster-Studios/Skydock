@@ -1,0 +1,102 @@
+{
+  "textures": {
+    "cream": "skydock:block/engine/cream",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Boiler casing",
+      "from": [0, 0, 0],
+      "to": [13.5, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [2.5, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [0, 0, 13.5, 16],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [0, 0, 13.5, 16],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [0, 0, 13.5, 16],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "HP steam chest core y",
+      "from": [15, 5, 11],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 1, 11],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [15, 0, 16, 11],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 0, 5, 11],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [11, 0, 16, 11],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [15, 11, 16, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [15, 0, 16, 5],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "HP steam chest core z",
+      "from": [15, 9, 7],
+      "to": [16, 15, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 1, 1, 7],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [15, 1, 16, 7],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 1, 9, 7],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [7, 1, 16, 7],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [15, 7, 16, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [15, 0, 16, 9],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Rack upright",
+      "from": [8.5, 0, 6],
+      "to": [11.5, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [4.5, 0, 7.5, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [8.5, 0, 11.5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 0, 10, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [6, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [8.5, 6, 11.5, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [8.5, 0, 11.5, 10],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Cartridge cradle",
+      "from": [8, 3, 6.5],
+      "to": [12, 5, 16],
+      "faces": {
+        "north": {
+          "uv": [4, 11, 8, 13],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8, 11, 12, 13],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 11, 9.5, 13],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [6.5, 11, 16, 13],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8, 6.5, 12, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8, 0, 12, 9.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Rack shelf",
+      "from": [0, 2, 6],
+      "to": [16, 3, 8],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 14],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 13, 16, 14],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [8, 13, 10, 14],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [6, 13, 8, 14],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 6, 16, 8],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 8, 16, 10],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Valve rod",
+      "from": [7.25, -7, 7.5],
+      "to": [8.25, 23, 8.5],
+      "faces": {
+        "north": {
+          "uv": [9.5, 0, 10.5, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [5.5, 0, 6.5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [7, 0, 8, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [8, 0, 9, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [5.5, 8, 6.5, 9],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [5.5, 7, 6.5, 8],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Eccentric strap",
+      "from": [6.75, -7, 7],
+      "to": [9.25, -3, 9],
+      "faces": {
+        "north": {
+          "uv": [8.5, 12, 11, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [5, 12, 7.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6.5, 12, 8.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [7.5, 12, 9.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [5, 7.5, 7.5, 9.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [5, 6.5, 7.5, 8.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

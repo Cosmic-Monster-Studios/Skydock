@@ -1,0 +1,107 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Gantry post",
+      "from": [2, 0, 4],
+      "to": [6, 16, 10],
+      "faces": {
+        "north": {
+          "uv": [10, 0, 14, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [2, 0, 6, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [6, 0, 12, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [4, 0, 10, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [2, 4, 6, 10],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [2, 6, 6, 12],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Post knee",
+      "from": [2, 12, 2],
+      "to": [6, 16, 4],
+      "faces": {
+        "north": {
+          "uv": [10, 0, 14, 4],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2, 0, 6, 4],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [12, 0, 14, 4],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [2, 0, 4, 4],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2, 2, 6, 4],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2, 12, 6, 14],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Gantry brace",
+      "from": [6, 4, 5.5],
+      "to": [16, 6, 7.5],
+      "faces": {
+        "north": {
+          "uv": [0, 10, 10, 12],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [6, 10, 16, 12],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [8.5, 10, 10.5, 12],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [5.5, 10, 7.5, 12],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [6, 5.5, 16, 7.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [6, 8.5, 16, 10.5],
+          "texture": "#iron"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [6, 5, 6.5]
+      }
+    }
+  ]
+}

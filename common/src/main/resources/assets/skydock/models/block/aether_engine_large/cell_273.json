@@ -1,0 +1,104 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_gunmetal_plate": "skydock:block/engine/gunmetal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Gantry post",
+      "from": [0, 0, 4],
+      "to": [4, 6, 10],
+      "faces": {
+        "north": {
+          "uv": [12, 10, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 10, 4, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [6, 10, 12, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [4, 10, 10, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 4, 4, 10],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 6, 4, 12],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Gantry beam",
+      "from": [0, 2, 2],
+      "to": [6, 8, 12],
+      "faces": {
+        "north": {
+          "uv": [10, 8, 16, 14],
+          "texture": "#t_gunmetal_plate"
+        },
+        "south": {
+          "uv": [0, 8, 6, 14],
+          "texture": "#t_gunmetal_plate"
+        },
+        "east": {
+          "uv": [4, 8, 14, 14],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [2, 8, 12, 14],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 2, 6, 12],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 4, 6, 14],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Beam flange",
+      "from": [0, 1.5, 1.5],
+      "to": [6, 2.5, 12.5],
+      "faces": {
+        "north": {
+          "uv": [10, 13.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 13.5, 6, 14.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [3.5, 13.5, 14.5, 14.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 13.5, 12.5, 14.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 1.5, 6, 12.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 3.5, 6, 14.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

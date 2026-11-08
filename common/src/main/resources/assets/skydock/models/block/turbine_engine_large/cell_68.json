@@ -1,0 +1,40 @@
+{
+  "textures": {
+    "dark": "skydock:block/engine/gunmetal",
+    "t_gunmetal_plate": "skydock:block/engine/gunmetal_plate",
+    "particle": "skydock:block/engine/gunmetal"
+  },
+  "elements": [
+    {
+      "name": "Gearbox",
+      "from": [2, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 14, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "south": {
+          "uv": [2, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "east": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [2, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [2, 0, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    }
+  ]
+}

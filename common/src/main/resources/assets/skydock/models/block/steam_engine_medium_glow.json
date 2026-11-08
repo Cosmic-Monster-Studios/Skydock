@@ -1,0 +1,70 @@
+{
+  "textures": {
+    "amber": "skydock:block/engine/fire",
+    "particle": "skydock:block/engine/fire"
+  },
+  "elements": [
+    {
+      "name": "Fire",
+      "from": [-3.5, 4, 7.5],
+      "to": [3.5, 12, 8.5],
+      "faces": {
+        "north": {
+          "uv": [9, 8, 16, 16],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [9, 8, 16, 16],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [10, 8, 11, 16],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [5, 8, 6, 16],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [9, 5, 16, 6],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [9, 10, 16, 11],
+          "texture": "#amber"
+        }
+      }
+    },
+    {
+      "name": "Fire",
+      "from": [12.5, 4, 7.5],
+      "to": [19.5, 12, 8.5],
+      "faces": {
+        "north": {
+          "uv": [9, 8, 16, 16],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [9, 8, 16, 16],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [10, 8, 11, 16],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [5, 8, 6, 16],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [9, 5, 16, 6],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [9, 10, 16, 11],
+          "texture": "#amber"
+        }
+      }
+    }
+  ]
+}

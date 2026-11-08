@@ -1,0 +1,166 @@
+{
+  "textures": {
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "t_iron_tread": "skydock:block/engine/iron_tread",
+    "particle": "skydock:block/engine/gunmetal"
+  },
+  "elements": [
+    {
+      "name": "Cast bedplate",
+      "from": [0, 0, 0],
+      "to": [16, 3, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Bedplate top plate",
+      "from": [0, 3, 0],
+      "to": [16, 4, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_iron_tread"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Barrel saddle",
+      "from": [0, 4, 0],
+      "to": [6, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [10, 0, 16, 12],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 0, 6, 12],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 0, 16, 12],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 16, 12],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 6, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 0, 6, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Saddle cheek",
+      "from": [0, 4, 0],
+      "to": [7, 16, 2],
+      "faces": {
+        "north": {
+          "uv": [9, 0, 16, 12],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [0, 0, 7, 12],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [14, 0, 16, 12],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [0, 0, 2, 12],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [0, 0, 7, 2],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 14, 7, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Saddle foot",
+      "from": [0, 4, 0],
+      "to": [9, 8, 16],
+      "faces": {
+        "north": {
+          "uv": [7, 8, 16, 12],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 8, 9, 12],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 8, 16, 12],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 8, 16, 12],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 9, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 0, 9, 16],
+          "texture": "#dark"
+        }
+      }
+    }
+  ]
+}

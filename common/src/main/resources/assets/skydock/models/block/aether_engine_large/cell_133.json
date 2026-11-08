@@ -1,0 +1,274 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "edge": "skydock:block/engine/brass_plate",
+    "t_gunmetal_plate": "skydock:block/engine/gunmetal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Resonance barrel core y",
+      "from": [10, 0, 0],
+      "to": [16, 16, 1],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 6, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "south": {
+          "uv": [10, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "east": {
+          "uv": [15, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 1, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [10, 0, 16, 1],
+          "texture": "#t_gunmetal_plate"
+        },
+        "down": {
+          "uv": [10, 15, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        }
+      }
+    },
+    {
+      "name": "Resonance barrel core z",
+      "from": [10, 11, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 6, 5],
+          "texture": "#t_gunmetal_plate"
+        },
+        "south": {
+          "uv": [10, 0, 16, 5],
+          "texture": "#t_gunmetal_plate"
+        },
+        "east": {
+          "uv": [0, 0, 16, 5],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 16, 5],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [10, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "down": {
+          "uv": [10, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        }
+      }
+    },
+    {
+      "name": "Barrel band",
+      "from": [10, 11, 14],
+      "to": [14, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [2, 0, 6, 5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [10, 0, 14, 5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 0, 2, 5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [14, 0, 16, 5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [10, 14, 14, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [10, 0, 14, 2],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Barrel band",
+      "from": [10, 2.4688, -3.4688],
+      "to": [14, 5.4688, 19.5312],
+      "faces": {
+        "north": {
+          "uv": [2, 10.5312, 6, 13.5312],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [10, 10.5312, 14, 13.5312],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 10.5312, 16, 13.5312],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 10.5312, 16, 13.5312],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [10, 0, 14, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [10, 0, 14, 16],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "x",
+        "origin": [12, 3.9688, 8.0312]
+      }
+    },
+    {
+      "name": "Breech ring",
+      "from": [3, 10, 12],
+      "to": [10, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [6, 0, 13, 6],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [3, 0, 10, 6],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 0, 4, 6],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12, 0, 16, 6],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [3, 12, 10, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [3, 0, 10, 4],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Breech ring",
+      "from": [3, 0.4688, -4.4688],
+      "to": [10, 7.4688, 20.5312],
+      "faces": {
+        "north": {
+          "uv": [6, 8.5312, 13, 15.5312],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [3, 8.5312, 10, 15.5312],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 8.5312, 16, 15.5312],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 8.5312, 16, 15.5312],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [3, 0, 10, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [3, 0, 10, 16],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "x",
+        "origin": [6.5, 3.9688, 8.0312]
+      }
+    },
+    {
+      "name": "Breech ring edge",
+      "from": [3, 0.9207, -2.1707],
+      "to": [4.5, 2.4207, 22.8293],
+      "faces": {
+        "north": {
+          "uv": [11.5, 13.5793, 13, 15.0793],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [3, 13.5793, 4.5, 15.0793],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [0, 13.5793, 16, 15.0793],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [0, 13.5793, 16, 15.0793],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [3, 0, 4.5, 16],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [3, 0, 4.5, 16],
+          "texture": "#edge"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "x",
+        "origin": [3.75, 1.6707, 10.3293]
+      }
+    },
+    {
+      "name": "Breech bore shadow core z",
+      "from": [9, 13, 0],
+      "to": [10, 16, 12],
+      "faces": {
+        "north": {
+          "uv": [6, 0, 7, 3],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [9, 0, 10, 3],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [4, 0, 16, 3],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 12, 3],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [9, 0, 10, 12],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [9, 4, 10, 16],
+          "texture": "#dark"
+        }
+      }
+    }
+  ]
+}

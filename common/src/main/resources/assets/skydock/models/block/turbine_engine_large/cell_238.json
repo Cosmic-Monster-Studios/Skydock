@@ -1,0 +1,71 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Boiler crown",
+      "from": [0, 0, 0],
+      "to": [16, 2, 0.5],
+      "faces": {
+        "north": {
+          "uv": [0, 14, 16, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 14, 16, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [15.5, 14, 16, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 14, 0.5, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 0, 16, 0.5],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 15.5, 16, 16],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "Crown trim",
+      "from": [0, 1.5, 0],
+      "to": [16, 2.5, 1],
+      "faces": {
+        "north": {
+          "uv": [0, 13.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 13.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15, 13.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 13.5, 1, 14.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

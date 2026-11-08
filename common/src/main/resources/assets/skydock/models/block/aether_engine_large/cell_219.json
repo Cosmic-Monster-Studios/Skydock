@@ -1,0 +1,139 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "t_gunmetal_plate": "skydock:block/engine/gunmetal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Resonance barrel core y",
+      "from": [0, 0, 11],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "south": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "east": {
+          "uv": [0, 0, 5, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [11, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 11, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "down": {
+          "uv": [0, 0, 16, 5],
+          "texture": "#t_gunmetal_plate"
+        }
+      }
+    },
+    {
+      "name": "Resonance barrel core z",
+      "from": [0, 0, 0],
+      "to": [16, 1, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "south": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "east": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        }
+      }
+    },
+    {
+      "name": "Barrel band",
+      "from": [12, 14, 11],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 4, 2],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12, 0, 16, 2],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 0, 5, 2],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [11, 0, 16, 2],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12, 11, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12, 0, 16, 5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Barrel band",
+      "from": [12, 6.5312, -7.5312],
+      "to": [16, 9.5312, 15.4688],
+      "faces": {
+        "north": {
+          "uv": [0, 6.4688, 4, 9.4688],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12, 6.4688, 16, 9.4688],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 6.4688, 16, 9.4688],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 6.4688, 16, 9.4688],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12, 0, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12, 0, 16, 16],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "x",
+        "origin": [14, 8.0312, 3.9688]
+      }
+    }
+  ]
+}

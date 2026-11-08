@@ -1,0 +1,102 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "cream": "skydock:block/engine/cream",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Boiler casing",
+      "from": [0, 0, 0],
+      "to": [13.5, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [2.5, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [0, 0, 13.5, 16],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [0, 0, 13.5, 16],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [0, 0, 13.5, 16],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Steam drop band",
+      "from": [15.5, 4, 0],
+      "to": [16, 5, 2.5],
+      "faces": {
+        "north": {
+          "uv": [0, 11, 0.5, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [15.5, 11, 16, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13.5, 11, 16, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 11, 2.5, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [15.5, 0, 16, 2.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [15.5, 13.5, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Steam drop band",
+      "from": [15.5, 11, 0],
+      "to": [16, 12, 2.5],
+      "faces": {
+        "north": {
+          "uv": [0, 4, 0.5, 5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [15.5, 4, 16, 5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13.5, 4, 16, 5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 4, 2.5, 5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [15.5, 0, 16, 2.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [15.5, 13.5, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Barrel saddle",
+      "from": [8, 0, 14],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 8, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [8, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 0, 2, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [14, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [8, 14, 16, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [8, 0, 16, 2],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Saddle cheek",
+      "from": [7, 0, 13],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 9, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [7, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 0, 3, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [13, 0, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [7, 13, 16, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [7, 0, 16, 3],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Trunnion cap",
+      "from": [12, 12, 12],
+      "to": [16, 16, 13],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 4, 4],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12, 0, 16, 4],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [3, 0, 4, 4],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12, 0, 13, 4],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12, 12, 16, 13],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12, 3, 16, 4],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

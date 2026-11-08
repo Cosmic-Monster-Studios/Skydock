@@ -1,0 +1,404 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_tread": "skydock:block/engine/iron_tread",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Oil tank core x",
+      "from": [1.5, 0, 0],
+      "to": [16, 6, 8],
+      "faces": {
+        "north": {
+          "uv": [0, 10, 14.5, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [1.5, 10, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [8, 10, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 10, 8, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [1.5, 0, 16, 8],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [1.5, 8, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Oil tank core z",
+      "from": [7, 0, 0],
+      "to": [15, 6, 13.5],
+      "faces": {
+        "north": {
+          "uv": [1, 10, 9, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [7, 10, 15, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [2.5, 10, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 10, 13.5, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [7, 0, 15, 13.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [7, 2.5, 15, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Tank band core x",
+      "from": [1, 0, 0],
+      "to": [16, 1.5, 8],
+      "faces": {
+        "north": {
+          "uv": [0, 14.5, 15, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [1, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [8, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 14.5, 8, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [1, 0, 16, 8],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [1, 8, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Tank band core z",
+      "from": [7, 0, 0],
+      "to": [15, 1.5, 14],
+      "faces": {
+        "north": {
+          "uv": [1, 14.5, 9, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [7, 14.5, 15, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [2, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 14.5, 14, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [7, 0, 15, 14],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [7, 2, 15, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Tank band bevel",
+      "from": [2.7574, 0, -4.2426],
+      "to": [11.2426, 1.5, 4.2426],
+      "faces": {
+        "north": {
+          "uv": [4.7574, 14.5, 13.2426, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2.7574, 14.5, 11.2426, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [7.5147, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [7.5147, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2.7574, 7.5147, 11.2426, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2.7574, 7.5147, 11.2426, 16],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [7, 0.75, 0]
+      }
+    },
+    {
+      "name": "Tank band bevel",
+      "from": [2.7574, 0, 3.7574],
+      "to": [11.2426, 1.5, 12.2426],
+      "faces": {
+        "north": {
+          "uv": [4.7574, 14.5, 13.2426, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2.7574, 14.5, 11.2426, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [3.7574, 14.5, 12.2426, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [3.7574, 14.5, 12.2426, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2.7574, 3.7574, 11.2426, 12.2426],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2.7574, 3.7574, 11.2426, 12.2426],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [7, 0.75, 8]
+      }
+    },
+    {
+      "name": "Tank band bevel",
+      "from": [10.7574, 0, -4.2426],
+      "to": [19.2426, 1.5, 4.2426],
+      "faces": {
+        "north": {
+          "uv": [7.5147, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [7.5147, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [7.5147, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [7.5147, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [7.5147, 7.5147, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [7.5147, 7.5147, 16, 16],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [15, 0.75, 0]
+      }
+    },
+    {
+      "name": "Tank band bevel",
+      "from": [10.7574, 0, 3.7574],
+      "to": [19.2426, 1.5, 12.2426],
+      "faces": {
+        "north": {
+          "uv": [7.5147, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [7.5147, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [3.7574, 14.5, 12.2426, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [3.7574, 14.5, 12.2426, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [7.5147, 3.7574, 16, 12.2426],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [7.5147, 3.7574, 16, 12.2426],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [15, 0.75, 8]
+      }
+    },
+    {
+      "name": "Tank crown",
+      "from": [4.5, 6, 0],
+      "to": [16, 9, 10.5],
+      "faces": {
+        "north": {
+          "uv": [0, 7, 11.5, 10],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [4.5, 7, 16, 10],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [5.5, 7, 16, 10],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 7, 10.5, 10],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [4.5, 0, 16, 10.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [4.5, 5.5, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Tank filler",
+      "from": [8.5, 9, 1.5],
+      "to": [13.5, 12, 6.5],
+      "faces": {
+        "north": {
+          "uv": [2.5, 4, 7.5, 7],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8.5, 4, 13.5, 7],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9.5, 4, 14.5, 7],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.5, 4, 6.5, 7],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8.5, 1.5, 13.5, 6.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8.5, 9.5, 13.5, 14.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Filler cap handle",
+      "from": [8.5, 12, 3.5],
+      "to": [13.5, 13, 4.5],
+      "faces": {
+        "north": {
+          "uv": [2.5, 3, 7.5, 4],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [8.5, 3, 13.5, 4],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [11.5, 3, 12.5, 4],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [3.5, 3, 4.5, 4],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [8.5, 3.5, 13.5, 4.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [8.5, 11.5, 13.5, 12.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Tank cross walk",
+      "from": [2, 6, 12],
+      "to": [16, 7, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 9, 14, 10],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [2, 9, 16, 10],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 9, 4, 10],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [12, 9, 16, 10],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [2, 12, 16, 16],
+          "texture": "#t_iron_tread"
+        },
+        "down": {
+          "uv": [2, 0, 16, 4],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

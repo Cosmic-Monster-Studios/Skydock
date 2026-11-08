@@ -1,0 +1,166 @@
+{
+  "textures": {
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_gunmetal_grille": "skydock:block/engine/gunmetal_grille",
+    "t_iron_tread": "skydock:block/engine/iron_tread",
+    "particle": "skydock:block/engine/gunmetal"
+  },
+  "elements": [
+    {
+      "name": "Cast bedplate",
+      "from": [0, 0, 0],
+      "to": [16, 3, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Bedplate top plate",
+      "from": [0, 3, 0],
+      "to": [16, 4, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_iron_tread"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Floor grating",
+      "from": [0, 4, 0],
+      "to": [8, 5, 6],
+      "faces": {
+        "north": {
+          "uv": [8, 11, 16, 12],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 11, 8, 12],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [10, 11, 16, 12],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 11, 6, 12],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 8, 6],
+          "texture": "#t_gunmetal_grille"
+        },
+        "down": {
+          "uv": [0, 10, 8, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Tray post",
+      "from": [0.5, 4, 4.5],
+      "to": [3.5, 16, 7.5],
+      "faces": {
+        "north": {
+          "uv": [12.5, 0, 15.5, 12],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0.5, 0, 3.5, 12],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [8.5, 0, 11.5, 12],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [4.5, 0, 7.5, 12],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0.5, 4.5, 3.5, 7.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0.5, 8.5, 3.5, 11.5],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Post foot",
+      "from": [0, 4, 2.5],
+      "to": [5.5, 6, 9.5],
+      "faces": {
+        "north": {
+          "uv": [10.5, 10, 16, 12],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 10, 5.5, 12],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [6.5, 10, 13.5, 12],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [2.5, 10, 9.5, 12],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 2.5, 5.5, 9.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 6.5, 5.5, 13.5],
+          "texture": "#dark"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "textures": {
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "particle": "skydock:block/engine/gunmetal"
+  },
+  "elements": [
+    {
+      "name": "Exhaust trunk riser",
+      "from": [4, 0, 8],
+      "to": [16, 4, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 12, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [4, 12, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [0, 12, 8, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [8, 12, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [4, 8, 16, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [4, 0, 16, 8],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Exhaust trunk bend",
+      "from": [4, 0, 0],
+      "to": [16, 4, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 12, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [4, 12, 16, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 12, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [0, 12, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [4, 0, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "down": {
+          "uv": [4, 0, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Trunk rib",
+      "from": [3.5, 0, 4],
+      "to": [16, 4.5, 5.5],
+      "faces": {
+        "north": {
+          "uv": [0, 11.5, 12.5, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [3.5, 11.5, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [10.5, 11.5, 12, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [4, 11.5, 5.5, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [3.5, 4, 16, 5.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [3.5, 10.5, 16, 12],
+          "texture": "#dark"
+        }
+      }
+    }
+  ]
+}

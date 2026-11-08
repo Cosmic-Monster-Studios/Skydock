@@ -1,0 +1,72 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Breech door",
+      "from": [14, 0, 1],
+      "to": [16, 10, 8],
+      "faces": {
+        "north": {
+          "uv": [0, 6, 2, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [14, 6, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [8, 6, 15, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [1, 6, 8, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [14, 1, 16, 8],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [14, 8, 16, 15],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Door locking lug",
+      "from": [12, 2.5, 2],
+      "to": [15, 5.5, 7],
+      "faces": {
+        "north": {
+          "uv": [1, 10.5, 4, 13.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12, 10.5, 15, 13.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9, 10.5, 14, 13.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [2, 10.5, 7, 13.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12, 2, 15, 7],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12, 9, 15, 14],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Barrel band",
+      "from": [4, 11, 0],
+      "to": [8, 16, 1],
+      "faces": {
+        "north": {
+          "uv": [8, 0, 12, 5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [4, 0, 8, 5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15, 0, 16, 5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 0, 1, 5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [4, 0, 8, 1],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [4, 15, 8, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Muzzle band",
+      "from": [12, 11, 0],
+      "to": [16, 16, 1],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 4, 5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12, 0, 16, 5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15, 0, 16, 5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 0, 1, 5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12, 0, 16, 1],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12, 15, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Cooling fin",
+      "from": [9, 10.5, 0],
+      "to": [10, 16, 2],
+      "faces": {
+        "north": {
+          "uv": [6, 0, 7, 5.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [9, 0, 10, 5.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [14, 0, 16, 5.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 0, 2, 5.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [9, 0, 10, 2],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [9, 14, 10, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Cooling fin",
+      "from": [11, 10.5, 0],
+      "to": [12, 16, 2],
+      "faces": {
+        "north": {
+          "uv": [4, 0, 5, 5.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [11, 0, 12, 5.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [14, 0, 16, 5.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 0, 2, 5.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [11, 0, 12, 2],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [11, 14, 12, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Glow slot frame",
+      "from": [0, 15, 0],
+      "to": [3, 16, 1],
+      "faces": {
+        "north": {
+          "uv": [13, 0, 16, 1],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 0, 3, 1],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [15, 0, 16, 1],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 0, 1, 1],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 3, 1],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 15, 3, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Railing bar",
+      "from": [0, 3, 12],
+      "to": [16, 4, 13],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [3, 12, 4, 13],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [12, 12, 13, 13],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 3, 16, 4],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Stand hood",
+      "from": [0, 10, 13.5],
+      "to": [0.5, 11, 16],
+      "faces": {
+        "north": {
+          "uv": [15.5, 5, 16, 6],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 5, 0.5, 6],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 5, 2.5, 6],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13.5, 5, 16, 6],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 13.5, 0.5, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 0, 0.5, 2.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

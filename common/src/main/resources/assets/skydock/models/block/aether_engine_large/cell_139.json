@@ -1,0 +1,39 @@
+{
+  "textures": {
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Muzzle cone core z",
+      "from": [0, 13.5, 0],
+      "to": [5, 16, 10],
+      "faces": {
+        "north": {
+          "uv": [11, 0, 16, 2.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 0, 5, 2.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [6, 0, 16, 2.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 0, 10, 2.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 5, 10],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 6, 5, 16],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

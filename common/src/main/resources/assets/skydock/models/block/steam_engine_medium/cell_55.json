@@ -1,0 +1,71 @@
+{
+  "textures": {
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Boiler shell core x",
+      "from": [0, 0, 8],
+      "to": [10, 6, 16],
+      "faces": {
+        "north": {
+          "uv": [6, 10, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [0, 10, 10, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [0, 10, 8, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [8, 10, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [0, 8, 10, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "down": {
+          "uv": [0, 0, 10, 8],
+          "texture": "#t_iron_rivets"
+        }
+      }
+    },
+    {
+      "name": "Boiler back plate core x",
+      "from": [0, 0, 7],
+      "to": [9, 5.5, 8],
+      "faces": {
+        "north": {
+          "uv": [7, 10.5, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 10.5, 9, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [8, 10.5, 9, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [7, 10.5, 8, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 7, 9, 8],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 8, 9, 9],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Pinion hub core x",
+      "from": [6, 7, 7.25],
+      "to": [10, 9, 8.75],
+      "faces": {
+        "north": {
+          "uv": [5, 7, 9, 9],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [7, 7, 11, 9],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6, 7, 7.5, 9],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [8.5, 7, 10, 9],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [7, 8.5, 11, 10],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [7, 6, 11, 7.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Pinion hub core y",
+      "from": [7, 6, 7.25],
+      "to": [9, 10, 8.75],
+      "faces": {
+        "north": {
+          "uv": [6, 6, 8, 10],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8, 6, 10, 10],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6, 6, 7.5, 10],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [8.5, 6, 10, 10],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8, 8.5, 10, 10],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8, 6, 10, 7.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Pinion hub bevel",
+      "from": [6.2929, 6.2929, 7.25],
+      "to": [7.7071, 7.7071, 8.75],
+      "faces": {
+        "north": {
+          "uv": [7.2929, 8.2929, 8.7071, 9.7071],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [7.2929, 8.2929, 8.7071, 9.7071],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6, 8.2929, 7.5, 9.7071],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [8.5, 8.2929, 10, 9.7071],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [7.2929, 8.5, 8.7071, 10],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [7.2929, 6, 8.7071, 7.5],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [7, 7, 8]
+      }
+    },
+    {
+      "name": "Pinion hub bevel",
+      "from": [6.2929, 8.2929, 7.25],
+      "to": [7.7071, 9.7071, 8.75],
+      "faces": {
+        "north": {
+          "uv": [7.2929, 6.2929, 8.7071, 7.7071],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [7.2929, 6.2929, 8.7071, 7.7071],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6, 6.2929, 7.5, 7.7071],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [8.5, 6.2929, 10, 7.7071],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [7.2929, 8.5, 8.7071, 10],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [7.2929, 6, 8.7071, 7.5],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [7, 9, 8]
+      }
+    },
+    {
+      "name": "Pinion hub bevel",
+      "from": [8.2929, 6.2929, 7.25],
+      "to": [9.7071, 7.7071, 8.75],
+      "faces": {
+        "north": {
+          "uv": [5.2929, 8.2929, 6.7071, 9.7071],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [9.2929, 8.2929, 10.7071, 9.7071],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6, 8.2929, 7.5, 9.7071],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [8.5, 8.2929, 10, 9.7071],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9.2929, 8.5, 10.7071, 10],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9.2929, 6, 10.7071, 7.5],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [9, 7, 8]
+      }
+    },
+    {
+      "name": "Pinion hub bevel",
+      "from": [8.2929, 8.2929, 7.25],
+      "to": [9.7071, 9.7071, 8.75],
+      "faces": {
+        "north": {
+          "uv": [5.2929, 6.2929, 6.7071, 7.7071],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [9.2929, 6.2929, 10.7071, 7.7071],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6, 6.2929, 7.5, 7.7071],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [8.5, 6.2929, 10, 7.7071],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9.2929, 8.5, 10.7071, 10],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9.2929, 6, 10.7071, 7.5],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [9, 9, 8]
+      }
+    },
+    {
+      "name": "Pinion spoke",
+      "from": [4.5, 7.5, 7.25],
+      "to": [11.5, 8.5, 8.25],
+      "faces": {
+        "north": {
+          "uv": [3.5, 7.5, 10.5, 8.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [5.5, 7.5, 12.5, 8.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6.5, 7.5, 7.5, 8.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [8.5, 7.5, 9.5, 8.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [5.5, 8.5, 12.5, 9.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [5.5, 6.5, 12.5, 7.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Pinion spoke",
+      "from": [7.5, 4.5, 7.25],
+      "to": [8.5, 11.5, 8.25],
+      "faces": {
+        "north": {
+          "uv": [6.5, 4.5, 7.5, 11.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8.5, 4.5, 9.5, 11.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6.5, 4.5, 7.5, 11.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [8.5, 4.5, 9.5, 11.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8.5, 8.5, 9.5, 9.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8.5, 6.5, 9.5, 7.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

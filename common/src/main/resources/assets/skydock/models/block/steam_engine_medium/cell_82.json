@@ -1,0 +1,466 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Boiler shell core y",
+      "from": [0, 0, 0],
+      "to": [15, 1, 16],
+      "faces": {
+        "north": {
+          "uv": [1, 15, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [0, 15, 15, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [0, 0, 15, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "down": {
+          "uv": [0, 0, 15, 16],
+          "texture": "#t_iron_rivets"
+        }
+      }
+    },
+    {
+      "name": "Boiler band core y",
+      "from": [0, 0, 4],
+      "to": [15, 1.5, 5.5],
+      "faces": {
+        "north": {
+          "uv": [1, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 14.5, 15, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [10.5, 14.5, 12, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4, 14.5, 5.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 4, 15, 5.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 10.5, 15, 12],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Steam dome core x",
+      "from": [11.5, 0, 0],
+      "to": [16, 5, 4],
+      "faces": {
+        "north": {
+          "uv": [0, 11, 4.5, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [11.5, 11, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [12, 11, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 11, 4, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [11.5, 0, 16, 4],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [11.5, 12, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Steam dome core z",
+      "from": [14, 0, 0],
+      "to": [16, 5, 6.5],
+      "faces": {
+        "north": {
+          "uv": [0, 11, 2, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [14, 11, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [9.5, 11, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 11, 6.5, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [14, 0, 16, 6.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [14, 9.5, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Steam dome bevel",
+      "from": [12.2322, -2, -1.7678],
+      "to": [15.7678, 5, 1.7678],
+      "faces": {
+        "north": {
+          "uv": [0.2322, 9, 3.7678, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [12.2322, 9, 15.7678, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [12.4645, 9, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [12.4645, 9, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [12.2322, 12.4645, 15.7678, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [12.2322, 12.4645, 15.7678, 16],
+          "texture": "#dark"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [14, 1.5, 0]
+      }
+    },
+    {
+      "name": "Steam dome bevel",
+      "from": [12.2322, -2, 2.2322],
+      "to": [15.7678, 5, 5.7678],
+      "faces": {
+        "north": {
+          "uv": [0.2322, 9, 3.7678, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [12.2322, 9, 15.7678, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [10.2322, 9, 13.7678, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [2.2322, 9, 5.7678, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [12.2322, 2.2322, 15.7678, 5.7678],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [12.2322, 10.2322, 15.7678, 13.7678],
+          "texture": "#dark"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [14, 1.5, 4]
+      }
+    },
+    {
+      "name": "Dome cap core x",
+      "from": [11, 4, 0],
+      "to": [16, 6, 4],
+      "faces": {
+        "north": {
+          "uv": [0, 10, 5, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [11, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [12, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 10, 4, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [11, 0, 16, 4],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [11, 12, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Dome cap core z",
+      "from": [14, 4, 0],
+      "to": [16, 6, 7],
+      "faces": {
+        "north": {
+          "uv": [0, 10, 2, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [14, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 10, 7, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [14, 0, 16, 7],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [14, 9, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Dome cap bevel",
+      "from": [11.8787, 4, -2.1213],
+      "to": [16.1213, 6, 2.1213],
+      "faces": {
+        "north": {
+          "uv": [11.7574, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [11.7574, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [11.7574, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [11.7574, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [11.7574, 11.7574, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [11.7574, 11.7574, 16, 16],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [14, 5, 0]
+      }
+    },
+    {
+      "name": "Dome cap bevel",
+      "from": [11.8787, 4, 1.8787],
+      "to": [16.1213, 6, 6.1213],
+      "faces": {
+        "north": {
+          "uv": [11.7574, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [11.7574, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9.8787, 10, 14.1213, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.8787, 10, 6.1213, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [11.7574, 1.8787, 16, 6.1213],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [11.7574, 9.8787, 16, 14.1213],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [14, 5, 4]
+      }
+    },
+    {
+      "name": "Safety valve body",
+      "from": [0, 0, 0],
+      "to": [0.5, 5, 3],
+      "faces": {
+        "north": {
+          "uv": [15.5, 11, 16, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 11, 0.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13, 11, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 11, 3, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 0.5, 3],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 13, 0.5, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Safety valve seat",
+      "from": [0, 4.5, 0],
+      "to": [1, 5.5, 3.5],
+      "faces": {
+        "north": {
+          "uv": [15, 10.5, 16, 11.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [0, 10.5, 1, 11.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [12.5, 10.5, 16, 11.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [0, 10.5, 3.5, 11.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [0, 0, 1, 3.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [0, 12.5, 1, 16],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Valve lever",
+      "from": [0, 5.5, 1],
+      "to": [1.5, 6.5, 2],
+      "faces": {
+        "north": {
+          "uv": [14.5, 9.5, 16, 10.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 9.5, 1.5, 10.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [14, 9.5, 15, 10.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [1, 9.5, 2, 10.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 1, 1.5, 2],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 14, 1.5, 15],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Steam riser",
+      "from": [14.5, 5, 0.5],
+      "to": [16, 16, 3.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 1.5, 11],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [14.5, 0, 16, 11],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [12.5, 0, 15.5, 11],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0.5, 0, 3.5, 11],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [14.5, 0.5, 16, 3.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [14.5, 12.5, 16, 15.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

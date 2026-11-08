@@ -1,0 +1,167 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_gunmetal_plate": "skydock:block/engine/gunmetal_plate",
+    "t_iron_tread": "skydock:block/engine/iron_tread",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Cast bedplate",
+      "from": [0, 0, 0],
+      "to": [16, 3, 14],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [2, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 13, 14, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 14],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 2, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Bedplate brass lip",
+      "from": [0, 2, 13.5],
+      "to": [16, 3, 14.5],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 14],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 13, 16, 14],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1.5, 13, 2.5, 14],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13.5, 13, 14.5, 14],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 13.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 1.5, 16, 2.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Bedplate top plate",
+      "from": [0, 3, 0],
+      "to": [16, 4, 13],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [3, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 12, 13, 13],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 16, 13],
+          "texture": "#t_iron_tread"
+        },
+        "down": {
+          "uv": [0, 3, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Gearbox",
+      "from": [2, 4, 0],
+      "to": [16, 16, 6],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 14, 12],
+          "texture": "#t_gunmetal_plate"
+        },
+        "south": {
+          "uv": [2, 0, 16, 12],
+          "texture": "#t_gunmetal_plate"
+        },
+        "east": {
+          "uv": [10, 0, 16, 12],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 6, 12],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [2, 0, 16, 6],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [2, 10, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Gearbox band",
+      "from": [1.5, 14, 0],
+      "to": [16, 15.5, 6.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0.5, 14.5, 2],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [1.5, 0.5, 16, 2],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9.5, 0.5, 16, 2],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 0.5, 6.5, 2],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [1.5, 0, 16, 6.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [1.5, 9.5, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

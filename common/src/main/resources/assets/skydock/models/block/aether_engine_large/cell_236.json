@@ -1,0 +1,180 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "t_gunmetal_plate": "skydock:block/engine/gunmetal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Resonance barrel core y",
+      "from": [0, 0, 0],
+      "to": [16, 16, 1],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "south": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "east": {
+          "uv": [15, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 1, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#t_gunmetal_plate"
+        },
+        "down": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        }
+      }
+    },
+    {
+      "name": "Resonance barrel core z",
+      "from": [0, 0, 0],
+      "to": [16, 1, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "south": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "east": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_gunmetal_plate"
+        }
+      }
+    },
+    {
+      "name": "Resonance barrel bevel",
+      "from": [-11, -9.6066, -9.6066],
+      "to": [32, 11.6066, 11.6066],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [-11, 1, 1]
+      }
+    },
+    {
+      "name": "Aux conduit clip",
+      "from": [2, 3, 10],
+      "to": [4, 7, 14],
+      "faces": {
+        "north": {
+          "uv": [12, 9, 14, 13],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2, 9, 4, 13],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [2, 9, 6, 13],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [10, 9, 14, 13],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2, 10, 4, 14],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2, 2, 4, 6],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [3, 5, 12]
+      }
+    },
+    {
+      "name": "Aux conduit clip",
+      "from": [14, 3, 10],
+      "to": [16, 7, 14],
+      "faces": {
+        "north": {
+          "uv": [0, 9, 2, 13],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [14, 9, 16, 13],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [2, 9, 6, 13],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [10, 9, 14, 13],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [14, 10, 16, 14],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [14, 2, 16, 6],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [15, 5, 12]
+      }
+    }
+  ]
+}

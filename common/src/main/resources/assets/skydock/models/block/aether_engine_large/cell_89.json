@@ -1,0 +1,133 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Rack upright",
+      "from": [10.5, 0, 6],
+      "to": [13.5, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [2.5, 0, 5.5, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [10.5, 0, 13.5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 0, 10, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [6, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [10.5, 6, 13.5, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [10.5, 0, 13.5, 10],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Cartridge cradle",
+      "from": [10, 3, 6.5],
+      "to": [14, 5, 16],
+      "faces": {
+        "north": {
+          "uv": [2, 11, 6, 13],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [10, 11, 14, 13],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 11, 9.5, 13],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [6.5, 11, 16, 13],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [10, 6.5, 14, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [10, 0, 14, 9.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Rack shelf",
+      "from": [0, 2, 6],
+      "to": [16, 3, 8],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 14],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 13, 16, 14],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [8, 13, 10, 14],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [6, 13, 8, 14],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 6, 16, 8],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 8, 16, 10],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Slot plate",
+      "from": [14, 8, 11],
+      "to": [15.5, 12, 15],
+      "faces": {
+        "north": {
+          "uv": [0.5, 4, 2, 8],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [14, 4, 15.5, 8],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1, 4, 5, 8],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [11, 4, 15, 8],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [14, 11, 15.5, 15],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [14, 1, 15.5, 5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

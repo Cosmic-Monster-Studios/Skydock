@@ -1,0 +1,430 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "cream": "skydock:block/engine/cream",
+    "dark": "skydock:block/engine/gunmetal",
+    "hazard": "skydock:block/engine/hazard",
+    "t_cream_plate": "skydock:block/engine/cream_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Oil tank core x",
+      "from": [0, 0, 0],
+      "to": [8, 16, 0.5],
+      "faces": {
+        "north": {
+          "uv": [8, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 0, 8, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [15.5, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 0.5, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 8, 0.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 15.5, 8, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Oil tank core z",
+      "from": [0, 0, 0],
+      "to": [1.5, 16, 7],
+      "faces": {
+        "north": {
+          "uv": [14.5, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 0, 1.5, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [9, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 7, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 1.5, 7],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 9, 1.5, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Oil tank bevel",
+      "from": [-3.0962, -12, -4.0962],
+      "to": [6.0962, 18, 5.0962],
+      "faces": {
+        "north": {
+          "uv": [6.8076, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [6.8076, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [6.8076, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [6.8076, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [6.8076, 6.8076, 16, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [6.8076, 6.8076, 16, 16],
+          "texture": "#dark"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [1.5, 18, 0.5]
+      }
+    },
+    {
+      "name": "Sight glass frame",
+      "from": [0, 0, 7],
+      "to": [0.5, 16, 8.5],
+      "faces": {
+        "north": {
+          "uv": [15.5, 0, 16, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 0, 0.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [7.5, 0, 9, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [7, 0, 8.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 7, 0.5, 8.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 7.5, 0.5, 9],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Level mark",
+      "from": [1, 2, 7],
+      "to": [2.5, 3, 8],
+      "faces": {
+        "north": {
+          "uv": [13.5, 13, 15, 14],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [1, 13, 2.5, 14],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [8, 13, 9, 14],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [7, 13, 8, 14],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [1, 7, 2.5, 8],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [1, 8, 2.5, 9],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Oil warning plate",
+      "from": [1.5, 14, 6.5],
+      "to": [6, 16, 7.5],
+      "faces": {
+        "north": {
+          "uv": [10, 0, 14.5, 2],
+          "texture": "#hazard"
+        },
+        "south": {
+          "uv": [1.5, 0, 6, 2],
+          "texture": "#hazard"
+        },
+        "east": {
+          "uv": [8.5, 0, 9.5, 2],
+          "texture": "#hazard"
+        },
+        "west": {
+          "uv": [6.5, 0, 7.5, 2],
+          "texture": "#hazard"
+        },
+        "up": {
+          "uv": [1.5, 6.5, 6, 7.5],
+          "texture": "#hazard"
+        },
+        "down": {
+          "uv": [1.5, 8.5, 6, 9.5],
+          "texture": "#hazard"
+        }
+      }
+    },
+    {
+      "name": "Boiler casing",
+      "from": [10, 0, 0],
+      "to": [16, 16, 6],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 6, 16],
+          "texture": "#t_cream_plate"
+        },
+        "south": {
+          "uv": [10, 0, 16, 16],
+          "texture": "#t_cream_plate"
+        },
+        "east": {
+          "uv": [10, 0, 16, 16],
+          "texture": "#t_cream_plate"
+        },
+        "west": {
+          "uv": [0, 0, 6, 16],
+          "texture": "#t_cream_plate"
+        },
+        "up": {
+          "uv": [10, 0, 16, 6],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [10, 10, 16, 16],
+          "texture": "#cream"
+        }
+      }
+    },
+    {
+      "name": "Casing corner trim",
+      "from": [9.5, 0, 5.5],
+      "to": [11, 16, 6.5],
+      "faces": {
+        "north": {
+          "uv": [5, 0, 6.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [9.5, 0, 11, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9.5, 0, 10.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [5.5, 0, 6.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9.5, 5.5, 11, 6.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9.5, 9.5, 11, 10.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Casing trim",
+      "from": [9.5, 14, 5.5],
+      "to": [16, 15.5, 6.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0.5, 6.5, 2],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [9.5, 0.5, 16, 2],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9.5, 0.5, 10.5, 2],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [5.5, 0.5, 6.5, 2],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9.5, 5.5, 16, 6.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9.5, 9.5, 16, 10.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Burner ring core x",
+      "from": [12, 2.5, 6],
+      "to": [16, 5.5, 7.5],
+      "faces": {
+        "north": {
+          "uv": [0, 10.5, 4, 13.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12, 10.5, 16, 13.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [8.5, 10.5, 10, 13.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [6, 10.5, 7.5, 13.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12, 6, 16, 7.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12, 8.5, 16, 10],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Burner ring core y",
+      "from": [14.5, 0, 6],
+      "to": [16, 8, 7.5],
+      "faces": {
+        "north": {
+          "uv": [0, 8, 1.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [14.5, 8, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [8.5, 8, 10, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [6, 8, 7.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [14.5, 6, 16, 7.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [14.5, 8.5, 16, 10],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Burner ring bevel",
+      "from": [12.7322, 0.7322, 6],
+      "to": [16.2678, 4.2678, 7.5],
+      "faces": {
+        "north": {
+          "uv": [12.4645, 11.7322, 16, 15.2678],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12.4645, 11.7322, 16, 15.2678],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [8.5, 11.7322, 10, 15.2678],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [6, 11.7322, 7.5, 15.2678],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12.4645, 6, 16, 7.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12.4645, 8.5, 16, 10],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [14.5, 2.5, 6.75]
+      }
+    },
+    {
+      "name": "Burner ring bevel",
+      "from": [12.7322, 3.7322, 6],
+      "to": [16.2678, 7.2678, 7.5],
+      "faces": {
+        "north": {
+          "uv": [12.4645, 8.7322, 16, 12.2678],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12.4645, 8.7322, 16, 12.2678],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [8.5, 8.7322, 10, 12.2678],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [6, 8.7322, 7.5, 12.2678],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12.4645, 6, 16, 7.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12.4645, 8.5, 16, 10],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [14.5, 5.5, 6.75]
+      }
+    }
+  ]
+}

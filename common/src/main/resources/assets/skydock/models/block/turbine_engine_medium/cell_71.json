@@ -1,0 +1,263 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "cream": "skydock:block/engine/cream",
+    "dark": "skydock:block/engine/gunmetal",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Oil tank core x",
+      "from": [2, 0, 0],
+      "to": [16, 16, 0.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 14, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [2, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [15.5, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 0.5, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [2, 0, 16, 0.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [2, 15.5, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Oil tank core z",
+      "from": [8.5, 0, 0],
+      "to": [16, 16, 7],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 7.5, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [8.5, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [9, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 7, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [8.5, 0, 16, 7],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [8.5, 9, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Tank band core x",
+      "from": [1.5, 0, 0],
+      "to": [16, 1.5, 1],
+      "faces": {
+        "north": {
+          "uv": [0, 14.5, 14.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [1.5, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 14.5, 1, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [1.5, 0, 16, 1],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [1.5, 15, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Tank band core z",
+      "from": [8, 0, 0],
+      "to": [16, 1.5, 7.5],
+      "faces": {
+        "north": {
+          "uv": [0, 14.5, 8, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [8, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [8.5, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 14.5, 7.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [8, 0, 16, 7.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [8, 8.5, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Tank band bevel",
+      "from": [3.4038, 0, -3.5962],
+      "to": [12.5962, 1.5, 5.5962],
+      "faces": {
+        "north": {
+          "uv": [3.4038, 14.5, 12.5962, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [3.4038, 14.5, 12.5962, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [6.8076, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [6.8076, 14.5, 16, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [3.4038, 6.8076, 12.5962, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [3.4038, 6.8076, 12.5962, 16],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [8, 0.75, 1]
+      }
+    },
+    {
+      "name": "Sight glass frame",
+      "from": [9.5, 0, 7],
+      "to": [16, 16, 8.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 6.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [9.5, 0, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [7.5, 0, 9, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [7, 0, 8.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9.5, 7, 16, 8.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9.5, 7.5, 16, 9],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Oil meniscus",
+      "from": [11, 11, 8],
+      "to": [15, 12, 9],
+      "faces": {
+        "north": {
+          "uv": [1, 4, 5, 5],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [11, 4, 15, 5],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [7, 4, 8, 5],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [8, 4, 9, 5],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [11, 8, 15, 9],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [11, 7, 15, 8],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Sight glass",
+      "from": [11, 12, 8],
+      "to": [15, 16, 9],
+      "faces": {
+        "north": {
+          "uv": [1, 0, 5, 4],
+          "texture": "#cream"
+        },
+        "south": {
+          "uv": [11, 0, 15, 4],
+          "texture": "#cream"
+        },
+        "east": {
+          "uv": [7, 0, 8, 4],
+          "texture": "#cream"
+        },
+        "west": {
+          "uv": [8, 0, 9, 4],
+          "texture": "#cream"
+        },
+        "up": {
+          "uv": [11, 8, 15, 9],
+          "texture": "#cream"
+        },
+        "down": {
+          "uv": [11, 7, 15, 8],
+          "texture": "#cream"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Barrel band",
+      "from": [4, 0, 0],
+      "to": [8, 1, 1],
+      "faces": {
+        "north": {
+          "uv": [8, 15, 12, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [4, 15, 8, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15, 15, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 15, 1, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [4, 0, 8, 1],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [4, 15, 8, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Muzzle band",
+      "from": [12, 0, 0],
+      "to": [16, 1, 1],
+      "faces": {
+        "north": {
+          "uv": [0, 15, 4, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12, 15, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15, 15, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 15, 1, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12, 0, 16, 1],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12, 15, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Cooling fin",
+      "from": [9, 0, 0],
+      "to": [10, 1.5, 2],
+      "faces": {
+        "north": {
+          "uv": [6, 14.5, 7, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [9, 14.5, 10, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [14, 14.5, 16, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 14.5, 2, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [9, 0, 10, 2],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [9, 14, 10, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Cooling fin",
+      "from": [11, 0, 0],
+      "to": [12, 1.5, 2],
+      "faces": {
+        "north": {
+          "uv": [4, 14.5, 5, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [11, 14.5, 12, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [14, 14.5, 16, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 14.5, 2, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [11, 0, 12, 2],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [11, 14, 12, 16],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

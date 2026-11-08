@@ -1,0 +1,102 @@
+{
+  "textures": {
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/brass_plate"
+  },
+  "elements": [
+    {
+      "name": "Frame column",
+      "from": [8, 0, 11],
+      "to": [11.5, 16, 14.5],
+      "faces": {
+        "north": {
+          "uv": [4.5, 0, 8, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [8, 0, 11.5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [1.5, 0, 5, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [11, 0, 14.5, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [8, 11, 11.5, 14.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [8, 1.5, 11.5, 5],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Crosshead guide bar",
+      "from": [3.5, 2, 0],
+      "to": [4.5, 16, 1.5],
+      "faces": {
+        "north": {
+          "uv": [11.5, 0, 12.5, 14],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [3.5, 0, 4.5, 14],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [14.5, 0, 16, 14],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [0, 0, 1.5, 14],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [3.5, 0, 4.5, 1.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [3.5, 14.5, 4.5, 16],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Crosshead guide bar",
+      "from": [13, 2, 0],
+      "to": [14, 16, 1.5],
+      "faces": {
+        "north": {
+          "uv": [2, 0, 3, 14],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [13, 0, 14, 14],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [14.5, 0, 16, 14],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [0, 0, 1.5, 14],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [13, 0, 14, 1.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [13, 14.5, 14, 16],
+          "texture": "#edge"
+        }
+      }
+    }
+  ]
+}

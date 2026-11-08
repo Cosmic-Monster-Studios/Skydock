@@ -1,0 +1,167 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_tread": "skydock:block/engine/iron_tread",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/gunmetal"
+  },
+  "elements": [
+    {
+      "name": "Cast bedplate",
+      "from": [0, 0, 0],
+      "to": [16, 3, 14],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [2, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 13, 14, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 14],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 2, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Bedplate brass lip",
+      "from": [0, 2, 13.5],
+      "to": [16, 3, 14.5],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 14],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 13, 16, 14],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1.5, 13, 2.5, 14],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13.5, 13, 14.5, 14],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 13.5, 16, 14.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 1.5, 16, 2.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Bedplate top plate",
+      "from": [0, 3, 0],
+      "to": [15, 4, 13],
+      "faces": {
+        "north": {
+          "uv": [1, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 12, 15, 13],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [3, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 12, 13, 13],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 15, 13],
+          "texture": "#t_iron_tread"
+        },
+        "down": {
+          "uv": [0, 3, 15, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Catwalk post",
+      "from": [12, 4, 11],
+      "to": [14.5, 16, 13.5],
+      "faces": {
+        "north": {
+          "uv": [1.5, 0, 4, 12],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [12, 0, 14.5, 12],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [2.5, 0, 5, 12],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [11, 0, 13.5, 12],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [12, 11, 14.5, 13.5],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [12, 2.5, 14.5, 5],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "Post foot",
+      "from": [11.5, 4, 10.5],
+      "to": [15, 5.5, 14],
+      "faces": {
+        "north": {
+          "uv": [1, 10.5, 4.5, 12],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [11.5, 10.5, 15, 12],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [2, 10.5, 5.5, 12],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [10.5, 10.5, 14, 12],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [11.5, 10.5, 15, 14],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [11.5, 2, 15, 5.5],
+          "texture": "#dark"
+        }
+      }
+    }
+  ]
+}

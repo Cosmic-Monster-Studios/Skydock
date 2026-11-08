@@ -1,0 +1,258 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/brass_plate"
+  },
+  "elements": [
+    {
+      "name": "Barrel band",
+      "from": [12, 0, 0],
+      "to": [16, 1, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 15, 4, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12, 15, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 15, 16, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12, 0, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12, 0, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Top glow slot frame",
+      "from": [0, 0, 3.5],
+      "to": [11, 1, 4.5],
+      "faces": {
+        "north": {
+          "uv": [5, 15, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 15, 11, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [11.5, 15, 12.5, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [3.5, 15, 4.5, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 3.5, 11, 4.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 11.5, 11, 12.5],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Top glow slot frame",
+      "from": [0, 0, 7.5],
+      "to": [11, 1, 8.5],
+      "faces": {
+        "north": {
+          "uv": [5, 15, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 15, 11, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [7.5, 15, 8.5, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [7.5, 15, 8.5, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 7.5, 11, 8.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 7.5, 11, 8.5],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Barrel inspection hatch",
+      "from": [0, 0, 0],
+      "to": [6, 1, 2],
+      "faces": {
+        "north": {
+          "uv": [10, 15, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 15, 6, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [14, 15, 16, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 15, 2, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 6, 2],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 14, 6, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Lifting eye base",
+      "from": [12, 1, 4],
+      "to": [16, 2, 8],
+      "faces": {
+        "north": {
+          "uv": [0, 14, 4, 15],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12, 14, 16, 15],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [8, 14, 12, 15],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4, 14, 8, 15],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12, 4, 16, 8],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12, 8, 16, 12],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Lifting eye side",
+      "from": [12, 2, 5.5],
+      "to": [13, 6, 6.5],
+      "faces": {
+        "north": {
+          "uv": [3, 10, 4, 14],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [12, 10, 13, 14],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [9.5, 10, 10.5, 14],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [5.5, 10, 6.5, 14],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [12, 5.5, 13, 6.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [12, 9.5, 13, 10.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Lifting eye side",
+      "from": [15, 2, 5.5],
+      "to": [16, 6, 6.5],
+      "faces": {
+        "north": {
+          "uv": [0, 10, 1, 14],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [15, 10, 16, 14],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [9.5, 10, 10.5, 14],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [5.5, 10, 6.5, 14],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [15, 5.5, 16, 6.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [15, 9.5, 16, 10.5],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Lifting eye top",
+      "from": [12, 6, 5.5],
+      "to": [16, 7, 6.5],
+      "faces": {
+        "north": {
+          "uv": [0, 9, 4, 10],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [12, 9, 16, 10],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [9.5, 9, 10.5, 10],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [5.5, 9, 6.5, 10],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [12, 5.5, 16, 6.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [12, 9.5, 16, 10.5],
+          "texture": "#edge"
+        }
+      }
+    }
+  ]
+}

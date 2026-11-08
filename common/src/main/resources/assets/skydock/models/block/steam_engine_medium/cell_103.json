@@ -1,0 +1,39 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Handwheel rim",
+      "from": [2.5, 4, 15.5],
+      "to": [7.5, 5, 16],
+      "faces": {
+        "north": {
+          "uv": [8.5, 11, 13.5, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2.5, 11, 7.5, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 11, 0.5, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [15.5, 11, 16, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2.5, 15.5, 7.5, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2.5, 0, 7.5, 0.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

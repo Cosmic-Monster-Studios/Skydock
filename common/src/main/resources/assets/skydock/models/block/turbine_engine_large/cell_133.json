@@ -1,0 +1,233 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/teal_plate"
+  },
+  "elements": [
+    {
+      "name": "LP casing core y",
+      "from": [0, 0, 0],
+      "to": [16, 16, 4.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [11.5, 0, 16, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 0, 4.5, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 0, 16, 4.5],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 11.5, 16, 16],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "LP casing core z",
+      "from": [0, 0, 0],
+      "to": [16, 6.5, 14],
+      "faces": {
+        "north": {
+          "uv": [0, 9.5, 16, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 9.5, 16, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [2, 9.5, 16, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 9.5, 14, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 0, 16, 14],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 2, 16, 16],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "LP casing bevel",
+      "from": [-2, -0.2175, -2.2175],
+      "to": [30, 13.2175, 11.2175],
+      "faces": {
+        "north": {
+          "uv": [0, 2.565, 16, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 2.565, 16, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [2.565, 2.565, 16, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [2.565, 2.565, 16, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 2.565, 16, 16],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 2.565, 16, 16],
+          "texture": "#teal"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [14, 6.5, 4.5]
+      }
+    },
+    {
+      "name": "Window frame top",
+      "from": [1, 7, 13.5],
+      "to": [16, 8.5, 15.5],
+      "faces": {
+        "north": {
+          "uv": [0, 7.5, 15, 9],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [1, 7.5, 16, 9],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0.5, 7.5, 2.5, 9],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13.5, 7.5, 15.5, 9],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [1, 13.5, 16, 15.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [1, 0.5, 16, 2.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Window frame end",
+      "from": [1, 0, 13.5],
+      "to": [2.5, 7, 15.5],
+      "faces": {
+        "north": {
+          "uv": [13.5, 9, 15, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [1, 9, 2.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0.5, 9, 2.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13.5, 9, 15.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [1, 13.5, 2.5, 15.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [1, 0.5, 2.5, 2.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Window recess",
+      "from": [2.5, 0, 13],
+      "to": [16, 7, 14.5],
+      "faces": {
+        "north": {
+          "uv": [0, 9, 13.5, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [2.5, 9, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [1.5, 9, 3, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [13, 9, 14.5, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [2.5, 13, 16, 14.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [2.5, 1.5, 16, 3],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Rotor shaft",
+      "from": [2.5, 0, 14.5],
+      "to": [16, 0.5, 15],
+      "faces": {
+        "north": {
+          "uv": [0, 15.5, 13.5, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [2.5, 15.5, 16, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [1, 15.5, 1.5, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [14.5, 15.5, 15, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [2.5, 14.5, 16, 15],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [2.5, 1, 16, 1.5],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

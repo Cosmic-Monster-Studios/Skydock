@@ -1,0 +1,159 @@
+{
+  "chuffs": 4,
+  "pieces": [
+    {
+      "id": "piston_1",
+      "kind": "piston",
+      "axis": "y",
+      "origin": [0.5, 26, -16],
+      "speed": 1,
+      "crank": "crank",
+      "phase": 0,
+      "throw": 3,
+      "rod": 7.5,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "conrod_1",
+      "kind": "conrod",
+      "axis": "x",
+      "pivot": [8.5, 27.5, -8],
+      "origin": [0.5, 15.5, -16],
+      "speed": 1,
+      "crank": "crank",
+      "phase": 0,
+      "throw": 3,
+      "rod": 7.5,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "valve_1",
+      "kind": "slide",
+      "axis": "y",
+      "origin": [4.25, 18.25, -5.5],
+      "speed": 1,
+      "crank": "crank",
+      "phase": 90,
+      "throw": 1.2,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "piston_2",
+      "kind": "piston",
+      "axis": "y",
+      "origin": [11.5, 26, -16],
+      "speed": 1,
+      "crank": "crank",
+      "phase": 90,
+      "throw": 3,
+      "rod": 7.5,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "conrod_2",
+      "kind": "conrod",
+      "axis": "x",
+      "pivot": [19.5, 27.5, -8],
+      "origin": [11.5, 15.5, -16],
+      "speed": 1,
+      "crank": "crank",
+      "phase": 90,
+      "throw": 3,
+      "rod": 7.5,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "valve_2",
+      "kind": "slide",
+      "axis": "y",
+      "origin": [15.25, 18.25, -5.5],
+      "speed": 1,
+      "crank": "crank",
+      "phase": 180,
+      "throw": 1.2,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "crank",
+      "kind": "spin",
+      "axis": "x",
+      "pivot": [-32, 17, -8],
+      "origin": [9, 9, -16],
+      "speed": 1,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    },
+    {
+      "id": "governor",
+      "kind": "spin",
+      "axis": "y",
+      "pivot": [14, 0, 0],
+      "origin": [6, 52.5, -8],
+      "speed": 2,
+      "scale": 1,
+      "body": true,
+      "glow": false
+    }
+  ],
+  "glow": {
+    "origin": [-18, 6, -1.5],
+    "scale": 1
+  },
+  "emitters": [
+    {
+      "name": "furnace_door",
+      "kind": "spark",
+      "at": [-10, 9, 8],
+      "dir": [0, 0, 1],
+      "rate": 0.05
+    },
+    {
+      "name": "stack",
+      "kind": "smoke",
+      "at": [-15, 64, -9],
+      "dir": [0, 1, 0],
+      "rate": 0.4
+    },
+    {
+      "name": "safety_valve",
+      "kind": "steam",
+      "at": [-24, 60.5, -18],
+      "dir": [0, 1, 0],
+      "rate": 0.1
+    },
+    {
+      "name": "whistle",
+      "kind": "steam",
+      "at": [-24, 62, -2],
+      "dir": [0, 1, 0],
+      "rate": 0.1
+    },
+    {
+      "name": "drain_cock_1",
+      "kind": "steam",
+      "at": [8.5, 34, 0.5],
+      "dir": [0, 0, 1],
+      "rate": 0.2
+    },
+    {
+      "name": "drain_cock_2",
+      "kind": "steam",
+      "at": [19.5, 34, 0.5],
+      "dir": [0, 0, 1],
+      "rate": 0.2
+    }
+  ]
+}

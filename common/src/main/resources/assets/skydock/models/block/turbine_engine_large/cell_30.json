@@ -1,0 +1,166 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_tread": "skydock:block/engine/iron_tread",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Cast bedplate",
+      "from": [0, 0, 0],
+      "to": [16, 3, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 13, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Bedplate top plate",
+      "from": [0, 3, 0],
+      "to": [16, 4, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#t_iron_tread"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Turbine pedestal",
+      "from": [10, 4, 4],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 6, 12],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [10, 0, 16, 12],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [0, 0, 12, 12],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [4, 0, 16, 12],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [10, 4, 16, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [10, 0, 16, 12],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Pedestal cap",
+      "from": [9.5, 15, 3.5],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 6.5, 1],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [9.5, 0, 16, 1],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 0, 12.5, 1],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [3.5, 0, 16, 1],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9.5, 3.5, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9.5, 0, 16, 12.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "LP flange core y",
+      "from": [12.5, 15.5, 7],
+      "to": [14, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [2, 0, 3.5, 0.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12.5, 0, 14, 0.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 0, 9, 0.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [7, 0, 16, 0.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12.5, 7, 14, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12.5, 0, 14, 9],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

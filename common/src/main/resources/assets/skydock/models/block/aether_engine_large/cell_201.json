@@ -1,0 +1,226 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "iron": "skydock:block/engine/iron_plate",
+    "particle": "skydock:block/engine/iron_plate"
+  },
+  "elements": [
+    {
+      "name": "Barrel band",
+      "from": [4, 0, 0],
+      "to": [8, 16, 1],
+      "faces": {
+        "north": {
+          "uv": [8, 0, 12, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [4, 0, 8, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15, 0, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 0, 1, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [4, 0, 8, 1],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [4, 15, 8, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Muzzle band",
+      "from": [12, 0, 0],
+      "to": [16, 16, 1],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 4, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12, 0, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15, 0, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 0, 1, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12, 0, 16, 1],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12, 15, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Cooling fin",
+      "from": [9, 0, 0],
+      "to": [10, 16, 2],
+      "faces": {
+        "north": {
+          "uv": [6, 0, 7, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [9, 0, 10, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [14, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 0, 2, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [9, 0, 10, 2],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [9, 14, 10, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Cooling fin",
+      "from": [11, 0, 0],
+      "to": [12, 16, 2],
+      "faces": {
+        "north": {
+          "uv": [4, 0, 5, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [11, 0, 12, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [14, 0, 16, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 0, 2, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [11, 0, 12, 2],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [11, 14, 12, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Glow slot frame",
+      "from": [0, 3, 0],
+      "to": [3, 4, 1],
+      "faces": {
+        "north": {
+          "uv": [13, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 12, 3, 13],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [15, 12, 16, 13],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 12, 1, 13],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 3, 1],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 15, 3, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Glow slot frame",
+      "from": [0, 9, 0],
+      "to": [3, 10, 1],
+      "faces": {
+        "north": {
+          "uv": [13, 6, 16, 7],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 6, 3, 7],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [15, 6, 16, 7],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 6, 1, 7],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 3, 1],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 15, 3, 16],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Glow slot frame",
+      "from": [0, 13, 0],
+      "to": [3, 14, 1],
+      "faces": {
+        "north": {
+          "uv": [13, 2, 16, 3],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 2, 3, 3],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [15, 2, 16, 3],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [0, 2, 1, 3],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 0, 3, 1],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 15, 3, 16],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "iron": "skydock:block/engine/iron_plate",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "LP casing core y",
+      "from": [0, 0, 7.5],
+      "to": [14, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [2, 0, 16, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 0, 14, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [0, 0, 8.5, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [7.5, 0, 16, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 7.5, 14, 16],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 0, 14, 8.5],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "LP casing core z",
+      "from": [0, 0, 0],
+      "to": [14, 6.5, 16],
+      "faces": {
+        "north": {
+          "uv": [2, 9.5, 16, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 9.5, 14, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [0, 9.5, 16, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 9.5, 16, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 0, 14, 16],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 0, 14, 16],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "LP flange core y",
+      "from": [12.5, 0, 7],
+      "to": [14, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [2, 0, 3.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12.5, 0, 14, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 0, 9, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [7, 0, 16, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12.5, 7, 14, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12.5, 0, 14, 9],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "LP flange core z",
+      "from": [12.5, 0, 0],
+      "to": [14, 7, 16],
+      "faces": {
+        "north": {
+          "uv": [2, 9, 3.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12.5, 9, 14, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 9, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 9, 16, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12.5, 0, 14, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12.5, 0, 14, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "LP flange bevel",
+      "from": [12.5, 0.2825, 0.2825],
+      "to": [14, 13.7175, 13.7175],
+      "faces": {
+        "north": {
+          "uv": [2, 2.2825, 3.5, 15.7175],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [12.5, 2.2825, 14, 15.7175],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [2.2825, 2.2825, 15.7175, 15.7175],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0.2825, 2.2825, 13.7175, 15.7175],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [12.5, 0.2825, 14, 13.7175],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [12.5, 2.2825, 14, 15.7175],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [13.25, 7, 7]
+      }
+    },
+    {
+      "name": "LP end cone core y",
+      "from": [14, 0, 10],
+      "to": [16, 10, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 6, 2, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [14, 6, 16, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 6, 6, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [10, 6, 16, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [14, 10, 16, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [14, 0, 16, 6],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "LP end cone core z",
+      "from": [14, 0, 4],
+      "to": [16, 4, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 2, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [14, 12, 16, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [0, 12, 12, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [4, 12, 16, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [14, 4, 16, 16],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [14, 0, 16, 12],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "LP end cone bevel",
+      "from": [14, -0.2426, 5.7574],
+      "to": [17, 8.2426, 14.2426],
+      "faces": {
+        "north": {
+          "uv": [13, 7.5147, 16, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [13, 7.5147, 16, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [1.7574, 7.5147, 10.2426, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [5.7574, 7.5147, 14.2426, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [13, 5.7574, 16, 14.2426],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [13, 1.7574, 16, 10.2426],
+          "texture": "#iron"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [15.5, 4, 10]
+      }
+    }
+  ]
+}

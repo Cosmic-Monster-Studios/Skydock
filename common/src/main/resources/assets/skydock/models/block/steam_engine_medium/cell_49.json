@@ -1,0 +1,385 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Boiler shell core x",
+      "from": [0, 6, 0],
+      "to": [10, 16, 4],
+      "faces": {
+        "north": {
+          "uv": [6, 0, 16, 10],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [0, 0, 10, 10],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [12, 0, 16, 10],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [0, 0, 4, 10],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [0, 0, 10, 4],
+          "texture": "#t_iron_rivets"
+        },
+        "down": {
+          "uv": [0, 12, 10, 16],
+          "texture": "#t_iron_rivets"
+        }
+      }
+    },
+    {
+      "name": "Boiler front plate core x",
+      "from": [0, 6.5, 4],
+      "to": [9, 16, 5],
+      "faces": {
+        "north": {
+          "uv": [7, 0, 16, 9.5],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 0, 9, 9.5],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [11, 0, 12, 9.5],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [4, 0, 5, 9.5],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 4, 9, 5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 11, 9, 12],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Furnace frame top",
+      "from": [0, 7, 5],
+      "to": [4.5, 9, 7],
+      "faces": {
+        "north": {
+          "uv": [11.5, 7, 16, 9],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [0, 7, 4.5, 9],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [9, 7, 11, 9],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [5, 7, 7, 9],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [0, 5, 4.5, 7],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [0, 9, 4.5, 11],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Furnace frame east",
+      "from": [2.5, 0, 5],
+      "to": [4.5, 7, 7],
+      "faces": {
+        "north": {
+          "uv": [11.5, 9, 13.5, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [2.5, 9, 4.5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [9, 9, 11, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [5, 9, 7, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [2.5, 5, 4.5, 7],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [2.5, 9, 4.5, 11],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Grate bar",
+      "from": [0, 0, 6],
+      "to": [1, 7, 7],
+      "faces": {
+        "north": {
+          "uv": [15, 9, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 9, 1, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [9, 9, 10, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [6, 9, 7, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 6, 1, 7],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 9, 1, 10],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Door latch",
+      "from": [3, 1.5, 7],
+      "to": [5, 4.5, 8],
+      "faces": {
+        "north": {
+          "uv": [11, 11.5, 13, 14.5],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [3, 11.5, 5, 14.5],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [8, 11.5, 9, 14.5],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [7, 11.5, 8, 14.5],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [3, 7, 5, 8],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [3, 8, 5, 9],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Water gauge backing",
+      "from": [3, 12, 4.5],
+      "to": [7, 16, 5.5],
+      "faces": {
+        "north": {
+          "uv": [9, 0, 13, 4],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [3, 0, 7, 4],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [10.5, 0, 11.5, 4],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [4.5, 0, 5.5, 4],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [3, 4.5, 7, 5.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [3, 10.5, 7, 11.5],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Water gauge bottom cock",
+      "from": [2.5, 11, 4.5],
+      "to": [7.5, 13, 6.5],
+      "faces": {
+        "north": {
+          "uv": [8.5, 3, 13.5, 5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2.5, 3, 7.5, 5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9.5, 3, 11.5, 5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4.5, 3, 6.5, 5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2.5, 4.5, 7.5, 6.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2.5, 9.5, 7.5, 11.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Water level",
+      "from": [4, 13, 5],
+      "to": [6, 16, 6.5],
+      "faces": {
+        "north": {
+          "uv": [10, 0, 12, 3],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [4, 0, 6, 3],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [9.5, 0, 11, 3],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [5, 0, 6.5, 3],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [4, 5, 6, 6.5],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [4, 9.5, 6, 11],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "Railing post",
+      "from": [9.5, 0, 9.5],
+      "to": [10.5, 1, 10.5],
+      "faces": {
+        "north": {
+          "uv": [5.5, 15, 6.5, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [9.5, 15, 10.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [5.5, 15, 6.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9.5, 15, 10.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [9.5, 9.5, 10.5, 10.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [9.5, 5.5, 10.5, 6.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Post cap",
+      "from": [9, 1, 9],
+      "to": [11, 2, 11],
+      "faces": {
+        "north": {
+          "uv": [5, 14, 7, 15],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [9, 14, 11, 15],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [5, 14, 7, 15],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [9, 14, 11, 15],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [9, 9, 11, 11],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [9, 5, 11, 7],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Railing bar",
+      "from": [10, 0, 9.5],
+      "to": [16, 1, 10.5],
+      "faces": {
+        "north": {
+          "uv": [0, 15, 6, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [10, 15, 16, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [5.5, 15, 6.5, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [9.5, 15, 10.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [10, 9.5, 16, 10.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [10, 5.5, 16, 6.5],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

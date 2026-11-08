@@ -1,0 +1,559 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Steam dome core x",
+      "from": [0, 0, 0],
+      "to": [4.5, 5, 4],
+      "faces": {
+        "north": {
+          "uv": [11.5, 11, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 11, 4.5, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [12, 11, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 11, 4, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 4.5, 4],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 12, 4.5, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Steam dome core z",
+      "from": [0, 0, 0],
+      "to": [2, 5, 6.5],
+      "faces": {
+        "north": {
+          "uv": [14, 11, 16, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 11, 2, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [9.5, 11, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 11, 6.5, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 2, 6.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 9.5, 2, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Steam dome bevel",
+      "from": [0.2322, -2, -1.7678],
+      "to": [3.7678, 5, 1.7678],
+      "faces": {
+        "north": {
+          "uv": [12.2322, 9, 15.7678, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0.2322, 9, 3.7678, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [12.4645, 9, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [12.4645, 9, 16, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0.2322, 12.4645, 3.7678, 16],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0.2322, 12.4645, 3.7678, 16],
+          "texture": "#dark"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [2, 1.5, 0]
+      }
+    },
+    {
+      "name": "Steam dome bevel",
+      "from": [0.2322, -2, 2.2322],
+      "to": [3.7678, 5, 5.7678],
+      "faces": {
+        "north": {
+          "uv": [12.2322, 9, 15.7678, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0.2322, 9, 3.7678, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [10.2322, 9, 13.7678, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [2.2322, 9, 5.7678, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0.2322, 2.2322, 3.7678, 5.7678],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0.2322, 10.2322, 3.7678, 13.7678],
+          "texture": "#dark"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [2, 1.5, 4]
+      }
+    },
+    {
+      "name": "Dome cap core x",
+      "from": [0, 4, 0],
+      "to": [5, 6, 4],
+      "faces": {
+        "north": {
+          "uv": [11, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 10, 5, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [12, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 10, 4, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 5, 4],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 12, 5, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Dome cap core z",
+      "from": [0, 4, 0],
+      "to": [2, 6, 7],
+      "faces": {
+        "north": {
+          "uv": [14, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 10, 2, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 10, 7, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 2, 7],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 9, 2, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Dome cap bevel",
+      "from": [-0.1213, 4, -2.1213],
+      "to": [4.1213, 6, 2.1213],
+      "faces": {
+        "north": {
+          "uv": [11.7574, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [11.7574, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [11.7574, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [11.7574, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [11.7574, 11.7574, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [11.7574, 11.7574, 16, 16],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [2, 5, 0]
+      }
+    },
+    {
+      "name": "Dome cap bevel",
+      "from": [-0.1213, 4, 1.8787],
+      "to": [4.1213, 6, 6.1213],
+      "faces": {
+        "north": {
+          "uv": [11.7574, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [11.7574, 10, 16, 12],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [9.8787, 10, 14.1213, 12],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [1.8787, 10, 6.1213, 12],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [11.7574, 1.8787, 16, 6.1213],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [11.7574, 9.8787, 16, 14.1213],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [2, 5, 4]
+      }
+    },
+    {
+      "name": "Frame column",
+      "from": [12, 0, 11],
+      "to": [15.5, 4, 14.5],
+      "faces": {
+        "north": {
+          "uv": [0.5, 12, 4, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [12, 12, 15.5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [1.5, 12, 5, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [11, 12, 14.5, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [12, 11, 15.5, 14.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [12, 1.5, 15.5, 5],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Column capital",
+      "from": [11.5, 2, 10.5],
+      "to": [16, 4, 15],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 4.5, 14],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [11.5, 12, 16, 14],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [1, 12, 5.5, 14],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [10.5, 12, 15, 14],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [11.5, 10.5, 16, 15],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [11.5, 1, 16, 5.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Entablature",
+      "from": [11, 4, 0],
+      "to": [16, 8, 15],
+      "faces": {
+        "north": {
+          "uv": [0, 8, 5, 12],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [11, 8, 16, 12],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [1, 8, 16, 12],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 8, 15, 12],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [11, 0, 16, 15],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [11, 1, 16, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Entablature brass edge",
+      "from": [11, 7, 14.5],
+      "to": [16, 8, 15.5],
+      "faces": {
+        "north": {
+          "uv": [0, 8, 5, 9],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [11, 8, 16, 9],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0.5, 8, 1.5, 9],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [14.5, 8, 15.5, 9],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [11, 14.5, 16, 15.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [11, 0.5, 16, 1.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Cylinder core x",
+      "from": [14, 8, 0],
+      "to": [16, 16, 2],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 2, 8],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [14, 0, 16, 8],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [14, 0, 16, 8],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 0, 2, 8],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [14, 0, 16, 2],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [14, 14, 16, 16],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "Cylinder foot flange core x",
+      "from": [13.5, 8, 0],
+      "to": [16, 10, 2.5],
+      "faces": {
+        "north": {
+          "uv": [0, 6, 2.5, 8],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [13.5, 6, 16, 8],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13.5, 6, 16, 8],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 6, 2.5, 8],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [13.5, 0, 16, 2.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [13.5, 13.5, 16, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Crosshead guide bar",
+      "from": [15.5, 0, 0],
+      "to": [16, 7, 1.5],
+      "faces": {
+        "north": {
+          "uv": [0, 9, 0.5, 16],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [15.5, 9, 16, 16],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [14.5, 9, 16, 16],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [0, 9, 1.5, 16],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [15.5, 0, 16, 1.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [15.5, 14.5, 16, 16],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Steam riser",
+      "from": [0, 5, 0.5],
+      "to": [1.5, 16, 3.5],
+      "faces": {
+        "north": {
+          "uv": [14.5, 0, 16, 11],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 0, 1.5, 11],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [12.5, 0, 15.5, 11],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0.5, 0, 3.5, 11],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0.5, 1.5, 3.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 12.5, 1.5, 15.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Governor pedestal",
+      "from": [11.5, 8, 8],
+      "to": [15.5, 10, 12],
+      "faces": {
+        "north": {
+          "uv": [0.5, 6, 4.5, 8],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [11.5, 6, 15.5, 8],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [4, 6, 8, 8],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [8, 6, 12, 8],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [11.5, 8, 15.5, 12],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [11.5, 4, 15.5, 8],
+          "texture": "#dark"
+        }
+      }
+    }
+  ]
+}

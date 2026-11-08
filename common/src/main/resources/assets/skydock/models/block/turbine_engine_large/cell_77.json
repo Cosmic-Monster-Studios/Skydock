@@ -1,0 +1,106 @@
+{
+  "textures": {
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/teal_plate"
+  },
+  "elements": [
+    {
+      "name": "LP casing core y",
+      "from": [0, 0, 7.5],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [0, 0, 8.5, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [7.5, 0, 16, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 7.5, 16, 16],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 0, 16, 8.5],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "LP casing core z",
+      "from": [0, 9.5, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 6.5],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 0, 16, 6.5],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [0, 0, 16, 6.5],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0, 0, 16, 6.5],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "LP casing bevel",
+      "from": [-2, 2.7825, 0.7825],
+      "to": [30, 16.2175, 14.2175],
+      "faces": {
+        "north": {
+          "uv": [0, 2.565, 16, 16],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [0, 2.565, 16, 16],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [1.7825, 2.565, 15.2175, 16],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [0.7825, 2.565, 14.2175, 16],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [0, 0.7825, 16, 14.2175],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [0, 1.7825, 16, 15.2175],
+          "texture": "#teal"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [14, 9.5, 7.5]
+      }
+    }
+  ]
+}

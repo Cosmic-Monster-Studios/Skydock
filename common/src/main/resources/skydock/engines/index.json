@@ -1,0 +1,63 @@
+{
+  "engines": [
+    {
+      "id": "steam_engine_small",
+      "pieces": [
+        "piston_1",
+        "conrod_1",
+        "valve_1",
+        "piston_2",
+        "conrod_2",
+        "valve_2",
+        "crank",
+        "governor",
+        "glow"
+      ]
+    },
+    {
+      "id": "steam_engine_medium",
+      "pieces": [
+        "piston_1",
+        "conrod_1",
+        "valve_1",
+        "piston_2",
+        "conrod_2",
+        "valve_2",
+        "piston_3",
+        "conrod_3",
+        "valve_3",
+        "crank",
+        "governor",
+        "glow"
+      ]
+    },
+    {
+      "id": "turbine_engine_medium",
+      "pieces": [
+        "blades",
+        "gear",
+        "glow"
+      ]
+    },
+    {
+      "id": "turbine_engine_large",
+      "pieces": [
+        "blades_hp",
+        "blades_lp",
+        "gear",
+        "pinion_1",
+        "pinion_2",
+        "glow"
+      ]
+    },
+    {
+      "id": "aether_engine_large",
+      "pieces": [
+        "muzzle_rotor",
+        "cartridge",
+        "cartridge_glow",
+        "glow"
+      ]
+    }
+  ]
+}

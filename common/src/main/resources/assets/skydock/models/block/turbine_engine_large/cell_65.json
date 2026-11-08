@@ -1,0 +1,133 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "teal": "skydock:block/engine/teal_plate",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "LP casing core z",
+      "from": [14, 9.5, 14],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 2, 6.5],
+          "texture": "#teal"
+        },
+        "south": {
+          "uv": [14, 0, 16, 6.5],
+          "texture": "#teal"
+        },
+        "east": {
+          "uv": [0, 0, 2, 6.5],
+          "texture": "#teal"
+        },
+        "west": {
+          "uv": [14, 0, 16, 6.5],
+          "texture": "#teal"
+        },
+        "up": {
+          "uv": [14, 14, 16, 16],
+          "texture": "#teal"
+        },
+        "down": {
+          "uv": [14, 0, 16, 2],
+          "texture": "#teal"
+        }
+      }
+    },
+    {
+      "name": "LP flange core z",
+      "from": [14.5, 9, 13.5],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 1.5, 7],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [14.5, 0, 16, 7],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [0, 0, 2.5, 7],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [13.5, 0, 16, 7],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [14.5, 13.5, 16, 16],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [14.5, 0, 16, 2.5],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Feed pump cap",
+      "from": [0, 0, 0],
+      "to": [8.5, 1, 2.5],
+      "faces": {
+        "north": {
+          "uv": [7.5, 15, 16, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 15, 8.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [13.5, 15, 16, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 15, 2.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 8.5, 2.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 13.5, 8.5, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Air vessel cap core z",
+      "from": [0, 9, 0],
+      "to": [2.5, 10.5, 0.5],
+      "faces": {
+        "north": {
+          "uv": [13.5, 5.5, 16, 7],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 5.5, 2.5, 7],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [15.5, 5.5, 16, 7],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 5.5, 0.5, 7],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 0, 2.5, 0.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 15.5, 2.5, 16],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_iron_rivets": "skydock:block/engine/iron_rivets",
+    "particle": "skydock:block/engine/gunmetal"
+  },
+  "elements": [
+    {
+      "name": "Boiler shell core x",
+      "from": [0, 0, 0],
+      "to": [10, 6, 16],
+      "faces": {
+        "north": {
+          "uv": [6, 10, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "south": {
+          "uv": [0, 10, 10, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "east": {
+          "uv": [0, 10, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "west": {
+          "uv": [0, 10, 16, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "up": {
+          "uv": [0, 0, 10, 16],
+          "texture": "#t_iron_rivets"
+        },
+        "down": {
+          "uv": [0, 0, 10, 16],
+          "texture": "#t_iron_rivets"
+        }
+      }
+    },
+    {
+      "name": "Boiler band core x",
+      "from": [0, 0, 4],
+      "to": [10.5, 6, 5.5],
+      "faces": {
+        "north": {
+          "uv": [5.5, 10, 16, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 10, 10.5, 16],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [10.5, 10, 12, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4, 10, 5.5, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [0, 4, 10.5, 5.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [0, 10.5, 10.5, 12],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Steam dome core x",
+      "from": [0, 14, 0],
+      "to": [4.5, 16, 4],
+      "faces": {
+        "north": {
+          "uv": [11.5, 0, 16, 2],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 0, 4.5, 2],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [12, 0, 16, 2],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 4, 2],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 4.5, 4],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 12, 4.5, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Steam dome core z",
+      "from": [0, 14, 0],
+      "to": [2, 16, 6.5],
+      "faces": {
+        "north": {
+          "uv": [14, 0, 16, 2],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [0, 0, 2, 2],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [9.5, 0, 16, 2],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 0, 6.5, 2],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [0, 0, 2, 6.5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [0, 9.5, 2, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Frame column",
+      "from": [12, 0, 11],
+      "to": [15.5, 16, 14.5],
+      "faces": {
+        "north": {
+          "uv": [0.5, 0, 4, 16],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [12, 0, 15.5, 16],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [1.5, 0, 5, 16],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [11, 0, 14.5, 16],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [12, 11, 15.5, 14.5],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [12, 1.5, 15.5, 5],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Crosshead guide bar",
+      "from": [15.5, 2, 0],
+      "to": [16, 16, 1.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 0.5, 14],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [15.5, 0, 16, 14],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [14.5, 0, 16, 14],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [0, 0, 1.5, 14],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [15.5, 0, 16, 1.5],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [15.5, 14.5, 16, 16],
+          "texture": "#edge"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,384 @@
+{
+  "textures": {
+    "brass": "skydock:block/engine/brass",
+    "dark": "skydock:block/engine/gunmetal",
+    "edge": "skydock:block/engine/brass_plate",
+    "iron": "skydock:block/engine/iron_plate",
+    "t_gauge_small": "skydock:block/engine/gauge_small",
+    "particle": "skydock:block/engine/brass"
+  },
+  "elements": [
+    {
+      "name": "Throttle stand",
+      "from": [2, 0, 0],
+      "to": [10, 6, 5],
+      "faces": {
+        "north": {
+          "uv": [6, 10, 14, 16],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [2, 10, 10, 16],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [11, 10, 16, 16],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [0, 10, 5, 16],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [2, 0, 10, 5],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [2, 11, 10, 16],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "Stand top",
+      "from": [1.5, 6, 0],
+      "to": [10.5, 7, 5.5],
+      "faces": {
+        "north": {
+          "uv": [5.5, 9, 14.5, 10],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [1.5, 9, 10.5, 10],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [10.5, 9, 16, 10],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [0, 9, 5.5, 10],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [1.5, 0, 10.5, 5.5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [1.5, 10.5, 10.5, 16],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Throttle column",
+      "from": [5, 7, 1],
+      "to": [7, 14, 4],
+      "faces": {
+        "north": {
+          "uv": [9, 2, 11, 9],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [5, 2, 7, 9],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [12, 2, 15, 9],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [1, 2, 4, 9],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [5, 1, 7, 4],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [5, 12, 7, 15],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "Wheel rim",
+      "from": [1, 9, 4],
+      "to": [11, 10, 5],
+      "faces": {
+        "north": {
+          "uv": [5, 6, 15, 7],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [1, 6, 11, 7],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [11, 6, 12, 7],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4, 6, 5, 7],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [1, 4, 11, 5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [1, 11, 11, 12],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Wheel rim",
+      "from": [1, 10, 4],
+      "to": [2, 16, 5],
+      "faces": {
+        "north": {
+          "uv": [14, 0, 15, 6],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [1, 0, 2, 6],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [11, 0, 12, 6],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4, 0, 5, 6],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [1, 4, 2, 5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [1, 11, 2, 12],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Wheel rim",
+      "from": [10, 10, 4],
+      "to": [11, 16, 5],
+      "faces": {
+        "north": {
+          "uv": [5, 0, 6, 6],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [10, 0, 11, 6],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [11, 0, 12, 6],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4, 0, 5, 6],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [10, 4, 11, 5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [10, 11, 11, 12],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Wheel spoke",
+      "from": [2, 13.5, 4],
+      "to": [10, 14.5, 5],
+      "faces": {
+        "north": {
+          "uv": [6, 1.5, 14, 2.5],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [2, 1.5, 10, 2.5],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [11, 1.5, 12, 2.5],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4, 1.5, 5, 2.5],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2, 4, 10, 5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2, 11, 10, 12],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Wheel spoke",
+      "from": [5.5, 10, 4],
+      "to": [6.5, 16, 5],
+      "faces": {
+        "north": {
+          "uv": [9.5, 0, 10.5, 6],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [5.5, 0, 6.5, 6],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [11, 0, 12, 6],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [4, 0, 5, 6],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [5.5, 4, 6.5, 5],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [5.5, 11, 6.5, 12],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Wheel boss",
+      "from": [5, 13, 5],
+      "to": [7, 15, 6],
+      "faces": {
+        "north": {
+          "uv": [9, 1, 11, 3],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [5, 1, 7, 3],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [10, 1, 11, 3],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [5, 1, 6, 3],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [5, 5, 7, 6],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [5, 10, 7, 11],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Gauge",
+      "from": [2, 0, 5],
+      "to": [10, 2, 6],
+      "faces": {
+        "north": {
+          "uv": [6, 14, 14, 16],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [0, 0, 8, 2],
+          "texture": "#t_gauge_small"
+        },
+        "east": {
+          "uv": [10, 14, 11, 16],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [5, 14, 6, 16],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [2, 5, 10, 6],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [2, 10, 10, 11],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "Post cap",
+      "from": [1.5, 0, 12],
+      "to": [3.5, 1, 14],
+      "faces": {
+        "north": {
+          "uv": [12.5, 15, 14.5, 16],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [1.5, 15, 3.5, 16],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [2, 15, 4, 16],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [12, 15, 14, 16],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [1.5, 12, 3.5, 14],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [1.5, 2, 3.5, 4],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "Post cap",
+      "from": [10, 0, 12],
+      "to": [12, 1, 14],
+      "faces": {
+        "north": {
+          "uv": [4, 15, 6, 16],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [10, 15, 12, 16],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [2, 15, 4, 16],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [12, 15, 14, 16],
+          "texture": "#edge"
+        },
+        "up": {
+          "uv": [10, 12, 12, 14],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [10, 2, 12, 4],
+          "texture": "#edge"
+        }
+      }
+    }
+  ]
+}
