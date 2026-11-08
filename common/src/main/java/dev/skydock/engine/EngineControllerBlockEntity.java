@@ -97,15 +97,23 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Wo
     }
 
     /**
-     * Forms the largest of the era's engines whose every cell is in place; true when this controller formed. Forming is a world
-     * operation, so nothing happens in the shipyard. A formed controller never checks: an engine unforms only by losing a cell, and
-     * one placed formed by an assembly must not unform before its other cells arrive.
+     * Forms the largest of the era's engines whose every cell is in place; true when the formed state changed. Forming is a world
+     * operation, so nothing happens in the shipyard. A formed controller lets go of its engine only when a loaded cell holds something
+     * other than its body or air (a cell lost while this chunk was unloaded); air is tolerated, so one placed formed by an assembly
+     * is kept while its other cells arrive.
      */
     public boolean check() {
         if (!(level instanceof ServerLevel server) || inShipyard(server)) return false;
         BlockState state = getBlockState();
-        if (!(state.getBlock() instanceof EngineControllerBlock controller) || state.getValue(EngineControllerBlock.FORMED) != 0) return false;
+        if (!(state.getBlock() instanceof EngineControllerBlock controller)) return false;
         Direction facing = state.getValue(EngineControllerBlock.FACING);
+        EngineDesign formed = EngineControllerBlock.design(state);
+        if (formed != null) {
+            if (!Forming.lost(loaded(server), worldPosition, facing, formed, (s, c) -> EngineBodyBlock.holds(s, formed, c, facing))) return false;
+            unform(null);
+            return true;
+        }
+        if (state.getValue(EngineControllerBlock.FORMED) != 0) return false;
         Optional<EngineDesign> match = Forming.match(loaded(server), worldPosition, facing, controller.era(), (s, role) -> fits(s, role, controller));
         if (match.isEmpty()) return false;
         EngineDesign design = match.get();
@@ -196,14 +204,22 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Wo
                     if (part == null || !EngineBodyBlock.holds(level.getBlockState(at), design, c, facing)) continue;
                     if (level.setBlock(at, part, Block.UPDATE_ALL)) capabilitiesChanged.accept(level, at);
                 }
-                if (controllerState != null) level.setBlock(controller, controllerState, Block.UPDATE_ALL);
+                // Only over the controller still standing formed: a cascade that broke it must not get a fresh one back.
+                BlockState now = level.getBlockState(controller);
+                if (controllerState != null && now.is(controllerState.getBlock()) && now.getValue(EngineControllerBlock.FORMED) > 0) {
+                    level.setBlock(controller, controllerState, Block.UPDATE_ALL);
+                }
             }
         } finally {
             changing = false;
         }
     }
 
-    /** The hammer's check: forms the engine if it can, then tells {@code player} it is formed or what the nearest design still lacks. */
+    /**
+     * The hammer's check: forms the engine if it can, then tells {@code player} it is formed or what the nearest design still lacks.
+     * Unlike a shape check it reads each design in full (up to 353 reads for the turbine), stopping at a complete one; it runs only on
+     * a hammer click.
+     */
     void report(Player player) {
         check();
         BlockState state = getBlockState();
@@ -220,6 +236,7 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Wo
         for (int i = designs.size() - 1; i >= 0; i--) {
             Forming.Missing m = Forming.missing(loaded(level), worldPosition, facing, designs.get(i), (s, role) -> fits(s, role, controller));
             if (lacks == null || total(m) < total(lacks)) { nearest = designs.get(i); lacks = m; }
+            if (m.complete()) break;
         }
         if (nearest == null) return;
         player.displayClientMessage(Component.translatable("message.skydock.engine_missing", name(nearest), lacks.counts().get(Role.CASING),

@@ -230,6 +230,33 @@ class FormingTest {
         }
     }
 
+    @Test void aFormedEngineIsLostOnlyWhenACellHoldsSomethingElse() {
+        EngineDesign small = design("steam_engine_small");
+        EngineShape shape = EngineShape.of(small);
+        BlockState body = Blocks.BEDROCK.defaultBlockState();
+        BiPredicate<BlockState, EngineShape.Cell> holds = (s, c) -> s.is(body.getBlock());
+        Map<BlockPos, BlockState> world = new HashMap<>();
+        for (EngineShape.Cell c : shape.cells()) world.put(shape.world(AT, Direction.NORTH, c), c.role() == Role.CONTROLLER ? part(Role.CONTROLLER) : body);
+        assertFalse(Forming.lost(air(world), AT, Direction.NORTH, small, holds), "every body in place");
+
+        BlockPos casing = firstOf(small, Direction.NORTH, Role.CASING), working = firstOf(small, Direction.NORTH, Role.WORKING);
+        Map<BlockPos, BlockState> holes = new HashMap<>(world);
+        holes.remove(casing);
+        holes.remove(working);
+        assertFalse(Forming.lost(air(holes), AT, Direction.NORTH, small, holds), "air is an assembly still placing cells");
+
+        Function<BlockPos, BlockState> unloaded = p -> p.equals(casing) ? null : world.get(p);
+        assertFalse(Forming.lost(unloaded, AT, Direction.NORTH, small, holds), "an unloaded cell is not read");
+
+        Map<BlockPos, BlockState> loose = new HashMap<>(holes);
+        loose.put(working, part(Role.WORKING));
+        assertTrue(Forming.lost(air(loose), AT, Direction.NORTH, small, holds), "a part where a body stood");
+
+        Map<BlockPos, BlockState> foreign = new HashMap<>(world);
+        foreign.put(casing, Blocks.DIRT.defaultBlockState());
+        assertTrue(Forming.lost(air(foreign), AT, Direction.NORTH, small, holds), "a foreign block where a body stood");
+    }
+
     @Test void formStatesSkipTheController() {
         EngineDesign small = design("steam_engine_small");
         EngineShape shape = EngineShape.of(small);

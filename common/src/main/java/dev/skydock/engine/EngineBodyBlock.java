@@ -135,11 +135,12 @@ public final class EngineBodyBlock extends Block implements WorldlyContainerHold
 
     /**
      * A cell taken out by anything but the engine's own swaps, a hull transfer or a cancelled assembly turns the rest of the engine back
-     * into parts.
+     * into parts. Inside a running assembly it is left alone: the assembly finds the mismatch and takes every cell back as itself, so
+     * it never finishes a formed controller over a mix of bodies and parts.
      */
     @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
         if (!next.is(this) && level instanceof ServerLevel server && !EngineControllerBlockEntity.changing && !ShipTransfer.changing
-                && !AssemblyManager.rollingBack) {
+                && !AssemblyManager.rollingBack && !AssemblyManager.protects(server, pos)) {
             EngineControllerBlockEntity.cellLost(server, pos, design, cellOf(state), state.getValue(FACING));
         }
         super.onRemove(state, level, pos, next, moved);

@@ -111,6 +111,22 @@ public final class Forming {
     }
 
     /**
+     * Whether a formed engine has lost a cell: some loaded cell but the controller's holds a block other than air that {@code holds}
+     * rejects as this engine's body there. Air and unloaded cells are tolerated, so an engine whose controller an assembly placed
+     * first, formed, is kept while its other cells are still arriving.
+     */
+    public static boolean lost(Function<BlockPos, BlockState> at, BlockPos controller, Direction facing, EngineDesign design,
+                               BiPredicate<BlockState, EngineShape.Cell> holds) {
+        EngineShape shape = EngineShape.of(design);
+        for (EngineShape.Cell c : shape.cells()) {
+            if (c.role() == Role.CONTROLLER) continue;
+            BlockState now = at.apply(shape.world(controller, facing, c));
+            if (now != null && !now.isAir() && !holds.test(now, c)) return true;
+        }
+        return false;
+    }
+
+    /**
      * The unforming swap as it may be written now: the part state of every cell but the controller's whose live state {@code holds}
      * says is still this engine's body for that cell. A cell that is empty, unloaded, broken ({@code gone}) or holds anything else is
      * left alone, so unforming never puts a part where no body stood.

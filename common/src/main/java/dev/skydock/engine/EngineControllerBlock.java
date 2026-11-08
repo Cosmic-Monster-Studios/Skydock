@@ -84,14 +84,15 @@ public final class EngineControllerBlock extends HorizontalDirectionalBlock impl
 
     /**
      * A removed controller drops its slots (oil is lost) and, when formed, turns its engine back into parts, except while a hull
-     * transfer or a cancelled assembly takes the whole engine away cell by cell.
+     * transfer or a cancelled assembly takes the whole engine away cell by cell, or inside a running assembly, which takes its cells
+     * back itself.
      */
     @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
         if (!state.is(next.getBlock())) {
             if (level.getBlockEntity(pos) instanceof EngineControllerBlockEntity engine) Containers.dropContents(level, pos, engine);
             EngineDesign design = design(state);
             if (design != null && level instanceof ServerLevel server && !EngineControllerBlockEntity.changing && !ShipTransfer.changing
-                    && !AssemblyManager.rollingBack) {
+                    && !AssemblyManager.rollingBack && !AssemblyManager.protects(server, pos)) {
                 EngineControllerBlockEntity.unformShape(server, pos, state.getValue(FACING), design, null, null);
             }
         }
