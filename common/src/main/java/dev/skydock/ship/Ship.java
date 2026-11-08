@@ -38,6 +38,10 @@ public final class Ship {
     public UUID pilot;
     public BlockPos pilotHelm;
     public float throttle, steering, climb, slide;
+    /** Transient: whatever flies the ship in place of its pilot, null when nothing does. Never saved. */
+    public Autopilot.Controller autopilot;
+    /** Transient: the overworld game time an NPC autopilot's collision pause ends; 0 when it is not paused. */
+    public long autopilotPausedUntil;
     public double appliedThrottle, appliedClimb, yawVelocity;
     public boolean cruise;
     public double cruiseSpeed;
@@ -51,7 +55,7 @@ public final class Ship {
     public dev.skydock.block.EngineKind bestKind;
     /** Transient: full-load fuel seconds, written by {@code ShipManager.refresh}. */
     public int endurance = DriveTelemetry.NO_ENGINES;
-    /** Transient: the autopilot mode, written by the pose packet. */
+    /** Transient: the autopilot mode, written by {@link Autopilot} on the server and by the pose packet on the client. */
     public int autopilotMode;
     /** Transient: the tick of the last telegraph change, written by the helm packet. */
     public long telegraphTick = Long.MIN_VALUE / 2;

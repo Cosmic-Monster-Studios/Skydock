@@ -121,8 +121,8 @@ public final class ShipPhysics {
                 ship.blocked = true; velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.cruise = false; ship.appliedThrottle = 0;
                 ship.telegraph = Telegraph.STOP;
                 ship.holdAltitude = ship.headingLock = Double.NaN;
-                if (skids != null) { if (!ship.landed) settle(world, ship, ship.pose, skids); ship.landed = true; ship.blocked = false; }
-                else ShipDamage.impact(server, world, ship, next, impact, turn, neighbors);
+                if (skids != null) { if (!ship.landed) settle(world, ship, ship.pose, skids); ship.landed = true; ship.blocked = false; Autopilot.touchedDown(server, ship); }
+                else { Autopilot.collided(server, ship); ShipDamage.impact(server, world, ship, next, impact, turn, neighbors); }
                 break;
             }
             ship.pose = next;

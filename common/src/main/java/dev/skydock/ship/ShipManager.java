@@ -487,6 +487,7 @@ public final class ShipManager {
         ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.appliedThrottle = ship.appliedClimb = 0;
         ship.throttle = ship.steering = ship.climb = 0; ship.cruise = false; ship.cruiseSpeed = 0; ship.telegraph = Telegraph.STOP;
         ship.holdAltitude = Double.NaN; ship.headingLock = Double.NaN; ship.moored = true; ship.landed = false; ship.blocked = false; ship.idleTicks = 0;
+        Autopilot.lapse(server, ship);
         // The stale state is cleared above; the skids are probed where the ship now rests, before its ramps lower.
         ship.landed = Touchdown.restsOnSkids(!ship.skidSurfaces().isEmpty(), () -> ShipPhysics.skidClearances(level, ship, ship.pose));
         long tick = server.overworld().getGameTime();
@@ -636,6 +637,12 @@ public final class ShipManager {
     public static void control(ServerPlayer player, float throttle, float steering, float climb) {
         for (Ship ship : ships(player.level())) if (player.getUUID().equals(ship.pilot)) {
             if (!Float.isFinite(throttle) || !Float.isFinite(steering) || !Float.isFinite(climb)) return;
+            for (Autopilot.Input input : Autopilot.inputs(throttle, steering, climb)) if (Autopilot.onInput(player.getServer(), ship, input)) switch (input) {
+                case STEER -> steering = 0;
+                case THRUST -> throttle = 0;
+                case CLIMB -> climb = 0;
+                default -> {}
+            }
             ship.throttle = Math.clamp(throttle, -1, 1); ship.steering = Math.clamp(steering, -1, 1); ship.climb = Math.clamp(climb, -1, 1);
             ship.lastInputTick = player.level().getGameTime();
         }
@@ -644,7 +651,8 @@ public final class ShipManager {
     public static void slide(ServerPlayer player, float axis) {
         if (!Float.isFinite(axis)) return;
         for (Ship ship : ships(player.level())) if (player.getUUID().equals(ship.pilot)) {
-            ship.slide = Math.clamp(axis, -1, 1);
+            float slide = Math.abs(axis) > .001f && Autopilot.onInput(player.getServer(), ship, Autopilot.Input.SLIDE) ? 0 : axis;
+            ship.slide = Math.clamp(slide, -1, 1);
             ship.slideTick = player.level().getGameTime();
         }
     }
@@ -667,6 +675,7 @@ public final class ShipManager {
                 .filter(s -> player.getUUID().equals(s.pilot) || s.pose.toWorld(s.hullBounds()).inflate(1).contains(player.position()))
                 .min(Comparator.comparingDouble(s -> player.getUUID().equals(s.pilot) ? -1 : s.pose.toWorld(s.hullBounds()).distanceToSqr(player.position()))).orElse(null);
         if (ship == null) { tell(player, "message.skydock.cruise_board"); return; }
+        Autopilot.onInput(player.getServer(), ship, Autopilot.Input.TOGGLE);
         if (ship.cruise) { ship.cruise = false; tell(player, "message.skydock.cruise_off"); }
         else {
             if (ship.moored) { tell(player, "message.skydock.cruise_unmoor"); return; }
@@ -687,6 +696,7 @@ public final class ShipManager {
      * rings the bell at {@code bellAt} and resyncs the pose.
      */
     public static boolean stepTelegraph(MinecraftServer server, Ship ship, int delta, Vec3 bellAt) {
+        Autopilot.onInput(server, ship, Autopilot.Input.TELEGRAPH);
         int step = Telegraph.next(ship.cruise, ship.cruiseSpeed / ShipPhysics.installedMaxSpeed(ship), ship.telegraph, delta);
         boolean changed = ship.cruise || step != ship.telegraph;
         ship.cruise = false; ship.telegraph = step; ship.telegraphTick = server.overworld().getGameTime();
@@ -729,6 +739,7 @@ public final class ShipManager {
     public static void setTelegraph(ServerPlayer player, int step) {
         Ship ship = piloting(player); MinecraftServer server = player.getServer();
         if (ship == null || server == null) { tell(player, "message.skydock.hold_helm"); return; }
+        Autopilot.onInput(server, ship, Autopilot.Input.TELEGRAPH);
         if (step != Telegraph.STOP) {
             String refusal = Telegraph.refusal(ship.moored, ship.engines, Telegraph.STOP);
             if (refusal != null) { tell(player, refusal); return; }
@@ -738,12 +749,14 @@ public final class ShipManager {
     }
     public static void toggleAltitudeHold(ServerPlayer player) {
         Ship ship = piloting(player); if (ship == null) { tell(player, "message.skydock.hold_helm"); return; }
+        Autopilot.onInput(player.getServer(), ship, Autopilot.Input.TOGGLE);
         if (Double.isNaN(ship.holdAltitude)) { ship.holdAltitude = ship.pose.y(); tell(player, "message.skydock.altitude_hold_on", String.format(java.util.Locale.ROOT, "%.0f", ship.holdAltitude)); }
         else { ship.holdAltitude = Double.NaN; tell(player, "message.skydock.altitude_hold_off"); }
         ShipNetwork.syncPose(player.getServer(), ship);
     }
     public static void toggleHeadingLock(ServerPlayer player) {
         Ship ship = piloting(player); if (ship == null) { tell(player, "message.skydock.hold_helm"); return; }
+        Autopilot.onInput(player.getServer(), ship, Autopilot.Input.TOGGLE);
         if (Double.isNaN(ship.headingLock)) { ship.headingLock = Navigation.snapHeading(ship.pose.yaw()); tell(player, "message.skydock.heading_lock_on", String.format(java.util.Locale.ROOT, "%.0f", ship.headingLock)); }
         else { ship.headingLock = Double.NaN; tell(player, "message.skydock.heading_lock_off"); }
         ShipNetwork.syncPose(player.getServer(), ship);
@@ -772,6 +785,7 @@ public final class ShipManager {
                     // An unattended cruising ship would fly on for ever, loading chunks as it goes.
                     ship.unattendedTicks = ShipSleep.nextUnattended(playerWithin(server, ship.dimension, ship.hullWorldBounds(), ShipSleep.ATTEND_RANGE), ship.unattendedTicks);
                     ShipSleep.lapseDrive(ship, false, false, ship.unattendedTicks);
+                    if (ShipSleep.cruiseLapses(false, false, ship.unattendedTicks)) Autopilot.lapse(server, ship);
                     boolean crewed = ship.pilot != null || !ship.seated.isEmpty() || BOARDING.values().stream().anyMatch(b -> b.ship.equals(ship.id));
                     // A sunk hull lying on the ground can fall no further. Only a ship that would otherwise sink is probed.
                     boolean grounded = ship.landed || (!ship.moored && ship.lift < ship.mass && ShipPhysics.grounded(level, ship));
@@ -786,12 +800,15 @@ public final class ShipManager {
             if (ship.pilot != null) {
                 ServerPlayer pilot = server.getPlayerList().getPlayer(ship.pilot);
                 if (pilot == null && (ship.cruise || ship.telegraph != Telegraph.STOP)) ShipSleep.lapseDrive(ship, true, crewAboard(server, ship, null), ship.unattendedTicks);
+                if (pilot == null) Autopilot.lapse(server, ship);
                 if (pilot == null || !pilot.isAlive() || !permitted(pilot, ship) || pilot.level() != level || ship.pilotHelm == null ||
                         pilot.position().distanceToSqr(ship.blockToWorld(Vec3.atCenterOf(ship.pilotHelm))) > 36) ship.pilot = null;
             }
             if (ship.pilot == null) ship.pilotAnchor = null;
             if (ship.pilot == null || tick - ship.lastInputTick > 10) ship.throttle = ship.steering = ship.climb = 0;
             if (slideExpired(ship.pilot != null, tick, ship.slideTick)) ship.slide = 0;
+            // After both expiries, so neither zeroes what the autopilot writes.
+            Autopilot.tick(server, level, ship);
             ShipPhysics.step(server, level, ship);
             ship.history.accept(tick, ship.pose, ship.velocity, ship.yawVelocity);
             carry(level, ship, ship.previousPose);
@@ -833,6 +850,7 @@ public final class ShipManager {
         for (Ship ship : data.ships.values()) {
             boolean rode = id.equals(ship.pilot) || ship.seated.containsKey(id) || attached.is(ship.id);
             if ((ship.cruise || ship.telegraph != Telegraph.STOP) && rode) ShipSleep.lapseDrive(ship, true, crewAboard(server, ship, id), 0);
+            if (ship.autopilot != null && Autopilot.lapses(ship.autopilot.mode()) && (id.equals(ship.pilot) || ShipSleep.cruiseLapses(rode, crewAboard(server, ship, id), 0))) Autopilot.end(server, ship, null);
         }
     }
     /** Call before touching a ship's shipyard blocks: a dormant ship holds no chunk tickets, so reading them would load chunks synchronously. */

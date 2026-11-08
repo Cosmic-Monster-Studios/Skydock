@@ -87,8 +87,8 @@ public final class Moorings {
         ship.moored = false;
         onUnmoored(server, ship);
     }
-    /** Lowers the boarding ramps wherever the ship moors; a pending hold is dropped first. */
-    public static void onMoored(MinecraftServer server, Ship ship) { Ramps.cancelHold(ship); Ramps.lower(server, ship); }
+    /** Ends any autopilot and lowers the boarding ramps wherever the ship moors; a pending hold is dropped first. */
+    public static void onMoored(MinecraftServer server, Ship ship) { Autopilot.end(server, ship, null); Ramps.cancelHold(ship); Ramps.lower(server, ship); }
     /** Stows the boarding ramps as the ship casts off; a pending hold is dropped first. */
     public static void onUnmoored(MinecraftServer server, Ship ship) { Ramps.cancelHold(ship); Ramps.retract(server, ship); }
 
