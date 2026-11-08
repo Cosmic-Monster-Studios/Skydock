@@ -1,0 +1,110 @@
+package dev.skydock.engine;
+
+import dev.skydock.block.Era;
+import dev.skydock.engine.EngineShape.Role;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.BiPredicate;
+import java.util.function.Function;
+import java.util.function.IntFunction;
+
+/**
+ * The forming rules, free of any level: whether the parts around a controller make one of its era's engines, what a design still
+ * lacks, and the states a forming or unforming swap writes. {@code at} returns null for an unloaded cell, which never fits;
+ * {@code fits} says whether a state is the part a role asks for.
+ */
+public final class Forming {
+    private Forming() {}
+
+    /** What a design still lacks: misfit cells by role (every role present, zero when complete), and the cells holding a foreign block. */
+    public record Missing(Map<Role, Integer> counts, List<BlockPos> wrong) {
+        public Missing {
+            counts = Collections.unmodifiableMap(new EnumMap<>(counts));
+            wrong = List.copyOf(wrong);
+        }
+
+        public boolean complete() {
+            return counts.values().stream().allMatch(n -> n == 0);
+        }
+    }
+
+    /** The largest design of {@code era} whose every cell fits, reading each design only up to its first misfit. */
+    public static Optional<EngineDesign> match(Function<BlockPos, BlockState> at, BlockPos controller, Direction facing, Era era,
+                                               BiPredicate<BlockState, Role> fits) {
+        List<EngineDesign> designs = EngineDesign.of(era);
+        for (int i = designs.size() - 1; i >= 0; i--) {
+            EngineDesign design = designs.get(i);
+            if (fitsWhole(at, controller, facing, design, fits)) return Optional.of(design);
+        }
+        return Optional.empty();
+    }
+
+    private static boolean fitsWhole(Function<BlockPos, BlockState> at, BlockPos controller, Direction facing, EngineDesign design,
+                                     BiPredicate<BlockState, Role> fits) {
+        EngineShape shape = EngineShape.of(design);
+        for (EngineShape.Cell c : shape.cells()) {
+            BlockState s = at.apply(shape.world(controller, facing, c));
+            if (s == null || !fits.test(s, c.role())) return false;
+        }
+        return true;
+    }
+
+    /**
+     * Every misfit cell of {@code design}, counted by role. A misfit that is neither air, replaceable nor unloaded holds a block
+     * the player must clear first, so it is also listed in {@code wrong}.
+     */
+    public static Missing missing(Function<BlockPos, BlockState> at, BlockPos controller, Direction facing, EngineDesign design,
+                                  BiPredicate<BlockState, Role> fits) {
+        EngineShape shape = EngineShape.of(design);
+        Map<Role, Integer> counts = new EnumMap<>(Role.class);
+        for (Role r : Role.values()) counts.put(r, 0);
+        List<BlockPos> wrong = new ArrayList<>();
+        for (EngineShape.Cell c : shape.cells()) {
+            BlockPos p = shape.world(controller, facing, c);
+            BlockState s = at.apply(p);
+            if (s != null && fits.test(s, c.role())) continue;
+            counts.merge(c.role(), 1, Integer::sum);
+            if (s != null && !s.isAir() && !s.canBeReplaced()) wrong.add(p);
+        }
+        return new Missing(counts, wrong);
+    }
+
+    /** The body state of every cell but the controller's, {@code body} giving the state for a cell index. */
+    public static Map<BlockPos, BlockState> formStates(BlockPos controller, Direction facing, EngineDesign design, IntFunction<BlockState> body) {
+        EngineShape shape = EngineShape.of(design);
+        Map<BlockPos, BlockState> states = new LinkedHashMap<>();
+        for (EngineShape.Cell c : shape.cells()) {
+            if (c.role() == Role.CONTROLLER) continue;
+            states.put(shape.world(controller, facing, c), body.apply(c.index()));
+        }
+        return states;
+    }
+
+    /** The part state of every cell but the controller's, {@code part} giving the state for a role. */
+    public static Map<BlockPos, BlockState> unformStates(BlockPos controller, Direction facing, EngineDesign design, Function<Role, BlockState> part) {
+        return unformStates(controller, facing, design, part, Set.of());
+    }
+
+    /** As {@link #unformStates(BlockPos, Direction, EngineDesign, Function)}, leaving out the cells in {@code gone} (already broken). */
+    public static Map<BlockPos, BlockState> unformStates(BlockPos controller, Direction facing, EngineDesign design, Function<Role, BlockState> part,
+                                                         Set<BlockPos> gone) {
+        EngineShape shape = EngineShape.of(design);
+        Map<BlockPos, BlockState> states = new LinkedHashMap<>();
+        for (EngineShape.Cell c : shape.cells()) {
+            if (c.role() == Role.CONTROLLER) continue;
+            BlockPos p = shape.world(controller, facing, c);
+            if (!gone.contains(p)) states.put(p, part.apply(c.role()));
+        }
+        return states;
+    }
+}

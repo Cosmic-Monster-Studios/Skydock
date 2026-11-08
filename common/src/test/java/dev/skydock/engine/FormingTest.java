@@ -1,0 +1,208 @@
+package dev.skydock.engine;
+
+import dev.skydock.block.Era;
+import dev.skydock.engine.EngineShape.Role;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiPredicate;
+import java.util.function.Function;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** A controller's shape matches, reports what it lacks and gives the swapped states, with vanilla blocks standing in for parts. */
+class FormingTest {
+    private static final BlockPos AT = new BlockPos(10, 64, 10);
+    private static final BiPredicate<BlockState, Role> FITS = (s, r) -> s.is(part(r).getBlock());
+
+    @BeforeAll static void boot() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
+
+    private static BlockState part(Role r) {
+        return switch (r) {
+            case CASING -> Blocks.IRON_BLOCK.defaultBlockState();
+            case WORKING -> Blocks.COPPER_BLOCK.defaultBlockState();
+            case OUTLET -> Blocks.GOLD_BLOCK.defaultBlockState();
+            case CONTROLLER -> Blocks.FURNACE.defaultBlockState();
+        };
+    }
+
+    private static EngineDesign design(String id) {
+        return EngineDesign.byId(id).orElseThrow();
+    }
+
+    private static Map<BlockPos, BlockState> build(EngineDesign design, Direction facing) {
+        EngineShape shape = EngineShape.of(design);
+        Map<BlockPos, BlockState> world = new HashMap<>();
+        for (EngineShape.Cell c : shape.cells()) world.put(shape.world(AT, facing, c), part(c.role()));
+        return world;
+    }
+
+    private static Function<BlockPos, BlockState> air(Map<BlockPos, BlockState> world) {
+        return p -> world.getOrDefault(p, Blocks.AIR.defaultBlockState());
+    }
+
+    private static Optional<EngineDesign> match(Function<BlockPos, BlockState> at, Direction facing, Era era) {
+        return Forming.match(at, AT, facing, era, FITS);
+    }
+
+    private static BlockPos firstOf(EngineDesign design, Direction facing, Role role) {
+        EngineShape shape = EngineShape.of(design);
+        return shape.cells().stream().filter(c -> c.role() == role).findFirst().map(c -> shape.world(AT, facing, c)).orElseThrow();
+    }
+
+    @Test void aCompleteShapeMatchesInEveryFacing() {
+        EngineDesign small = design("steam_engine_small");
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            assertEquals(Optional.of(small), match(air(build(small, facing)), facing, Era.STEAM), facing.getName());
+        }
+    }
+
+    @Test void theLargerDesignWinsWhenBothFit() {
+        EngineDesign medium = design("steam_engine_medium");
+        EngineDesign small = design("steam_engine_small");
+        Map<BlockPos, BlockState> world = build(medium, Direction.SOUTH);
+        // The small shape is not a subset of the medium's: add its two cells the medium lacks, outside the medium's shape.
+        build(small, Direction.SOUTH).forEach(world::putIfAbsent);
+        // Their roles also differ where the shapes overlap, so judge by part alone: any part fits any role.
+        BiPredicate<BlockState, Role> anyPart = (s, r) -> FITS.test(s, Role.CASING) || FITS.test(s, Role.WORKING)
+                || FITS.test(s, Role.OUTLET) || FITS.test(s, Role.CONTROLLER);
+        assertTrue(Forming.missing(air(world), AT, Direction.SOUTH, small, anyPart).complete(), "the small shape also fits inside the medium");
+        assertEquals(Optional.of(medium), Forming.match(air(world), AT, Direction.SOUTH, Era.STEAM, anyPart));
+        assertEquals(Optional.of(medium), match(air(world), Direction.SOUTH, Era.STEAM));
+    }
+
+    @Test void oneMissingCellCountsAgainstItsRole() {
+        EngineDesign small = design("steam_engine_small");
+        Map<BlockPos, BlockState> world = build(small, Direction.EAST);
+        world.remove(firstOf(small, Direction.EAST, Role.WORKING));
+        Forming.Missing missing = Forming.missing(air(world), AT, Direction.EAST, small, FITS);
+        assertEquals(1, missing.counts().get(Role.WORKING));
+        assertEquals(0, missing.counts().get(Role.CASING));
+        assertEquals(0, missing.counts().get(Role.OUTLET));
+        assertEquals(0, missing.counts().get(Role.CONTROLLER));
+        assertTrue(missing.wrong().isEmpty(), "an air cell is missing, not wrong");
+        assertEquals(Optional.empty(), match(air(world), Direction.EAST, Era.STEAM));
+    }
+
+    @Test void aWrongBlockIsListed() {
+        EngineDesign small = design("steam_engine_small");
+        Map<BlockPos, BlockState> world = build(small, Direction.NORTH);
+        BlockPos casing = firstOf(small, Direction.NORTH, Role.CASING);
+        world.put(casing, Blocks.STONE.defaultBlockState());
+        Forming.Missing missing = Forming.missing(air(world), AT, Direction.NORTH, small, FITS);
+        assertEquals(java.util.List.of(casing), missing.wrong());
+        assertEquals(1, missing.counts().get(Role.CASING));
+        assertEquals(Optional.empty(), match(air(world), Direction.NORTH, Era.STEAM));
+    }
+
+    @Test void aReplaceableBlockIsMissingButNotWrong() {
+        EngineDesign small = design("steam_engine_small");
+        Map<BlockPos, BlockState> world = build(small, Direction.SOUTH);
+        world.put(firstOf(small, Direction.SOUTH, Role.OUTLET), Blocks.SHORT_GRASS.defaultBlockState());
+        Forming.Missing missing = Forming.missing(air(world), AT, Direction.SOUTH, small, FITS);
+        assertEquals(1, missing.counts().get(Role.OUTLET));
+        assertTrue(missing.wrong().isEmpty());
+    }
+
+    @Test void cellsOutsideTheShapeAreIgnored() {
+        EngineDesign small = design("steam_engine_small");
+        EngineShape shape = EngineShape.of(small);
+        Map<BlockPos, BlockState> world = build(small, Direction.WEST);
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        for (EngineShape.Cell c : shape.cells()) {
+            BlockPos p = shape.world(AT, Direction.WEST, c);
+            minX = Math.min(minX, p.getX()); minY = Math.min(minY, p.getY()); minZ = Math.min(minZ, p.getZ());
+            maxX = Math.max(maxX, p.getX()); maxY = Math.max(maxY, p.getY()); maxZ = Math.max(maxZ, p.getZ());
+        }
+        int stone = 0;
+        for (BlockPos p : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
+            if (!world.containsKey(p)) {
+                world.put(p.immutable(), Blocks.STONE.defaultBlockState());
+                stone++;
+            }
+        }
+        assertTrue(stone > 0, "the steam small leaves gaps in its bounding box");
+        assertEquals(Optional.of(small), match(air(world), Direction.WEST, Era.STEAM));
+    }
+
+    @Test void anUnloadedCellNeverFits() {
+        EngineDesign small = design("steam_engine_small");
+        Map<BlockPos, BlockState> world = build(small, Direction.SOUTH);
+        BlockPos unloaded = firstOf(small, Direction.SOUTH, Role.CASING);
+        Function<BlockPos, BlockState> at = p -> p.equals(unloaded) ? null : air(world).apply(p);
+        assertEquals(Optional.empty(), match(at, Direction.SOUTH, Era.STEAM));
+        Forming.Missing missing = Forming.missing(at, AT, Direction.SOUTH, small, FITS);
+        assertEquals(1, missing.counts().get(Role.CASING));
+        assertTrue(missing.wrong().isEmpty(), "an unloaded cell is not known to be wrong");
+    }
+
+    @Test void aCellOfAnotherEngineNeverFits() {
+        EngineDesign small = design("steam_engine_small");
+        Map<BlockPos, BlockState> world = build(small, Direction.SOUTH);
+        world.put(firstOf(small, Direction.SOUTH, Role.WORKING), Blocks.BEDROCK.defaultBlockState());
+        assertEquals(Optional.empty(), match(air(world), Direction.SOUTH, Era.STEAM));
+    }
+
+    @Test void unformingRestoresEveryOtherCellOnce() {
+        EngineDesign small = design("steam_engine_small");
+        EngineShape shape = EngineShape.of(small);
+        BlockPos broken = firstOf(small, Direction.EAST, Role.WORKING);
+        Map<BlockPos, BlockState> states = Forming.unformStates(AT, Direction.EAST, small, FormingTest::part, Set.of(broken));
+        assertEquals(45, states.size());
+        assertFalse(states.containsKey(broken));
+        assertFalse(states.containsKey(AT));
+        for (EngineShape.Cell c : shape.cells()) {
+            BlockPos p = shape.world(AT, Direction.EAST, c);
+            if (p.equals(broken) || c.role() == Role.CONTROLLER) continue;
+            assertEquals(part(c.role()), states.get(p), c.index() + " " + c.role());
+        }
+        assertEquals(46, Forming.unformStates(AT, Direction.EAST, small, FormingTest::part).size());
+    }
+
+    @Test void formStatesSkipTheController() {
+        EngineDesign small = design("steam_engine_small");
+        EngineShape shape = EngineShape.of(small);
+        BlockState[] bodies = {Blocks.BEDROCK.defaultBlockState(), Blocks.OBSIDIAN.defaultBlockState()};
+        Map<BlockPos, BlockState> states = Forming.formStates(AT, Direction.NORTH, small, i -> bodies[i % 2]);
+        assertEquals(46, states.size());
+        assertFalse(states.containsKey(AT));
+        Set<BlockPos> seen = new HashSet<>();
+        for (EngineShape.Cell c : shape.cells()) {
+            if (c.role() == Role.CONTROLLER) continue;
+            BlockPos p = shape.world(AT, Direction.NORTH, c);
+            assertEquals(bodies[c.index() % 2], states.get(p), "cell " + c.index());
+            assertTrue(seen.add(p));
+        }
+    }
+
+    @Test void aCheckReadsAtMostTheEngineCells() {
+        EngineDesign aether = design("aether_engine_large");
+        Map<BlockPos, BlockState> drive = build(aether, Direction.SOUTH);
+        AtomicInteger reads = new AtomicInteger();
+        Function<BlockPos, BlockState> counted = p -> { reads.incrementAndGet(); return air(drive).apply(p); };
+        assertEquals(Optional.of(aether), match(counted, Direction.SOUTH, Era.AETHER));
+        assertTrue(reads.get() <= 274, reads.get() + " reads for the aether drive");
+
+        EngineDesign medium = design("steam_engine_medium");
+        Map<BlockPos, BlockState> steam = build(medium, Direction.WEST);
+        reads.set(0);
+        Function<BlockPos, BlockState> countedSteam = p -> { reads.incrementAndGet(); return air(steam).apply(p); };
+        assertEquals(Optional.of(medium), match(countedSteam, Direction.WEST, Era.STEAM));
+        assertTrue(reads.get() <= 112, reads.get() + " reads for the steam medium");
+    }
+}
