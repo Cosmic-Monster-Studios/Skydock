@@ -13,7 +13,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.client.ParticleStatus;
 import net.minecraft.world.phys.Vec3;
 import java.util.*;
 
@@ -42,6 +42,7 @@ public final class ShipEffects {
     /** Each ship's playing engine loops, by engine then layer; an engine stays here while its layers fade. */
     private static final Map<UUID, Map<HeardEngine, Map<String, EngineSoundInstance>>> LOOPS = ClientShipState.map();
     private static final Map<UUID, WindSoundInstance> WIND = ClientShipState.map();
+    private static final Map<UUID, Long> WIND_RETRY = ClientShipState.map();
     /** One layer of one engine, the key for a play that failed. */
     private record Layer(HeardEngine engine, String layer) {}
     /** Layers whose last play found no free channel, and the client tick from which each may try again. */
@@ -57,34 +58,34 @@ public final class ShipEffects {
         // Paused, the particle engine does not tick, so anything made now would burst out on unpause; the pacing owes nothing then.
         boolean paused = mc.isPaused();
         long clientTick = SkydockClient.clientTick();
-        double setting = ParticleBudget.settingScale(mc.options.particles().get());
+        ParticleStatus setting = mc.options.particles().get();
         Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
         int count = 0;
         for (Ship ship : SkydockClient.SHIPS.values()) {
             if (!ship.dimension.equals(mc.level.dimension())) continue;
             if (count == order.length) { order = Arrays.copyOf(order, count * 2); distances = Arrays.copyOf(distances, count * 2); }
             // Insertion by distance: ship counts are small, and this keeps the ordering free of boxing and comparators.
-            double d = distance(ship.hullWorldBounds(), eye);
+            double d = Math.sqrt(ship.hullWorldBounds().distanceToSqr(eye));
             int i = count++;
             while (i > 0 && distances[i - 1] > d) { order[i] = order[i - 1]; distances[i] = distances[i - 1]; i--; }
             order[i] = ship; distances[i] = d;
         }
         RandomSource random = mc.level.random;
         for (int k = 0; k < count; k++) {
-            Ship ship = order[k]; double d = distances[k], scale = ParticleBudget.rateScale(d) * setting;
+            Ship ship = order[k]; double d = distances[k];
             order[k] = null;
             State state = state(ship);
             EffectMath.Emitters e = state.emitters;
             boolean fuelled = DriveTelemetry.fuelled(ship.endurance), flank = EffectMath.flank(ship.telegraph, ship.cruise, ship.powered);
             int stacks = state.stackSmoke == null ? 0 : e.stackTops().size();
 
-            int n = ParticleBudget.spend(clientTick, state.engine.due(EffectMath.engineSmokeRate(fuelled, ship.powered, ship.output, flank) * e.exhausts().size() * scale, paused), d);
+            int n = state.engine.emit(clientTick, EffectMath.engineSmokeRate(fuelled, ship.powered, ship.output, flank) * e.exhausts().size(), d, setting, paused);
             for (int i = 0; i < n; i++) { EffectMath.Puff p = e.exhausts().get(random.nextInt(e.exhausts().size())); exhaust(mc, ship, p, particle(EffectMath.smoke(p.era()))); }
-            n = ParticleBudget.spend(clientTick, state.large.due((flank && fuelled ? EffectMath.LARGE_SMOKE_RATE : 0) * state.sootExhausts.size() * scale, paused), d);
+            n = state.large.emit(clientTick, (flank && fuelled ? EffectMath.LARGE_SMOKE_RATE : 0) * state.sootExhausts.size(), d, setting, paused);
             for (int i = 0; i < n; i++) exhaust(mc, ship, state.sootExhausts.get(random.nextInt(state.sootExhausts.size())), ParticleTypes.LARGE_SMOKE);
-            n = ParticleBudget.spend(clientTick, state.stack.due(EffectMath.stackRate(fuelled, ship.powered, ship.output, flank) * stacks * scale, paused), d);
+            n = state.stack.emit(clientTick, EffectMath.stackRate(fuelled, ship.powered, ship.output, flank) * stacks, d, setting, paused);
             for (int i = 0; i < n; i++) rise(mc, ship, e.stackTops().get(random.nextInt(e.stackTops().size())), particle(state.stackSmoke));
-            n = ParticleBudget.spend(clientTick, state.plume.due((flank && fuelled ? EffectMath.PLUME_RATE : 0) * stacks * scale, paused), d);
+            n = state.plume.emit(clientTick, (flank && fuelled ? EffectMath.PLUME_RATE : 0) * stacks, d, setting, paused);
             ParticleOptions plume = state.stackSmoke == EffectMath.Smoke.SOOT ? ParticleTypes.CAMPFIRE_COSY_SMOKE : SkydockParticles.STEAM_PUFF.get();
             for (int i = 0; i < n; i++) rise(mc, ship, e.stackTops().get(random.nextInt(e.stackTops().size())), plume);
         }
@@ -113,7 +114,7 @@ public final class ShipEffects {
         List<HeardEngine> all = new ArrayList<>();
         for (Ship ship : SkydockClient.SHIPS.values())
             // A ship whose hull lies beyond the loops' range cannot have a heard engine, so its engines are never walked.
-            if (ship.dimension.equals(mc.level.dimension()) && distance(ship.hullWorldBounds(), eye) <= EffectMath.ENGINE_RANGE) all.addAll(state(ship).engines);
+            if (ship.dimension.equals(mc.level.dimension()) && Math.sqrt(ship.hullWorldBounds().distanceToSqr(eye)) <= EffectMath.ENGINE_RANGE) all.addAll(state(ship).engines);
         List<HeardEngine> heard = EffectMath.loudest(all,
                 engine -> eye.distanceTo(SkydockClient.SHIPS.get(engine.ship()).blockToWorld(Vec3.atCenterOf(engine.cell()))),
                 engine -> SkydockClient.SHIPS.get(engine.ship()).powered);
@@ -156,9 +157,14 @@ public final class ShipEffects {
             if (!ship.dimension.equals(mc.level.dimension()) || !ShipTilt.aboard(mc.player, ship)) continue;
             WindSoundInstance wind = WIND.get(ship.id);
             if (wind != null && mc.getSoundManager().isActive(wind)) return;
+            long now = SkydockClient.clientTick();
+            Long retryAt = WIND_RETRY.get(ship.id);
+            if (retryAt != null && retryAt > now) return;
             wind = new WindSoundInstance(ship.id);
             mc.getSoundManager().play(wind);
-            WIND.put(ship.id, wind);
+            // With no channel free the sound engine logs a warning per attempt, so the wind waits before trying again.
+            if (mc.getSoundManager().isActive(wind)) { WIND.put(ship.id, wind); WIND_RETRY.remove(ship.id); }
+            else WIND_RETRY.put(ship.id, now + RETRY_TICKS);
             return;
         }
     }
@@ -199,11 +205,5 @@ public final class ShipEffects {
     private static void rise(Minecraft mc, Ship ship, Vec3 top, ParticleOptions type) {
         Vec3 at = ship.blockToWorld(top);
         mc.particleEngine.createParticle(type, at.x, at.y, at.z, 0, STACK_RISE, 0);
-    }
-    private static double distance(AABB box, Vec3 p) {
-        double dx = Math.max(0, Math.max(box.minX - p.x, p.x - box.maxX));
-        double dy = Math.max(0, Math.max(box.minY - p.y, p.y - box.maxY));
-        double dz = Math.max(0, Math.max(box.minZ - p.z, p.z - box.maxZ));
-        return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 }

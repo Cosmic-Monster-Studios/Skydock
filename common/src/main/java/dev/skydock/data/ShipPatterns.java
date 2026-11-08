@@ -106,12 +106,12 @@ public final class ShipPatterns {
         private static final List<ShipPattern> ALL = createCatalog(Palette.production());
     }
 
-    /** A loader-free catalog used by unit tests to exercise the exact production geometry. */
     /** A railing's, brass conduit's or smokestack's connections to the cells {@code at} reads; any other state comes back unchanged. */
     static BlockState resolveConnected(BlockState state, BlockPos pos, java.util.function.Function<BlockPos, BlockState> at) {
         if (state.getBlock() instanceof FenceBlock) return FenceConnections.resolve(state, pos, at, EmptyBlockGetter.INSTANCE);
         return SmokestackBlock.resolve(BrassConduitBlock.resolve(state, pos, at), pos, at);
     }
+    /** A loader-free catalog used by unit tests to exercise the exact production geometry. */
     static List<ShipPattern> createTestCatalog() { return createCatalog(Palette.vanillaTestPalette()); }
 
     private static List<ShipPattern> createCatalog(Palette palette) {

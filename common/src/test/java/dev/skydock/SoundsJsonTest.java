@@ -85,11 +85,11 @@ class SoundsJsonTest {
             for (JsonElement file : sounds().getAsJsonObject(id).getAsJsonArray("sounds")) {
                 JsonObject o = file.getAsJsonObject();
                 assertEquals(id.equals("engine.steam.governor") ? 24 : 48, o.get("attenuation_distance").getAsInt(), id);
-                assertFalse(o.has("stream") && o.get("stream").getAsBoolean(), id + " must not stream (deviation 7)");
+                assertFalse(o.has("stream") && o.get("stream").getAsBoolean(), id + " must not stream: the streaming pool holds at most 8 sounds");
             }
     }
 
-    /** Beyond the draft: the chime is heard from 48 blocks like the hum it accompanies (review finding F19). */
+    /** The chime is heard from 48 blocks like the hum it accompanies. */
     @Test void theAetherChimeCarriesFortyEightBlocks() throws IOException {
         for (JsonElement file : sounds().getAsJsonObject("engine.aether.chime").getAsJsonArray("sounds"))
             assertEquals(48, file.getAsJsonObject().get("attenuation_distance").getAsInt());
@@ -97,6 +97,6 @@ class SoundsJsonTest {
 
     @Test void theTelegraphBellFadesAtTwentyFourBlocksAtVolumeOneAndAHalf() throws IOException {
         for (JsonElement file : sounds().getAsJsonObject("engine.telegraph_bell").getAsJsonArray("sounds"))
-            assertEquals(16, file.getAsJsonObject().get("attenuation_distance").getAsInt(), "16 x volume 1.5 = 24 (deviation 8)");
+            assertEquals(16, file.getAsJsonObject().get("attenuation_distance").getAsInt(), "16 x volume 1.5 = 24");
     }
 }

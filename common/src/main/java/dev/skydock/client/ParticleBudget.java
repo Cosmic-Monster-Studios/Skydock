@@ -11,12 +11,6 @@ public final class ParticleBudget {
     private static final Counter SHARED = new Counter();
     private ParticleBudget() {}
 
-    /**
-     * Spends from the budget shared by every Skydock emitter on this client: the count starts afresh each client tick ({@link SkydockClient#clientTick()}), so any emitter,
-     * in a tick handler or a renderer, takes what this tick has left. Returns how many of {@code wanted} may spawn.
-     */
-    public static int spend(long clientTick, int wanted, double distance) { return SHARED.spend(clientTick, wanted, distance); }
-
     /** A running count of particles spent, reset whenever the tick it is spent in changes. */
     static final class Counter {
         private long tick = Long.MIN_VALUE;
@@ -34,8 +28,18 @@ public final class ParticleBudget {
      * due, keeping only the fraction, so whatever the budget then denies is dropped rather than carried over. A paused tick adds
      * nothing, so unpausing never bursts.
      */
-    static final class Pace {
+    public static final class Pace {
         private double owed;
+        /**
+         * The one entry point for an emitter: the whole particles to make now for {@code perSecond}, after the Particles setting, the half rate
+         * beyond {@link #HALF_RATE_BEYOND} blocks, the cut beyond {@link #NONE_BEYOND} and the {@link #MAX} shared by every emitter this client tick.
+         */
+        public int emit(long clientTick, double perSecond, double distance, ParticleStatus setting, boolean paused) {
+            return emit(SHARED, clientTick, perSecond, distance, setting, paused);
+        }
+        int emit(Counter budget, long clientTick, double perSecond, double distance, ParticleStatus setting, boolean paused) {
+            return budget.spend(clientTick, due(perSecond * rateScale(distance) * settingScale(setting), paused), distance);
+        }
         int due(double perSecond, boolean paused) {
             if (paused || perSecond <= 0) return 0;
             owed += perSecond / 20;

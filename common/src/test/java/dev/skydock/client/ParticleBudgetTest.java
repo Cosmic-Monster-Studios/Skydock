@@ -58,4 +58,14 @@ class ParticleBudgetTest {
         assertEquals(1, pace.due(12, false));
         assertEquals(0, pace.due(0, false)); assertEquals(0, pace.due(-5, false));
     }
+    @Test void theEmitEntryPointAppliesSettingDistanceAndTheSharedCap() {
+        var budget = new ParticleBudget.Counter();
+        var near = new ParticleBudget.Pace(); var mid = new ParticleBudget.Pace(); var far = new ParticleBudget.Pace(); var off = new ParticleBudget.Pace();
+        assertEquals(40, near.emit(budget, 1, 800, 10, ParticleStatus.ALL, false));
+        assertEquals(24, mid.emit(budget, 1, 1600, 60, ParticleStatus.ALL, false), "half rate is 40, the cap leaves 24");
+        assertEquals(0, far.emit(budget, 1, 1600, 129, ParticleStatus.ALL, false));
+        assertEquals(0, off.emit(budget, 1, 1600, 10, ParticleStatus.MINIMAL, false));
+        assertEquals(20, new ParticleBudget.Pace().emit(budget, 2, 800, 10, ParticleStatus.DECREASED, false), "Decreased halves 40 to 20");
+        assertEquals(0, new ParticleBudget.Pace().emit(budget, 3, 800, 10, ParticleStatus.ALL, true), "paused owes nothing");
+    }
 }
