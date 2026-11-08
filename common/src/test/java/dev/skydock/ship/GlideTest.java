@@ -114,4 +114,24 @@ class GlideTest {
         BlockGetter ground = terrain(Map.of(new BlockPos(-1, 66, 0), Blocks.STONE.defaultBlockState(), new BlockPos(1, 60, 0), Blocks.STONE.defaultBlockState()));
         assertEquals(3, Glide.skidDrop(points, ship.pose, ground, 24).orElseThrow(), 1e-9, "70 - 67");
     }
+    @Test void aSkidThatReachesWaterBeforeGroundUnderAnotherSkidRefusesTheLanding() {
+        Ship ship = new Ship(); ship.tier = DockTier.SCOUT;
+        ship.blocks.put(new BlockPos(15, 0, 15), Blocks.IRON_BLOCK.defaultBlockState()); ship.blocks.put(new BlockPos(17, 0, 15), Blocks.IRON_BLOCK.defaultBlockState());
+        for (int x = 15; x <= 17; x++) ship.blocks.put(new BlockPos(x, 1, 15), Blocks.OAK_PLANKS.defaultBlockState());
+        ship.initializePivot(); ship.pose = new ShipPose(.5, 70, .5, 0);   // shore skid over world column x -1, lake skid over x 1
+        List<Vec3> points = Glide.skidPoints(ship, s -> s.is(Blocks.IRON_BLOCK));
+        BlockState stone = Blocks.STONE.defaultBlockState(), water = Blocks.WATER.defaultBlockState();
+        BlockGetter nearWater = terrain(Map.of(new BlockPos(-1, 66, 0), stone, new BlockPos(1, 67, 0), water, new BlockPos(1, 66, 0), stone));
+        assertTrue(Glide.skidDrop(points, ship.pose, nearWater, 24).isEmpty(), "ground 3 below, the water's surface about 2 below: the lake skid would sink");
+        BlockGetter nearShore = terrain(Map.of(new BlockPos(-1, 67, 0), stone, new BlockPos(1, 66, 0), water, new BlockPos(1, 65, 0), stone));
+        assertEquals(2, Glide.skidDrop(points, ship.pose, nearShore, 24).orElseThrow(), 1e-9, "ground 2 below, the water about 3 below: the shore skid lands first");
+        assertTrue(Glide.skidDrop(points, ship.pose, terrain(Map.of(new BlockPos(-1, 67, 0), stone)), 24).isPresent(), "a skid with nothing in range is ignored");
+    }
+    @Test void theNearestCellIsNearestInThreeDimensionsAndPivotRelative() {
+        Ship ship = new Ship(); ship.tier = DockTier.SCOUT;
+        ship.blocks.put(new BlockPos(0, 0, 0), Blocks.OAK_PLANKS.defaultBlockState()); ship.blocks.put(new BlockPos(4, 2, 0), Blocks.OAK_PLANKS.defaultBlockState());
+        ship.initializePivot(); ship.pose = new ShipPose(0, 70, 0, 0);   // pivot (2.5, 0, .5): cell centres at world (-2, 70.5, 0) and (2, 72.5, 0)
+        assertEquals(new Vec3(2, 2.5, 0), Glide.nearestCell(ship, new Vec3(-1.5, 76, 0)), "horizontally the low cell is nearer, but in 3D the high one is");
+        assertEquals(new Vec3(-2, .5, 0), Glide.nearestCell(ship, new Vec3(-2, 70, 0)));
+    }
 }

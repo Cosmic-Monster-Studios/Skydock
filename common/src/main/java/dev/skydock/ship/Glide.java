@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -166,20 +167,32 @@ public final class Glide {
      * ground lies within range, or when water (or any fluid) comes first: water is no ground.
      */
     public static OptionalDouble clearanceBelow(BlockGetter level, Vec3 bottom, double range) {
+        Below below = surfaceBelow(level, bottom, range);
+        return below == null || below.fluid() ? OptionalDouble.empty() : OptionalDouble.of(below.clearance());
+    }
+
+    /** What a column meets first under {@code bottom}: ground, or a fluid's surface, with the clearance down to it. */
+    private record Below(double clearance, boolean fluid) {}
+    /** The first solid top or fluid surface at most {@code range} under {@code bottom}, or null when there is neither. */
+    private static Below surfaceBelow(BlockGetter level, Vec3 bottom, double range) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         int x = Mth.floor(bottom.x), z = Mth.floor(bottom.z);
         for (int y = Mth.floor(bottom.y); y + 1 >= bottom.y - range; y--) {
             at.set(x, y, z);
             BlockState state = level.getBlockState(at);
-            if (!state.getFluidState().isEmpty()) return OptionalDouble.empty();
+            FluidState fluid = state.getFluidState();
+            if (!fluid.isEmpty()) {
+                double clearance = bottom.y - (y + fluid.getHeight(level, at));
+                return clearance <= range ? new Below(clearance, true) : null;
+            }
             VoxelShape shape = state.getCollisionShape(level, at);
             if (shape.isEmpty()) continue;
             double top = y + shape.max(Direction.Axis.Y);
             if (top > bottom.y) continue;
             double clearance = bottom.y - top;
-            return clearance <= range ? OptionalDouble.of(clearance) : OptionalDouble.empty();
+            return clearance <= range ? new Below(clearance, false) : null;
         }
-        return OptionalDouble.empty();
+        return null;
     }
 
     /**
@@ -202,14 +215,20 @@ public final class Glide {
         return points;
     }
 
-    /** The shortest ground clearance under the skid points placed at {@code pose}; empty when none of them has dry ground within range. */
+    /**
+     * The shortest clearance under the skid points placed at {@code pose}: how far a landing glide descends. A skid whose column meets
+     * a fluid first counts its clearance to the fluid's surface, and when that is the shortest (water is reached before ground under
+     * any other skid) the result is empty, so no landing sinks a hull into water. Points with nothing in range are ignored; empty when
+     * every point is.
+     */
     public static OptionalDouble skidDrop(List<Vec3> points, ShipPose pose, BlockGetter level, double range) {
-        OptionalDouble drop = OptionalDouble.empty();
+        Below nearest = null;
         for (Vec3 point : points) {
-            OptionalDouble clearance = clearanceBelow(level, pose.toWorld(point), range);
-            if (clearance.isPresent() && (drop.isEmpty() || clearance.getAsDouble() < drop.getAsDouble())) drop = clearance;
+            Below below = surfaceBelow(level, pose.toWorld(point), range);
+            if (below != null && (nearest == null || below.clearance() < nearest.clearance()
+                    || below.clearance() == nearest.clearance() && below.fluid())) nearest = below;
         }
-        return drop;
+        return nearest == null || nearest.fluid() ? OptionalDouble.empty() : OptionalDouble.of(nearest.clearance());
     }
 
     /** Within {@link #ARRIVE} of the target horizontally and {@link #ARRIVE_YAW} of its heading. */
