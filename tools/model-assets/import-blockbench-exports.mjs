@@ -30,9 +30,15 @@ const ids = [
   'aether_envelope', 'fuel_bunker', 'fuel_bunker_needle',
   'brass_conduit', 'brass_conduit_glow',
   'smokestack', 'speed_pennant', 'landing_skid',
-  'boarding_ramp', 'boarding_ramp_tread', 'mooring_post'
+  'boarding_ramp', 'boarding_ramp_tread', 'mooring_post',
+  'boiler_plating', 'steam_cylinder', 'steam_outlet', 'steam_engine_controls',
+  'turbine_casing', 'turbine_rotor_housing', 'exhaust_outlet', 'turbine_engine_controls',
+  'oil_tank',
+  'aether_frame', 'aether_resonator', 'aether_outlet', 'aether_engine_breech',
+  'crystal_rack', 'budding_aether',
+  'aether_crystal_cluster_0', 'aether_crystal_cluster_1', 'aether_crystal_cluster_2'
 ];
-const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker', 'speed_pennant', 'boarding_ramp']);
+const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker', 'speed_pennant', 'boarding_ramp', 'steam_engine_controls', 'turbine_engine_controls', 'aether_engine_breech', 'oil_tank', 'crystal_rack']);
 // Blocks laid along a horizontal axis: the runners of a landing skid.
 const axisIds = new Set(['landing_skid']);
 // Blocks whose multipart blockstate is Java-owned: each is imported as named part models plus an item model that uses one of them.
@@ -99,6 +105,11 @@ function defaultParticle(id) {
   if (id === 'boarding_ramp' || id === 'boarding_ramp_tread') return 'ramp_timber';
   if (id === 'mooring_post' || id === 'harbour_mooring_post') return 'post_copper';
   if (new Set(['helm', 'seat', 'mooring_clamp', 'canvas_awning', 'timber_railing', 'signal_flag']).has(id)) return 'wood';
+  if (id === 'steam_engine_controls' || id.startsWith('steam_') || id === 'boiler_plating') return 'iron_plate';
+  if (id === 'oil_tank' || id.startsWith('turbine_') || id === 'exhaust_outlet') return 'gunmetal';
+  if (id === 'budding_aether') return 'budding_aether';
+  if (id.startsWith('aether_crystal_cluster_')) return 'violet_crystal';
+  if (id.startsWith('aether_') || id === 'crystal_rack') return 'brass';
   if (new Set(['scout_dock_controller', 'brig_dock_controller', 'cruiser_dock_controller', 'dreadnought_dock_controller']).has(id)) return 'teal';
   return 'brass';
 }
@@ -233,7 +244,8 @@ async function main() {
     await importModel(input, id, entry, manifest);
     // A piece is a hidden block a part renderer draws: it has a blockstate but no item, so it gets no item model.
     if (entry.piece !== true) await writeJson(path.join(runtimeAssets, 'models', 'item', `${id}.json`), { parent: `skydock:block/${id}` });
-    await writeJson(path.join(runtimeAssets, 'blockstates', `${id}.json`), blockState(id));
+    // "blockstate": false leaves the blockstate to the Java-side writer that owns it (the engine controllers' slicer, the crystal cluster stages).
+    if (entry.blockstate !== false) await writeJson(path.join(runtimeAssets, 'blockstates', `${id}.json`), blockState(id));
   }
   // Only declared texture inputs are importable. Renders and other review
   // artifacts may live beside exports without becoming Minecraft textures.

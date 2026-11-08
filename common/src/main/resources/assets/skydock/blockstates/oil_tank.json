@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "skydock:block/oil_tank"
+    },
+    "facing=east": {
+      "model": "skydock:block/oil_tank",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "skydock:block/oil_tank",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "skydock:block/oil_tank",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "skydock:block/crystal_rack"
+    },
+    "facing=east": {
+      "model": "skydock:block/crystal_rack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "skydock:block/crystal_rack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "skydock:block/crystal_rack",
+      "y": 270
+    }
+  }
+}
