@@ -288,6 +288,49 @@ class FormingTest {
         assertEquals(Optional.of(medium), match(countedSteam, Direction.WEST, Era.STEAM));
         assertTrue(reads.get() <= 112, reads.get() + " reads for the steam medium");
     }
+    @Test void aCheckThatFallsBackToASmallerDesignStillReadsAtMost274Blocks() {
+        for (Era era : Era.values()) {
+            java.util.List<EngineDesign> designs = EngineDesign.of(era);
+            if (designs.size() < 2) continue;
+            // Every cell any of the era's designs asks for holds its part, but one cell only the largest design has, read last, is empty.
+            Map<BlockPos, BlockState> world = new HashMap<>();
+            // Largest first, so where two designs ask for different parts the next design down gets its own.
+            for (EngineDesign d : designs.reversed()) world.putAll(build(d, Direction.NORTH));
+            // Each block is read once, so no check of this era can read more than the blocks its designs cover between them.
+            Set<BlockPos> covered = new HashSet<>();
+            for (EngineDesign d : designs) covered.addAll(build(d, Direction.NORTH).keySet());
+            assertTrue(covered.size() <= Forming.MAX_READS, covered.size() + " blocks under the " + era + " designs");
+            EngineDesign largest = designs.getLast();
+            EngineShape shape = EngineShape.of(largest);
+            Set<BlockPos> smaller = new HashSet<>();
+            for (EngineDesign d : designs.subList(0, designs.size() - 1)) smaller.addAll(build(d, Direction.NORTH).keySet());
+            BlockPos gap = null;
+            for (EngineShape.Cell c : shape.cells()) {
+                BlockPos p = shape.world(AT, Direction.NORTH, c);
+                if (!smaller.contains(p)) gap = p;
+            }
+            world.remove(gap);
+            AtomicInteger reads = new AtomicInteger();
+            Function<BlockPos, BlockState> counted = p -> { reads.incrementAndGet(); return air(world).apply(p); };
+            assertEquals(Optional.of(designs.get(designs.size() - 2)), match(counted, Direction.NORTH, era), era.name());
+            assertTrue(reads.get() <= Forming.MAX_READS, reads.get() + " reads for " + era);
+            reads.set(0);
+            Forming.nearest(counted, AT, Direction.NORTH, era, FITS);
+            assertTrue(reads.get() <= Forming.MAX_READS, reads.get() + " reads for the nearest " + era);
+        }
+    }
+
+    @Test void aCheckReadsEachBlockOnceAndNoMoreThanTheCap() {
+        AtomicInteger reads = new AtomicInteger();
+        Function<BlockPos, BlockState> once = Forming.once(p -> { reads.incrementAndGet(); return Blocks.STONE.defaultBlockState(); });
+        once.apply(AT);
+        once.apply(AT.immutable());
+        assertEquals(1, reads.get());
+        for (int i = 0; i < 400; i++) once.apply(AT.above(i + 1));
+        assertEquals(Forming.MAX_READS, reads.get());
+        assertEquals(null, once.apply(AT.below()), "a block past the cap reads as unloaded");
+    }
+
     @Test void aMissingTotalSumsEveryRole() {
         assertEquals(0, new Forming.Missing(Map.of(), java.util.List.of()).total());
         assertEquals(7, new Forming.Missing(Map.of(Role.CASING, 4, Role.WORKING, 2, Role.OUTLET, 1), java.util.List.of()).total());

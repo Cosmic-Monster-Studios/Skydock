@@ -50,10 +50,33 @@ public final class Forming {
     /** The design a builder is closest to finishing, and what it still lacks. */
     public record Nearest(EngineDesign design, Missing missing) {}
 
-    /** The largest design of {@code era} whose every cell fits, reading each design only up to its first misfit. */
-    public static Optional<EngineDesign> match(Function<BlockPos, BlockState> at, BlockPos controller, Direction facing, Era era,
+    /**
+     * The most blocks one check reads, the largest engine's cells. An era's designs overlap, so a check reads each cell once whichever
+     * designs ask for it: the turbines' 112 and 241 cells cover 252 blocks, the steam engines' 47 and 112 cover 114. A cell past the
+     * cap reads as unloaded, which never fits; no current design reaches it.
+     */
+    public static final int MAX_READS = 274;
+
+    /** {@code at} reading each block at most once, and no more than {@link #MAX_READS} blocks in all; later blocks read as unloaded. */
+    static Function<BlockPos, BlockState> once(Function<BlockPos, BlockState> at) {
+        Map<BlockPos, BlockState> read = new java.util.HashMap<>();
+        return p -> {
+            if (read.containsKey(p)) return read.get(p);
+            if (read.size() >= MAX_READS) return null;
+            BlockState s = at.apply(p);
+            read.put(p.immutable(), s);
+            return s;
+        };
+    }
+
+    /**
+     * The largest design of {@code era} whose every cell fits, largest first and stopping at the first complete one, reading each design
+     * only up to its first misfit and each block at most once: at most {@link #MAX_READS} reads.
+     */
+    public static Optional<EngineDesign> match(Function<BlockPos, BlockState> world, BlockPos controller, Direction facing, Era era,
                                                BiPredicate<BlockState, Role> fits) {
         List<EngineDesign> designs = EngineDesign.of(era);
+        Function<BlockPos, BlockState> at = once(world);
         for (int i = designs.size() - 1; i >= 0; i--) {
             EngineDesign design = designs.get(i);
             if (fitsWhole(at, controller, facing, design, fits)) return Optional.of(design);
@@ -73,11 +96,13 @@ public final class Forming {
 
     /**
      * The era's design with the fewest misfit cells, a tie going to the larger, so the hammer, the engine screen and the build ghost
-     * name the engine closest to done. Reads each design in full, larger first, and stops at a complete one.
+     * name the engine closest to done. Reads each design in full, larger first, and stops at a complete one; each block is read once,
+     * at most {@link #MAX_READS} in all.
      */
-    public static Optional<Nearest> nearest(Function<BlockPos, BlockState> at, BlockPos controller, Direction facing, Era era,
+    public static Optional<Nearest> nearest(Function<BlockPos, BlockState> world, BlockPos controller, Direction facing, Era era,
                                             BiPredicate<BlockState, Role> fits) {
         List<EngineDesign> designs = EngineDesign.of(era);
+        Function<BlockPos, BlockState> at = once(world);
         Missing[] missing = new Missing[designs.size()];
         int[] totals = new int[designs.size()];
         Arrays.fill(totals, Integer.MAX_VALUE);

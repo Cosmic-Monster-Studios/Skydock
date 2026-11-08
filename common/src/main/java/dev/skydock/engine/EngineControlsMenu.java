@@ -216,7 +216,7 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
         data.set(OUTPUT, ship == null ? 0 : outputSlot(ship.output));
     }
 
-    /** The engine's ship (null in the world) and, while unformed, the nearest design's missing parts; at most 353 block reads. */
+    /** The engine's ship (null in the world) and, while unformed, the nearest design's missing parts; at most {@link Forming#MAX_READS} block reads. */
     private void slowRefresh(EngineControllerBlockEntity engine, @Nullable EngineDesign design) {
         ship = engine.getLevel() instanceof ServerLevel level && level.dimension().equals(ShipManager.SHIPYARD)
                 ? ShipManager.byYard(level.getServer(), engine.getBlockPos()) : null;

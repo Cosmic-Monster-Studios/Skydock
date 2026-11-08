@@ -474,8 +474,8 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
 
     /**
      * The hammer's check: forms the engine if it can, then tells {@code player} it is formed or what the nearest design still lacks
-     * ({@link Forming#nearest}, as the engine screen shows). Unlike a shape check it reads each design in full (up to 353 reads for the
-     * turbine), stopping at a complete one; it runs only on a hammer click.
+     * ({@link Forming#nearest}, as the engine screen shows). Unlike a shape check it reads each design in full, stopping at a complete one,
+     * though each block only once (at most {@link Forming#MAX_READS}); it runs only on a hammer click.
      */
     void report(Player player) {
         check();
