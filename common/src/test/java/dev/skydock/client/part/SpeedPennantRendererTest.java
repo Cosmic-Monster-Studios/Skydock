@@ -31,7 +31,7 @@ class SpeedPennantRendererTest {
             List<Vec3> joints = EffectMath.pennantPoints(Direction.WEST, new Vec3(.2, 0, -.15), speed, .37);
             for (int i = 0; i + 1 < joints.size(); i++) {
                 PoseStack poses = new PoseStack();
-                assertTrue(SpeedPennantRenderer.segmentPose(poses, joints.get(i), joints.get(i + 1), i));
+                assertTrue(SpeedPennantRenderer.segmentPose(poses, joints.get(i), joints.get(i + 1)));
                 assertNear(joints.get(i), point(poses, JOINT), "the model's joint lands on joint " + i);
                 assertNear(joints.get(i + 1), point(poses, NEXT), "the model's next joint lands on joint " + (i + 1) + ", where the next segment starts");
                 Vec3 step = joints.get(i + 1).subtract(joints.get(i)).normalize();
@@ -45,7 +45,7 @@ class SpeedPennantRendererTest {
                 // At this phase joint 1 has no sideways sway, so the first step droops exactly as the streamer does.
                 List<Vec3> joints = EffectMath.pennantPoints(facing, Vec3.ZERO, speed, .9 / (2 * Math.PI));
                 PoseStack poses = new PoseStack();
-                SpeedPennantRenderer.segmentPose(poses, joints.get(0), joints.get(1), 0);
+                SpeedPennantRenderer.segmentPose(poses, joints.get(0), joints.get(1));
                 assertEquals(0, axis(poses, 1, 0, 0).y, 1e-6, "the cloth's thickness stays horizontal: no roll (" + facing + ", " + speed + " b/s)");
                 Vec3 up = axis(poses, 0, 1, 0);
                 assertTrue(up.y > 0, "the cloth's height points up");
@@ -54,37 +54,9 @@ class SpeedPennantRendererTest {
             }
         }
     }
-    @Test void neighbouringSegmentsSideFacesNeverShareAPlaneWhereTheyOverlap() {
-        // A straight, fully stretched streamer, where the overlap (the next segment's first 0.8 px) is worst.
-        List<Vec3> joints = new java.util.ArrayList<>();
-        for (int i = 0; i <= EffectMath.PENNANT_SEGMENTS; i++) joints.add(new Vec3(.5, .9375, .5).add(new Vec3(.3, 0, .1).normalize().scale(.2 * i)));
-        for (int i = 0; i + 2 < joints.size(); i++) {
-            PoseStack near = new PoseStack(), far = new PoseStack();
-            SpeedPennantRenderer.segmentPose(near, joints.get(i), joints.get(i + 1), i);
-            SpeedPennantRenderer.segmentPose(far, joints.get(i + 1), joints.get(i + 2), i + 1);
-            for (double side : new double[] {7.9 / 16, 8.1 / 16}) {
-                // The same spot of the overlap, on the same side face, as each segment draws it: the fork end of i, the start of i + 1.
-                Vec3 a = point(near, new Vec3(side, .55, 2.8 / 16)), b = point(far, new Vec3(side, .55, -.4 / 16));
-                Vec3 across = axis(near, 1, 0, 0).normalize();
-                double gap = Math.abs(a.subtract(b).dot(across));
-                assertTrue(gap > .1 / 16 - 1e-6, "segments " + i + " and " + (i + 1) + " keep their side faces 0.1 px apart, not " + gap * 16 + " px");
-            }
-        }
-    }
-    @Test void theThickerOddSegmentsStillJoinTheirJoints() {
-        PoseStack poses = new PoseStack();
-        Vec3 from = new Vec3(.5, .9, .5), to = new Vec3(.3, .85, .62);
-        assertTrue(SpeedPennantRenderer.segmentPose(poses, from, to, 3));
-        assertNear(from, point(poses, JOINT), "the joint");
-        assertNear(to, point(poses, NEXT), "the next joint");
-        assertEquals(SpeedPennantRenderer.ODD_THICKNESS, axis(poses, 1, 0, 0).length(), 1e-6, "an odd segment's cloth is drawn thicker");
-        PoseStack even = new PoseStack();
-        SpeedPennantRenderer.segmentPose(even, from, to, 2);
-        assertEquals(1, axis(even, 1, 0, 0).length(), 1e-6, "an even segment's is not");
-    }
     @Test void aStepTooShortToAimDrawsNothing() {
         PoseStack poses = new PoseStack();
-        assertFalse(SpeedPennantRenderer.segmentPose(poses, new Vec3(.5, .9, .5), new Vec3(.5, .9, .5), 1));
+        assertFalse(SpeedPennantRenderer.segmentPose(poses, new Vec3(.5, .9, .5), new Vec3(.5, .9, .5)));
         assertNear(new Vec3(1, 2, 3), point(poses, new Vec3(1, 2, 3)), "the pose is untouched");
     }
     @Test void theFlutterAdvancesOncePerFrameFromItsSecondFrame() {

@@ -10,9 +10,9 @@
  * smokestack_top is the same funnel with a flared cap and a sooty mouth.
  *
  * Speed pennant: a brass mast mount whose finial sits at (8, 15, 8), the point the streamer hangs from.
- * speed_pennant_segment is one streamer panel authored along +Z from its joint at (8, 8, 0) to the next joint at (8, 8, 3.2)
+ * speed_pennant_segment is one plain streamer panel authored along +Z from its joint at (8, 8, 0) to the next joint at (8, 8, 3.2)
  * (0.2 block, 1/7 of the full 1.4-block streamer); the renderer turns +Z toward the next joint and stretches Z to the joint gap.
- * Its body starts 0.8 px behind its joint, covering the previous segment's forked end, so only the last segment shows the fork.
+ * Panels meet end to end and never overlap. speed_pennant_tip is the same panel with a forked end, drawn as the last segment.
  */
 const round = n => Math.round(n * 100000) / 100000;
 const sets = {};
@@ -82,10 +82,11 @@ model('speed_pennant', () => {
   octXZ('finial ball', 'bunker_brass', 1.1, 14.6, 16);
   box('finial spike', 'edge', [7.7, 15.6, 7.7], [8.3, 16, 8.3]);
 });
-model('speed_pennant_segment', () => {
-  box('cloth body', 'pennant_cloth', [7.9, 6, -.8], [8.1, 10, 2.4], { cutout: true });
-  box('cloth fork upper', 'pennant_cloth', [7.9, 8.5, 2.4], [8.1, 10, 3.2], { cutout: true });
-  box('cloth fork lower', 'pennant_cloth', [7.9, 6, 2.4], [8.1, 7.5, 3.2], { cutout: true });
+model('speed_pennant_segment', () => box('cloth panel', 'pennant_cloth', [7.9, 6, 0], [8.1, 10, 3.2]));
+model('speed_pennant_tip', () => {
+  box('cloth body', 'pennant_cloth', [7.9, 6, 0], [8.1, 10, 2.4]);
+  box('cloth fork upper', 'pennant_cloth', [7.9, 8.5, 2.4], [8.1, 10, 3.2]);
+  box('cloth fork lower', 'pennant_cloth', [7.9, 6, 2.4], [8.1, 7.5, 3.2]);
 });
 
 export default sets;

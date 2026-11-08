@@ -22,7 +22,8 @@ class FeelPartFilesTest {
         PartFiles.assertVariantBlock("smokestack", Set.of("up=true", "up=false"), "pickaxe", 2, 20.0);
         PartFiles.assertVariantBlock("speed_pennant", Set.of("facing=north", "facing=east", "facing=south", "facing=west"), "axe", 2, null);
         PartFiles.assertPiece("speed_pennant_segment");
-        for (String model : new String[] {"smokestack_segment", "smokestack_top", "speed_pennant", "speed_pennant_segment"})
+        PartFiles.assertPiece("speed_pennant_tip");
+        for (String model : new String[] {"smokestack_segment", "smokestack_top", "speed_pennant", "speed_pennant_segment", "speed_pennant_tip"})
             PartFiles.assertV2Palette(model);
         assertEquals("skydock:block/smokestack_top", PartFiles.json("assets/skydock/models/item/smokestack.json").get("parent").getAsString());
         for (String name : new String[] {"stack_iron", "stack_mouth", "pennant_cloth"})
