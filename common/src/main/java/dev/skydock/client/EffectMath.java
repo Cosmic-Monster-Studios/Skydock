@@ -38,7 +38,7 @@ public final class EffectMath {
     public static final double PULSE_HZ = 1.5, PULSE_SPACING = 6;
     public static final int MAX_GLOWING = 128;
     /** The dimmest a lit conduit glows, as a share of the engine's colour, so the pulse's trough never goes near black. */
-    public static final double CONDUIT_FLOOR = .35;
+    public static final double CONDUIT_FLOOR = .6;
     /** The streamer: 1.4 blocks long at full stretch in 7 segments, hung from the finial at the top of the mast. */
     public static final double PENNANT_LENGTH = 1.4;
     public static final int PENNANT_SEGMENTS = 7;

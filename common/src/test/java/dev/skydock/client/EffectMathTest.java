@@ -180,14 +180,14 @@ class EffectMathTest {
     @Test void theConduitTintIsTheEngineColourDimmedToTheGlowWithAFloor() {
         int violet = EffectMath.kindColour(EngineKind.AETHER); // 0xB36BFF
         assertEquals(violet, EffectMath.conduitTint(violet, 1), "the crest is the engine's colour");
-        assertEquals(0x5A3680, EffectMath.conduitTint(violet, .5), "half glow is half the colour, rounded per channel");
-        assertEquals(0x3F2559, EffectMath.conduitTint(violet, .35), "the floor");
-        assertEquals(0x3F2559, EffectMath.conduitTint(violet, .08), "a dimmer glow stays at the floor, never near black");
-        assertEquals(EffectMath.conduitTint(violet, .35), EffectMath.conduitTint(violet, 0), "zero glow is the floor too");
+        assertEquals(0x8F56CC, EffectMath.conduitTint(violet, .8), "a brighter glow is that share of the colour, rounded per channel");
+        assertEquals(0x6B4099, EffectMath.conduitTint(violet, .6), "the floor");
+        assertEquals(0x6B4099, EffectMath.conduitTint(violet, .08), "a dimmer glow stays at the floor, never near black");
+        assertEquals(EffectMath.conduitTint(violet, .6), EffectMath.conduitTint(violet, 0), "zero glow is the floor too");
         assertEquals(violet, EffectMath.conduitTint(violet, 2), "the glow is capped at full");
         int amber = EffectMath.kindColour(EngineKind.BRASS);
-        // Full output, at the pulse's trough (0.4 glow): amber at 40 %, not a blend toward another hue.
-        assertEquals(0x5D4217, EffectMath.conduitTint(amber, EffectMath.conduitGlow(true, 1, 0, 20.0 / 3)), "the trough is the engine's colour, dimmed");
+        // Full output, at the pulse's trough (0.4 glow): held at the 60 % floor, not a blend toward another hue.
+        assertEquals(0x8B6423, EffectMath.conduitTint(amber, EffectMath.conduitGlow(true, 1, 0, 20.0 / 3)), "the trough is the engine's colour, dimmed");
     }
     @Test void pennantStretchesAndFluttersWithSpeed() {
         assertEquals(.4, EffectMath.pennantLength(0), 1e-9); assertEquals(.7, EffectMath.pennantLength(4), 1e-9);

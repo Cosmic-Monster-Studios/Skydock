@@ -52,7 +52,7 @@ const OUT = outputDirectory('textures-feel.mjs');
 // the glass round it glows softly, and the light falls off toward the frame. Centred like the glass (texel 21-43).
 {
   const c0 = 31.5;
-  const t = new Tex((x, y) => { const d = Math.hypot(x - c0, y - c0) / 12; const v = 236 - Math.min(1, d) * 120 - h2(x, y, 161) * 8; return [v, v, v]; });
+  const t = new Tex((x, y) => { const d = Math.hypot(x - c0, y - c0) / 12; const v = 250 - Math.min(1, d) * 40 - h2(x, y, 161) * 6; return [v, v, v]; });
   for (let a = 0; a < Math.PI * 5; a += .02) { const r = 1 + a * .55; const x = Math.round(c0 + Math.cos(a) * r), y = Math.round(c0 + Math.sin(a) * r * .85);
     t.set(x, y, [255, 255, 255]); t.set(x + 1, y, [246, 246, 246], .6); }
   t.save('conduit_glow');
