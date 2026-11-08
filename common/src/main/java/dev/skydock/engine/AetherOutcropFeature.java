@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * A small outcrop of budding aether set into the top surface of high ground, rimmed with calcite so it stands out from a ship's
  * deck. The placed feature hands it the first open cell above the surface; it refuses below Y {@value AetherGrowth#MIN_Y} or under
- * cover, then sets 3 to 6 budding aether into the top layer of a 3 x 3 patch and calcite into the solid ground beside them. It never
+ * cover, then sets 3 to 6 budding aether into the top layer of a 3 x 3 patch (none when fewer than 3 cells there will take one) and calcite into the solid ground beside them. It never
  * replaces air or fluid, nor a block features may not replace.
  */
 public final class AetherOutcropFeature extends Feature<NoneFeatureConfiguration> {
@@ -42,15 +42,11 @@ public final class AetherOutcropFeature extends Feature<NoneFeatureConfiguration
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (dx != 0 || dz != 0) patch.add(surface.offset(dx, 0, dz));
         for (int i = patch.size() - 1; i > 1; i--) Collections.swap(patch, i, 1 + random.nextInt(i));
         BlockState budding = SkydockBlocks.BUDDING_AETHER.get().defaultBlockState();
-        int wanted = 3 + random.nextInt(4);
-        List<BlockPos> placed = new ArrayList<>(wanted);
-        for (BlockPos p : patch) {
-            if (placed.size() == wanted) break;
-            if (!ground(level, p) || !level.getBlockState(p.above()).isAir()) continue;
-            level.setBlock(p, budding, Block.UPDATE_CLIENTS);
-            placed.add(p);
-        }
+        List<BlockPos> eligible = new ArrayList<>(patch.size());
+        for (BlockPos p : patch) if (ground(level, p) && level.getBlockState(p.above()).isAir()) eligible.add(p);
+        List<BlockPos> placed = AetherGrowth.buds(eligible, AetherGrowth.MIN_BUDS + random.nextInt(AetherGrowth.MAX_BUDS - AetherGrowth.MIN_BUDS + 1));
         if (placed.isEmpty()) return false;
+        for (BlockPos p : placed) level.setBlock(p, budding, Block.UPDATE_CLIENTS);
         BlockState calcite = Blocks.CALCITE.defaultBlockState();
         for (BlockPos p : placed) for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos rim = p.relative(side);

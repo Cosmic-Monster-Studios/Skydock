@@ -308,6 +308,8 @@ class EngineFilesTest {
         BufferedImage icon = ImageIO.read(RESOURCES.resolve("assets/skydock/textures/item/aether_crystal.png").toFile());
         assertEquals(16, icon.getWidth());
         assertEquals(16, icon.getHeight());
+        assertEquals("4504acdc2140880398d0a9f1542b2e3813e203c73e21f3e8f7f1bcfb01713437",
+                java.util.HexFormat.of().formatHex(sha256(RESOURCES.resolve("assets/skydock/textures/item/aether_crystal.png"))), "the approved sprite, byte for byte");
 
         // The Crystal Rack.
         String id = "crystal_rack";
@@ -368,6 +370,14 @@ class EngineFilesTest {
             tagged.add(entry.get("id").getAsString());
         }
         assertEquals(expected.keySet(), tagged);
+    }
+
+    private static byte[] sha256(Path file) throws IOException {
+        try {
+            return java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static List<String> concat(List<String> a, List<String> b) {

@@ -25,11 +25,12 @@ class AetherGrowthTest {
     }
 
     @Test void theChanceComesFromTheRuleAndNeverDividesByZero() {
-        assertTrue(AetherGrowth.picks(4, 0));
-        for (int roll = 1; roll < 4; roll++) assertFalse(AetherGrowth.picks(4, roll), "roll " + roll);
-        assertTrue(AetherGrowth.picks(1, 0), "1 in 1 always picks");
-        assertTrue(AetherGrowth.picks(0, 0), "a rule below 1 counts as 1");
-        assertTrue(AetherGrowth.picks(-7, 0), "a rule below 1 counts as 1");
+        assertTrue(AetherGrowth.picks(0));
+        for (int roll = 1; roll < 4; roll++) assertFalse(AetherGrowth.picks(roll), "roll " + roll);
+        assertEquals(4, AetherGrowth.chance(4));
+        assertEquals(1, AetherGrowth.chance(1), "1 in 1 always picks");
+        assertEquals(1, AetherGrowth.chance(0), "a rule below 1 counts as 1");
+        assertEquals(1, AetherGrowth.chance(-7), "a rule below 1 counts as 1");
         RandomSource random = RandomSource.create(42);
         for (int i = 0; i < 100; i++) {
             assertTrue(AetherGrowth.picks(0, random), "a zero rule rolls 1 in 1, never nextInt(0)");
@@ -45,5 +46,14 @@ class AetherGrowthTest {
         assertEquals(98_304, AetherGrowth.expectedTicks(4, 3), 1e-6);
         assertEquals(82, AetherGrowth.expectedTicks(4, 3) / 20 / 60, 1, "minutes");
         assertEquals(AetherGrowth.expectedTicks(1, 3), AetherGrowth.expectedTicks(0, 3), 1e-6, "the rule is clamped to 1");
+    }
+
+    @Test void anOutcropHasThreeToSixBuds() {
+        java.util.List<Integer> cells = java.util.List.of(0, 1, 2, 3, 4, 5, 6, 7, 8);
+        assertEquals(java.util.List.of(0, 1, 2, 3), AetherGrowth.buds(cells, 4));
+        assertEquals(6, AetherGrowth.buds(cells, 9).size(), "never more than 6");
+        assertEquals(3, AetherGrowth.buds(cells, 1).size(), "never fewer than 3");
+        assertEquals(java.util.List.of(), AetherGrowth.buds(java.util.List.of(0, 1), 4), "too little ground: no outcrop at all");
+        assertEquals(java.util.List.of(0, 1, 2), AetherGrowth.buds(java.util.List.of(0, 1, 2), 5));
     }
 }

@@ -70,6 +70,11 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
     private int sinceFuelCheck;
     /** The turbine's tank, one object for the block entity's life so a capability built on it never goes stale; unused by other eras. */
     private final FluidTank tank = new FluidTank(TURBINE_TANK, this::setChanged);
+    /** Fewest ticks between two cartridge sounds from one breech. */
+    private static final int CARTRIDGE_TICKS = 10;
+    /** The crystals in the breech at the last change, and when the cartridge last sounded; neither is saved. */
+    private int heldCrystals;
+    private long lastCartridge = Long.MIN_VALUE;
     /** A turbine controller's tank, in millibuckets. */
     public static final int TURBINE_TANK = 8000;
 
@@ -484,14 +489,34 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
         return stack;
     }
     @Override public ItemStack removeItemNoUpdate(int slot) { return ContainerHelper.takeItem(items, slot); }
-    /** Sets a slot; a breech slot set to more crystals than it held plays the cartridge going in. */
     @Override public void setItem(int slot, ItemStack stack) {
-        int before = items.get(slot).getCount();
-        boolean crystal = CrystalRackBlockEntity.isCrystal(stack);
         items.set(slot, stack);
         stack.limitSize(getMaxStackSize(stack));
         setChanged();
-        if (crystal && stack.getCount() > before && era() == Era.AETHER && level instanceof ServerLevel server) playAt(server, SkydockSounds.ENGINE_AETHER_CARTRIDGE.get());
+    }
+
+    /**
+     * Also plays the cartridge going in when the breech holds more crystals than at the last change: by hand, through a menu, or a
+     * hopper filling a slot or adding to a stack (hoppers call this after growing a stack in place). A hand click filling several
+     * slots, or a hopper feeding one crystal at a time, sounds at most once every {@value #CARTRIDGE_TICKS} ticks.
+     */
+    @Override public void setChanged() {
+        super.setChanged();
+        if (items.isEmpty() || era() != Era.AETHER) return;
+        int crystals = CrystalRackBlockEntity.count(items);
+        if (level instanceof ServerLevel server) {
+            long now = server.getGameTime();
+            if (cartridgeSounds(heldCrystals, crystals, now, lastCartridge)) {
+                lastCartridge = now;
+                playAt(server, SkydockSounds.ENGINE_AETHER_CARTRIDGE.get());
+            }
+        }
+        heldCrystals = crystals;
+    }
+
+    /** Whether the breech's crystals going from {@code before} to {@code after} at {@code now} sounds, the last cartridge having sounded at {@code last}. */
+    static boolean cartridgeSounds(int before, int after, long now, long last) {
+        return after > before && (last == Long.MIN_VALUE || now - last >= CARTRIDGE_TICKS);
     }
     /** Steam slots take furnace fuel and the aether breech's take aether crystals; the turbine has no slots. */
     @Override public boolean canPlaceItem(int slot, ItemStack stack) {
@@ -504,7 +529,7 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
 
     /**
      * Puts as much of {@code stack} as fits into the breech's slots, filling stacks already there first, and returns how many went in.
-     * Each slot that gains crystals goes through {@link #setItem}, so the cartridge sounds. Only aether crystals go in.
+     * The cartridge sounds once for the click ({@link #setChanged}). Only aether crystals go in.
      */
     public int insertCrystals(ItemStack stack) {
         if (era() != Era.AETHER || !CrystalRackBlockEntity.isCrystal(stack)) return 0;
@@ -549,6 +574,7 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
         super.loadAdditional(tag, registries);
         items = NonNullList.withSize(slots(era()), ItemStack.EMPTY);
         if (!items.isEmpty()) ContainerHelper.loadAllItems(tag, items, registries);
+        heldCrystals = CrystalRackBlockEntity.count(items);
         fuel = new EngineFuel();
         fuel.burner.remaining = loadBurn(tag);
         lit = tag.getBoolean("Lit");
