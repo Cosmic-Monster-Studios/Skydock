@@ -62,7 +62,7 @@ public final class ShipPhysics {
         boolean powered = ship.powered;
         if (ship.cruise && !powered) {
             ship.cruise = false;
-            tellFlyer(server, ship, "message.skydock.cruise_no_fuel");
+            tellFlyer(server, ship, Touchdown.thrustAllowed(ship.landed, buoyancy) ? "message.skydock.cruise_no_fuel" : "message.skydock.cruise_overweight");
         }
         double speedLimit = powered ? poweredSpeed * (flank ? Telegraph.FLANK_SPEED : 1) : FlightDynamics.MAX_SPEED;
         if (ship.cruise) ship.cruiseSpeed = Math.clamp(ship.cruiseSpeed + ship.throttle * .006, -speedLimit, speedLimit);
