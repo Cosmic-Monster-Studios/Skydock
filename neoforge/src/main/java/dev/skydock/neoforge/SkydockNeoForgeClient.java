@@ -14,6 +14,8 @@ public final class SkydockNeoForgeClient {
         NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent event) -> {
             if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES)
                 ShipRenderer.render(event.getModelViewMatrix(), event.getProjectionMatrix(), event.getCamera(), event.getFrustum(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
+            else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES)
+                ShipRenderer.renderTranslucent(event.getModelViewMatrix(), event.getProjectionMatrix(), event.getCamera(), event.getFrustum(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
         });
     }
 }

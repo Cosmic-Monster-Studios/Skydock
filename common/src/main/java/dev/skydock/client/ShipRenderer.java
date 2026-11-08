@@ -282,6 +282,41 @@ public final class ShipRenderer {
         }
         buffers.endBatch(RenderType.lines());
     }
+    /**
+     * The translucent stage, after translucent terrain and particles: the docking ghost, then every {@link TranslucentPass} drawer.
+     * Same arguments as {@link #render}.
+     */
+    public static void renderTranslucent(Matrix4f viewMatrix, Matrix4f projection, Camera camera, Frustum frustum, float partialTick) {
+        Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return;
+        Vec3 eye = camera.getPosition();
+        DockingGhosts.drawHullGhost(viewMatrix, projection, eye, frustum, partialTick);
+        PoseStack poses = new PoseStack(); poses.translate(-eye.x, -eye.y, -eye.z);
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        TranslucentPass.drawAll(poses, buffers, camera, partialTick);
+        buffers.endBatch();
+    }
+    /**
+     * Draws {@code ship}'s static mesh at {@code pose}, tinted {@code rgb} at {@code alpha}, without writing depth: a ghost. Leans with
+     * the live ship. Draws nothing until the ship has a mesh. Cutout-mipped layers draw with plain cutout's state (the same vertex
+     * format), whose lower discard threshold keeps their texels at the ghost's alpha.
+     */
+    public static void drawGhost(Ship ship, ShipPose pose, float alpha, int rgb, Matrix4f viewMatrix, Matrix4f projection, Vec3 eye) {
+        Mesh mesh = meshes.get(ship.id); if (mesh == null) return;
+        Matrix4f model = new Matrix4f(viewMatrix).translate((float) (pose.x() - eye.x), (float) (pose.y() - eye.y), (float) (pose.z() - eye.z)).rotateY((float) Math.toRadians(-pose.yaw()));
+        ShipTilt.apply(model, ship, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+        float r = (rgb >> 16 & 0xFF) / 255f, g = (rgb >> 8 & 0xFF) / 255f, b = (rgb & 0xFF) / 255f;
+        for (Layer layer : mesh.layers) {
+            RenderType type = layer.type == RenderType.cutoutMipped() ? RenderType.cutout() : layer.type;
+            type.setupRenderState();
+            // Solid and cutout setup turns blending off, so blend after it; the colour modulator reaches the vertex buffer draw.
+            RenderSystem.enableBlend(); RenderSystem.defaultBlendFunc(); RenderSystem.depthMask(false); RenderSystem.setShaderColor(r, g, b, alpha);
+            var shader = RenderSystem.getShader(); if (shader.CHUNK_OFFSET != null) shader.CHUNK_OFFSET.set(0.0f, 0.0f, 0.0f);
+            layer.buffer.bind(); layer.buffer.drawWithShader(model, projection, shader); VertexBuffer.unbind();
+            // No-transparency's clear does nothing, so restore what this changed before the type's own clear.
+            RenderSystem.setShaderColor(1, 1, 1, 1); RenderSystem.depthMask(true); RenderSystem.disableBlend();
+            type.clearRenderState();
+        }
+    }
     private static dev.skydock.data.DockFrame previewFrame;
     private static long previewTick;
     private static boolean previewClear;
