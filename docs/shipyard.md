@@ -13,20 +13,27 @@ The four dock tiers are Scout, Brig, Cruiser, and Dreadnought. Their envelopes a
 
 ## Engines and fuel
 
-Every engine has five fuel slots and accepts furnace fuel. The progression is:
+Engines are built from part blocks around an engine controller and form into one large engine. The part blocks are casing, working parts and outlets, one set for each of three eras: steam, turbine and aether.
 
-| Tier | Engine | What improves |
-| --- | --- | --- |
-| 1 | Brass Engine | Baseline thrust, fuel use, and speed |
-| 2 | Compound Engine | More thrust and efficiency |
-| 3 | Turbine Engine | Higher thrust, efficiency, and top speed |
-| 4 | Aether Drive | Highest thrust, efficiency, and top speed |
+| Engine | Controller | Size (x × y × z) | Thrust (Brass Engine = 1) | Fuel |
+| --- | --- | --- | --- | --- |
+| Small Steam Engine | Steam Engine Controls | 4 × 4 × 3 | 2.0 | Furnace fuel |
+| Medium Steam Engine | Steam Engine Controls | 7 × 6 × 4 | 3.5 | Furnace fuel |
+| Medium Turbine Engine | Turbine Engine Controls | 7 × 5 × 4 | 4.5 | Fuel oil |
+| Large Turbine Engine | Turbine Engine Controls | 11 × 6 × 5 | 7.0 | Fuel oil |
+| Large Aether Drive | Aether Engine Breech | 9 × 8 × 7 | 11.0 | Aether crystals |
 
-These four are the old-style engines. They still fly, burn and save as before in existing ships and patterns, and `/give` still makes them, but they are no longer crafted, sold or found in crates, and they are hidden from the creative tab and recipe viewers; the dock screen marks a design that uses one. Crates and the cargo shop give the new engine controls in their place.
+Place the controller and right-click it with an empty hand to show a ghost of the parts still to place; right-click again to hide it. Sneak and use it, with both hands empty, to cycle through the era's sizes; the first cycle starts from the size that is not the nearest to what you have built. Holding an item still opens the controller as a chest does. Placing the last missing part forms the engine; where two sizes fit the larger forms. The Shipwright's Hammer used on the controller checks the shape and says what it still lacks, and re-forms an engine aboard a ship. Breaking any block of a formed engine unforms it. The engine screen shows thrust, output, fuel time at full throttle, the speed limit, the nozzles and the fuel.
+
+Steam engines burn furnace fuel in five slots, and Fuel Bunkers feed them. Turbines burn fuel oil from other mods: each holds 8,000 mB in its own tank and draws from **Oil Tanks** (32,000 mB of one oil each) aboard the ship; pipes fill a turbine, its formed body or an Oil Tank on any face but the engine's south face. Packs add oils with `#skydock:fuel_oil` and `skydock_fuel_oils`. A pack with no fuel oil never burns a turbine, and a design with turbine engine controls is hidden and replaced by its steam twin where a pattern names one. An aether drive burns aether crystals in six breech slots, and a **Crystal Rack** (18 slots) feeds it. Crystals grow on Budding Aether, found in outcrops on high ground, at Y 192 or above under open sky; the `skydockAetherGrowth` game rule sets the rate. Fuel is covered in more detail in the [README](../README.md#engines).
+
+Known limits: the built-in freighters still use the old engines for now, and aboard a ship an engine's glow follows the ship's fuel state.
+
+The four single-block engines (Brass Engine, Compound Engine, Turbine Engine and Aether Drive) are the old-style engines. They still fly, burn and save as before in existing ships and patterns, and `/give` still makes them, but they are no longer crafted, sold or found in crates, and they are hidden from the creative tab and recipe viewers; the dock screen marks a design that uses one. Crates and the cargo shop give the new engine controls in their place.
 
 Engines burn fuel in proportion to their load, the larger of the throttle and 35 % of the steering input. Full throttle burns at the full rate; 10 % throttle makes the same fuel last ten times longer.
 
-Use an engine to open its five-slot fuel and instruments screen. Sneaking does not open a separate engine screen.
+Use a formed engine controller, or an old-style engine, to open its fuel and instruments screen.
 
 A **Fuel Bunker** holds nine slots of furnace fuel, filled by hand, hopper or other automation; nothing else goes in. Its screen shows the furnace burn time it holds, and the gauge on its face shows the ship's fuel time against 20 minutes. Engines draw from the ship's bunkers when their own slots run dry, with their own efficiency, so one hopper line can feed every engine; the engine screen shows how many bunkers feed it ("Fed by 3 bunkers", or "Fed by 1 bunker"), and the HUD fuel time and the bunker gauge count bunker fuel. A crash that breaks a bunker drops its contents, and redocking and launching carry them. The Shipwright's Hammer never takes repair materials from engines or bunkers.
 
@@ -97,4 +104,4 @@ Cargo terminals, pods, crates and the reputation shop are described in the [Carg
 
 ## Model provenance
 
-The model source archive is [assets-source/blockbench](../assets-source/blockbench). It holds 105 custom block-model sources, 41 of them regular Blockbench models, including the connected railing’s post, side, and inventory parts, the engine telegraph with its lever and pointer pieces, the instrument panel with its needle piece, and the rudder fin and stabiliser with their vane and gyro pieces, and the aether envelope, the fuel bunker and its needle piece, the brass conduit with its glow piece, the smokestack and the speed pennant, the landing skid, the boarding ramp with its tread piece, and the mooring post, plus 64 six-axis lift-cell variants. The v2 runtime palette contains thirty-one painted material textures, including silk, the five bunker textures, the conduit, smokestack and pennant textures (conduit_brass, conduit_glass, conduit_glow, stack_iron, stack_mouth and pennant_cloth), and the skid and ramp textures (skid_iron, skid_brass, ramp_timber, ramp_hatch, post_copper and post_iron). Its `.mjs` files are the geometry specifications the Blockbench models were built from; Minecraft does not generate these models procedurally at runtime. The [visual reference prompts](../assets-source/design-references/prompts-v2.md) document the art direction used to author them.
+The model source archive is [assets-source/blockbench](../assets-source/blockbench). It holds 123 custom block-model sources, 59 of them regular Blockbench models, including the connected railing’s post, side, and inventory parts, the engine telegraph with its lever and pointer pieces, the instrument panel with its needle piece, and the rudder fin and stabiliser with their vane and gyro pieces, and the aether envelope, the fuel bunker and its needle piece, the brass conduit with its glow piece, the smokestack and the speed pennant, the landing skid, the boarding ramp with its tread piece, and the mooring post, plus 64 six-axis lift-cell variants. The v2 runtime palette contains thirty-one painted material textures, and the formed engines draw thirty more tiles of their own, each with normal and specular maps, including silk, the five bunker textures, the conduit, smokestack and pennant textures (conduit_brass, conduit_glass, conduit_glow, stack_iron, stack_mouth and pennant_cloth), and the skid and ramp textures (skid_iron, skid_brass, ramp_timber, ramp_hatch, post_copper and post_iron). Its `.mjs` files are the geometry specifications the Blockbench models were built from; Minecraft does not generate these models procedurally at runtime. The [visual reference prompts](../assets-source/design-references/prompts-v2.md) document the art direction used to author them.

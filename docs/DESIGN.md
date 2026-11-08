@@ -5,7 +5,7 @@ The supplied airship plan is implemented with Architectury as the common API bou
 ## Modules
 
 - `common`: Architectury registries, lifecycle/tick events, command registration, networking, reload listeners, menus and keys; dock validation, transfer journal, ship state, physics, collision, block interactions, devices, client meshes, and common mixins.
-- `neoforge`: the mod manifest and entry point, client bootstrap, and NeoForge render-stage callback into the shared renderer.
+- `neoforge`: the mod manifest and entry point, client bootstrap, and NeoForge render-stage callback into the shared renderer and the fuel oil fluid capability and the recipe condition `skydock:fuel_oil_available` (`SkydockFluids`), the second NeoForge-only file after the client adapter.
 
 Common source must not import NeoForge APIs. Where a future feature needs capabilities, loader chunk-ticket policies, or loader-specific model data, put the implementation behind a narrow platform adapter. Keep ship math, validation and persistence independent of that adapter.
 
