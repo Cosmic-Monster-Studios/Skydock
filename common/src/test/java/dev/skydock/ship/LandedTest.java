@@ -39,6 +39,15 @@ class LandedTest {
         assertTrue(header.getBoolean("Landed"), "the hull header carries it to clients");
         assertTrue(Ship.load(header, registries).landed);
     }
+    @Test void solidBlocksLeavesOutCellsBrokenToAir() {
+        Ship ship = hull();
+        ship.blocks.put(new BlockPos(1, 0, 0), Blocks.SPRUCE_PLANKS.defaultBlockState());
+        assertEquals(2, ship.solidBlocks());
+        // A refresh keeps a broken cell in the hull map as air, as a crash leaves an engine.
+        ship.blocks.put(new BlockPos(1, 0, 0), Blocks.AIR.defaultBlockState());
+        assertEquals(2, ship.blocks.size());
+        assertEquals(1, ship.solidBlocks());
+    }
     @Test void installKeepsLanded() {
         Ship before = new Ship(), after = new Ship(); before.landed = true;
         DriveTelemetry.carry(before, after);

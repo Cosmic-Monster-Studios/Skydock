@@ -285,6 +285,8 @@ public final class Ship {
         return cachedCollision;
     }
     public BlockState state(BlockPos p) { return blocks.getOrDefault(p, Blocks.AIR.defaultBlockState()); }
+    /** Hull cells that still hold a block; a broken or removed block stays in {@link #blocks} as air, so the map's size is the hull as launched. */
+    public int solidBlocks() { int n = 0; for (BlockState state : blocks.values()) if (!state.isAir()) n++; return n; }
 
     boolean refreshRailingConnections() {
         var railing = SkydockBlocks.TIMBER_RAILING.getOrNull();
