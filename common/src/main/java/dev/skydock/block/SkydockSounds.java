@@ -46,6 +46,7 @@ public final class SkydockSounds {
     public static final RegistrySupplier<SoundEvent> ENGINE_TELEGRAPH_BELL = sound("engine.telegraph_bell");
     public static final RegistrySupplier<SoundEvent> WIND_LOOP = sound("wind_loop");
     public static final RegistrySupplier<SoundEvent> ENVELOPE_POP = sound("envelope_pop");
+    public static final RegistrySupplier<SoundEvent> SKID_TOUCHDOWN = sound("skid_touchdown");
 
     public static void init() { SOUNDS.register(); }
 

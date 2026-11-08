@@ -66,6 +66,8 @@ public final class Ship {
     private final TagCells engineCells = new TagCells(SkydockBlocks.ENGINES), envelopeCells = new TagCells(SkydockBlocks.ENVELOPES), bunkerCells = new TagCells(SkydockBlocks.FUEL_BUNKERS);
     private List<Surface> cachedSurface;
     private int surfaceRevision = -1;
+    private List<Surface> cachedSkids;
+    private int skidRevision = -1;
     // Handling is keyed on the revision, the mass and the classifier; a null record always recomputes, since a loaded revision can be any int.
     private Handling cachedHandling;
     private int handlingRevision;
@@ -137,7 +139,7 @@ public final class Ship {
     void initializePivot() {
         if (pivot != null) return;
         Vec3 old = legacyCenter(), next = occupiedCenter();
-        pivot = next; cachedHullBounds = null; hullRevision = -1; cachedSurface = null;
+        pivot = next; cachedHullBounds = null; hullRevision = -1; cachedSurface = null; cachedSkids = null;
         if (pose != null) pose = rebase(pose, old, next);
         if (previousPose != null) previousPose = rebase(previousPose, old, next);
     }
@@ -223,6 +225,15 @@ public final class Ship {
             cachedSurface = List.copyOf(boxes); surfaceRevision = revision;
         }
         return cachedSurface;
+    }
+    /** The surface collision boxes of landing-skid cells, cached on the block revision like the surface boxes. */
+    List<Surface> skidSurfaces() {
+        if (cachedSkids == null || skidRevision != revision) {
+            List<Surface> skids = new ArrayList<>();
+            for (Surface surface : surfaceCollisionBoxes()) if (state(surface.cell()).is(SkydockBlocks.SKIDS)) skids.add(surface);
+            cachedSkids = List.copyOf(skids); skidRevision = revision;
+        }
+        return cachedSkids;
     }
     public AABB hullBounds() {
         if (cachedHullBounds == null || hullRevision != revision) {

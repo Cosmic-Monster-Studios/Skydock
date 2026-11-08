@@ -481,7 +481,7 @@ public final class ShipManager {
         for (Entity e : cargo) { e.setPos(spot.toWorld(old.toLocal(e.position()))); e.setYRot(e.getYRot() + turn); e.setDeltaMovement(Vec3.ZERO); e.fallDistance = 0; attachment(e).attach(ship.id); }
         ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.appliedThrottle = ship.appliedClimb = 0;
         ship.throttle = ship.steering = ship.climb = 0; ship.cruise = false; ship.cruiseSpeed = 0; ship.telegraph = Telegraph.STOP;
-        ship.holdAltitude = Double.NaN; ship.headingLock = Double.NaN; ship.moored = true; ship.blocked = false; ship.idleTicks = 0;
+        ship.holdAltitude = Double.NaN; ship.headingLock = Double.NaN; ship.moored = true; ship.landed = false; ship.blocked = false; ship.idleTicks = 0;
         long tick = server.overworld().getGameTime();
         ship.history.accept(tick, ship.pose, ship.velocity, ship.yawVelocity);
         fleetChanged(); forceTickets(server, ship);
@@ -758,7 +758,7 @@ public final class ShipManager {
                     ShipSleep.lapseDrive(ship, false, false, ship.unattendedTicks);
                     boolean crewed = ship.pilot != null || !ship.seated.isEmpty() || BOARDING.values().stream().anyMatch(b -> b.ship.equals(ship.id));
                     // A sunk hull lying on the ground can fall no further. Only a ship that would otherwise sink is probed.
-                    boolean grounded = !ship.moored && ship.lift < ship.mass && ShipPhysics.grounded(level, ship);
+                    boolean grounded = ship.landed || (!ship.moored && ship.lift < ship.mass && ShipPhysics.grounded(level, ship));
                     boolean restful = ShipSleep.restful(crewed, ship.cruise, ship.telegraph != Telegraph.STOP || ship.autopilotMode != 0, ship.velocity.lengthSqr(), ship.moored, ship.lift, ship.mass, grounded);
                     ship.idleTicks = ShipSleep.nextIdle(restful, near, ship.idleTicks);
                     if (ShipSleep.sleeps(restful, near, ship.idleTicks)) { releaseTickets(server, ship); ship.dormant = true; }
@@ -876,6 +876,8 @@ public final class ShipManager {
         if (shipWorld != null) dev.skydock.part.EnvelopePops.fireCheck(server, shipWorld, ship);
         // syncPlayers later this tick resends only hulls whose revision moved; resync would resend every hull.
         if (changed) ship.revision++;
+        // After the revision moves, so the skids are read from the hull as it now is.
+        if (ship.landed && shipWorld != null) ship.landed = Touchdown.stillLanded(ShipPhysics.skidClearances(shipWorld, ship, ship.pose));
     }
     /** Re-pastes the ship's stored hull states into its shipyard region and wakes it; block-entity contents are not restored. Returns the blocks pasted. */
     public static int repairYard(MinecraftServer server, Ship ship) {

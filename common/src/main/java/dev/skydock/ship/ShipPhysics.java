@@ -4,9 +4,16 @@ import dev.skydock.block.*;
 import dev.skydock.part.FuelBunkerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.chunk.LevelChunk;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.IntSupplier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -16,6 +23,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class ShipPhysics {
     public static void step(MinecraftServer server, ServerLevel world, Ship ship) {
         if (ship.moored) { idle(ship); return; }
+        double buoyancy = ship.mass <= 0 ? 0 : (ship.lift - ship.mass) / ship.mass;
         Vec3 forward = ShipPose.rotate(new Vec3(0, 0, -1), ship.pose.yaw());
         double inertia = FlightDynamics.inertia(ship.mass);
         Handling handling = ship.handling();
@@ -36,7 +44,8 @@ public final class ShipPhysics {
         EngineKind poweredKind = null;
         double poweredSpeed = 0;
         double poweredThrust = 0;
-        boolean gate = burnGate(ship.cruise, ship.throttle, ship.appliedThrottle, steeringInput, demand);
+        // A landed ship with no lift to spare cannot move, so its engines neither burn nor show output.
+        boolean gate = burnGate(ship.cruise, ship.throttle, ship.appliedThrottle, steeringInput, demand) && Touchdown.thrustAllowed(ship.landed, buoyancy);
         if (gate) {
             ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
             double load = burnLoad(ship.appliedThrottle, steeringInput, demand, ship.cruise, flank);
@@ -69,15 +78,16 @@ public final class ShipPhysics {
         Vec3 right = ShipPose.rotate(new Vec3(1, 0, 0), ship.pose.yaw());
         Vec3 velocity = ship.velocity.multiply(.97, .9, .97).subtract(lateral.scale(Handling.slideDamping(handling.authority(), push != 0)))
                 .add(forward.scale(thrust)).add(right.scale(push));
-        double buoyancy = ship.mass <= 0 ? 0 : (ship.lift - ship.mass) / ship.mass;
         double vertical = buoyancy < 0 ? Handling.sink(buoyancy, 0, powered) : ship.appliedClimb * Handling.climbAuthority(buoyancy, 0, powered);
         velocity = new Vec3(velocity.x, velocity.y * .75 + vertical * .25, velocity.z);
-        if (velocity.horizontalDistance() > speedLimit) {
-            double scale = speedLimit / velocity.horizontalDistance(); velocity = new Vec3(velocity.x * scale, velocity.y, velocity.z * scale);
+        double horizontalLimit = Touchdown.speedLimit(speedLimit, ship.landed);
+        if (velocity.horizontalDistance() > horizontalLimit) {
+            double scale = horizontalLimit / velocity.horizontalDistance(); velocity = new Vec3(velocity.x * scale, velocity.y, velocity.z * scale);
         }
         double hullLength = Math.max(ship.hullBounds().getXsize(), ship.hullBounds().getZsize());
         ship.yawVelocity = turnStep(ship.yawVelocity, steeringInput, powered, FlightDynamics.turnRate(ship.mass, hullLength), turnFactor, handling.authority());
         double turn = ship.yawVelocity;
+        if (Touchdown.probes(ship.landed, velocity, turn)) ship.landed = Touchdown.stillLanded(skidClearances(world, ship, ship.pose));
         ship.output = powered ? Math.clamp(ship.appliedThrottle, -1, 1) : 0;
         // A hovering hull cannot move into terrain, so skip the full-envelope collision scan.
         if (velocity.lengthSqr() < 1e-8 && Math.abs(turn) < 1e-6) { ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.blocked = false; return; }
@@ -104,15 +114,60 @@ public final class ShipPhysics {
                     ship.pose.z() + velocity.z / steps, ship.pose.yaw() + turn / steps);
             if (!clear && collides(world, ship, next, terrain == Terrain.SOLID, neighbors, inside)) {
                 Vec3 impact = velocity;
+                // Classified before the resets; ship.pose is still the pose the ship comes to rest at.
+                List<BlockPos> skids = skidContacts(world, ship, next, impact, arc, neighbors);
                 ship.blocked = true; velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.cruise = false; ship.appliedThrottle = 0;
                 ship.telegraph = Telegraph.STOP;
                 ship.holdAltitude = ship.headingLock = Double.NaN;
-                ShipDamage.impact(server, world, ship, next, impact, turn, neighbors);
+                if (skids != null) { if (!ship.landed) settle(world, ship, next, skids); ship.landed = true; ship.blocked = false; }
+                else ShipDamage.impact(server, world, ship, next, impact, turn, neighbors);
                 break;
             }
             ship.pose = next;
         }
         ship.velocity = velocity;
+    }
+    /**
+     * The contact cells when the stop at {@code pose} is a touchdown on landing skids, else null. Only hulls with skids moving
+     * within both landing limits pay for the contact scan; the turn counts as {@link ShipDamage} counts it, by the arc swept.
+     */
+    private static List<BlockPos> skidContacts(ServerLevel world, Ship ship, ShipPose pose, Vec3 impact, double arc, List<Ship> neighbors) {
+        if (ship.skidSurfaces().isEmpty()) return null;
+        double vertical = Math.abs(impact.y) * 20, horizontal = (impact.horizontalDistance() + arc) * 20;
+        if (!(vertical <= Touchdown.MAX_VERTICAL_BPS && horizontal <= Touchdown.MAX_HORIZONTAL_BPS)) return null;
+        Set<Ship> struck = new LinkedHashSet<>();
+        List<BlockPos> contacts = ShipDamage.contacts(world, ship, pose, neighbors, struck);
+        List<BlockState> states = contacts.stream().map(ship::state).toList();
+        boolean touchdown = Touchdown.touchdown(states, state -> state.is(SkydockBlocks.SKIDS), vertical, horizontal, !struck.isEmpty());
+        return Touchdown.landsOn(touchdown, skidClearances(world, ship, ship.pose)) ? contacts : null;
+    }
+    /** A thud at the bottom centre of the hull, and dust from the ground under up to eight of the touching skids. */
+    private static void settle(ServerLevel world, Ship ship, ShipPose pose, List<BlockPos> contacts) {
+        AABB hull = ship.hullBounds();
+        Vec3 bottom = pose.toWorld(new Vec3(hull.getCenter().x, hull.minY, hull.getCenter().z));
+        world.playSound(null, bottom.x, bottom.y, bottom.z, SkydockSounds.SKID_TOUCHDOWN.get(), SoundSource.BLOCKS, 1, .9f);
+        for (BlockPos cell : contacts.subList(0, Math.min(8, contacts.size()))) {
+            Vec3 at = pose.toWorld(Vec3.atBottomCenterOf(cell).subtract(ship.center()));
+            BlockState ground = world.getBlockState(BlockPos.containing(at.x, at.y - .05, at.z));
+            if (ground.isAir()) continue;
+            world.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y, at.z, 6, .25, .05, .25, 0);
+        }
+    }
+    /**
+     * The gap below each landing-skid box at {@code pose} to the highest collision box within {@link Touchdown#PROBE} under its footprint.
+     * A block's whole shape comes back once any part meets the probe, so only the boxes that themselves reach into it count as ground.
+     */
+    static List<Double> skidClearances(ServerLevel world, Ship ship, ShipPose pose) {
+        ShipPose.Transform transform = pose.transform();
+        List<Double> clearances = new ArrayList<>();
+        for (Ship.Surface skid : ship.skidSurfaces()) {
+            AABB box = transform.toWorld(skid.box());
+            AABB probe = new AABB(box.minX, box.minY - Touchdown.PROBE - 1e-3, box.minZ, box.maxX, box.minY, box.maxZ);
+            List<AABB> below = new ArrayList<>();
+            for (VoxelShape shape : world.getBlockCollisions(null, probe)) for (AABB part : shape.toAabbs()) if (part.intersects(probe)) below.add(part);
+            clearances.add(Touchdown.clearance(box, below));
+        }
+        return clearances;
     }
     /** One tick of yaw velocity: steering scaled by the turn factor up to {@link Handling#MAX_TURN}, ramped or settled at the stabilisers' steps. */
     static double turnStep(double yawVelocity, double steering, boolean powered, double turnRate, double turnFactor, double authority) {

@@ -258,5 +258,14 @@
         "pitch": 0.7
       }
     ]
+  },
+  "skid_touchdown": {
+    "subtitle": "subtitles.skydock.skid_touchdown",
+    "sounds": [
+      {
+        "name": "minecraft:block.wood.fall",
+        "type": "event"
+      }
+    ]
   }
 }

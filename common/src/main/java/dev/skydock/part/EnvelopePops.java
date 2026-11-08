@@ -164,7 +164,7 @@ public final class EnvelopePops {
         long now = world.getGameTime();
         if (last != null && !fireCheckDue(now, last)) return;
         LAST_FIRE_CHECK.put(ship.id, now);
-        if (!fireRuleApplies(world.getGameRules().getBoolean(ShipDamage.RULE), ship.moored, false)) return;
+        if (!fireRuleApplies(world.getGameRules().getBoolean(ShipDamage.RULE), ship.moored, ship.landed)) return;
         ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
         Set<BlockPos> queued = new HashSet<>();
         for (Deque<Set<BlockPos>> chain : PENDING.getOrDefault(ship.id, List.of())) for (Set<BlockPos> ring : chain) queued.addAll(ring);

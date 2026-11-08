@@ -78,8 +78,8 @@ public final class ShipTilt {
     public static void endRider(PoseStack poses) {
         if (RIDERS.end()) poses.popPose();
     }
-    /** Moored ships do not lean. */
-    static boolean resting(Ship ship) { return ship.moored; }
+    /** Moored and landed ships do not lean. */
+    static boolean resting(Ship ship) { return ship.moored || ship.landed; }
 
     /** The drawn angles this frame: the eased lean, advanced at most once per frame clock, scaled by the motion settings and the viewer. */
     private static double[] angles(Ship ship) {

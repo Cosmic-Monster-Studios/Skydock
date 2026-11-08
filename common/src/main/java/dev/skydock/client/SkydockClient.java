@@ -67,6 +67,7 @@ public final class SkydockClient {
         ClientTickEvent.CLIENT_PRE.register(SkydockClient::tick);
         ClientTickEvent.CLIENT_POST.register(SkydockClient::moveShips);
         HudStatus.registerDefaults();
+        LandingHud.init();
         ClientGuiEvent.RENDER_HUD.register(HudStatus::render);
     }
     /** Resolved name of a binding, so help text follows the player's own controls instead of the defaults. */

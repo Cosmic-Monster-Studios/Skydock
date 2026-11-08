@@ -63,18 +63,8 @@ public final class ShipDamage {
         double radius = Math.hypot(Math.max(Math.abs(hull.minX), Math.abs(hull.maxX)), Math.max(Math.abs(hull.minZ), Math.abs(hull.maxZ)));
         double speed = (velocity.length() + Math.abs(Math.toRadians(turn)) * radius) * 20;
         if (speed <= rules.minSpeed()) return;
-        ShipPose.Transform transform = pose.transform();
-        List<BlockPos> contacts = new ArrayList<>();
         Set<Ship> struck = new LinkedHashSet<>();
-        for (Ship.Surface surface : ship.surfaceCollisionBoxes()) {
-            AABB box = transform.toWorld(surface.box()).deflate(1e-5);
-            boolean hit = world.getBlockCollisions(null, box).iterator().hasNext();
-            for (Ship other : neighbors) if (other.hullWorldBounds().intersects(box) && !ShipCollision.shapes(other, other.pose, box).isEmpty()) {
-                hit = true;
-                struck.add(other);
-            }
-            if (hit && !contacts.contains(surface.cell())) contacts.add(surface.cell());
-        }
+        List<BlockPos> contacts = contacts(world, ship, pose, neighbors, struck);
         if (contacts.isEmpty()) return;
         long now = world.getGameTime();
         struck.removeIf(other -> {
@@ -97,6 +87,21 @@ public final class ShipDamage {
         ServerPlayer pilot = ShipManager.pilotOnline(server, ship);
         if (pilot != null && broken > 0)
             pilot.displayClientMessage(broken == 1 ? Component.translatable("message.skydock.hull_breached_one") : Component.translatable("message.skydock.hull_breached", broken), true);
+    }
+    /** The hull cells touching terrain or another ship at {@code pose}, in surface order; the ships touched are added to {@code struck}. */
+    static List<BlockPos> contacts(ServerLevel world, Ship ship, ShipPose pose, List<Ship> neighbors, Set<Ship> struck) {
+        ShipPose.Transform transform = pose.transform();
+        List<BlockPos> contacts = new ArrayList<>();
+        for (Ship.Surface surface : ship.surfaceCollisionBoxes()) {
+            AABB box = transform.toWorld(surface.box()).deflate(1e-5);
+            boolean hit = world.getBlockCollisions(null, box).iterator().hasNext();
+            for (Ship other : neighbors) if (other.hullWorldBounds().intersects(box) && !ShipCollision.shapes(other, other.pose, box).isEmpty()) {
+                hit = true;
+                struck.add(other);
+            }
+            if (hit && !contacts.contains(surface.cell())) contacts.add(surface.cell());
+        }
+        return contacts;
     }
 
     /** Cells of {@code target} (at its current pose) that the striking ship's collision boxes overlap at {@code pose}. */

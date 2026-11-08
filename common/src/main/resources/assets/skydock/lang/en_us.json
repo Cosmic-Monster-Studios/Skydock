@@ -383,6 +383,7 @@
   "hud.skydock.telegraph_half": "HALF",
   "hud.skydock.telegraph_full": "FULL",
   "hud.skydock.telegraph_flank": "FLANK",
+  "hud.skydock.alert_landed": "LANDED",
   "error.skydock.berth_not_clear": "Clear the berth first. Blocks in the way: %s, the first at %s.",
   "error.skydock.berth_fluid": "Clear the berth first. Blocks or fluids in the way: %s, the first at %s.",
   "error.skydock.berth_height": "The berth would cross the world build height.",
@@ -529,5 +530,6 @@
   "subtitles.skydock.engine.duct_leak": "Duct hisses",
   "subtitles.skydock.engine.telegraph_bell": "Telegraph rings",
   "subtitles.skydock.wind_loop": "Wind rushes past",
-  "subtitles.skydock.envelope_pop": "Envelope bursts"
+  "subtitles.skydock.envelope_pop": "Envelope bursts",
+  "subtitles.skydock.skid_touchdown": "Landing skids touch down"
 }
