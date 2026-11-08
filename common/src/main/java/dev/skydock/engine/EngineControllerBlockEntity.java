@@ -76,6 +76,24 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
     /** The crystals in the breech at the last change, and when the cartridge last sounded; neither is saved. */
     private int heldCrystals;
     private long lastCartridge = Long.MIN_VALUE;
+    /** The least fill, in mB, that sounds the refuel cue. */
+    static final int REFUEL_MB = 250;
+    /** Fewest ticks between two refuel sounds from pipes into one turbine. */
+    private static final int REFUEL_TICKS = 20;
+    /** When a pipe's fill last sounded the refuel cue; not saved. */
+    private long lastRefuel = Long.MIN_VALUE;
+    /** The tank as pipes reach it: each fill of at least {@value #REFUEL_MB} mB sounds the refuel cue, at most once a second. */
+    private final OilStore piped = new OilStore() {
+        @Override public int capacity() { return tank.capacity(); }
+        @Override public int amount() { return tank.amount(); }
+        @Override public net.minecraft.world.level.material.Fluid fluid() { return tank.fluid(); }
+        @Override public int fill(net.minecraft.world.level.material.Fluid fluid, int mb, boolean simulate) {
+            int filled = tank.fill(fluid, mb, simulate);
+            if (!simulate) refuelled(filled, true);
+            return filled;
+        }
+        @Override public int drain(int mb, boolean simulate) { return tank.drain(mb, simulate); }
+    };
     /** A turbine controller's tank, in millibuckets. */
     public static final int TURBINE_TANK = 8000;
 
@@ -105,9 +123,35 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
     /** The turbine's oil tank; null for the other eras. */
     public @Nullable OilStore oilStore() { return era() == Era.TURBINE ? tank : null; }
 
-    /** The turbine's oil tank as a pipe on {@code side} reaches it: every face but the engine's south face, and nothing once removed. */
+    /**
+     * The turbine's oil tank as a pipe on {@code side} reaches it: every face but the engine's south face, and nothing once removed. A
+     * fill through it sounds the refuel cue ({@link #refuelled}).
+     */
     public @Nullable OilStore oilStore(@Nullable Direction side) {
-        return !isRemoved() && side != facing() ? oilStore() : null;
+        return !isRemoved() && side != facing() && era() == Era.TURBINE ? piped : null;
+    }
+
+    /**
+     * {@code mb} of oil went into the turbine's tank, by bucket or, {@code piped}, through a pipe: a fill of at least {@value #REFUEL_MB}
+     * mB sounds the refuel cue, a pipe's at most once every {@value #REFUEL_TICKS} ticks.
+     */
+    public void refuelled(int mb, boolean piped) {
+        if (!(level instanceof ServerLevel server)) return;
+        long now = server.getGameTime();
+        if (!refuelSounds(mb, piped, now, lastRefuel)) return;
+        if (piped) lastRefuel = now;
+        playAt(server, SkydockSounds.ENGINE_TURBINE_REFUEL.get());
+    }
+
+    /** Whether a fill of {@code mb} at {@code now} sounds, a pipe's refuel cue having last sounded at {@code last}. */
+    static boolean refuelSounds(int mb, boolean piped, long now, long last) {
+        if (mb < REFUEL_MB) return false;
+        return !piped || last == Long.MIN_VALUE || now - last >= REFUEL_TICKS || now < last;
+    }
+
+    /** Plays {@code sound} where the engine is, on the server; aboard, at its cell on the ship. */
+    public void playSound(net.minecraft.sounds.SoundEvent sound) {
+        if (level instanceof ServerLevel server) playAt(server, sound);
     }
 
     /** Furnace ticks of energy drawn into the engine and not yet burned. */

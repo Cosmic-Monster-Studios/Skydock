@@ -99,6 +99,20 @@ class EngineControlsMenuTest {
         assertEquals(Era.STEAM, EngineControlsMenu.era(99));
     }
 
+    @Test void fuelPutInShovelsAtMostEveryTenTicks() {
+        assertTrue(EngineControlsMenu.shovelSounds(0, 64, 100, Long.MIN_VALUE), "the first fuel in");
+        assertTrue(EngineControlsMenu.shovelSounds(64, 65, 110, 100), "more fuel, ten ticks on");
+        org.junit.jupiter.api.Assertions.assertFalse(EngineControlsMenu.shovelSounds(64, 65, 109, 100), "within ten ticks: quiet");
+        org.junit.jupiter.api.Assertions.assertFalse(EngineControlsMenu.shovelSounds(65, 1, 500, 100), "fuel taken out: quiet");
+        org.junit.jupiter.api.Assertions.assertFalse(EngineControlsMenu.shovelSounds(5, 5, 500, 100), "nothing changed: quiet");
+    }
+
+    @Test void eachEraOpensWithItsOwnSound() {
+        assertEquals("engine.steam.furnace_door", EngineControllerBlock.openCue(Era.STEAM));
+        assertEquals("engine.turbine.valve_wheel", EngineControllerBlock.openCue(Era.TURBINE));
+        assertEquals("engine.aether.breech_lock", EngineControllerBlock.openCue(Era.AETHER));
+    }
+
     @Test void eachEraHasItsSlots() {
         assertEquals(5, EngineControllerBlockEntity.slots(Era.STEAM));
         assertEquals(0, EngineControllerBlockEntity.slots(Era.TURBINE));

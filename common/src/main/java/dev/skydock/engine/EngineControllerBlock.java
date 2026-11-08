@@ -106,7 +106,7 @@ public final class EngineControllerBlock extends HorizontalDirectionalBlock impl
     /**
      * An empty-hand use (both hands empty when sneaking, as vanilla only then calls this). On the client an unformed controller's use
      * toggles the build guide and a sneak-use cycles its size; a formed controller shows none. The server opens the engine screen
-     * ({@link #opensMenu}).
+     * ({@link #opensMenu}) with the era's opening sound ({@link #openCue}).
      */
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         boolean formed = state.getValue(FORMED) > 0, sneaking = player.isSecondaryUseActive();
@@ -118,8 +118,18 @@ public final class EngineControllerBlock extends HorizontalDirectionalBlock impl
                         buffer.writeBlockPos(pos);
                         buffer.writeVarInt(era.ordinal());
                     });
+            dev.skydock.block.SkydockSounds.byId(openCue(era)).ifPresent(engine::playSound);
         }
         return useResult(pos, formed, sneaking, level.isClientSide);
+    }
+
+    /** The sound id of the era's controls opening: the steam engine's furnace door, the turbine's valve wheel, the aether drive's breech lock. */
+    static String openCue(Era era) {
+        return switch (era) {
+            case STEAM -> "engine.steam.furnace_door";
+            case TURBINE -> "engine.turbine.valve_wheel";
+            case AETHER -> "engine.aether.breech_lock";
+        };
     }
 
     /** Whether a use opens the engine screen on the server: always on a formed controller; on an unformed one unless sneaking, which only cycles the guide. */

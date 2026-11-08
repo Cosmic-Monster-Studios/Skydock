@@ -39,4 +39,13 @@ class BurnRateTest {
         org.junit.jupiter.api.Assertions.assertFalse(EngineControllerBlockEntity.cartridgeSounds(4, 3, 500, 100), "a crystal burned: quiet");
         org.junit.jupiter.api.Assertions.assertFalse(EngineControllerBlockEntity.cartridgeSounds(4, 4, 500, 100), "nothing changed: quiet");
     }
+
+    @Test void aRefuelOfAQuarterBucketSoundsAndAPipesAtMostOnceASecond() {
+        assertTrue(EngineControllerBlockEntity.refuelSounds(1000, false, 100, 99), "a bucket always sounds");
+        assertTrue(EngineControllerBlockEntity.refuelSounds(250, true, 100, Long.MIN_VALUE), "a pipe's first quarter bucket");
+        org.junit.jupiter.api.Assertions.assertFalse(EngineControllerBlockEntity.refuelSounds(249, false, 100, Long.MIN_VALUE), "under 250 mB: quiet");
+        org.junit.jupiter.api.Assertions.assertFalse(EngineControllerBlockEntity.refuelSounds(249, true, 100, Long.MIN_VALUE), "a trickle: quiet");
+        org.junit.jupiter.api.Assertions.assertFalse(EngineControllerBlockEntity.refuelSounds(1000, true, 119, 100), "a pipe within a second: quiet");
+        assertTrue(EngineControllerBlockEntity.refuelSounds(1000, true, 120, 100), "a pipe a second on");
+    }
 }

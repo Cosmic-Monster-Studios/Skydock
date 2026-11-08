@@ -59,6 +59,11 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
     private final @Nullable EngineControllerBlockEntity controller;
     private @Nullable Ship ship;
     private long lastSlowRefresh = Long.MIN_VALUE;
+    /** Fewest ticks between two coal-shovel sounds from one screen. */
+    private static final int SHOVEL_TICKS = 10;
+    /** The fuel items in the steam engine's slots as of the last tick or slot change (-1 before the first), and when the shovel last sounded. */
+    private int heldFuel = -1;
+    private long lastShovel = Long.MIN_VALUE;
 
     /** The client's menu, from the controller's position and era the server wrote. */
     public EngineControlsMenu(int id, Inventory inventory, FriendlyByteBuf extra) {
@@ -81,6 +86,10 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
         int left = 141 - engineSlots * 9;
         for (int slot = 0; slot < engineSlots; slot++) addSlot(new Slot(container, slot, left + slot * 18, 68) {
             @Override public boolean mayPlace(ItemStack stack) { return accepts.test(stack); }
+            @Override public void setChanged() {
+                super.setChanged();
+                fuelPutIn();
+            }
         });
         for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++)
             addSlot(new Slot(inventory, column + row * 9 + 9, 60 + column * 18, 105 + row * 18));
@@ -88,6 +97,7 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
         addDataSlots(data);
         if (controller != null) {
             refresh();
+            if (era == Era.STEAM) heldFuel = fuelItems();
             container.startOpen(inventory.player);
         }
     }
@@ -150,8 +160,37 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
 
     /** Every tick on the server: the fuel, oil and output now, and once a second the ship and the missing parts. */
     @Override public void broadcastChanges() {
-        if (controller != null) refresh();
+        if (controller != null) {
+            refresh();
+            // The engine burns and hoppers feed it between clicks; only a slot change made through this screen shovels.
+            if (era == Era.STEAM) heldFuel = fuelItems();
+        }
         super.broadcastChanges();
+    }
+
+    /** A slot of this screen changed: a steam engine holding more fuel than before sounds the coal shovel, at most every {@value #SHOVEL_TICKS} ticks. */
+    private void fuelPutIn() {
+        EngineControllerBlockEntity engine = controller;
+        if (engine == null || era != Era.STEAM || engine.getLevel() == null) return;
+        int now = fuelItems();
+        long time = engine.getLevel().getGameTime();
+        if (heldFuel >= 0 && shovelSounds(heldFuel, now, time, lastShovel)) {
+            lastShovel = time;
+            engine.playSound(dev.skydock.block.SkydockSounds.ENGINE_STEAM_COAL_SHOVEL.get());
+        }
+        heldFuel = now;
+    }
+
+    /** Fuel items in the engine's slots. */
+    private int fuelItems() {
+        int count = 0;
+        for (int slot = 0; slot < engineSlots; slot++) count += container.getItem(slot).getCount();
+        return count;
+    }
+
+    /** Whether the engine's fuel going from {@code before} to {@code after} items at {@code now} shovels, the shovel having last sounded at {@code last}. */
+    static boolean shovelSounds(int before, int after, long now, long last) {
+        return after > before && (last == Long.MIN_VALUE || now - last >= SHOVEL_TICKS || now < last);
     }
 
     private void refresh() {

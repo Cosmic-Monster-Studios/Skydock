@@ -66,7 +66,7 @@ public final class OilTankBlock extends HorizontalDirectionalBlock implements En
 
     /**
      * A bucket used on an oil store: a full bucket of a fuel oil pours in 1,000 mB when all of it fits and leaves an empty bucket (in
-     * creative the full bucket stays, as vanilla pours); an empty bucket takes 1,000 mB when the store holds that much of an oil that
+     * creative the full bucket stays, as vanilla pours), and into a turbine controller also sounds its refuel cue; an empty bucket takes 1,000 mB when the store holds that much of an oil that
      * has a bucket. Nothing is ever taken in part. Both sides claim the use for an empty bucket or a bucket of a tagged fuel oil, so the
      * bucket never also places or scoops fluid beside the block, and the server decides what happens; any other bucket (water, say)
      * passes and is placed against the face as usual.
@@ -89,6 +89,8 @@ public final class OilTankBlock extends HorizontalDirectionalBlock implements En
             tank.fill(poured, BUCKET, false);
             player.setItemInHand(hand, BucketItem.getEmptySuccessItem(stack, player));
             level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1, 1);
+            // A turbine's own tank also sounds its refuel cue.
+            if (level.getBlockEntity(pos) instanceof EngineControllerBlockEntity engine) engine.refuelled(BUCKET, false);
         }
         BlockState state = level.getBlockState(pos);
         level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
