@@ -32,7 +32,7 @@ import java.util.function.Function;
  * a {@code shopOnly} pattern is hidden from players who have not unlocked it in the cargo shop. A {@code steamTwinOf} pattern (null for
  * any other) is the steam-engined twin of that pattern, shown in its place when the pack has no fuel oil and unlocked with it.
  * A formed engine is stored formed: its controller with its {@code formed} value and every other cell as the engine's body state,
- * each body cell charged as the part of its role.
+ * each body cell charged as the part of its role. Controllers are kept unlit, whatever state they were captured in.
  */
 public record ShipPattern(ResourceLocation id, String name, String description, DockTier tier, List<Block> blocks, boolean shopOnly,
                           ResourceLocation steamTwinOf) {
@@ -60,7 +60,8 @@ public record ShipPattern(ResourceLocation id, String name, String description, 
             if (itemFor(cell.state()) == Items.AIR)
                 throw new IllegalArgumentException("Pattern block has no inventory item: " + cell.state().getBlock());
             if (!occupied.add(pos)) throw new IllegalArgumentException("Duplicate pattern cell: " + pos);
-            checked.add(new Block(pos, cell.state(), cell.decoration()));
+            // A controller exported lit would never match the unlit one its empty block entity turns into while the engine is placed.
+            checked.add(new Block(pos, dev.skydock.engine.EngineControllerBlock.unlit(cell.state()), cell.decoration()));
         }
         if (checked.isEmpty()) throw new IllegalArgumentException("Pattern cannot be empty");
         blocks = List.copyOf(checked);

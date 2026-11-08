@@ -110,4 +110,28 @@ class PatternCellsTest {
         world.remove(EngineShape.of(SMALL).world(AT, Direction.WEST, cell(Role.CASING)));
         assertFalse(Forming.restoresFormed(at(world), AT, Direction.WEST, SMALL, controller, IS_FORMED, HOLDS), "one cell is empty");
     }
+
+    // A pattern's controller is kept unlit, and the assembly's checks do not compare a controller's lit flag; a lit furnace stands in.
+    private static final Predicate<BlockState> IS_CONTROLLER = s -> s.is(Blocks.FURNACE);
+    private static final BlockState LIT_CONTROLLER = Blocks.FURNACE.defaultBlockState().setValue(EngineControllerBlock.LIT, true);
+
+    @Test void aCapturedControllerIsWrittenUnlit() {
+        assertEquals(UNFORMED, EngineControllerBlock.unlit(LIT_CONTROLLER, IS_CONTROLLER), "an exported lit controller is kept unlit");
+        BlockState litSmoker = Blocks.SMOKER.defaultBlockState().setValue(EngineControllerBlock.LIT, true);
+        assertEquals(litSmoker, EngineControllerBlock.unlit(litSmoker, IS_CONTROLLER), "any other block keeps its state");
+        assertEquals(Blocks.OAK_PLANKS.defaultBlockState(), EngineControllerBlock.unlit(Blocks.OAK_PLANKS.defaultBlockState(), IS_CONTROLLER));
+        BlockState litWorldFurnace = Blocks.FURNACE.defaultBlockState().setValue(EngineControllerBlock.LIT, true);
+        assertEquals(litWorldFurnace, EngineControllerBlock.unlit(litWorldFurnace), "only real engine controllers are unlit in a pattern");
+    }
+
+    @Test void anAssemblyCheckIgnoresAControllersLitFlag() {
+        assertTrue(EngineControllerBlock.sameCell(UNFORMED, LIT_CONTROLLER, IS_CONTROLLER), "placed lit, gone out while the engine was placed");
+        assertTrue(EngineControllerBlock.sameCell(LIT_CONTROLLER, UNFORMED, IS_CONTROLLER), "placed unlit, lit since");
+        BlockState turned = UNFORMED.setValue(net.minecraft.world.level.block.FurnaceBlock.FACING, Direction.EAST);
+        assertFalse(EngineControllerBlock.sameCell(turned, LIT_CONTROLLER, IS_CONTROLLER), "any other property still counts");
+        BlockState smoker = Blocks.SMOKER.defaultBlockState(), litSmoker = smoker.setValue(EngineControllerBlock.LIT, true);
+        assertFalse(EngineControllerBlock.sameCell(smoker, litSmoker, IS_CONTROLLER), "another block's lit flag still counts");
+        assertFalse(EngineControllerBlock.sameCell(smoker, UNFORMED, IS_CONTROLLER), "another block never stands for a controller");
+        assertTrue(EngineControllerBlock.sameCell(smoker, smoker, IS_CONTROLLER));
+    }
 }

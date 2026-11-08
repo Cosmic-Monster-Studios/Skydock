@@ -69,6 +69,31 @@ public final class EngineControllerBlock extends HorizontalDirectionalBlock impl
         return state.getBlock() instanceof EngineControllerBlock controller ? EngineDesign.forController(controller.era, state.getValue(FORMED)) : null;
     }
 
+    /**
+     * {@code state} as a pattern keeps it: an engine controller unlit, since whether it is lit follows the fuel its block entity holds,
+     * which a pattern never carries; any other block as it is.
+     */
+    public static BlockState unlit(BlockState state) {
+        return unlit(state, s -> s.getBlock() instanceof EngineControllerBlock);
+    }
+
+    static BlockState unlit(BlockState state, java.util.function.Predicate<BlockState> controller) {
+        return controller.test(state) && state.hasProperty(LIT) ? state.setValue(LIT, false) : state;
+    }
+
+    /**
+     * Whether the block standing in a cell is the one planned there: the same state, except that an engine controller's {@code LIT} is
+     * not compared, as its fuel check may have changed it since it was placed.
+     */
+    public static boolean sameCell(BlockState actual, BlockState planned) {
+        return sameCell(actual, planned, s -> s.getBlock() instanceof EngineControllerBlock);
+    }
+
+    static boolean sameCell(BlockState actual, BlockState planned, java.util.function.Predicate<BlockState> controller) {
+        if (actual.equals(planned)) return true;
+        return controller.test(planned) && actual.getBlock() == planned.getBlock() && unlit(actual, controller).equals(unlit(planned, controller));
+    }
+
     @Override protected MapCodec<EngineControllerBlock> codec() { return MapCodec.unit(this); }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING, FORMED, LIT); }

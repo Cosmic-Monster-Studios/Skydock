@@ -106,7 +106,7 @@ public final class AssemblyManager {
             BlockState state = level.getBlockState(worldPos);
             if (state.isAir()) continue;
             BlockState expected = allowed.get(worldPos);
-            if (expected == null || !state.equals(expected))
+            if (expected == null || !dev.skydock.engine.EngineControllerBlock.sameCell(state, expected))
                 return new Check(false, "error.skydock.assembly_blocked");
         }
         return new Check(true, "status.skydock.space_clear");
@@ -182,7 +182,7 @@ public final class AssemblyManager {
         // exact states from the already-cleared plan so recovery cannot refund duplicate blocks.
         while (!job.complete()) {
             AssemblyJob.Cell cell = job.cells.get(job.placed);
-            if (!level.getBlockState(frame.toWorld(cell.pos())).equals(placed(frame, cell))) break;
+            if (!same(level.getBlockState(frame.toWorld(cell.pos())), frame, cell)) break;
             if (!job.spend(ShipPattern.itemFor(cell.state()))) { fail(level, dock, "error.skydock.assembly_escrow"); return; }
             job.placed++;
             recovered = true;
@@ -209,7 +209,7 @@ public final class AssemblyManager {
         }
         dock.markAssemblyProgress();
         if (job.complete()) {
-            for (AssemblyJob.Cell cell : job.cells) if (!level.getBlockState(frame.toWorld(cell.pos())).equals(placed(frame, cell))) {
+            for (AssemblyJob.Cell cell : job.cells) if (!same(level.getBlockState(frame.toWorld(cell.pos())), frame, cell)) {
                 fail(level, dock, "error.skydock.assembly_mismatch"); return;
             }
             dock.completeAssembly(job.total());
@@ -244,7 +244,7 @@ public final class AssemblyManager {
             for (int i = 0; i < job.placed; i++) {
                 AssemblyJob.Cell cell = job.cells.get(i);
                 BlockPos worldPos = frame.toWorld(cell.pos());
-                if (!level.getBlockState(worldPos).equals(placed(frame, cell))) continue;
+                if (!same(level.getBlockState(worldPos), frame, cell)) continue;
                 if (level.getBlockEntity(worldPos) instanceof Container container) Containers.dropContents(level, worldPos, container);
                 level.setBlock(worldPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                 removed.add(Map.entry(worldPos.immutable(), cell.state().getBlock()));
@@ -300,6 +300,11 @@ public final class AssemblyManager {
 
     /** Pattern cells are north-frame; in the world they are turned with the dock. */
     private static BlockState placed(DockFrame frame, AssemblyJob.Cell cell) { return cell.state().rotate(frame.rotation()); }
+
+    /** Whether {@code state} is the cell as placed; an engine controller's lit flag, which its fuel check writes, is not compared. */
+    private static boolean same(BlockState state, DockFrame frame, AssemblyJob.Cell cell) {
+        return dev.skydock.engine.EngineControllerBlock.sameCell(state, placed(frame, cell));
+    }
 
     private static void register(ServerLevel level, DockBlockEntity dock) {
         ACTIVE.computeIfAbsent(level, ignored -> new LinkedHashMap<>()).put(dock.getBlockPos().immutable(), dock);
