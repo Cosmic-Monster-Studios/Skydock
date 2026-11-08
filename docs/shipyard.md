@@ -69,7 +69,7 @@ The mooring clamp secures a ship within five blocks of its reserved berth, resti
 
 Fit **Landing Skids** as the lowest blocks of the hull. Come down on them gently (at most 5 blocks/second down and 2 across, nothing but skids touching) and the ship lands without damage; it skims slowly when it has lift to spare and lifts off on climb. A landed ship can be clamped where it rests, as can one beside a Mooring Post or near its berth.
 
-**Boarding Ramps** run a gangway of up to 12 treads out and down the way they face whenever the ship moors or is summoned. A gangway stops short of terrain, ships and creatures (not dropped items) and stays up if its end would rest on nothing. Taking the helm, releasing the clamp or redocking stows it; launching leaves it up. Nobody can cast off while someone stands on a ramp.
+**Boarding Ramps** run a gangway of up to 12 treads out and down the way they face whenever the ship moors or is summoned. A gangway stops short of terrain, ships and creatures (not dropped items) and stays up if its end would rest on nothing. Taking the helm, releasing the clamp or redocking stows it; launching leaves it up. Nobody can cast off while someone stands on a ramp, and a creature on a ramp stops a redock.
 
 ## Repair
 

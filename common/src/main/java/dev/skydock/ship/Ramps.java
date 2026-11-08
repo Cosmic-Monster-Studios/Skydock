@@ -8,6 +8,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -81,8 +82,10 @@ public final class Ramps {
         for (AABB t : treads) world.add(transform.toWorld(t));
         return RampGeometry.standsOn(entity, world);
     }
-    /** Whether an entity in a tread's way stops the gangway there: anything but a spectator, a dropped item or an orb. */
-    static boolean blocksTread(Class<?> type, boolean spectator) { return !spectator && !ShipManager.looseInCell(type); }
+    /** Whether an entity in a tread's way stops the gangway there: a creature or a vehicle (boat, minecart), never a spectator; items, orbs, arrows and hanging things do not. */
+    static boolean blocksTread(Class<?> type, boolean spectator) {
+        return !spectator && (LivingEntity.class.isAssignableFrom(type) || VehicleEntity.class.isAssignableFrom(type));
+    }
 
     /** A tread, pivot-relative and already shrunk by the skin, is clear of this hull, of {@code taken} treads, of terrain, other ships and entities. */
     private static boolean treadClear(ServerLevel level, Ship ship, AABB local, List<AABB> taken) {
