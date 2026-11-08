@@ -28,14 +28,16 @@ const ids = [
   'instrument_panel', 'instrument_panel_needle',
   'rudder_fin', 'rudder_fin_vane', 'stabiliser', 'stabiliser_gyro',
   'aether_envelope', 'fuel_bunker', 'fuel_bunker_needle',
-  'brass_conduit', 'brass_conduit_glow'
+  'brass_conduit', 'brass_conduit_glow',
+  'smokestack', 'speed_pennant', 'speed_pennant_segment'
 ];
-const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker']);
+const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker', 'speed_pennant']);
 // Blocks whose multipart blockstate is Java-owned: each is imported as named part models plus an item model that uses one of them.
 // Only the railing may still be imported as a single legacy model.
 const partSets = {
   timber_railing: { parts: ['post', 'side', 'inventory'], item: 'inventory', legacy: true },
-  brass_conduit: { parts: ['core', 'arm', 'inventory'], item: 'inventory' }
+  brass_conduit: { parts: ['core', 'arm', 'inventory'], item: 'inventory' },
+  smokestack: { parts: ['segment', 'top'], item: 'top' }
 };
 const liftBitOrder = ['east', 'west', 'up', 'down', 'south', 'north'];
 const displayDefaults = {
@@ -88,6 +90,9 @@ function defaultParticle(id) {
   if (id === 'fuel_bunker_needle') return 'bunker_brass';
   if (id.startsWith('timber_railing_')) return 'wood';
   if (id.startsWith('brass_conduit')) return 'conduit_brass';
+  if (id.startsWith('smokestack')) return 'stack_iron';
+  if (id === 'speed_pennant') return 'conduit_brass';
+  if (id === 'speed_pennant_segment') return 'pennant_cloth';
   if (new Set(['helm', 'seat', 'mooring_clamp', 'canvas_awning', 'timber_railing', 'signal_flag']).has(id)) return 'wood';
   if (new Set(['scout_dock_controller', 'brig_dock_controller', 'cruiser_dock_controller', 'dreadnought_dock_controller']).has(id)) return 'teal';
   return 'brass';

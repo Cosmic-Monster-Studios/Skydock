@@ -12,6 +12,7 @@
     "skydock:gold_crate",
     "skydock:aether_crate",
     "skydock:rudder_fin",
-    "skydock:aether_envelope"
+    "skydock:aether_envelope",
+    "skydock:speed_pennant"
   ]
 }

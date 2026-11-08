@@ -41,6 +41,33 @@ final class PartFiles {
     }
 
     /**
+     * A block whose blockstate lists variants and names its own models, with no single {@code <id>} block model: every model a variant
+     * names exists, and the block has an item model, a self-drop, a recipe making {@code count}, a mining tool and a name. A {@code mass}
+     * of null means a decoration, which is in the decorations tag and has no mass entry; otherwise it has that mass entry and is not one.
+     */
+    static void assertVariantBlock(String id, Set<String> variants, String tool, int count, Double mass) throws IOException {
+        JsonObject states = json("assets/skydock/blockstates/" + id + ".json").getAsJsonObject("variants");
+        assertEquals(variants, states.keySet(), id + " variants");
+        for (var variant : states.entrySet()) {
+            String model = variant.getValue().getAsJsonObject().get("model").getAsString();
+            assertTrue(model.startsWith("skydock:block/"), id + " model " + model);
+            assertTrue(exists("assets/skydock/models/" + model.substring("skydock:".length()) + ".json"), id + " model " + model);
+        }
+        assertTrue(exists("assets/skydock/models/item/" + id + ".json"), id + " item model");
+        assertDrops(id, tool, count);
+        assertTrue(json("assets/skydock/lang/en_us.json").has("block.skydock." + id), id + " lang");
+        JsonObject masses = json("data/skydock/skydock_mass/default.json").getAsJsonObject("blocks");
+        boolean decoration = values("data/skydock/tags/block/decorations.json").contains("skydock:" + id);
+        if (mass == null) {
+            assertTrue(decoration, id + " in decorations");
+            assertFalse(masses.has("skydock:" + id), id + " has no mass entry");
+        } else {
+            assertFalse(decoration, id + " is structural");
+            assertEquals(mass, masses.get("skydock:" + id).getAsDouble(), id + " mass");
+        }
+    }
+
+    /**
      * A decoration with a Java-owned multipart blockstate: every model the blockstate names exists, and the block has an item model,
      * a self-drop, a recipe making {@code count}, a mining tool, a place in the decorations tag, a name and no mass entry.
      */

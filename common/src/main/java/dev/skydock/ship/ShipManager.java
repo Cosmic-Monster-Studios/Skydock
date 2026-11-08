@@ -6,6 +6,7 @@ import dev.skydock.data.*;
 import dev.skydock.network.ShipNetwork;
 import dev.skydock.part.BrassConduitBlock;
 import dev.skydock.part.FuelBunkerBlockEntity;
+import dev.skydock.part.SmokestackBlock;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -830,10 +831,10 @@ public final class ShipManager {
         for (var entry : hull.entrySet()) if (!entry.getValue().isAir()) { if (!now.apply(entry.getKey()).isAir()) return false; any = true; }
         return any;
     }
-    /** A railing's or a conduit's connections as its yard neighbours now stand; any other state comes back unchanged. */
+    /** A railing's, conduit's or smokestack's connections as its yard neighbours now stand; any other state comes back unchanged. */
     private static BlockState resolvedConnections(BlockState state, BlockPos pos, ServerLevel yard) {
         if (state.is(SkydockBlocks.TIMBER_RAILING.get())) return FenceConnections.resolve(state, pos, yard::getBlockState, yard);
-        return BrassConduitBlock.resolve(state, pos, yard::getBlockState);
+        return SmokestackBlock.resolve(BrassConduitBlock.resolve(state, pos, yard::getBlockState), pos, yard::getBlockState);
     }
     /** Re-reads the hull from the shipyard. A hull that vanished whole keeps its stored states, and the ship is held dormant for an operator. */
     public static void refresh(MinecraftServer server, Ship ship) {

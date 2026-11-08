@@ -19,6 +19,7 @@
     "skydock:cargo_terminal",
     "skydock:stabiliser",
     "skydock:fuel_bunker",
-    "skydock:brass_conduit"
+    "skydock:brass_conduit",
+    "skydock:smokestack"
   ]
 }

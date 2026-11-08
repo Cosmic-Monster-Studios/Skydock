@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "up=true": { "model": "skydock:block/smokestack_segment" },
+    "up=false": { "model": "skydock:block/smokestack_top" }
+  }
+}

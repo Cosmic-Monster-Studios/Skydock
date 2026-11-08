@@ -13,6 +13,8 @@ import dev.skydock.part.FuelBunkerBlock;
 import dev.skydock.part.FuelBunkerBlockEntity;
 import dev.skydock.part.FuelBunkerMenu;
 import dev.skydock.part.RudderFinBlock;
+import dev.skydock.part.SmokestackBlock;
+import dev.skydock.part.SpeedPennantBlock;
 import dev.skydock.part.StabiliserBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -80,6 +82,9 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<DirectionalDecorationBlock> SIGNAL_FLAG = register("signal_flag", () -> new DirectionalDecorationBlock(DirectionalDecorationBlock.Kind.FLAG, BlockBehaviour.Properties.of().strength(1).sound(SoundType.WOOL).noOcclusion()));
     public static final RegistrySupplier<BrassConduitBlock> BRASS_CONDUIT = part("brass_conduit", () -> new BrassConduitBlock(props().strength(2)));
     public static final RegistrySupplier<Block> BRASS_CONDUIT_GLOW = piece("brass_conduit_glow");
+    public static final RegistrySupplier<SmokestackBlock> SMOKESTACK = register("smokestack", () -> new SmokestackBlock(props().strength(3)));
+    public static final RegistrySupplier<SpeedPennantBlock> SPEED_PENNANT = part("speed_pennant", () -> new SpeedPennantBlock(BlockBehaviour.Properties.of().strength(1).sound(SoundType.WOOL).noOcclusion()));
+    public static final RegistrySupplier<Block> SPEED_PENNANT_SEGMENT = piece("speed_pennant_segment");
     public static final RegistrySupplier<BlockEntityType<DockBlockEntity>> DOCK_ENTITY = ENTITIES.register("dock_controller", () ->
             BlockEntityType.Builder.of(DockBlockEntity::new, DOCKS.values().stream().map(Supplier::get).toArray(Block[]::new)).build(null));
     public static final RegistrySupplier<BlockEntityType<EngineBlockEntity>> ENGINE_ENTITY = ENTITIES.register("engine", () ->

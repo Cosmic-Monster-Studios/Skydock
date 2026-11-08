@@ -48,6 +48,8 @@ The only accepted part names are `post`, `side`, and `inventory`; all three are 
 
 The brass conduit is the same kind of part set: configure `core`, `arm` and `inventory` under `brass_conduit.parts`, exported as `brass_conduit_core`, `brass_conduit_arm` and `brass_conduit_inventory`. Each part is written as `models/block/brass_conduit_<part>.json`, and the item model's parent is `skydock:block/brass_conduit_inventory`. The arm is authored pointing north (z 0-5); the Java-owned multipart blockstate turns it to the other five faces and is never written by the importer. The conduit has no single-model form. Its `brass_conduit_glow` piece is a plain id marked `"piece": true`.
 
+The smokestack is a part set too: `segment` and `top` under `smokestack.parts`, exported as `smokestack_segment` and `smokestack_top`, with the item model's parent `skydock:block/smokestack_top`. Its blockstate is hand-written (`up=true` is the segment, `up=false` the capped top) and never written by the importer.
+
 ## Pieces
 
 A piece is a hidden block that a part renderer draws; it has a blockstate and a block model but no item. Mark its entry `"piece": true` (for example `"models": { "brass_conduit_glow": { "piece": true } }`) and the importer writes no `models/item/<id>.json` for it. Without the flag every plain id gets an item model. Put any new shared material textures below `textures/palette/`, for example `textures/palette/amber.png` or `textures/palette/edge.png`; they import as `skydock:block/palette/amber` and `skydock:block/palette/edge`.

@@ -5,6 +5,7 @@ import dev.skydock.block.FenceConnections;
 import dev.skydock.block.LiftCellBlock;
 import dev.skydock.block.SkydockBlocks;
 import dev.skydock.part.BrassConduitBlock;
+import dev.skydock.part.SmokestackBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -106,10 +107,10 @@ public final class ShipPatterns {
     }
 
     /** A loader-free catalog used by unit tests to exercise the exact production geometry. */
-    /** A railing's or a brass conduit's connections to the cells {@code at} reads; any other state comes back unchanged. */
+    /** A railing's, brass conduit's or smokestack's connections to the cells {@code at} reads; any other state comes back unchanged. */
     static BlockState resolveConnected(BlockState state, BlockPos pos, java.util.function.Function<BlockPos, BlockState> at) {
         if (state.getBlock() instanceof FenceBlock) return FenceConnections.resolve(state, pos, at, EmptyBlockGetter.INSTANCE);
-        return BrassConduitBlock.resolve(state, pos, at);
+        return SmokestackBlock.resolve(BrassConduitBlock.resolve(state, pos, at), pos, at);
     }
     static List<ShipPattern> createTestCatalog() { return createCatalog(Palette.vanillaTestPalette()); }
 

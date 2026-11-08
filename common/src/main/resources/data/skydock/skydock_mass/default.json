@@ -22,6 +22,7 @@
     "skydock:engine_telegraph": 15,
     "skydock:rudder_fin": 15,
     "skydock:stabiliser": 40,
+    "skydock:smokestack": 20,
     "skydock:ballast": 250,
     "minecraft:obsidian": 50,
     "minecraft:gold_block": 190
