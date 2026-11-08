@@ -78,6 +78,14 @@ public final class EngineRenderer implements ShipPartRenderer {
         int revision;
     }
 
+    /** Whether a formed engine shows lit: fuelled or running. In the world {@code fuelled} is its controller's {@code LIT}. */
+    static boolean lit(boolean fuelled, boolean powered) { return fuelled || powered; }
+
+    /** Whether the formed engines aboard {@code ship} show lit, from its drive data; aboard, a controller's {@code LIT} stays as it was launched. */
+    public static boolean litAboard(dev.skydock.ship.Ship ship) {
+        return lit(dev.skydock.ship.DriveTelemetry.fuelled(ship.endurance), ship.powered);
+    }
+
     @Override public double reach(BlockState state) {
         EngineDesign design = EngineControllerBlock.design(state);
         return design == null ? 0 : REACH.get(design);
@@ -89,7 +97,7 @@ public final class EngineRenderer implements ShipPartRenderer {
         Direction facing = context.state().getValue(EngineControllerBlock.FACING);
         Engine e = engine(context);
         e.ensure(design, facing);
-        boolean lit = context.fuelled() || context.powered();
+        boolean lit = lit(context.fuelled(), context.powered());
         boolean flank = context.powered() && context.telegraph() == Telegraph.FLANK && (context.ship() == null || !context.ship().cruise);
         advance(e, context, lit, flank);
         long tick = SkydockClient.clientTick();

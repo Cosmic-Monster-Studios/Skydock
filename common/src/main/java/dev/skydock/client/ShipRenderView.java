@@ -1,5 +1,7 @@
 package dev.skydock.client;
 
+import dev.skydock.client.part.EngineRenderer;
+import dev.skydock.engine.EngineControllerBlock;
 import dev.skydock.ship.Ship;
 import dev.skydock.ship.ShipPose;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -35,10 +37,13 @@ public final class ShipRenderView implements BlockAndTintGetter {
     private final ShipPose.Transform transform;
     private final Vec3 center;
     private Map<BlockPos, Integer> blockLight;
+    /** Whether the formed engines aboard light the hull ({@link EngineRenderer#litAboard}), as of when the view was taken. */
+    private final boolean enginesLit;
 
     /** Call on the render thread; the result can then be read from any thread. */
     public ShipRenderView(Ship ship, ClientLevel level) {
         blocks = ship.blocks; height = ship.tier.height; transform = ship.pose.transform(); center = ship.center();
+        enginesLit = EngineRenderer.litAboard(ship);
         for (Direction direction : Direction.values()) {
             shades[direction.ordinal() * 2] = level.getShade(direction, false);
             shades[direction.ordinal() * 2 + 1] = level.getShade(direction, true);
@@ -59,13 +64,31 @@ public final class ShipRenderView implements BlockAndTintGetter {
     }
     @Override public int getBrightness(LightLayer layer, BlockPos p) { return layer == LightLayer.SKY ? 15 : blockLight().getOrDefault(p, 0); }
 
+    /** Whether the view lit the formed engines aboard; the mesh is built again when the ship's drive data says otherwise. */
+    public boolean enginesLit() { return enginesLit; }
+
+    /**
+     * The light {@code state} gives aboard: a formed engine controller's follows {@code enginesLit}, as the engine's own glow does,
+     * not its {@code LIT}, which is never written aboard and so stays as it was launched; any other block's is its own.
+     */
+    public static int emission(BlockState state, boolean enginesLit) {
+        if (!(state.getBlock() instanceof EngineControllerBlock controller)) return state.getLightEmission();
+        return EngineControllerBlock.design(state) != null && enginesLit ? EngineControllerBlock.light(controller.era()) : 0;
+    }
+
+    /** Whether {@code blocks} holds a formed engine controller, whose light follows the ship's drive data. */
+    public static boolean hasFormedEngine(Map<BlockPos, BlockState> blocks) {
+        for (BlockState state : blocks.values()) if (EngineControllerBlock.design(state) != null) return true;
+        return false;
+    }
+
     /** Block light spread from the hull's own light sources, so a lantern lights the hold around it; worked out on first use, off the render thread. */
     private Map<BlockPos, Integer> blockLight() {
         if (blockLight != null) return blockLight;
         Map<BlockPos, Integer> light = new HashMap<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         for (Map.Entry<BlockPos, BlockState> cell : blocks.entrySet()) {
-            int glow = cell.getValue().getLightEmission();
+            int glow = emission(cell.getValue(), enginesLit);
             if (glow > 0 && glow > light.getOrDefault(cell.getKey(), 0)) { light.put(cell.getKey(), glow); queue.add(cell.getKey()); }
         }
         while (!queue.isEmpty()) {

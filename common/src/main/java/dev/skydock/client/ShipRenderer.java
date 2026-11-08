@@ -24,12 +24,14 @@ import java.util.concurrent.CompletableFuture;
 
 public final class ShipRenderer {
     /** Uploaded geometry for one published hull; {@code ship} is the exact snapshot it was built from. */
-    private record Mesh(Ship ship, List<Layer> layers, List<BlockPos> dynamic, Map<BlockPos, BlockEntity> entities, List<BlockPos> partCells, int[] partLight, double reach) implements AutoCloseable {
+    /** {@code enginesLit} is how the formed engines aboard lit the hull when it was meshed, null when it has none. */
+    private record Mesh(Ship ship, List<Layer> layers, List<BlockPos> dynamic, Map<BlockPos, BlockEntity> entities, List<BlockPos> partCells, int[] partLight, double reach,
+                        Boolean enginesLit) implements AutoCloseable {
         @Override public void close() { layers.forEach(layer -> layer.buffer.close()); }
     }
     private record Layer(RenderType type, VertexBuffer buffer) {}
     /** Tessellated off the render thread; uploaded, or discarded, on it. */
-    private record Built(Ship ship, List<BuiltLayer> layers, List<BlockPos> dynamic, List<BlockPos> partCells, int[] partLight, double reach) {
+    private record Built(Ship ship, List<BuiltLayer> layers, List<BlockPos> dynamic, List<BlockPos> partCells, int[] partLight, double reach, Boolean enginesLit) {
         void discard() { layers.forEach(BuiltLayer::close); }
     }
     private record BuiltLayer(RenderType type, ByteBufferBuilder bytes, MeshData data) {
@@ -96,7 +98,10 @@ public final class ShipRenderer {
             });
         }
     }
-    /** Returns the mesh to draw this frame, starting or finishing a background rebuild when the hull changed. */
+    /**
+     * Returns the mesh to draw this frame, starting or finishing a background rebuild when the hull changed, or when its formed engines
+     * have since lit or gone out (their light is meshed from the ship's drive data).
+     */
     private static Mesh mesh(Minecraft mc, Ship ship) {
         Mesh current = meshes.get(ship.id);
         CompletableFuture<Built> pending = building.get(ship.id);
@@ -115,7 +120,9 @@ public final class ShipRenderer {
             } else if (built != null) built.discard();
             pending = null;
         }
-        if ((current == null || current.ship() != ship) && pending == null) {
+        boolean stale = current == null || current.ship() != ship
+                || current.enginesLit() != null && current.enginesLit() != dev.skydock.client.part.EngineRenderer.litAboard(ship);
+        if (stale && pending == null) {
             ShipRenderView view = new ShipRenderView(ship, mc.level);
             if (workerFailed || current == null && ship.blocks.size() < 512) {
                 // Small first builds are cheap enough to show on the very frame the hull arrives.
@@ -162,7 +169,8 @@ public final class ShipRenderer {
         // A part's pieces take the light its cage was meshed with: full sky light and the hull's own block light at the cell.
         int[] partLight = new int[partCells.size()];
         for (int i = 0; i < partLight.length; i++) partLight[i] = LightTexture.pack(view.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, partCells.get(i)), 15);
-        return new Built(ship, layers, List.copyOf(dynamic), List.copyOf(partCells), partLight, reach);
+        Boolean enginesLit = ShipRenderView.hasFormedEngine(view.blocks()) ? view.enginesLit() : null;
+        return new Built(ship, layers, List.copyOf(dynamic), List.copyOf(partCells), partLight, reach, enginesLit);
     }
     private static Mesh upload(Minecraft mc, Built built) {
         List<Layer> layers = new ArrayList<>();
@@ -185,7 +193,7 @@ public final class ShipRenderer {
             entities.put(entry.getKey(), be);
             dynamic.add(entry.getKey());
         }
-        return new Mesh(ship, layers, List.copyOf(dynamic), entities, built.partCells(), built.partLight(), built.reach());
+        return new Mesh(ship, layers, List.copyOf(dynamic), entities, built.partCells(), built.partLight(), built.reach(), built.enginesLit());
     }
     public static void render(Matrix4f viewMatrix, Matrix4f projection, Camera camera, Frustum frustum, float partialTick) {
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return;
