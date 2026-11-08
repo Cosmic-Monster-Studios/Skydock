@@ -207,6 +207,10 @@ The shared transform tests run with `./gradlew :common:test`; they also check th
 
 See [the implementation design](docs/DESIGN.md) for the platform boundaries and extension path.
 
+## Credits
+
+Some sound layers generated with AudioGen (Meta, CC-BY-NC 4.0).
+
 ## Model sources
 
 The 94 custom block-model sources are kept in [assets-source/blockbench](assets-source/blockbench): 30 regular models, including the connected railing’s post, side, and inventory parts, the engine telegraph with its lever and pointer pieces, the instrument panel with its needle piece, and the rudder fin and stabiliser with their vane and gyro pieces, and the aether envelope, the fuel bunker and its needle piece, plus 64 lift-cell connection variants. The v2 runtime palette contains nineteen painted material textures, including silk and the five bunker textures. The `.mjs` files are geometry specifications the Blockbench models were built from; Minecraft has no runtime procedural model generator. See the [visual reference prompts](assets-source/design-references/prompts-v2.md) that guided the authored assets. Blockbench files are source archives, not Minecraft resource paths.

@@ -127,6 +127,7 @@ public final class SkydockBlocks {
         return BLOCKS.register(id, () -> new Block(BlockBehaviour.Properties.of().noLootTable().noOcclusion().noCollission()));
     }
     public static void init() {
+        SkydockSounds.init(); SkydockParticles.init();
         BLOCKS.register(); ITEMS.register(); ENTITIES.register(); ENTITY_TYPES.register(); MENUS.register(); TABS.register();
         CreativeTabRegistry.appendStack(TAB, ALL_ITEMS.stream().map(i -> (Supplier<ItemStack>) () -> new ItemStack(i.get())));
         CreativeTabRegistry.appendStack(TAB, () -> new ItemStack(SHIPWRIGHT_HAMMER.get()));
