@@ -42,6 +42,11 @@ public final class ShipEffects {
     /** Each ship's playing engine loops, by engine then layer; an engine stays here while its layers fade. */
     private static final Map<UUID, Map<HeardEngine, Map<String, EngineSoundInstance>>> LOOPS = ClientShipState.map();
     private static final Map<UUID, WindSoundInstance> WIND = ClientShipState.map();
+    /** One layer of one engine, the key for a play that failed. */
+    private record Layer(HeardEngine engine, String layer) {}
+    /** Layers whose last play found no free channel, and the client tick from which each may try again. */
+    private static final Map<Layer, Long> RETRY = new HashMap<>();
+    private static final int RETRY_TICKS = 20;
     /** This tick's ships and their camera distances, nearest first; reused so a tick allocates nothing for the ordering. */
     private static Ship[] order = new Ship[8];
     private static double[] distances = new double[8];
@@ -93,25 +98,25 @@ public final class ShipEffects {
      */
     private static void engineSounds(Minecraft mc, Vec3 eye, RandomSource random) {
         SoundManager sounds = mc.getSoundManager();
-        int playing = 0;
+        long now = SkydockClient.clientTick();
+        RETRY.values().removeIf(at -> at <= now);
+        Set<HeardEngine> playing = new HashSet<>();
         for (Iterator<Map<HeardEngine, Map<String, EngineSoundInstance>>> ships = LOOPS.values().iterator(); ships.hasNext(); ) {
             Map<HeardEngine, Map<String, EngineSoundInstance>> engines = ships.next();
-            for (Iterator<Map<String, EngineSoundInstance>> it = engines.values().iterator(); it.hasNext(); ) {
-                Map<String, EngineSoundInstance> layers = it.next();
-                layers.values().removeIf(instance -> !sounds.isActive(instance));
-                if (layers.isEmpty()) it.remove(); else playing++;
+            for (Iterator<Map.Entry<HeardEngine, Map<String, EngineSoundInstance>>> it = engines.entrySet().iterator(); it.hasNext(); ) {
+                Map.Entry<HeardEngine, Map<String, EngineSoundInstance>> entry = it.next();
+                entry.getValue().values().removeIf(instance -> !sounds.isActive(instance));
+                if (entry.getValue().isEmpty()) it.remove(); else playing.add(entry.getKey());
             }
             if (engines.isEmpty()) ships.remove();
         }
         List<HeardEngine> all = new ArrayList<>();
-        for (Ship ship : SkydockClient.SHIPS.values()) if (ship.dimension.equals(mc.level.dimension())) all.addAll(state(ship).engines);
+        for (Ship ship : SkydockClient.SHIPS.values())
+            // A ship whose hull lies beyond the loops' range cannot have a heard engine, so its engines are never walked.
+            if (ship.dimension.equals(mc.level.dimension()) && distance(ship.hullWorldBounds(), eye) <= EffectMath.ENGINE_RANGE) all.addAll(state(ship).engines);
         List<HeardEngine> heard = EffectMath.loudest(all,
                 engine -> eye.distanceTo(SkydockClient.SHIPS.get(engine.ship()).blockToWorld(Vec3.atCenterOf(engine.cell()))),
                 engine -> SkydockClient.SHIPS.get(engine.ship()).powered);
-        Set<HeardEngine> heardSet = new HashSet<>(heard);
-        for (Map<HeardEngine, Map<String, EngineSoundInstance>> engines : LOOPS.values())
-            for (Map.Entry<HeardEngine, Map<String, EngineSoundInstance>> entry : engines.entrySet())
-                if (!heardSet.contains(entry.getKey())) entry.getValue().values().forEach(EngineSoundInstance::end);
         for (HeardEngine engine : heard) {
             Ship ship = SkydockClient.SHIPS.get(engine.ship());
             if (EffectMath.chimes(engine.kind(), ship.powered, random.nextDouble())) {
@@ -119,19 +124,29 @@ public final class ShipEffects {
                 mc.level.playLocalSound(at.x, at.y, at.z, SkydockSounds.ENGINE_AETHER_CHIME.get(), SoundSource.NEUTRAL,
                         CHIME_VOLUME, CHIME_PITCH + CHIME_PITCH_SPREAD * random.nextFloat(), false);
             }
-            Map<String, EngineSoundInstance> layers = LOOPS.getOrDefault(engine.ship(), Map.of()).get(engine);
-            if (layers == null && playing >= EffectMath.MAX_ENGINE_LOOPS) continue;
-            if (layers == null) layers = new HashMap<>();
+        }
+        EffectMath.LoopPlan<HeardEngine> plan = EffectMath.loopPlan(heard, playing);
+        for (HeardEngine engine : plan.fade()) LOOPS.get(engine.ship()).get(engine).values().forEach(EngineSoundInstance::end);
+        for (HeardEngine engine : plan.play()) {
+            Map<String, EngineSoundInstance> layers = LOOPS.computeIfAbsent(engine.ship(), id -> new HashMap<>()).computeIfAbsent(engine, e -> new HashMap<>());
             for (String layer : EffectMath.layers(engine.kind(), engine.formed())) {
                 EngineSoundInstance instance = layers.get(layer);
-                if (instance != null) { instance.resume(); continue; }
+                // A layer that faded to silence has stopped for good, though the sound engine has not yet let it go; it is replaced at once.
+                if (instance != null && !instance.isStopped()) { instance.resume(); continue; }
+                Layer key = new Layer(engine, layer);
+                if (RETRY.containsKey(key)) continue;
                 Optional<SoundEvent> event = SkydockSounds.byId(layer);
                 if (event.isEmpty()) continue;
                 instance = new EngineSoundInstance(engine, layer, event.get());
                 sounds.play(instance);
-                layers.put(layer, instance);
+                // The sound engine opens a channel during play; with none free it logs a warning, so the layer waits before trying again.
+                if (sounds.isActive(instance)) layers.put(layer, instance);
+                else RETRY.put(key, now + RETRY_TICKS);
             }
-            if (!layers.isEmpty() && LOOPS.computeIfAbsent(engine.ship(), id -> new HashMap<>()).put(engine, layers) == null) playing++;
+            if (layers.isEmpty()) {
+                LOOPS.get(engine.ship()).remove(engine);
+                if (LOOPS.get(engine.ship()).isEmpty()) LOOPS.remove(engine.ship());
+            }
         }
     }
     /** Starts the wind once the player is aboard a ship (piloting, seated or attached) and none is playing for it. */

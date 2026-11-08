@@ -133,6 +133,20 @@ class EffectMathTest {
         assertEquals(List.of(), EffectMath.loudest(List.of(48.5, 60.), d -> d, d -> true));
         assertEquals(List.of(10.), EffectMath.loudest(List.of(5., 10.), d -> { assertTrue(d > 6, "distance asked of an unheard engine"); return d; }, d -> d > 6), "a parked engine is quiet");
     }
+    @Test void aSeventhEngineWaitsForASlotAndAFadingEngineKeepsItsSlot() {
+        var plan = EffectMath.loopPlan(List.of(1, 2, 3, 4, 5, 7), Set.of(1, 2, 3, 4, 5, 6));
+        assertEquals(List.of(1, 2, 3, 4, 5), plan.play(), "the seventh waits while the fading sixth holds its slot");
+        assertEquals(List.of(6), plan.fade());
+        plan = EffectMath.loopPlan(List.of(1, 2, 3, 4, 5, 7), Set.of(1, 2, 3, 4, 5));
+        assertEquals(List.of(1, 2, 3, 4, 5, 7), plan.play(), "it starts once the fade ends");
+        assertEquals(List.of(), plan.fade());
+        plan = EffectMath.loopPlan(List.of(6, 1), Set.of(1, 6));
+        assertEquals(List.of(6, 1), plan.play(), "a fading engine heard again resumes in its own slot");
+        assertEquals(List.of(1, 2, 3, 4, 5, 6), EffectMath.loopPlan(List.of(1, 2, 3, 4, 5, 6, 7, 8), Set.of()).play(), "nearest first, six at most");
+        plan = EffectMath.loopPlan(List.of(9), Set.of(1, 2, 3, 4, 5, 6));
+        assertEquals(List.of(), plan.play(), "six fading engines leave no slot");
+        assertEquals(Set.of(1, 2, 3, 4, 5, 6), Set.copyOf(plan.fade()));
+    }
     @Test void onlyABurningAetherDriveChimesAndRarely() {
         assertTrue(EffectMath.chimes(EngineKind.AETHER_DRIVE, true, 0));
         assertFalse(EffectMath.chimes(EngineKind.AETHER_DRIVE, true, EffectMath.CHIME_CHANCE));

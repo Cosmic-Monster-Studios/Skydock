@@ -154,6 +154,24 @@ public final class EffectMath {
         for (int i = 0; i < heard.size() && i < MAX_ENGINE_LOOPS; i++) out.add(heard.get(i).engine());
         return out;
     }
+    /** This tick's loops: the heard engines that play, resumed or started, nearest first, and the playing engines that fade. */
+    record LoopPlan<K>(List<K> play, List<K> fade) {}
+    /**
+     * Every engine still playing keeps its slot, a fading one included, so at most {@link #MAX_ENGINE_LOOPS} engines ever play. A heard
+     * engine already playing resumes; a newly heard one starts only while a slot is free, nearest first. Playing engines not heard fade.
+     */
+    static <K> LoopPlan<K> loopPlan(List<K> heard, Set<K> playing) {
+        Set<K> heardSet = new HashSet<>(heard);
+        List<K> fade = new ArrayList<>();
+        for (K engine : playing) if (!heardSet.contains(engine)) fade.add(engine);
+        List<K> play = new ArrayList<>();
+        int used = playing.size();
+        for (K engine : heard) {
+            if (playing.contains(engine)) play.add(engine);
+            else if (used < MAX_ENGINE_LOOPS) { play.add(engine); used++; }
+        }
+        return new LoopPlan<>(List.copyOf(play), List.copyOf(fade));
+    }
     /** Whether a heard engine chimes this tick: only a burning aether drive, never the old Aether Drive. */
     public static boolean chimes(EngineKind kind, boolean powered, double roll) {
         return kind == EngineKind.AETHER_DRIVE && powered && roll < CHIME_CHANCE;
