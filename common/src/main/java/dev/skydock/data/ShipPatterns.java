@@ -106,6 +106,11 @@ public final class ShipPatterns {
     }
 
     /** A loader-free catalog used by unit tests to exercise the exact production geometry. */
+    /** A railing's or a brass conduit's connections to the cells {@code at} reads; any other state comes back unchanged. */
+    static BlockState resolveConnected(BlockState state, BlockPos pos, java.util.function.Function<BlockPos, BlockState> at) {
+        if (state.getBlock() instanceof FenceBlock) return FenceConnections.resolve(state, pos, at, EmptyBlockGetter.INSTANCE);
+        return BrassConduitBlock.resolve(state, pos, at);
+    }
     static List<ShipPattern> createTestCatalog() { return createCatalog(Palette.vanillaTestPalette()); }
 
     private static List<ShipPattern> createCatalog(Palette palette) {
@@ -760,10 +765,8 @@ public final class ShipPatterns {
                     state = state.setValue(CrossCollisionBlock.EAST, paneConnects(pane, entry.getKey().east(), Direction.WEST));
                     state = state.setValue(CrossCollisionBlock.SOUTH, paneConnects(pane, entry.getKey().south(), Direction.NORTH));
                     state = state.setValue(CrossCollisionBlock.WEST, paneConnects(pane, entry.getKey().west(), Direction.EAST));
-                } else if (state.getBlock() instanceof FenceBlock) {
-                    state = FenceConnections.resolve(state, entry.getKey(), this::stateAt, EmptyBlockGetter.INSTANCE);
                 } else {
-                    state = BrassConduitBlock.resolve(state, entry.getKey(), this::stateAt);
+                    state = resolveConnected(state, entry.getKey(), this::stateAt);
                 }
                 entry.setValue(new ShipPattern.Block(entry.getKey(), state, cell.decoration()));
             }

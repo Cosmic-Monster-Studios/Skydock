@@ -220,7 +220,8 @@ async function main() {
       continue;
     }
     await importModel(input, id, entry, manifest);
-    await writeJson(path.join(runtimeAssets, 'models', 'item', `${id}.json`), { parent: `skydock:block/${id}` });
+    // A piece is a hidden block a part renderer draws: it has a blockstate but no item, so it gets no item model.
+    if (entry.piece !== true) await writeJson(path.join(runtimeAssets, 'models', 'item', `${id}.json`), { parent: `skydock:block/${id}` });
     await writeJson(path.join(runtimeAssets, 'blockstates', `${id}.json`), blockState(id));
   }
   // Only declared texture inputs are importable. Renders and other review

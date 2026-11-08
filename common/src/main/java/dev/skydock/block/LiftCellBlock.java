@@ -47,12 +47,12 @@ public final class LiftCellBlock extends Block {
 
     private static boolean[] horizontal(BlockState state) {
         boolean[] nesw = new boolean[4];
-        for (int i = 0; i < 4; i++) nesw[i] = state.getValue(property(FaceConnections.HORIZONTAL[i]));
+        for (int i = 0; i < 4; i++) nesw[i] = state.getValue(property(FaceConnections.HORIZONTAL.get(i)));
         return nesw;
     }
 
     private static BlockState withHorizontal(BlockState state, boolean[] nesw) {
-        for (int i = 0; i < 4; i++) state = state.setValue(property(FaceConnections.HORIZONTAL[i]), nesw[i]);
+        for (int i = 0; i < 4; i++) state = state.setValue(property(FaceConnections.HORIZONTAL.get(i)), nesw[i]);
         return state;
     }
 

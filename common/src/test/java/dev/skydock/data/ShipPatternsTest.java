@@ -394,6 +394,22 @@ class ShipPatternsTest {
                 && (state.getValue(CrossCollisionBlock.EAST) || state.getValue(CrossCollisionBlock.WEST));
     }
 
+    /**
+     * The builder resolves every cell through {@code resolveConnected}. A brass conduit cannot be constructed here (the block registry is
+     * frozen and Skydock's blocks are not registered), so this checks the seam: a railing gets its arms, and a non-connecting state, which
+     * reaches {@code BrassConduitBlock.resolve}, comes back unchanged. The conduit's own linking is BrassConduitTest's.
+     */
+    @Test void patternCellsResolveRailingsAndPassOtherStatesThrough() {
+        BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
+        Map<BlockPos, BlockState> cells = Map.of(BlockPos.ZERO, fence, BlockPos.ZERO.east(), fence, BlockPos.ZERO.north(), Blocks.STONE.defaultBlockState());
+        BlockState resolved = ShipPatterns.resolveConnected(fence, BlockPos.ZERO, p -> cells.getOrDefault(p, Blocks.AIR.defaultBlockState()));
+        assertTrue(resolved.getValue(CrossCollisionBlock.EAST), "railing joins the railing east");
+        assertTrue(resolved.getValue(CrossCollisionBlock.NORTH), "railing joins the sturdy stone north");
+        assertFalse(resolved.getValue(CrossCollisionBlock.SOUTH) || resolved.getValue(CrossCollisionBlock.WEST), "no arm toward air");
+        BlockState stone = Blocks.STONE.defaultBlockState();
+        assertTrue(stone == ShipPatterns.resolveConnected(stone, BlockPos.ZERO, p -> fence), "a non-connecting state is returned unchanged");
+    }
+
     private static net.minecraft.world.level.block.state.properties.BooleanProperty fenceProperty(Direction direction) {
         return switch (direction) {
             case NORTH -> CrossCollisionBlock.NORTH;

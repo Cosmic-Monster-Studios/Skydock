@@ -1,5 +1,6 @@
 package dev.skydock.part;
 
+import dev.skydock.block.SkydockBlocks;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.Bootstrap;
@@ -9,6 +10,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import org.junit.jupiter.api.Test;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 import static org.junit.jupiter.api.Assertions.*;
@@ -33,6 +35,20 @@ class BrassConduitTest {
         assertArrayEquals(new boolean[]{true, false, true, false, false, false}, links(at));
         at.put(BlockPos.ZERO.south(), AIR); // the engine was ejected, shattered or hammered out
         assertArrayEquals(new boolean[]{true, false, false, false, false, false}, links(at));
+    }
+
+    @Test void resolveLeavesEveryOtherBlockAlone() {
+        for (BlockState state : new BlockState[] {AIR, Blocks.STONE.defaultBlockState(), Blocks.OAK_FENCE.defaultBlockState(), Blocks.FURNACE.defaultBlockState()})
+            assertSame(state, BrassConduitBlock.resolve(state, BlockPos.ZERO, p -> Blocks.COPPER_BLOCK.defaultBlockState()), state.toString());
+    }
+
+    /** The tags are unbound in a unit test, so joins() is checked through its tag list: exactly the four drive stores, never a duct or nozzle. */
+    @Test void conduitsJoinTheDriveStoresAndNothingElse() {
+        assertEquals(List.of(SkydockBlocks.ENGINES, SkydockBlocks.FUEL_BUNKERS, SkydockBlocks.OIL_TANKS, SkydockBlocks.CRYSTAL_RACKS), BrassConduitBlock.JOINED_TAGS);
+        assertFalse(BrassConduitBlock.JOINED_TAGS.contains(SkydockBlocks.DUCTS), "never a duct");
+        assertFalse(BrassConduitBlock.JOINED_TAGS.contains(SkydockBlocks.NOZZLES), "never a nozzle");
+        for (BlockState state : new BlockState[] {AIR, Blocks.STONE.defaultBlockState(), Blocks.FURNACE.defaultBlockState(), Blocks.COPPER_BLOCK.defaultBlockState()})
+            assertFalse(BrassConduitBlock.joins(state), state.toString());
     }
 
     @Test void upAndDownSurviveEveryTurnAndMirror() {

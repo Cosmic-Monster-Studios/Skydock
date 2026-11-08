@@ -20,6 +20,8 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.tags.TagKey;
+import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -83,10 +85,14 @@ public final class BrassConduitBlock extends Block implements EntityBlock {
         return withLinks(state, links(pos, at, BrassConduitBlock::joins));
     }
 
-    /** What a conduit links to: another conduit, an engine, a fuel bunker, an oil tank or a crystal rack. Never a duct or a nozzle. */
+    /** The block tags a conduit links to besides other conduits: engines, fuel bunkers, oil tanks and crystal racks. Never ducts or nozzles. */
+    static final List<TagKey<Block>> JOINED_TAGS = List.of(SkydockBlocks.ENGINES, SkydockBlocks.FUEL_BUNKERS, SkydockBlocks.OIL_TANKS, SkydockBlocks.CRYSTAL_RACKS);
+
+    /** What a conduit links to: another conduit, or a block in one of {@link #JOINED_TAGS}. */
     static boolean joins(BlockState neighbour) {
-        return neighbour.getBlock() instanceof BrassConduitBlock || neighbour.is(SkydockBlocks.ENGINES) || neighbour.is(SkydockBlocks.FUEL_BUNKERS)
-                || neighbour.is(SkydockBlocks.OIL_TANKS) || neighbour.is(SkydockBlocks.CRYSTAL_RACKS);
+        if (neighbour.getBlock() instanceof BrassConduitBlock) return true;
+        for (TagKey<Block> tag : JOINED_TAGS) if (neighbour.is(tag)) return true;
+        return false;
     }
 
     /** Which faces of the cell at {@code pos} link, in order N, E, S, W, UP, DOWN. */
