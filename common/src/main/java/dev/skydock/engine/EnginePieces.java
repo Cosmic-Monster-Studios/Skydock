@@ -45,6 +45,9 @@ public final class EnginePieces {
         return block.get();
     }
 
+    /** Whether the piece block {@code <engineId>_<piece>} is listed in the slicer's index. */
+    public static boolean has(String engineId, String piece) { return PIECES.containsKey(engineId + "_" + piece); }
+
     private static JsonObject index() {
         try (InputStream in = EnginePieces.class.getResourceAsStream("/skydock/engines/index.json")) {
             if (in == null) throw new IllegalStateException("missing skydock/engines/index.json");

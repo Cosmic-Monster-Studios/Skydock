@@ -1,6 +1,7 @@
 package dev.skydock.client.part;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.skydock.block.EngineKind;
 import dev.skydock.block.Era;
 import dev.skydock.block.SkydockParticles;
 import dev.skydock.block.SkydockSounds;
@@ -43,8 +44,8 @@ import java.util.WeakHashMap;
  * A formed engine's moving and glowing pieces, its sound cues and its smoke, drawn from its controller cell aboard and in the world.
  * The crank turns with the drive ({@link EngineMotion}); each rig piece is drawn in engine pixels after the controller's facing turn;
  * glow pieces draw full-bright, tinted per era each frame. Cues and particles go at most once per client tick per controller, the
- * particles through {@link ParticleBudget} and the one-shots at most {@value #MAX_CUES} a tick across all engines within
- * {@link EffectMath#ENGINE_RANGE} blocks.
+ * particles through {@link ParticleBudget}; of the one-shots offered in a tick by engines within {@link EffectMath#ENGINE_RANGE}
+ * blocks, the {@value #MAX_CUES} nearest play at the start of the next tick.
  * <p>
  * Lit and running: in the world, the controller's {@code LIT}; aboard, the ship's fuel endurance and POWERED from the pose packet,
  * which every client receives live (the hull's block state and the block entity's own flag are only as fresh as the last hull send).
@@ -60,11 +61,22 @@ public final class EngineRenderer implements ShipPartRenderer {
         for (Direction d : Direction.Plane.HORIZONTAL) TURNS[d.get2DDataValue()] = EngineMotion.facingTurn(d);
         for (EngineDesign d : EngineDesign.ALL) REACH.put(d, EngineMotion.reach(EngineShape.of(d)));
     }
-    private static final Map<UUID, Map<BlockPos, Engine>> ABOARD = ClientShipState.map();
+    private static final Map<UUID, Aboard> ABOARD = ClientShipState.map();
     /** World controllers, keyed by their block entity's own position, so an entry goes with its block entity. */
     private static final Map<BlockPos, Engine> WORLD = new WeakHashMap<>();
-    private static long cueTick = Long.MIN_VALUE;
-    private static int cues;
+    /** A one-shot to play, in the world. */
+    private record Cue(double x, double y, double z, SoundEvent sound, float volume, float pitch) {}
+    private static final NearestCues<Cue> CUES = new NearestCues<>(MAX_CUES);
+    private static final java.util.function.Consumer<Cue> PLAY = cue -> {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && !mc.isPaused()) mc.level.playLocalSound(cue.x, cue.y, cue.z, cue.sound, SoundSource.NEUTRAL, cue.volume, cue.pitch, false);
+    };
+    /** One ship's engine states, pruned of cells that no longer hold a formed controller whenever its hull changes. */
+    private static final class Aboard {
+        final Map<BlockPos, Engine> engines = new HashMap<>();
+        Ship ship;
+        int revision;
+    }
 
     @Override public double reach(BlockState state) {
         EngineDesign design = EngineControllerBlock.design(state);
@@ -83,6 +95,7 @@ public final class EngineRenderer implements ShipPartRenderer {
         long tick = SkydockClient.clientTick();
         if (tick != e.tick) {
             e.tick = tick;
+            CUES.roll(tick, PLAY);
             Minecraft mc = Minecraft.getInstance();
             if (mc.level != null) {
                 ShipPose pose = context.ship() == null ? null : context.ship().previousPose.interpolate(context.ship().pose, context.partialTick());
@@ -163,31 +176,29 @@ public final class EngineRenderer implements ShipPartRenderer {
         float strength = (float) Math.min(1, Math.abs(e.revs) / EngineMotion.FLANK);
         switch (e.design.era()) {
             case STEAM -> {
-                if (lit && chuffs > 0) cue(mc, at, SkydockSounds.ENGINE_STEAM_CHUFF.get(), .5f + .5f * strength, .9f + .2f * random.nextFloat(), tick);
-                if (lit && clanks > 0 && e.design.formed() == 2) cue(mc, at, SkydockSounds.ENGINE_STEAM_ROD_CLANK.get(), .6f, .95f + .1f * random.nextFloat(), tick);
+                if (lit && chuffs > 0) cue(mc, at, SkydockSounds.ENGINE_STEAM_CHUFF.get(), .5f + .5f * strength, .9f + .2f * random.nextFloat(), tick, context.distance());
+                if (lit && clanks > 0 && e.design.kind() == EngineKind.STEAM_MEDIUM) cue(mc, at, SkydockSounds.ENGINE_STEAM_ROD_CLANK.get(), .6f, .95f + .1f * random.nextFloat(), tick, context.distance());
                 if (flank) {
                     if (e.nextValve < 0) e.nextValve = tick + VALVE_MIN + random.nextInt(VALVE_SPREAD + 1);
                     else if (tick >= e.nextValve) {
-                        cue(mc, at, SkydockSounds.ENGINE_STEAM_SAFETY_VALVE.get(), .8f, 1, tick);
+                        cue(mc, at, SkydockSounds.ENGINE_STEAM_SAFETY_VALVE.get(), .8f, 1, tick, context.distance());
                         e.nextValve = tick + VALVE_MIN + random.nextInt(VALVE_SPREAD + 1);
                     }
                 }
             }
             case TURBINE -> {
-                if (rose) cue(mc, at, SkydockSounds.ENGINE_TURBINE_SPOOL_UP.get(), 1, 1, tick);
-                if (fell) cue(mc, at, SkydockSounds.ENGINE_TURBINE_SPOOL_DOWN.get(), 1, 1, tick);
+                if (rose) cue(mc, at, SkydockSounds.ENGINE_TURBINE_SPOOL_UP.get(), 1, 1, tick, context.distance());
+                if (fell) cue(mc, at, SkydockSounds.ENGINE_TURBINE_SPOOL_DOWN.get(), 1, 1, tick, context.distance());
             }
             case AETHER -> {
-                if (rose) cue(mc, at, SkydockSounds.ENGINE_AETHER_CHARGE_UP.get(), 1, 1, tick);
-                if (flank && random.nextInt(DISCHARGE_ODDS) == 0) cue(mc, at, SkydockSounds.ENGINE_AETHER_DISCHARGE.get(), .8f, .9f + .2f * random.nextFloat(), tick);
+                if (rose) cue(mc, at, SkydockSounds.ENGINE_AETHER_CHARGE_UP.get(), 1, 1, tick, context.distance());
+                if (flank && random.nextInt(DISCHARGE_ODDS) == 0) cue(mc, at, SkydockSounds.ENGINE_AETHER_DISCHARGE.get(), .8f, .9f + .2f * random.nextFloat(), tick, context.distance());
             }
         }
     }
-    private static void cue(Minecraft mc, Vec3 at, SoundEvent sound, float volume, float pitch, long tick) {
-        if (cueTick != tick) { cueTick = tick; cues = 0; }
-        if (cues >= MAX_CUES) return;
-        cues++;
-        mc.level.playLocalSound(at.x, at.y, at.z, sound, SoundSource.NEUTRAL, volume, pitch, false);
+    /** Offers a one-shot at {@code distance} blocks from the camera; only the tick's nearest {@value #MAX_CUES} play. */
+    private static void cue(Minecraft mc, Vec3 at, SoundEvent sound, float volume, float pitch, long tick, double distance) {
+        CUES.offer(tick, new Cue(at.x, at.y, at.z, sound, volume, pitch), distance, PLAY);
     }
 
     /** Each emitter's particles for this tick, at {@code 20 × rate × (0.2 + 0.8 × |output|)} a second, and large smoke from the stacks at FLANK. */
@@ -232,7 +243,14 @@ public final class EngineRenderer implements ShipPartRenderer {
 
     private static Engine engine(PartContext context) {
         if (context.ship() == null) return WORLD.computeIfAbsent(context.cell(), k -> new Engine());
-        return ABOARD.computeIfAbsent(context.ship().id, k -> new HashMap<>()).computeIfAbsent(context.cell(), k -> new Engine());
+        Ship ship = context.ship();
+        Aboard aboard = ABOARD.computeIfAbsent(ship.id, k -> new Aboard());
+        if (aboard.ship != ship || aboard.revision != ship.revision) {
+            aboard.ship = ship; aboard.revision = ship.revision;
+            // An engine unformed, broken or gone from the hull leaves no state behind.
+            aboard.engines.keySet().removeIf(cell -> EngineControllerBlock.design(ship.state(cell)) == null);
+        }
+        return aboard.engines.computeIfAbsent(context.cell(), k -> new Engine());
     }
 
     /** One controller's motion and effects state; its piece states, emitter points and paces are rebuilt when its design or facing changes. */

@@ -21,10 +21,17 @@ class SightGlassTest {
         SightGlass glass = new SightGlass();
         glass.due(5, 0);
         assertTrue(glass.due(6, 3), "the first change goes at once");
-        assertFalse(glass.due(7, 4)); assertFalse(glass.due(8, 12));
+        assertFalse(glass.due(7, 4));
+        assertFalse(glass.due(8, 12));
         assertTrue(glass.due(8, 13), "a change held back goes ten ticks after the last send, with no further change needed");
         assertFalse(glass.due(8, 40), "and only once");
-        assertFalse(glass.due(9, 22)); 
-        assertTrue(glass.due(8, 50) == false && glass.due(9, 50), "a level that came back to what was sent is not resent");
+    }
+    @Test void aLevelThatComesBackToWhatWasSentIsNotResent() {
+        SightGlass glass = new SightGlass();
+        glass.due(5, 0);
+        assertTrue(glass.due(6, 1));
+        assertFalse(glass.due(7, 5), "held back by the gap");
+        assertFalse(glass.due(6, 20), "back at the level sent, so nothing goes");
+        assertTrue(glass.due(7, 30));
     }
 }

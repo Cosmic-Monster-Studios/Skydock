@@ -114,6 +114,33 @@ class EngineMotionTest {
         assertEquals(0, EngineMotion.rig("turbine_engine_large").chuffs());
     }
 
+    @Test void everyRigPieceHasItsPieceBlock() {
+        for (EngineDesign d : EngineDesign.ALL) {
+            EngineMotion.Rig rig = EngineMotion.rig(d.id());
+            for (EngineMotion.Piece p : rig.pieces()) {
+                if (p.body()) assertTrue(dev.skydock.engine.EnginePieces.has(d.id(), p.id()), d.id() + "_" + p.id());
+                if (p.glow()) assertTrue(dev.skydock.engine.EnginePieces.has(d.id(), p.id() + "_glow"), d.id() + "_" + p.id() + "_glow");
+            }
+            if (rig.glow() != null) assertTrue(dev.skydock.engine.EnginePieces.has(d.id(), "glow"), d.id() + "_glow");
+        }
+        assertFalse(dev.skydock.engine.EnginePieces.has("steam_engine_small", "no_such_piece"));
+    }
+    @Test void theNearestCuesOfATickPlayOnTheNext() {
+        NearestCues<String> cues = new NearestCues<>(2);
+        java.util.List<String> played = new java.util.ArrayList<>();
+        cues.offer(10, "far chuff", 40, played::add);
+        cues.offer(10, "near spool", 3, played::add);
+        cues.offer(10, "mid chuff", 20, played::add);
+        cues.offer(10, "farthest", 45, played::add);
+        assertTrue(played.isEmpty(), "nothing plays within the tick it was offered");
+        cues.roll(11, played::add);
+        assertEquals(List.of("near spool", "mid chuff"), played, "the two nearest, nearest first");
+        played.clear();
+        cues.offer(11, "late", 1, played::add);
+        cues.roll(13, played::add);
+        assertTrue(played.isEmpty(), "cues from a tick that is not the one just before are dropped, never played late");
+    }
+
     private static Vector3f moved(EngineMotion.Piece piece, EngineMotion.Rig rig, double turns, Vector3f at) {
         PoseStack poses = new PoseStack();
         EngineMotion.move(poses, piece, rig, turns);
