@@ -19,6 +19,8 @@
   "message.skydock.telegraph_moored": "The ship is moored; take the helm or release the mooring clamp before ringing the engines.",
   "message.skydock.telegraph_unknown": "Unknown telegraph step %s: use astern, stop, slow, half, full or flank.",
   "message.skydock.telegraph_no_engine": "This ship has no engines to ring.",
+  "message.skydock.engine_formed": "%s formed.",
+  "message.skydock.engine_missing": "%s still needs %s casing, %s working parts and %s outlets.",
   "block.skydock.scout_dock_controller": "Scout Dock Controller",
   "block.skydock.brig_dock_controller": "Brig Dock Controller",
   "block.skydock.cruiser_dock_controller": "Cruiser Dock Controller",

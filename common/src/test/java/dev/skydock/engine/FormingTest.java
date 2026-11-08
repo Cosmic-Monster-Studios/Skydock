@@ -180,6 +180,56 @@ class FormingTest {
         assertEquals(46, Forming.unformStates(AT, Direction.EAST, small, FormingTest::part).size());
     }
 
+    @Test void unformingNowTouchesOnlyCellsThatStillHoldTheBody() {
+        EngineDesign small = design("steam_engine_small");
+        EngineShape shape = EngineShape.of(small);
+        BlockState body = Blocks.BEDROCK.defaultBlockState();
+        BlockPos broken = firstOf(small, Direction.WEST, Role.WORKING);
+        Map<BlockPos, BlockState> world = new HashMap<>();
+        Set<BlockPos> empty = new HashSet<>(), foreign = new HashSet<>(), unloaded = new HashSet<>();
+        for (EngineShape.Cell c : shape.cells()) {
+            BlockPos p = shape.world(AT, Direction.WEST, c);
+            if (c.role() == Role.CONTROLLER) world.put(p, part(Role.CONTROLLER));
+            else if (p.equals(broken)) continue;
+            else if (c.index() % 7 == 1) empty.add(p);
+            else if (c.index() % 7 == 2) { foreign.add(p); world.put(p, Blocks.DIRT.defaultBlockState()); }
+            else if (c.index() % 7 == 3) unloaded.add(p);
+            else world.put(p, body);
+        }
+        Function<BlockPos, BlockState> at = p -> unloaded.contains(p) ? null : world.getOrDefault(p, Blocks.AIR.defaultBlockState());
+        Map<BlockPos, BlockState> states = Forming.unformStates(at, AT, Direction.WEST, small, FormingTest::part, Set.of(broken),
+                (s, c) -> s.is(body.getBlock()));
+        int bodies = 0;
+        for (EngineShape.Cell c : shape.cells()) {
+            BlockPos p = shape.world(AT, Direction.WEST, c);
+            if (body.equals(world.get(p))) {
+                bodies++;
+                assertEquals(part(c.role()), states.get(p), "cell " + c.index());
+            } else {
+                assertFalse(states.containsKey(p), "cell " + c.index() + " gained a part");
+            }
+        }
+        assertEquals(bodies, states.size());
+        assertTrue(!empty.isEmpty() && !foreign.isEmpty() && !unloaded.isEmpty());
+        assertFalse(states.containsKey(broken));
+        assertFalse(states.containsKey(AT));
+    }
+
+    @Test void unformingNowAsksAboutTheCellEachStateShouldBe() {
+        EngineDesign small = design("steam_engine_small");
+        EngineShape shape = EngineShape.of(small);
+        Map<BlockPos, BlockState> world = build(small, Direction.SOUTH);
+        Map<BlockPos, Integer> asked = new HashMap<>();
+        Forming.unformStates(air(world), AT, Direction.SOUTH, small, FormingTest::part, Set.of(), (s, c) -> {
+            asked.put(shape.world(AT, Direction.SOUTH, c), c.index());
+            return true;
+        });
+        assertEquals(46, asked.size());
+        for (EngineShape.Cell c : shape.cells()) {
+            if (c.role() != Role.CONTROLLER) assertEquals(c.index(), asked.get(shape.world(AT, Direction.SOUTH, c)));
+        }
+    }
+
     @Test void formStatesSkipTheController() {
         EngineDesign small = design("steam_engine_small");
         EngineShape shape = EngineShape.of(small);

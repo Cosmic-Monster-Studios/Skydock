@@ -41,6 +41,8 @@ import java.util.function.Predicate;
 public final class AssemblyManager {
     public static final int BLOCKS_PER_STEP = 4;
     public static final int STEP_TICKS = 2;
+    /** True while a cancelled assembly takes its placed cells back, so a formed engine among them does not unform cell by cell. */
+    public static boolean rollingBack;
     /** Prefixes of the error and status keys; assembly failures derive their cancelled_/paused_ status from the error key. */
     private static final String E = "error.skydock.", STATUS = "status.skydock.";
     private static final Map<ServerLevel, Map<BlockPos, DockBlockEntity>> ACTIVE = new IdentityHashMap<>();
@@ -232,14 +234,20 @@ public final class AssemblyManager {
         List<ItemStack> refund = new ArrayList<>();
         List<Map.Entry<BlockPos, Block>> removed = new ArrayList<>();
         for (ItemStack stack : job.escrow) AssemblyInventory.merge(refund, stack);
-        for (int i = 0; i < job.placed; i++) {
-            AssemblyJob.Cell cell = job.cells.get(i);
-            BlockPos worldPos = frame.toWorld(cell.pos());
-            if (!level.getBlockState(worldPos).equals(placed(frame, cell))) continue;
-            if (level.getBlockEntity(worldPos) instanceof Container container) Containers.dropContents(level, worldPos, container);
-            level.setBlock(worldPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-            removed.add(Map.entry(worldPos.immutable(), cell.state().getBlock()));
-            if (i < job.spent.size()) AssemblyInventory.merge(refund, job.spent.get(i));
+        // Each placed cell is taken back as itself: a formed engine must not turn its other cells into loose parts as one goes.
+        rollingBack = true;
+        try {
+            for (int i = 0; i < job.placed; i++) {
+                AssemblyJob.Cell cell = job.cells.get(i);
+                BlockPos worldPos = frame.toWorld(cell.pos());
+                if (!level.getBlockState(worldPos).equals(placed(frame, cell))) continue;
+                if (level.getBlockEntity(worldPos) instanceof Container container) Containers.dropContents(level, worldPos, container);
+                level.setBlock(worldPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                removed.add(Map.entry(worldPos.immutable(), cell.state().getBlock()));
+                if (i < job.spent.size()) AssemblyInventory.merge(refund, job.spent.get(i));
+            }
+        } finally {
+            rollingBack = false;
         }
         // Notify the surrounding world only after every exact-state ownership check is finished.
         for (Map.Entry<BlockPos, Block> entry : removed) level.updateNeighborsAt(entry.getKey(), entry.getValue());

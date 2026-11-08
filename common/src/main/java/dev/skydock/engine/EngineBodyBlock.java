@@ -1,12 +1,19 @@
 package dev.skydock.engine;
 
 import com.mojang.serialization.MapCodec;
+import dev.skydock.Skydock;
+import dev.skydock.assembly.AssemblyManager;
+import dev.skydock.ship.ShipTransfer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.WorldlyContainerHolder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
@@ -100,7 +107,42 @@ public final class EngineBodyBlock extends Block implements WorldlyContainerHold
 
     /** Players, explosions and a shattered hull all drop the part this cell was built from, never the body itself. */
     @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        return List.of(new ItemStack(EnginePartBlock.of(design.era(), cellOf(state).role()).getBlock()));
+        return List.of(new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(drop(design, state.getValue(cell))))));
+    }
+
+    /** The id of the part a broken {@code cell} of {@code design} drops: the part of the cell's role in the design's era. */
+    static String drop(EngineDesign design, int cell) {
+        return Skydock.id(EnginePartBlock.idOf(design.era(), EngineShape.of(design).cells().get(cell).role())).toString();
+    }
+
+    /** The registered body block of {@code design}. */
+    static EngineBodyBlock of(EngineDesign design) {
+        if (BuiltInRegistries.BLOCK.get(Skydock.id(design.id())) instanceof EngineBodyBlock body) return body;
+        throw new IllegalStateException("skydock:" + design.id() + " is not an engine body");
+    }
+
+    /** The body state {@code design} puts in {@code cell} for a controller facing {@code facing}. */
+    static BlockState state(EngineDesign design, int cell, Direction facing) {
+        EngineBodyBlock body = of(design);
+        return body.defaultBlockState().setValue(body.cell, cell).setValue(FACING, facing);
+    }
+
+    /** Whether {@code state} is still the body {@code design} put in {@code cell} for a controller facing {@code facing}. */
+    static boolean holds(BlockState state, EngineDesign design, EngineShape.Cell cell, Direction facing) {
+        return state.getBlock() instanceof EngineBodyBlock body && body.design.equals(design)
+                && state.getValue(body.cell) == cell.index() && state.getValue(FACING) == facing;
+    }
+
+    /**
+     * A cell taken out by anything but the engine's own swaps, a hull transfer or a cancelled assembly turns the rest of the engine back
+     * into parts.
+     */
+    @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        if (!next.is(this) && level instanceof ServerLevel server && !EngineControllerBlockEntity.changing && !ShipTransfer.changing
+                && !AssemblyManager.rollingBack) {
+            EngineControllerBlockEntity.cellLost(server, pos, design, cellOf(state), state.getValue(FACING));
+        }
+        super.onRemove(state, level, pos, next, moved);
     }
 
     @Override protected BlockState rotate(BlockState state, Rotation rotation) {

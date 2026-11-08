@@ -2,10 +2,18 @@ package dev.skydock.engine;
 
 import com.mojang.serialization.MapCodec;
 import dev.skydock.block.Era;
+import dev.skydock.assembly.AssemblyManager;
 import dev.skydock.block.SkydockBlocks;
+import dev.skydock.ship.ShipTransfer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -19,6 +27,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.function.BiConsumer;
 
@@ -73,8 +82,41 @@ public final class EngineControllerBlock extends HorizontalDirectionalBlock impl
         };
     }
 
+    /**
+     * A removed controller drops its slots (oil is lost) and, when formed, turns its engine back into parts, except while a hull
+     * transfer or a cancelled assembly takes the whole engine away cell by cell.
+     */
     @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
-        if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof EngineControllerBlockEntity engine) Containers.dropContents(level, pos, engine);
+        if (!state.is(next.getBlock())) {
+            if (level.getBlockEntity(pos) instanceof EngineControllerBlockEntity engine) Containers.dropContents(level, pos, engine);
+            EngineDesign design = design(state);
+            if (design != null && level instanceof ServerLevel server && !EngineControllerBlockEntity.changing && !ShipTransfer.changing
+                    && !AssemblyManager.rollingBack) {
+                EngineControllerBlockEntity.unformShape(server, pos, state.getValue(FACING), design, null, null);
+            }
+        }
         super.onRemove(state, level, pos, next, moved);
+    }
+
+    /**
+     * An empty-hand use (both hands empty when sneaking, as vanilla only then calls this). On the client an unformed controller's use
+     * toggles the build guide and a sneak-use cycles its size; a formed controller shows none. The server opens nothing yet.
+     */
+    @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        return useResult(pos, state.getValue(FORMED) > 0, player.isSecondaryUseActive(), level.isClientSide);
+    }
+
+    /** The use's result and its client-side guide call, free of any level. */
+    static InteractionResult useResult(BlockPos pos, boolean formed, boolean sneaking, boolean client) {
+        if (client && !formed) clientGhost.accept(pos, sneaking);
+        return InteractionResult.sidedSuccess(client);
+    }
+
+    /** The Shipwright Hammer checks the shape now and says whether the engine formed or what it still lacks. */
+    @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                                        InteractionHand hand, BlockHitResult hit) {
+        if (!stack.is(SkydockBlocks.SHIPWRIGHT_HAMMER.get())) return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof EngineControllerBlockEntity engine) engine.report(player);
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 }

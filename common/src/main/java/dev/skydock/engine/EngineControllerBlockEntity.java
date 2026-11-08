@@ -3,25 +3,41 @@ package dev.skydock.engine;
 import dev.skydock.block.Era;
 import dev.skydock.block.FuelBurner;
 import dev.skydock.block.SkydockBlocks;
+import dev.skydock.block.SkydockSounds;
+import dev.skydock.engine.EngineShape.Role;
+import dev.skydock.ship.Ship;
+import dev.skydock.ship.ShipEdits;
+import dev.skydock.ship.ShipManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import org.jetbrains.annotations.Nullable;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 import java.util.stream.IntStream;
 
 /**
@@ -35,6 +51,8 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Wo
      * without the loader noticing; the loader module sets it to refresh what pipes see there.
      */
     public static BiConsumer<ServerLevel, BlockPos> capabilitiesChanged = (level, pos) -> {};
+    /** True while a controller swaps its engine's cells, so the cells it replaces do not unform the engine again. */
+    public static boolean changing;
     private static final int[] NONE = {};
     private NonNullList<ItemStack> items;
     private double burn;
@@ -75,12 +93,152 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Wo
 
     /** One server tick: at most one shape check, however many parts changed nearby. */
     void serverTick() {
-        takeCheckRequest();
+        if (takeCheckRequest()) check();
     }
+
+    /**
+     * Forms the largest of the era's engines whose every cell is in place; true when this controller formed. Forming is a world
+     * operation, so nothing happens in the shipyard. A formed controller never checks: an engine unforms only by losing a cell, and
+     * one placed formed by an assembly must not unform before its other cells arrive.
+     */
+    public boolean check() {
+        if (!(level instanceof ServerLevel server) || inShipyard(server)) return false;
+        BlockState state = getBlockState();
+        if (!(state.getBlock() instanceof EngineControllerBlock controller) || state.getValue(EngineControllerBlock.FORMED) != 0) return false;
+        Direction facing = state.getValue(EngineControllerBlock.FACING);
+        Optional<EngineDesign> match = Forming.match(loaded(server), worldPosition, facing, controller.era(), (s, role) -> fits(s, role, controller));
+        if (match.isEmpty()) return false;
+        EngineDesign design = match.get();
+        Map<BlockPos, BlockState> bodies = Forming.formStates(worldPosition, facing, design, cell -> EngineBodyBlock.state(design, cell, facing));
+        changing = true;
+        try {
+            // No neighbour updates: the swap must not wake the parts it is replacing, nor the world around a 275-cell engine.
+            for (Map.Entry<BlockPos, BlockState> body : bodies.entrySet()) {
+                if (server.setBlock(body.getKey(), body.getValue(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) capabilitiesChanged.accept(server, body.getKey());
+            }
+            server.setBlock(worldPosition, state.setValue(EngineControllerBlock.FORMED, design.formed()).setValue(EngineControllerBlock.LIT, burn > 0),
+                    Block.UPDATE_CLIENTS);
+        } finally {
+            changing = false;
+        }
+        server.playSound(null, worldPosition, SkydockSounds.ENGINE_FORMED.get(), SoundSource.BLOCKS, 1, 1);
+        return true;
+    }
+
+    /** Whether {@code state} fills {@code role} for {@code controller}: its era's part of that role, or the controller block itself. */
+    static boolean fits(BlockState state, Role role, EngineControllerBlock controller) {
+        if (role == Role.CONTROLLER) return state.is(controller);
+        return state.getBlock() instanceof EnginePartBlock part && part.era() == controller.era() && part.role() == role;
+    }
+
+    /** The block at a position, or null while its chunk is not loaded: a check never loads chunks, and an unloaded cell never fits. */
+    private static Function<BlockPos, BlockState> loaded(Level level) {
+        return p -> level.isLoaded(p) ? level.getBlockState(p) : null;
+    }
+
+    private static boolean inShipyard(Level level) { return level.dimension().equals(ShipManager.SHIPYARD); }
+
+    /**
+     * Turns the engine back into parts, leaving out {@code broken} (the cell whose loss set this off), and this controller back to
+     * unformed. Only cells still holding this engine's body change, so nothing appears in an emptied cell.
+     */
+    public void unform(@Nullable BlockPos broken) {
+        if (!(level instanceof ServerLevel server)) return;
+        BlockState state = getBlockState();
+        EngineDesign design = EngineControllerBlock.design(state);
+        if (design == null) return;
+        BlockState unformed = state.setValue(EngineControllerBlock.FORMED, 0).setValue(EngineControllerBlock.LIT, false);
+        unformShape(server, worldPosition, state.getValue(EngineControllerBlock.FACING), design, broken, unformed);
+    }
+
+    /**
+     * A body cell at {@code pos} was lost: its controller unforms the engine; when that controller is gone, unloaded or no longer this
+     * engine's, the cells still holding this engine's body turn back into parts by themselves.
+     */
+    static void cellLost(ServerLevel level, BlockPos pos, EngineDesign design, EngineShape.Cell cell, Direction facing) {
+        BlockPos controller = pos.subtract(cell.offset().rotate(EngineShape.rotation(facing)));
+        BlockState state = level.isLoaded(controller) ? level.getBlockState(controller) : null;
+        if (state != null && design.equals(EngineControllerBlock.design(state)) && state.getValue(EngineControllerBlock.FACING) == facing
+                && level.getBlockEntity(controller) instanceof EngineControllerBlockEntity engine) {
+            engine.unform(pos);
+        } else {
+            unformShape(level, controller, facing, design, pos, null);
+        }
+    }
+
+    /**
+     * The unforming swap: every loaded cell of the shape that still holds this engine's body becomes its part, and the controller
+     * becomes {@code controllerState} when given (null when the controller is gone or not this engine's). In the shipyard the change
+     * goes through the ship's hull edits in one revision; elsewhere each cell is set with neighbour updates, as a placed part would be.
+     */
+    static void unformShape(ServerLevel level, BlockPos controller, Direction facing, EngineDesign design, @Nullable BlockPos broken,
+                            @Nullable BlockState controllerState) {
+        Map<BlockPos, BlockState> parts = Forming.unformStates(loaded(level), controller, facing, design, role -> EnginePartBlock.of(design.era(), role),
+                broken == null ? Set.of() : Set.of(broken), (s, c) -> EngineBodyBlock.holds(s, design, c, facing));
+        changing = true;
+        try {
+            if (inShipyard(level)) {
+                Ship ship = ShipManager.byYard(level.getServer(), controller);
+                if (ship == null) return;
+                Map<BlockPos, BlockState> local = new LinkedHashMap<>();
+                parts.forEach((p, s) -> local.put(p.subtract(ship.yard), s));
+                if (controllerState != null) local.put(controller.subtract(ship.yard), controllerState);
+                for (BlockPos changed : ShipEdits.changeStates(level.getServer(), ship, local)) {
+                    BlockPos at = ship.yard.offset(changed);
+                    if (!at.equals(controller)) capabilitiesChanged.accept(level, at);
+                }
+            } else {
+                EngineShape shape = EngineShape.of(design);
+                for (EngineShape.Cell c : shape.cells()) {
+                    BlockPos at = shape.world(controller, facing, c);
+                    BlockState part = parts.get(at);
+                    // Read again: a neighbour update from an earlier cell may have broken this one, which then already dropped its part.
+                    if (part == null || !EngineBodyBlock.holds(level.getBlockState(at), design, c, facing)) continue;
+                    if (level.setBlock(at, part, Block.UPDATE_ALL)) capabilitiesChanged.accept(level, at);
+                }
+                if (controllerState != null) level.setBlock(controller, controllerState, Block.UPDATE_ALL);
+            }
+        } finally {
+            changing = false;
+        }
+    }
+
+    /** The hammer's check: forms the engine if it can, then tells {@code player} it is formed or what the nearest design still lacks. */
+    void report(Player player) {
+        check();
+        BlockState state = getBlockState();
+        if (!(state.getBlock() instanceof EngineControllerBlock controller)) return;
+        EngineDesign formed = EngineControllerBlock.design(state);
+        if (formed != null) {
+            player.displayClientMessage(Component.translatable("message.skydock.engine_formed", name(formed)), true);
+            return;
+        }
+        Direction facing = state.getValue(EngineControllerBlock.FACING);
+        EngineDesign nearest = null;
+        Forming.Missing lacks = null;
+        List<EngineDesign> designs = EngineDesign.of(controller.era());
+        for (int i = designs.size() - 1; i >= 0; i--) {
+            Forming.Missing m = Forming.missing(loaded(level), worldPosition, facing, designs.get(i), (s, role) -> fits(s, role, controller));
+            if (lacks == null || total(m) < total(lacks)) { nearest = designs.get(i); lacks = m; }
+        }
+        if (nearest == null) return;
+        player.displayClientMessage(Component.translatable("message.skydock.engine_missing", name(nearest), lacks.counts().get(Role.CASING),
+                lacks.counts().get(Role.WORKING), lacks.counts().get(Role.OUTLET)), true);
+    }
+
+    private static int total(Forming.Missing missing) {
+        return missing.counts().values().stream().mapToInt(Integer::intValue).sum();
+    }
+
+    private static Component name(EngineDesign design) { return Component.translatable("block.skydock." + design.id()); }
 
     @Override public void setLevel(Level level) {
         super.setLevel(level);
-        if (!level.isClientSide) ControllerIndex.add(level, worldPosition);
+        if (!level.isClientSide) {
+            ControllerIndex.add(level, worldPosition);
+            // A part placed or broken while this chunk was unloaded asked no one; look once now it is back.
+            requestCheck();
+        }
     }
 
     @Override public void setRemoved() {

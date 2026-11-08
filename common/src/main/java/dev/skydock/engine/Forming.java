@@ -109,4 +109,24 @@ public final class Forming {
         }
         return states;
     }
+
+    /**
+     * The unforming swap as it may be written now: the part state of every cell but the controller's whose live state {@code holds}
+     * says is still this engine's body for that cell. A cell that is empty, unloaded, broken ({@code gone}) or holds anything else is
+     * left alone, so unforming never puts a part where no body stood.
+     */
+    public static Map<BlockPos, BlockState> unformStates(Function<BlockPos, BlockState> at, BlockPos controller, Direction facing, EngineDesign design,
+                                                         Function<Role, BlockState> part, Set<BlockPos> gone,
+                                                         BiPredicate<BlockState, EngineShape.Cell> holds) {
+        EngineShape shape = EngineShape.of(design);
+        Map<BlockPos, BlockState> states = new LinkedHashMap<>();
+        for (EngineShape.Cell c : shape.cells()) {
+            if (c.role() == Role.CONTROLLER) continue;
+            BlockPos p = shape.world(controller, facing, c);
+            if (gone.contains(p)) continue;
+            BlockState now = at.apply(p);
+            if (now != null && holds.test(now, c)) states.put(p, part.apply(c.role()));
+        }
+        return states;
+    }
 }
