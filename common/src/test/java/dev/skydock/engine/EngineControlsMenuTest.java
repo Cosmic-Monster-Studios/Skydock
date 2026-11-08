@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The engine screen's data slots: their order, and values that always fit the 16-bit signed wire. */
 class EngineControlsMenuTest {
@@ -29,13 +30,27 @@ class EngineControlsMenuTest {
         assertEquals(16, EngineControlsMenu.COUNT);
     }
 
-    @Test void theFuelBarFillsAtTwentyMinutesAsTheHelmGaugeDoes() {
-        assertEquals(0, EngineControlsMenu.fuelBar(0));
-        assertEquals(500, EngineControlsMenu.fuelBar(12_000));
-        assertEquals(1000, EngineControlsMenu.fuelBar(24_000));
-        assertEquals(1000, EngineControlsMenu.fuelBar(1e12));
-        assertEquals(0, EngineControlsMenu.fuelBar(-5));
-        assertEquals(0, EngineControlsMenu.fuelBar(Double.NaN));
+    @Test void theFuelBarIsTheShareOfAFullStore() {
+        assertEquals(0, EngineControlsMenu.fuelBar(0, 1000));
+        assertEquals(500, EngineControlsMenu.fuelBar(500, 1000));
+        assertEquals(1000, EngineControlsMenu.fuelBar(1000, 1000));
+        assertEquals(1000, EngineControlsMenu.fuelBar(1e12, 1000), "a richer fuel than the reference reads full");
+        assertEquals(0, EngineControlsMenu.fuelBar(-5, 1000));
+        assertEquals(0, EngineControlsMenu.fuelBar(Double.NaN, 1000));
+        assertEquals(0, EngineControlsMenu.fuelBar(500, 0), "no store (an empty tank of no oil) reads empty");
+    }
+
+    @Test void aFullStoreIsTheEraSlotsOrTankFilled() {
+        assertEquals(5 * 64 * 1600.0, EngineControlsMenu.fullStore(Era.STEAM, 0), "five stacks of coal");
+        assertEquals(6 * 64.0 * FuelStores.CRYSTAL_TICKS, EngineControlsMenu.fullStore(Era.AETHER, 0));
+        assertEquals(EngineControllerBlockEntity.TURBINE_TANK * 2.5, EngineControlsMenu.fullStore(Era.TURBINE, 2.5));
+        assertEquals(0, EngineControlsMenu.fullStore(Era.TURBINE, 0));
+        // A full steam medium of coal holds about 146 minutes, and its bar reads full rather than saturating at 20.
+        EngineDesign medium = design("steam_engine_medium");
+        double held = 5 * 64 * 1600.0;
+        assertEquals(1000, EngineControlsMenu.fuelBar(held, EngineControlsMenu.fullStore(Era.STEAM, 0)));
+        assertEquals(500, EngineControlsMenu.fuelBar(held / 2, EngineControlsMenu.fullStore(Era.STEAM, 0)));
+        assertTrue(held / EngineControllerBlockEntity.burnPerTick(1, medium) / 1200 > 140);
     }
 
     @Test void fuelMinutesAreTenthsRoundedDownAndCapped() {

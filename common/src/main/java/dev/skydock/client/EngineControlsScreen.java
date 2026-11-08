@@ -9,8 +9,10 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -20,7 +22,8 @@ import java.util.Locale;
 public final class EngineControlsScreen extends AbstractContainerScreen<EngineControlsMenu> {
     private static final int DARK = 0xFF132C31, TEAL = 0xFF4FA89C, CANVAS = 0xFFE7D6AA, BRASS = 0xFFC69852, GOOD = 0xFF8BE2C8, LOW = 0xFFE7B98E,
             WHITE = 0xFFFFFFFF, WELL = 0xFF203C40;
-    private static final int LINE_X = 14, BAR_RIGHT = 268, GLASS_LEFT = 59, GLASS_RIGHT = 221, GLASS_TOP = 67, GLASS_BOTTOM = 85;
+    private static final String ELLIPSIS = "...";
+    private static final int LINE_X = 14, BAR_RIGHT = 268, LINE_WIDTH = BAR_RIGHT - LINE_X, MAX_WRAPPED = 3, GLASS_LEFT = 59, GLASS_RIGHT = 221, GLASS_TOP = 67, GLASS_BOTTOM = 85;
 
     public EngineControlsScreen(EngineControlsMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -63,30 +66,41 @@ public final class EngineControlsScreen extends AbstractContainerScreen<EngineCo
 
     @Override protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         EngineDesign design = menu.design();
-        g.drawString(font, design != null ? EngineControllerBlockEntity.name(design) : title, LINE_X, 11, CANVAS, false);
+        line(g, (design != null ? EngineControllerBlockEntity.name(design) : title).getString(), 11, CANVAS);
         if (design != null) {
-            g.drawString(font, I18n.get("gui.skydock.engine_output", Math.round(menu.output() * 100)), LINE_X, 23, WHITE, false);
+            line(g, I18n.get("gui.skydock.engine_output", menu.outputPercent()), 23, WHITE);
             double minutes = menu.fuelMinutes();
-            g.drawString(font, I18n.get("gui.skydock.engine_controls_fuel", String.format(Locale.ROOT, "%.1f", minutes)), LINE_X, 34,
-                    minutes > 0 ? GOOD : LOW, false);
-            g.drawString(font, I18n.get("gui.skydock.engine_nozzles", menu.nozzles(0), menu.nozzles(1), menu.nozzles(2), menu.nozzles(3),
-                    menu.nozzles(4)), LINE_X, 55, BRASS, false);
+            line(g, I18n.get("gui.skydock.engine_controls_fuel", String.format(Locale.ROOT, "%.1f", minutes)), 34, minutes > 0 ? GOOD : LOW);
+            line(g, I18n.get("gui.skydock.engine_nozzles", menu.nozzles(0), menu.nozzles(1), menu.nozzles(2), menu.nozzles(3), menu.nozzles(4)), 55, BRASS);
         } else {
             EngineDesign target = menu.target();
             if (target != null) {
-                g.drawString(font, Component.translatable("gui.skydock.engine_target", EngineControllerBlockEntity.name(target)), LINE_X, 23, CANVAS, false);
-                g.drawString(font, I18n.get("gui.skydock.engine_missing", menu.missing(Role.CASING), menu.missing(Role.WORKING),
-                        menu.missing(Role.OUTLET)), LINE_X, 34, LOW, false);
+                line(g, I18n.get("gui.skydock.engine_target", EngineControllerBlockEntity.name(target).getString()), 23, CANVAS);
+                // Unformed there is room below for a wrapped line, up to the slot row.
+                List<FormattedCharSequence> lines = font.split(Component.translatable("gui.skydock.engine_missing", menu.missing(Role.CASING),
+                        menu.missing(Role.WORKING), menu.missing(Role.OUTLET)), LINE_WIDTH);
+                for (int i = 0; i < Math.min(MAX_WRAPPED, lines.size()); i++) g.drawString(font, lines.get(i), LINE_X, 34 + i * 10, LOW, false);
             }
         }
         if (menu.era == Era.TURBINE) {
-            String glass = menu.oilAvailable()
+            String glass = fit(menu.oilAvailable()
                     ? I18n.get("gui.skydock.engine_oil", menu.oil(), EngineControllerBlockEntity.TURBINE_TANK)
-                    : I18n.get("gui.skydock.engine_no_fuel_oil");
+                    : I18n.get("gui.skydock.engine_no_fuel_oil"), GLASS_RIGHT - GLASS_LEFT - 4);
             int middle = (GLASS_LEFT + GLASS_RIGHT) / 2, y = (GLASS_TOP + GLASS_BOTTOM) / 2 - 4;
             g.drawString(font, glass, middle - font.width(glass) / 2, y, menu.oilAvailable() ? WHITE : HudStatus.RED, true);
         }
         g.drawString(font, I18n.get("gui.skydock.inventory"), 60, 94, CANVAS, false);
+    }
+
+    /** One line of text at {@code y}, cut to the panel's width. */
+    private void line(GuiGraphics g, String text, int y, int colour) {
+        g.drawString(font, fit(text, LINE_WIDTH), LINE_X, y, colour, false);
+    }
+
+    /** {@code text} as it fits in {@code width} pixels, ending in an ellipsis when cut. */
+    private String fit(String text, int width) {
+        if (font.width(text) <= width) return text;
+        return font.plainSubstrByWidth(text, Math.max(0, width - font.width(ELLIPSIS))) + ELLIPSIS;
     }
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {

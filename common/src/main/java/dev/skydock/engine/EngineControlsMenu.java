@@ -29,7 +29,7 @@ import java.util.function.Predicate;
  * ({@link Forming#nearest}). The server refreshes the data every tick and the missing counts when the menu opens and once a second.
  */
 public final class EngineControlsMenu extends AbstractContainerMenu {
-    /** Fuel bar, 0-1000 of {@link #FULL_BAR_TICKS}. */
+    /** Fuel bar, 0-1000 of a full store ({@link #fullStore}). */
     public static final int FUEL = 0;
     /** The ship's output aboard × 100, signed; 0 in the world. */
     public static final int OUTPUT = 1;
@@ -47,8 +47,8 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
     /** The design the missing counts are for, as {@link #DESIGN}; 0 when formed. */
     public static final int TARGET = OIL + 1;
     public static final int COUNT = TARGET + 1;
-    /** The fuel bar's full mark: 20 minutes, as the helm's fuel gauge. */
-    static final double FULL_BAR_TICKS = 24_000;
+    /** Furnace ticks in the reference steam fuel, coal, which sets a steam engine's full store. */
+    static final double COAL_TICKS = 1600;
     private static final int REFRESH_TICKS = 20;
 
     public final BlockPos pos;
@@ -107,10 +107,22 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
         return ordinal >= 0 && ordinal < eras.length ? eras[ordinal] : Era.STEAM;
     }
 
-    /** The fuel bar for {@code ticks} of full-load burning, 0-1000. */
-    static int fuelBar(double ticks) {
-        if (!(ticks > 0)) return 0;
-        return (int) Math.min(1000, Math.round(ticks / FULL_BAR_TICKS * 1000));
+    /**
+     * Furnace ticks of energy in a full store of {@code era}: steam, its five slots of coal; aether, its six slots of crystals; the
+     * turbine, its tank full of the oil it holds ({@code oilPerMb} furnace ticks per mB, 0 when empty).
+     */
+    static double fullStore(Era era, double oilPerMb) {
+        return switch (era) {
+            case STEAM -> EngineControllerBlockEntity.slots(Era.STEAM) * 64 * COAL_TICKS;
+            case TURBINE -> EngineControllerBlockEntity.TURBINE_TANK * Math.max(0, oilPerMb);
+            case AETHER -> EngineControllerBlockEntity.slots(Era.AETHER) * 64.0 * FuelStores.CRYSTAL_TICKS;
+        };
+    }
+
+    /** The fuel bar for {@code energy} furnace ticks held against a {@code full} store, 0-1000; a richer fuel than the reference reads full. */
+    static int fuelBar(double energy, double full) {
+        if (!(energy > 0) || !(full > 0)) return 0;
+        return (int) Math.min(1000, Math.round(energy / full * 1000));
     }
 
     /** Tenths of a minute in {@code ticks}, rounded down so the screen never shows more than is there, and capped to the wire. */
@@ -146,16 +158,20 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
         EngineControllerBlockEntity engine = controller;
         if (engine == null || engine.isRemoved()) return;
         EngineDesign design = EngineControllerBlock.design(engine.getBlockState());
+        int designSlot = designSlot(era, design);
         long now = engine.getLevel() == null ? 0 : engine.getLevel().getGameTime();
-        if (lastSlowRefresh == Long.MIN_VALUE || now - lastSlowRefresh >= REFRESH_TICKS || now < lastSlowRefresh) {
+        // A forming or unforming shows its new lines at once, not up to a second later.
+        boolean changed = designSlot != data.get(DESIGN);
+        if (changed || lastSlowRefresh == Long.MIN_VALUE || now - lastSlowRefresh >= REFRESH_TICKS || now < lastSlowRefresh) {
             lastSlowRefresh = now;
             slowRefresh(engine, design);
         }
         double held = engine.fuelTicks();
-        data.set(FUEL, fuelBar(held));
-        data.set(FUEL_TENTHS, fuelTenths(held));
-        data.set(DESIGN, designSlot(era, design));
         OilStore oil = engine.oilStore();
+        double energy = design == null ? 0 : held * EngineControllerBlockEntity.burnPerTick(1, design);
+        data.set(FUEL, fuelBar(energy, fullStore(era, oil == null ? 0 : FuelOils.energy(oil.fluid()))));
+        data.set(FUEL_TENTHS, fuelTenths(held));
+        data.set(DESIGN, designSlot);
         data.set(OIL, oil == null ? 0 : Math.min(Short.MAX_VALUE, oil.amount()));
         data.set(OIL_AVAILABLE, FuelOils.available() ? 1 : 0);
         data.set(OUTPUT, ship == null ? 0 : outputSlot(ship.output));
@@ -176,8 +192,8 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
     public double fuelBar() { return Math.clamp(data.get(FUEL), 0, 1000) / 1000.0; }
     /** Minutes of full-load burning held. */
     public double fuelMinutes() { return Math.max(0, data.get(FUEL_TENTHS)) / 10.0; }
-    /** The ship's output aboard, -1 to 1 (more at FLANK); 0 in the world. */
-    public double output() { return data.get(OUTPUT) / 100.0; }
+    /** The ship's output aboard in percent, as sent; 0 in the world. */
+    public int outputPercent() { return data.get(OUTPUT); }
     /** The formed design, or null while unformed. */
     public @Nullable EngineDesign design() { return designOf(era, data.get(DESIGN)); }
     /** The design the missing counts are for, or null when formed. */
