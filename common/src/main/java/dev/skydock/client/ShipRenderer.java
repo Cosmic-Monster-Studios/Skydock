@@ -197,7 +197,7 @@ public final class ShipRenderer {
         for (Ship ship : ships) {
             if (!ship.dimension.equals(mc.level.dimension()) || ship.bounds().distanceToSqr(eye) > 256 * 256) continue;
             Mesh shown = meshes.get(ship.id);
-            if (frustum != null && !frustum.isVisible(ship.hullWorldBounds().inflate(Math.max(2, shown == null ? 0 : shown.reach) + TiltMath.sweep(ship.hullBounds())))) continue;
+            if (frustum != null && !frustum.isVisible(ship.hullWorldBounds().inflate(Math.max(2, shown == null ? 0 : shown.reach) + TiltMath.cullSweep(ship.hullBounds())))) continue;
             Mesh mesh = mesh(mc, ship);
             if (mesh == null) continue;
             ShipPose a = ship.previousPose, b = ship.pose;

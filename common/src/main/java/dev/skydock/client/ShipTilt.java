@@ -94,7 +94,7 @@ public final class ShipTilt {
             ShipPose a = ship.previousPose, b = ship.pose; AABB hull = ship.hullBounds();
             double scale = TiltMath.leanScale(FlightDynamics.turnRate(ship.mass, Math.max(hull.getXsize(), hull.getZsize())), ship.handling().authority());
             double[] t = TiltMath.target(Mth.wrapDegrees(b.yaw() - a.yaw()), Math.hypot(b.x() - a.x(), b.z() - a.z()), b.y() - a.y(), scale, resting(ship));
-            lean = new Lean(lean == null ? 0 : TiltMath.ease(lean.bank(), t[0], dt), lean == null ? 0 : TiltMath.ease(lean.pitch(), t[1], dt), now);
+            lean = new Lean(lean == null ? 0 : TiltMath.settle(TiltMath.ease(lean.bank(), t[0], dt)), lean == null ? 0 : TiltMath.settle(TiltMath.ease(lean.pitch(), t[1], dt)), now);
             LEANS.put(ship.id, lean);
         }
         if (lean.bank() == 0 && lean.pitch() == 0) return new double[]{0, 0};

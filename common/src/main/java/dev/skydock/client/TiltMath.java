@@ -56,6 +56,10 @@ public final class TiltMath {
     public static double ease(double current, double target, double seconds) {
         return ShipCameraFraming.ease(current, target, Math.max(0, seconds), 1 / TIME_CONSTANT);
     }
+    /** An eased angle under this many degrees has come to rest; easing alone never reaches exactly 0. */
+    static final double REST = 1e-4;
+    /** {@code angle}, or exactly 0 once it is under {@link #REST}, so a settled ship stops turning its hull and riders. */
+    static double settle(double angle) { return Math.abs(angle) < REST ? 0 : angle; }
 
     /** The capped lean a hull heads for: none when resting, or when its displayed pose stepped like a warp. */
     static double[] target(double yawRate, double horizontalSpeed, double verticalSpeed, double leanScale, boolean resting) {
@@ -88,6 +92,11 @@ public final class TiltMath {
         return .5 * Math.sqrt(hull.getXsize() * hull.getXsize() + hull.getYsize() * hull.getYsize() + hull.getZsize() * hull.getZsize())
                 * Math.sin(Math.toRadians(MAX_COMBINED));
     }
+    /**
+     * How far the culling box grows for a lean about any pivot in the hull box: aboard, the pivot is the viewer's feet, which
+     * may be at one corner, so the far corner can move the whole diagonal times the sine of the cap, twice {@link #sweep}.
+     */
+    static double cullSweep(AABB hull) { return 2 * sweep(hull); }
 
     /** Remembers, per nested entity render, whether its start pushed a pose, so its end pops only what was pushed. */
     static final class RiderStack {

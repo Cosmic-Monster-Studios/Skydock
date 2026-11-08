@@ -76,6 +76,25 @@ class TiltMathTest {
         assertEquals(.5 * Math.sqrt(96 * 96 + 48 * 48 + 96 * 96) * Math.sin(Math.toRadians(2.1)), TiltMath.sweep(berth), 1e-9);
         assertTrue(TiltMath.sweep(berth) > 2, "a Dreadnought berth's ends move past plan 1's two-block margin");
     }
+    @Test void theCullingMarginAllowsForAPivotAtAnyCorner() {
+        AABB berth = new AABB(0, 0, 0, 96, 48, 96);
+        double diagonal = Math.sqrt(96 * 96 + 48 * 48 + 96 * 96);
+        assertEquals(diagonal * Math.sin(Math.toRadians(2.1)), TiltMath.cullSweep(berth), 1e-9, "aboard, the pivot is the viewer's feet, maybe at one corner");
+        // The far corner, leaning the cap about the near corner, moves no farther than the margin.
+        Quaternionf q = TiltMath.rotation(TiltMath.cap(3, 2.5)[0], TiltMath.cap(3, 2.5)[1]);
+        Vector3f far = new Vector3f(96, 48, 96);
+        assertTrue(q.transform(new Vector3f(far)).distance(far) <= TiltMath.cullSweep(berth) + 1e-4);
+    }
+    @Test void aSettledLeanComesToRest() {
+        assertEquals(0, TiltMath.settle(5e-5), 0);
+        assertEquals(0, TiltMath.settle(-5e-5), 0);
+        assertEquals(2e-4, TiltMath.settle(2e-4), 0);
+        double bank = TiltMath.MAX_COMBINED;
+        int frames = 0;
+        while (bank != 0 && frames < 10_000) { bank = TiltMath.settle(TiltMath.ease(bank, 0, .05)); frames++; }
+        assertEquals(0, bank, 0, "easing toward level reaches exactly 0");
+        assertTrue(frames < 200, "within ten seconds at 20 frames a second, not minutes: " + frames);
+    }
     @Test void easedLeanNeverExceedsTheCap() {
         Fuzz.check("TiltMath eased lean stays capped", 5000, (r, log) -> {
             double bank = 0, pitch = 0;
