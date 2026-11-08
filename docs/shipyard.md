@@ -87,7 +87,7 @@ When a ship launches, it starts at its dock's heading and the controller reserve
 
 ## Cargo
 
-Cargo terminals, pods, crates and the reputation shop are described in the [Cargo contracts](../README.md#cargo-contracts) section of the main README. Pods load onto a moored ship like any hull block, count toward the tier's block cap and weigh 40 kg each. The three freighter patterns (Brig, Cruiser and Dreadnought) are shop-only and appear on a dock screen once its user has bought them.
+Cargo terminals, pods, crates and the reputation shop are described in the [Cargo contracts](../README.md#cargo-contracts) section of the main README. Pods load onto a moored ship like any hull block, count toward the tier's block cap and weigh 40 kg each. The three freighter patterns (Brig, Cruiser and Dreadnought) are shop-only and appear on a dock screen once its user has bought them. Each freighter carries a mooring clamp beside its helm.
 
 ## Model provenance
 

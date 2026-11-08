@@ -22,7 +22,8 @@
     "p": "skydock:timber_railing[east=false,north=true,south=true,waterlogged=false,west=true]",
     "q": "skydock:timber_railing[east=true,north=true,south=false,waterlogged=false,west=false]",
     "r": "skydock:timber_railing[east=false,north=true,south=false,waterlogged=false,west=true]",
-    "s": "skydock:brass_lantern"
+    "s": "skydock:brass_lantern",
+    "t": "skydock:mooring_clamp[facing=south]"
   },
   "decorations": ["h", "i", "j", "k", "m", "n", "o", "p", "q", "r", "s"],
   "layers": [
@@ -102,7 +103,7 @@
       ".",
       "..........................hiiiiiiiiij",
       "..........................k.........k",
-      "..........................k....l....k",
+      "..........................k....lt...k",
       "..........................k.........k",
       "..........................miin...oiip",
       "..........................k.........k",

@@ -235,7 +235,7 @@ class ShipPatternsTest {
             String report = pattern.id() + (decorations ? " decorated" : " core");
             HullStats hull = new HullStats(CLASSIFIER);
             double mass = 0, power = 0, maxSpeed = 0;
-            int structural = 0, cells = 0, engines = 0;
+            int structural = 0, cells = 0, engines = 0, clamps = 0;
             for (ShipPattern.Block cell : pattern.included(decorations)) {
                 BlockState state = cell.state();
                 hull.add(state, cell.decoration());
@@ -344,7 +344,8 @@ class ShipPatternsTest {
             com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
             // Skydock's blocks are not registered in unit tests, so vanilla stand-ins take their place for the parse.
             String vanilla = text.replaceAll("skydock:lift_cell\\[[^\\]]*\\]", "minecraft:white_wool").replace("skydock:helm", "minecraft:lectern")
-                    .replaceAll("skydock:engine[a-z_]*", "minecraft:blast_furnace").replace("skydock:timber_railing", "minecraft:oak_fence").replace("skydock:brass_lantern", "minecraft:lantern");
+                    .replaceAll("skydock:engine[a-z_]*", "minecraft:blast_furnace").replace("skydock:timber_railing", "minecraft:oak_fence").replace("skydock:brass_lantern", "minecraft:lantern")
+                    .replaceAll("skydock:mooring_clamp(\\[[^\\]]*\\])?", "minecraft:lodestone");
             ShipPattern pattern = PatternJson.parse(net.minecraft.resources.ResourceLocation.parse("skydock:" + freighter.getKey()),
                     com.google.gson.JsonParser.parseString(vanilla).getAsJsonObject(), PatternJson::state, state -> state.is(Blocks.LECTERN));
             assertTrue(pattern.shopOnly(), freighter.getKey());
@@ -353,16 +354,18 @@ class ShipPatternsTest {
             assertConnected(pattern, true);
             Set<String> decorations = new HashSet<>();
             json.getAsJsonArray("decorations").forEach(e -> decorations.add(e.getAsString()));
-            double mass = 0; int structural = 0, cells = 0, engines = 0;
+            double mass = 0; int structural = 0, cells = 0, engines = 0, clamps = 0;
             for (var layer : json.getAsJsonArray("layers")) for (var row : layer.getAsJsonArray()) for (char c : row.getAsString().toCharArray()) {
                 if (c == '.' || c == ' ' || decorations.contains(String.valueOf(c))) continue;
                 String id = json.getAsJsonObject("palette").get(String.valueOf(c)).getAsString().split("\\[")[0];
                 structural++; mass += masses.has(id) ? masses.get(id).getAsDouble() : defaultMass;
                 if (id.equals("skydock:lift_cell")) cells++;
                 if (id.startsWith("skydock:engine")) engines++;
+                if (id.equals("skydock:mooring_clamp")) clamps++;
             }
             String report = freighter.getKey() + ": " + structural + " blocks, " + mass + " kg, " + cells + " cells, " + engines + " engines";
             assertTrue(engines >= 1, report);
+            assertEquals(1, clamps, report + ": a freighter needs its clamp to moor at a post, on skids or by glide");
             assertTrue(cells * liftPerCell >= mass + 8 * pod, report);
             assertTrue(cells >= (structural + perCell - 1) / perCell, report);
             assertTrue(pattern.blocks().size() <= freighter.getValue().defaultCap, report);
