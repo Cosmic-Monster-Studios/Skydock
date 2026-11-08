@@ -29,7 +29,9 @@ public final class Forming {
     /** What a design still lacks: misfit cells by role (every role present, zero when complete), and the cells holding a foreign block. */
     public record Missing(Map<Role, Integer> counts, List<BlockPos> wrong) {
         public Missing {
-            counts = Collections.unmodifiableMap(new EnumMap<>(counts));
+            Map<Role, Integer> copy = new EnumMap<>(Role.class);
+            copy.putAll(counts);
+            counts = Collections.unmodifiableMap(copy);
             wrong = List.copyOf(wrong);
         }
 

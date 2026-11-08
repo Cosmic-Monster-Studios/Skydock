@@ -1,0 +1,21 @@
+{
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GAG",
+    "A A",
+    "GAG"
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:aether_frame",
+    "count": 8
+  }
+}

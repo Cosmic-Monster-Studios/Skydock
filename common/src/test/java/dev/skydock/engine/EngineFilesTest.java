@@ -1,7 +1,11 @@
 package dev.skydock.engine;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.skydock.block.Era;
+import dev.skydock.engine.EngineShape.Role;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -9,17 +13,57 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Every engine tile ships with its labPBR normal and specular maps, and only the lit tiles carry emission. */
+/**
+ * Every engine tile ships with its labPBR normal and specular maps, and only the lit tiles carry emission; every engine block ships
+ * its states, models, drops, recipe, tags, mass and name.
+ */
 class EngineFilesTest {
-    private static final Path DIR = Path.of("src/main/resources/assets/skydock/textures/block/engine");
+    private static final Path RESOURCES = Path.of("src/main/resources");
+    private static final Path DIR = RESOURCES.resolve("assets/skydock/textures/block/engine");
+    private static final List<String> PARTS = List.of("boiler_plating", "steam_cylinder", "steam_outlet", "turbine_casing",
+            "turbine_rotor_housing", "exhaust_outlet", "aether_frame", "aether_resonator", "aether_outlet");
+    private static final List<String> CONTROLLERS = List.of("steam_engine_controls", "turbine_engine_controls", "aether_engine_breech");
+    private static final Set<String> CASINGS = Set.of("boiler_plating", "turbine_casing", "aether_frame");
+    /** The shaped recipes: pattern rows, then each key letter's item. */
+    private static final Map<String, List<String>> PATTERNS = Map.ofEntries(
+            Map.entry("boiler_plating", List.of("III", "ICI", "III")),
+            Map.entry("steam_cylinder", List.of("ICI", "PFP", "ICI")),
+            Map.entry("steam_outlet", List.of("IBI", "B B", "IBI")),
+            Map.entry("steam_engine_controls", List.of("IGI", "RFR", "ICI")),
+            Map.entry("turbine_casing", List.of("III", "IKI", "III")),
+            Map.entry("turbine_rotor_housing", List.of("GIG", "IBI", "GIG")),
+            Map.entry("exhaust_outlet", List.of("IBI", "BXB", "IBI")),
+            Map.entry("turbine_engine_controls", List.of(" R ", "DXD", " R ")),
+            Map.entry("aether_frame", List.of("GAG", "A A", "GAG")),
+            Map.entry("aether_resonator", List.of("GAG", "ACA", "GAG")),
+            Map.entry("aether_outlet", List.of("GEG", "E E", "GEG")),
+            Map.entry("aether_engine_breech", List.of("NCN", "EXE", "NCN")));
+    private static final Map<String, Map<String, String>> KEYS = Map.ofEntries(
+            Map.entry("boiler_plating", Map.of("I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot")),
+            Map.entry("steam_cylinder", Map.of("I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot", "P", "minecraft:piston", "F", "minecraft:furnace")),
+            Map.entry("steam_outlet", Map.of("I", "minecraft:iron_ingot", "B", "minecraft:iron_bars")),
+            Map.entry("steam_engine_controls", Map.of("I", "minecraft:iron_ingot", "G", "minecraft:gold_ingot", "R", "minecraft:redstone",
+                    "F", "minecraft:furnace", "C", "minecraft:copper_ingot")),
+            Map.entry("turbine_casing", Map.of("I", "minecraft:iron_ingot", "K", "minecraft:blackstone")),
+            Map.entry("turbine_rotor_housing", Map.of("G", "minecraft:gold_ingot", "I", "minecraft:iron_ingot", "B", "minecraft:blast_furnace")),
+            Map.entry("exhaust_outlet", Map.of("I", "minecraft:iron_ingot", "B", "minecraft:iron_bars", "X", "minecraft:blast_furnace")),
+            Map.entry("turbine_engine_controls", Map.of("R", "minecraft:blaze_rod", "D", "minecraft:diamond", "X", "minecraft:blast_furnace")),
+            Map.entry("aether_frame", Map.of("G", "minecraft:gold_ingot", "A", "minecraft:amethyst_shard")),
+            Map.entry("aether_resonator", Map.of("G", "minecraft:gold_ingot", "A", "minecraft:amethyst_shard", "C", "skydock:aether_crystal")),
+            Map.entry("aether_outlet", Map.of("G", "minecraft:gold_ingot", "E", "minecraft:end_rod")),
+            Map.entry("aether_engine_breech", Map.of("N", "minecraft:netherite_ingot", "C", "skydock:aether_crystal", "E", "minecraft:ender_pearl",
+                    "X", "minecraft:blast_furnace")));
     private static final Set<String> EMISSIVE = Set.of("fire", "glow", "violet_crystal");
     private static final List<String> APPROVED = List.of(
             "brass", "brass_band", "brass_plate", "brass_worn", "budding_aether", "builder_plate", "coal", "cream",
@@ -86,5 +130,103 @@ class EngineFilesTest {
                 assertEquals(0, max, name + " has no emission, so its specular alpha is 0");
             }
         }
+    }
+
+    private static JsonObject json(String path) throws IOException {
+        return JsonParser.parseString(Files.readString(RESOURCES.resolve(path))).getAsJsonObject();
+    }
+
+    private static boolean exists(String path) { return Files.isRegularFile(RESOURCES.resolve(path)); }
+
+    private static Set<String> values(String tag) throws IOException {
+        Set<String> out = new HashSet<>();
+        for (JsonElement v : json(tag).getAsJsonArray("values")) out.add(v.getAsString());
+        return out;
+    }
+
+    @Test void everyEngineBlockShipsItsResources() throws IOException {
+        JsonObject lang = json("assets/skydock/lang/en_us.json");
+        JsonObject mass = json("data/skydock/skydock_mass/default.json").getAsJsonObject("blocks");
+        Set<String> pickaxe = values("data/minecraft/tags/block/mineable/pickaxe.json");
+        Set<String> parts = new HashSet<>(), controllers = new HashSet<>(), bodies = new HashSet<>();
+        for (String id : PARTS) parts.add("skydock:" + id);
+        for (String id : CONTROLLERS) controllers.add("skydock:" + id);
+        for (EngineDesign d : EngineDesign.ALL) bodies.add("skydock:" + d.id());
+        assertEquals(parts, values("data/skydock/tags/block/engine_parts.json"), "engine_parts");
+        assertEquals(controllers, values("data/skydock/tags/block/engine_controllers.json"), "engine_controllers");
+        assertEquals(bodies, values("data/skydock/tags/block/engine_bodies.json"), "engine_bodies");
+
+        for (String id : concat(PARTS, CONTROLLERS)) {
+            assertTrue(exists("assets/skydock/blockstates/" + id + ".json"), id + " blockstate");
+            assertTrue(exists("assets/skydock/models/block/" + id + ".json"), id + " block model");
+            assertTrue(exists("assets/skydock/models/item/" + id + ".json"), id + " item model");
+            JsonArray pools = json("data/skydock/loot_table/blocks/" + id + ".json").getAsJsonArray("pools");
+            assertEquals(1, pools.size(), id + " pools");
+            JsonObject pool = pools.get(0).getAsJsonObject();
+            assertEquals("minecraft:survives_explosion", pool.getAsJsonArray("conditions").get(0).getAsJsonObject().get("condition").getAsString(), id);
+            assertEquals(1, pool.getAsJsonArray("entries").size(), id + " entries");
+            assertEquals("skydock:" + id, pool.getAsJsonArray("entries").get(0).getAsJsonObject().get("name").getAsString(), id + " drops itself");
+            assertEquals("skydock:" + id, json("data/skydock/recipe/" + id + ".json").getAsJsonObject("result").get("id").getAsString(), id + " recipe");
+            assertTrue(pickaxe.contains("skydock:" + id), id + " pickaxe");
+            assertTrue(lang.has("block.skydock." + id), id + " lang");
+        }
+        for (String id : PARTS) assertFalse(mass.has("skydock:" + id), id + " weighs the default 10 kg");
+        for (String id : CONTROLLERS) assertEquals(50, mass.get("skydock:" + id).getAsDouble(), id + " mass");
+
+        for (EngineDesign d : EngineDesign.ALL) {
+            String id = d.id();
+            assertFalse(exists("assets/skydock/models/item/" + id + ".json"), id + " has no item");
+            assertFalse(exists("data/skydock/recipe/" + id + ".json"), id + " has no recipe");
+            assertEquals(0, json("data/skydock/loot_table/blocks/" + id + ".json").getAsJsonArray("pools").size(), id + " drops from code");
+            assertTrue(pickaxe.contains("skydock:" + id), id + " pickaxe");
+            assertTrue(lang.has("block.skydock." + id), id + " lang");
+            assertEquals(d.mass() / d.cells(), mass.get("skydock:" + id).getAsDouble(), .01, id + " mass per cell");
+        }
+        assertEquals("Large Aether Drive", lang.get("block.skydock.aether_engine_large").getAsString());
+        assertEquals("Aether Drive", lang.get("block.skydock.engine_aether").getAsString(), "the old drive keeps its name");
+    }
+
+    @Test void everyRoleOfEveryEraHasItsPart() throws IOException {
+        Set<String> parts = values("data/skydock/tags/block/engine_parts.json"), controllers = values("data/skydock/tags/block/engine_controllers.json");
+        Set<String> seen = new HashSet<>();
+        for (Era era : Era.values()) for (Role role : Role.values()) {
+            String id = EnginePartBlock.idOf(era, role);
+            assertTrue(seen.add(id), id + " serves one era and role");
+            assertTrue((role == Role.CONTROLLER ? controllers : parts).contains("skydock:" + id), era + " " + role + " -> " + id);
+        }
+        assertEquals(List.of("boiler_plating", "steam_cylinder", "steam_outlet", "steam_engine_controls"),
+                List.of(Role.values()).stream().map(r -> EnginePartBlock.idOf(Era.STEAM, r)).toList());
+        assertEquals(List.of("turbine_casing", "turbine_rotor_housing", "exhaust_outlet", "turbine_engine_controls"),
+                List.of(Role.values()).stream().map(r -> EnginePartBlock.idOf(Era.TURBINE, r)).toList());
+        assertEquals(List.of("aether_frame", "aether_resonator", "aether_outlet", "aether_engine_breech"),
+                List.of(Role.values()).stream().map(r -> EnginePartBlock.idOf(Era.AETHER, r)).toList());
+    }
+
+    @Test void everyPieceHasAName() throws IOException {
+        JsonObject lang = json("assets/skydock/lang/en_us.json");
+        for (JsonElement e : json("skydock/engines/index.json").getAsJsonArray("engines")) {
+            String id = e.getAsJsonObject().get("id").getAsString();
+            for (JsonElement p : e.getAsJsonObject().getAsJsonArray("pieces"))
+                assertTrue(lang.has("block.skydock." + id + "_" + p.getAsString()), id + "_" + p.getAsString() + " lang");
+        }
+    }
+
+    @Test void casingRecipesMake8AndTheRestMake1() throws IOException {
+        for (String id : concat(PARTS, CONTROLLERS)) {
+            JsonObject recipe = json("data/skydock/recipe/" + id + ".json");
+            assertEquals("minecraft:crafting_shaped", recipe.get("type").getAsString(), id);
+            assertEquals("misc", recipe.get("category").getAsString(), id);
+            assertEquals(CASINGS.contains(id) ? 8 : 1, recipe.getAsJsonObject("result").get("count").getAsInt(), id + " count");
+            List<String> pattern = recipe.getAsJsonArray("pattern").asList().stream().map(JsonElement::getAsString).toList();
+            assertEquals(PATTERNS.get(id), pattern, id + " pattern");
+            JsonObject key = recipe.getAsJsonObject("key");
+            assertEquals(KEYS.get(id).keySet(), key.keySet(), id + " key letters");
+            KEYS.get(id).forEach((letter, item) -> assertEquals(item, key.getAsJsonObject(letter).get("item").getAsString(), id + " " + letter));
+            assertFalse(recipe.has("neoforge:conditions"), id + " carries no load condition yet");
+        }
+    }
+
+    private static List<String> concat(List<String> a, List<String> b) {
+        return java.util.stream.Stream.concat(a.stream(), b.stream()).toList();
     }
 }

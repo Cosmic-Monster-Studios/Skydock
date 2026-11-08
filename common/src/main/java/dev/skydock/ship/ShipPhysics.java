@@ -233,7 +233,7 @@ public final class ShipPhysics {
     }
     public static double installedMaxSpeed(Ship ship) {
         double result = FlightDynamics.MAX_SPEED;
-        for (BlockPos p : ship.enginePositions()) result = Math.max(result, EngineTier.from(ship.state(p)).maxSpeed);
+        for (BlockPos p : ship.enginePositions()) result = Math.max(result, HullStats.Classifier.TAGS.maxSpeed(ship.state(p)));
         return result;
     }
     /** Whether terrain, or the bottom of the world, stops the hull a quarter block below its pose: a sunk ship lying on the ground. */

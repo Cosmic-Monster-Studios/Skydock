@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "skydock:steam_engine_small",
+    "skydock:steam_engine_medium",
+    "skydock:turbine_engine_medium",
+    "skydock:turbine_engine_large",
+    "skydock:aether_engine_large"
+  ]
+}

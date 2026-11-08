@@ -22,6 +22,23 @@
     "skydock:brass_conduit",
     "skydock:smokestack",
     "skydock:landing_skid",
-    "skydock:mooring_post"
+    "skydock:mooring_post",
+    "skydock:boiler_plating",
+    "skydock:steam_cylinder",
+    "skydock:steam_outlet",
+    "skydock:turbine_casing",
+    "skydock:turbine_rotor_housing",
+    "skydock:exhaust_outlet",
+    "skydock:aether_frame",
+    "skydock:aether_resonator",
+    "skydock:aether_outlet",
+    "skydock:steam_engine_controls",
+    "skydock:turbine_engine_controls",
+    "skydock:aether_engine_breech",
+    "skydock:steam_engine_small",
+    "skydock:steam_engine_medium",
+    "skydock:turbine_engine_medium",
+    "skydock:turbine_engine_large",
+    "skydock:aether_engine_large"
   ]
 }

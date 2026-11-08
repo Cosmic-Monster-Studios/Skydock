@@ -3,6 +3,7 @@ package dev.skydock.client;
 import dev.skydock.block.EngineKind;
 import dev.skydock.block.Era;
 import dev.skydock.block.SkydockBlocks;
+import dev.skydock.engine.EngineControllerBlock;
 import dev.skydock.part.SmokestackBlock;
 import dev.skydock.ship.HullStats;
 import dev.skydock.ship.Telegraph;
@@ -89,12 +90,12 @@ public final class EffectMath {
     record Puff(Vec3 point, Direction direction, Era era) {}
     /** Every effect source of a hull, in block space; {@code eras} holds the era of every engine aboard, old or formed. */
     record Emitters(List<Puff> exhausts, List<Vec3> stackTops, Set<Era> eras) {}
-    /** How blocks are recognised; {@code formed} is the hook for multiblock engines. */
+    /** How blocks are recognised; {@code formed} is a multiblock controller's {@code FORMED} value, 0 for any other block. */
     record Parts(Predicate<BlockState> oldEngine, Predicate<BlockState> anyEngine, Predicate<BlockState> stack,
                  Function<BlockState, EngineKind> kind, ToIntFunction<BlockState> formed) {
         static Parts skydock() {
             return new Parts(s -> s.is(SkydockBlocks.ENGINES), HullStats.Classifier.TAGS::engine, s -> s.getBlock() instanceof SmokestackBlock,
-                    HullStats.Classifier.TAGS::kind, s -> 0);
+                    HullStats.Classifier.TAGS::kind, s -> s.hasProperty(EngineControllerBlock.FORMED) ? s.getValue(EngineControllerBlock.FORMED) : 0);
         }
     }
 

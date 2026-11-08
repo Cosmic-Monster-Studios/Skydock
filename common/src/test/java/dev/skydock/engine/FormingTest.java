@@ -64,6 +64,12 @@ class FormingTest {
         return shape.cells().stream().filter(c -> c.role() == role).findFirst().map(c -> shape.world(AT, facing, c)).orElseThrow();
     }
 
+    @Test void missingTakesAnyMapOfCounts() {
+        Forming.Missing none = new Forming.Missing(Map.of(), java.util.List.of());
+        assertTrue(none.complete());
+        assertEquals(Map.of(Role.WORKING, 2), new Forming.Missing(Map.of(Role.WORKING, 2), java.util.List.of()).counts());
+    }
+
     @Test void aCompleteShapeMatchesInEveryFacing() {
         EngineDesign small = design("steam_engine_small");
         for (Direction facing : Direction.Plane.HORIZONTAL) {

@@ -1,0 +1,21 @@
+{
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "K": {
+      "item": "minecraft:blackstone"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "IKI",
+    "III"
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:turbine_casing",
+    "count": 8
+  }
+}

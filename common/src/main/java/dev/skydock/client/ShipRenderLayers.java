@@ -19,7 +19,11 @@ public final class ShipRenderLayers {
     public enum Layer { SOLID, CUTOUT, CUTOUT_MIPPED, TRANSLUCENT }
 
     /** The layer of each Skydock block that is not drawn solid, by block id; later parts add their rows here. */
-    static final Map<String, Layer> TABLE = Map.of("instrument_panel", Layer.CUTOUT, "speed_pennant", Layer.CUTOUT);
+    static final Map<String, Layer> TABLE = Map.ofEntries(Map.entry("instrument_panel", Layer.CUTOUT), Map.entry("speed_pennant", Layer.CUTOUT),
+            Map.entry("steam_engine_small", Layer.CUTOUT), Map.entry("steam_engine_medium", Layer.CUTOUT),
+            Map.entry("turbine_engine_medium", Layer.CUTOUT), Map.entry("turbine_engine_large", Layer.CUTOUT),
+            Map.entry("aether_engine_large", Layer.CUTOUT), Map.entry("steam_engine_controls", Layer.CUTOUT),
+            Map.entry("turbine_engine_controls", Layer.CUTOUT), Map.entry("aether_engine_breech", Layer.CUTOUT));
     private static final Map<Block, Layer> LAYERS = new IdentityHashMap<>();
 
     public record Classified(RenderType layer, boolean inStaticMesh, boolean hasPartRenderer) {}

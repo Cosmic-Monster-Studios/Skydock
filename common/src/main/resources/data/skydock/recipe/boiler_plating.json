@@ -1,0 +1,21 @@
+{
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "ICI",
+    "III"
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:boiler_plating",
+    "count": 8
+  }
+}

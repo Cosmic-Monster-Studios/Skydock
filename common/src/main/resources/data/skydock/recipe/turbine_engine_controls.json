@@ -1,0 +1,24 @@
+{
+  "key": {
+    "R": {
+      "item": "minecraft:blaze_rod"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "X": {
+      "item": "minecraft:blast_furnace"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " R ",
+    "DXD",
+    " R "
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:turbine_engine_controls",
+    "count": 1
+  }
+}

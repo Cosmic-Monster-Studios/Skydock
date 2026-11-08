@@ -4,6 +4,8 @@ import dev.skydock.block.EngineKind;
 import dev.skydock.block.EngineTier;
 import dev.skydock.block.SkydockBlocks;
 import dev.skydock.data.MassTable;
+import dev.skydock.engine.EngineControllerBlock;
+import dev.skydock.engine.EngineDesign;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
@@ -45,6 +47,8 @@ public final class HullStats {
         double maxSpeed(BlockState s);
         /** The way a nozzle blows, or null for any other block. */
         Direction nozzleFacing(BlockState s);
+        /** A cell of a formed engine: it adds its mass and lift but bears no structure and counts as no part. */
+        default boolean machinery(BlockState s) { return false; }
 
         Classifier TAGS = new Tags();
     }
@@ -52,13 +56,23 @@ public final class HullStats {
     private static final class Tags implements Classifier {
         @Override public boolean decoration(BlockState s) { return s.is(SkydockBlocks.DECORATIONS); }
         @Override public boolean liftCell(BlockState s) { return s.is(SkydockBlocks.LIFT_CELLS); }
-        @Override public boolean engine(BlockState s) { return s.is(SkydockBlocks.ENGINES); }
+        @Override public boolean engine(BlockState s) { return s.is(SkydockBlocks.ENGINES) || EngineControllerBlock.design(s) != null; }
         @Override public boolean counts(BlockState s, Part p) { return s.is(p.tag()); }
         @Override public double mass(BlockState s) { return MassTable.mass(s); }
         @Override public double lift(BlockState s) { return MassTable.liftOf(s); }
-        @Override public EngineKind kind(BlockState s) { return EngineKind.of(EngineTier.from(s)); }
-        @Override public double thrust(BlockState s) { return EngineTier.from(s).thrustMultiplier; }
-        @Override public double maxSpeed(BlockState s) { return EngineTier.from(s).maxSpeed; }
+        @Override public EngineKind kind(BlockState s) {
+            EngineDesign design = EngineControllerBlock.design(s);
+            return design != null ? design.kind() : EngineKind.of(EngineTier.from(s));
+        }
+        @Override public double thrust(BlockState s) {
+            EngineDesign design = EngineControllerBlock.design(s);
+            return design != null ? design.thrust() : EngineTier.from(s).thrustMultiplier;
+        }
+        @Override public double maxSpeed(BlockState s) {
+            EngineDesign design = EngineControllerBlock.design(s);
+            return design != null ? design.maxSpeed() : EngineTier.from(s).maxSpeed;
+        }
+        @Override public boolean machinery(BlockState s) { return s.is(SkydockBlocks.ENGINE_BODIES) || EngineControllerBlock.design(s) != null; }
         @Override public Direction nozzleFacing(BlockState s) {
             return s.is(SkydockBlocks.NOZZLES) && s.hasProperty(BlockStateProperties.FACING) ? s.getValue(BlockStateProperties.FACING) : null;
         }
@@ -91,11 +105,12 @@ public final class HullStats {
             maxSpeed = Math.max(maxSpeed, classifier.maxSpeed(state));
         }
         if (decorationFlagged || classifier.decoration(state)) return;
-        structural++;
         mass += classifier.mass(state);
         double cellLift = classifier.lift(state);
         lift += cellLift;
         if (cellLift > 0) liftSources++;
+        if (classifier.machinery(state)) return;
+        structural++;
         for (Part part : PARTS) if (classifier.counts(state, part)) parts[part.ordinal()]++;
         Direction facing = classifier.nozzleFacing(state);
         if (facing != null) nozzles[NozzleJob.of(facing).ordinal()]++;

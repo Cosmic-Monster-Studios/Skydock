@@ -1,0 +1,24 @@
+{
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "B": {
+      "item": "minecraft:blast_furnace"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GIG",
+    "IBI",
+    "GIG"
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:turbine_rotor_housing",
+    "count": 1
+  }
+}

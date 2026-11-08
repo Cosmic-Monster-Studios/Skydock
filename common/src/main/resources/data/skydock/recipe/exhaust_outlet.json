@@ -1,0 +1,24 @@
+{
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "X": {
+      "item": "minecraft:blast_furnace"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IBI",
+    "BXB",
+    "IBI"
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:exhaust_outlet",
+    "count": 1
+  }
+}

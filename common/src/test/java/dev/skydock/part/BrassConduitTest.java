@@ -42,9 +42,13 @@ class BrassConduitTest {
             assertSame(state, BrassConduitBlock.resolve(state, BlockPos.ZERO, p -> Blocks.COPPER_BLOCK.defaultBlockState()), state.toString());
     }
 
-    /** The tags are unbound in a unit test, so joins() is checked through its tag list: exactly the four drive stores, never a duct or nozzle. */
+    /**
+     * The tags are unbound in a unit test, so joins() is checked through its tag list: the drive stores, the multiblock engines'
+     * controllers and bodies, never a duct or nozzle.
+     */
     @Test void conduitsJoinTheDriveStoresAndNothingElse() {
-        assertEquals(List.of(SkydockBlocks.ENGINES, SkydockBlocks.FUEL_BUNKERS, SkydockBlocks.OIL_TANKS, SkydockBlocks.CRYSTAL_RACKS), BrassConduitBlock.JOINED_TAGS);
+        assertEquals(List.of(SkydockBlocks.ENGINES, SkydockBlocks.FUEL_BUNKERS, SkydockBlocks.OIL_TANKS, SkydockBlocks.CRYSTAL_RACKS,
+                SkydockBlocks.ENGINE_CONTROLLERS, SkydockBlocks.ENGINE_BODIES), BrassConduitBlock.JOINED_TAGS);
         assertFalse(BrassConduitBlock.JOINED_TAGS.contains(SkydockBlocks.DUCTS), "never a duct");
         assertFalse(BrassConduitBlock.JOINED_TAGS.contains(SkydockBlocks.NOZZLES), "never a nozzle");
         for (BlockState state : new BlockState[] {AIR, Blocks.STONE.defaultBlockState(), Blocks.FURNACE.defaultBlockState(), Blocks.COPPER_BLOCK.defaultBlockState()})

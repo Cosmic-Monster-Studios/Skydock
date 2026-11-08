@@ -1,0 +1,27 @@
+{
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ICI",
+    "PFP",
+    "ICI"
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:steam_cylinder",
+    "count": 1
+  }
+}

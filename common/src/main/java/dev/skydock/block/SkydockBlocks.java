@@ -5,6 +5,13 @@ import dev.architectury.registry.menu.MenuRegistry;
 import dev.architectury.registry.CreativeTabRegistry;
 import dev.skydock.Skydock;
 import dev.skydock.data.DockTier;
+import dev.skydock.engine.EngineBodyBlock;
+import dev.skydock.engine.EngineControllerBlock;
+import dev.skydock.engine.EngineControllerBlockEntity;
+import dev.skydock.engine.EngineDesign;
+import dev.skydock.engine.EnginePartBlock;
+import dev.skydock.engine.EnginePieces;
+import dev.skydock.engine.EngineShape;
 import dev.skydock.menu.DockMenu;
 import dev.skydock.menu.DeviceMenu;
 import dev.skydock.menu.EngineMenu;
@@ -54,6 +61,9 @@ public final class SkydockBlocks {
     public static final TagKey<Block> CRYSTAL_RACKS = TagKey.create(Registries.BLOCK, Skydock.id("crystal_racks"));
     public static final TagKey<Block> DUCTS = TagKey.create(Registries.BLOCK, Skydock.id("ducts"));
     public static final TagKey<Block> NOZZLES = TagKey.create(Registries.BLOCK, Skydock.id("nozzles"));
+    public static final TagKey<Block> ENGINE_PARTS = TagKey.create(Registries.BLOCK, Skydock.id("engine_parts"));
+    public static final TagKey<Block> ENGINE_CONTROLLERS = TagKey.create(Registries.BLOCK, Skydock.id("engine_controllers"));
+    public static final TagKey<Block> ENGINE_BODIES = TagKey.create(Registries.BLOCK, Skydock.id("engine_bodies"));
     public static final Map<DockTier, RegistrySupplier<DockControllerBlock>> DOCKS = new EnumMap<>(DockTier.class);
     public static final List<RegistrySupplier<Item>> ALL_ITEMS = new ArrayList<>();
     /** Every block whose moving pieces a part renderer draws; they share {@link #PART_ENTITY}. */
@@ -77,6 +87,23 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<EngineBlock> ENGINE_REINFORCED = register("engine_reinforced", () -> new EngineBlock(EngineTier.COMPOUND));
     public static final RegistrySupplier<EngineBlock> ENGINE_TURBINE = register("engine_turbine", () -> new EngineBlock(EngineTier.TURBINE));
     public static final RegistrySupplier<EngineBlock> ENGINE_AETHER = register("engine_aether", () -> new EngineBlock(EngineTier.AETHER));
+    public static final RegistrySupplier<EnginePartBlock> BOILER_PLATING = enginePart("boiler_plating", Era.STEAM, EngineShape.Role.CASING);
+    public static final RegistrySupplier<EnginePartBlock> STEAM_CYLINDER = enginePart("steam_cylinder", Era.STEAM, EngineShape.Role.WORKING);
+    public static final RegistrySupplier<EnginePartBlock> STEAM_OUTLET = enginePart("steam_outlet", Era.STEAM, EngineShape.Role.OUTLET);
+    public static final RegistrySupplier<EnginePartBlock> TURBINE_CASING = enginePart("turbine_casing", Era.TURBINE, EngineShape.Role.CASING);
+    public static final RegistrySupplier<EnginePartBlock> TURBINE_ROTOR_HOUSING = enginePart("turbine_rotor_housing", Era.TURBINE, EngineShape.Role.WORKING);
+    public static final RegistrySupplier<EnginePartBlock> EXHAUST_OUTLET = enginePart("exhaust_outlet", Era.TURBINE, EngineShape.Role.OUTLET);
+    public static final RegistrySupplier<EnginePartBlock> AETHER_FRAME = enginePart("aether_frame", Era.AETHER, EngineShape.Role.CASING);
+    public static final RegistrySupplier<EnginePartBlock> AETHER_RESONATOR = enginePart("aether_resonator", Era.AETHER, EngineShape.Role.WORKING);
+    public static final RegistrySupplier<EnginePartBlock> AETHER_OUTLET = enginePart("aether_outlet", Era.AETHER, EngineShape.Role.OUTLET);
+    public static final RegistrySupplier<EngineControllerBlock> STEAM_ENGINE_CONTROLS = register("steam_engine_controls", () -> new EngineControllerBlock(Era.STEAM));
+    public static final RegistrySupplier<EngineControllerBlock> TURBINE_ENGINE_CONTROLS = register("turbine_engine_controls", () -> new EngineControllerBlock(Era.TURBINE));
+    public static final RegistrySupplier<EngineControllerBlock> AETHER_ENGINE_BREECH = register("aether_engine_breech", () -> new EngineControllerBlock(Era.AETHER));
+    public static final RegistrySupplier<Block> STEAM_ENGINE_SMALL = engineBody("steam_engine_small");
+    public static final RegistrySupplier<Block> STEAM_ENGINE_MEDIUM = engineBody("steam_engine_medium");
+    public static final RegistrySupplier<Block> TURBINE_ENGINE_MEDIUM = engineBody("turbine_engine_medium");
+    public static final RegistrySupplier<Block> TURBINE_ENGINE_LARGE = engineBody("turbine_engine_large");
+    public static final RegistrySupplier<Block> AETHER_ENGINE_LARGE = engineBody("aether_engine_large");
     public static final RegistrySupplier<DeviceBlock> BALLAST = register("ballast", () -> new DeviceBlock(DeviceBlock.Kind.BALLAST, props().strength(5)));
     public static final RegistrySupplier<DeviceBlock> CLAMP = register("mooring_clamp", () -> new DeviceBlock(DeviceBlock.Kind.CLAMP, props()));
     public static final RegistrySupplier<DeviceBlock> SEAT = register("seat", () -> new DeviceBlock(DeviceBlock.Kind.SEAT, props().strength(2)));
@@ -98,6 +125,8 @@ public final class SkydockBlocks {
             BlockEntityType.Builder.of(DockBlockEntity::new, DOCKS.values().stream().map(Supplier::get).toArray(Block[]::new)).build(null));
     public static final RegistrySupplier<BlockEntityType<EngineBlockEntity>> ENGINE_ENTITY = ENTITIES.register("engine", () ->
             BlockEntityType.Builder.of(EngineBlockEntity::new, ENGINE.get(), ENGINE_REINFORCED.get(), ENGINE_TURBINE.get(), ENGINE_AETHER.get()).build(null));
+    public static final RegistrySupplier<BlockEntityType<EngineControllerBlockEntity>> ENGINE_CONTROLLER_ENTITY = ENTITIES.register("engine_controller", () ->
+            BlockEntityType.Builder.of(EngineControllerBlockEntity::new, STEAM_ENGINE_CONTROLS.get(), TURBINE_ENGINE_CONTROLS.get(), AETHER_ENGINE_BREECH.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<FuelBunkerBlockEntity>> FUEL_BUNKER_ENTITY = ENTITIES.register("fuel_bunker", () ->
             BlockEntityType.Builder.of(FuelBunkerBlockEntity::new, FUEL_BUNKER.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<PartBlockEntity>> PART_ENTITY = ENTITIES.register("part", () ->
@@ -141,12 +170,21 @@ public final class SkydockBlocks {
         PART_BLOCKS.add(block);
         return block;
     }
+    /** An engine part block: a full cube with an item. */
+    private static RegistrySupplier<EnginePartBlock> enginePart(String id, Era era, EngineShape.Role role) {
+        return register(id, () -> new EnginePartBlock(era, role, props()));
+    }
+    /** A formed engine's body block: no item, never pushed; a broken cell drops its part from code. */
+    private static RegistrySupplier<Block> engineBody(String id) {
+        EngineDesign design = EngineDesign.byId(id).orElseThrow();
+        return BLOCKS.register(id, () -> EngineBodyBlock.create(design, props().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    }
     /** A hidden piece a part renderer draws: no item, no loot, no collision, never placed. */
     public static RegistrySupplier<Block> piece(String id) {
         return BLOCKS.register(id, () -> new Block(BlockBehaviour.Properties.of().noLootTable().noOcclusion().noCollission()));
     }
     public static void init() {
-        SkydockSounds.init(); SkydockParticles.init();
+        SkydockSounds.init(); SkydockParticles.init(); EnginePieces.init();
         BLOCKS.register(); ITEMS.register(); ENTITIES.register(); ENTITY_TYPES.register(); MENUS.register(); TABS.register();
         CreativeTabRegistry.appendStack(TAB, ALL_ITEMS.stream().map(i -> (Supplier<ItemStack>) () -> new ItemStack(i.get())));
         CreativeTabRegistry.appendStack(TAB, () -> new ItemStack(SHIPWRIGHT_HAMMER.get()));

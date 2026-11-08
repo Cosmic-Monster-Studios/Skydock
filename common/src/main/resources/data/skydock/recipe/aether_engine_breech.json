@@ -1,0 +1,27 @@
+{
+  "key": {
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "C": {
+      "item": "skydock:aether_crystal"
+    },
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "X": {
+      "item": "minecraft:blast_furnace"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NCN",
+    "EXE",
+    "NCN"
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:aether_engine_breech",
+    "count": 1
+  }
+}

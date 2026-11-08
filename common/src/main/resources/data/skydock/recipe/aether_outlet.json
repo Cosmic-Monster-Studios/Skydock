@@ -1,0 +1,21 @@
+{
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "E": {
+      "item": "minecraft:end_rod"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GEG",
+    "E E",
+    "GEG"
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:aether_outlet",
+    "count": 1
+  }
+}

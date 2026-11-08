@@ -1,0 +1,24 @@
+{
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "C": {
+      "item": "skydock:aether_crystal"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GAG",
+    "ACA",
+    "GAG"
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:aether_resonator",
+    "count": 1
+  }
+}

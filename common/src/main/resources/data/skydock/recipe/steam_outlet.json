@@ -1,0 +1,21 @@
+{
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "B": {
+      "item": "minecraft:iron_bars"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IBI",
+    "B B",
+    "IBI"
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:steam_outlet",
+    "count": 1
+  }
+}

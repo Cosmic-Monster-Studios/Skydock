@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import java.util.*;
+import java.util.function.Predicate;
 
 public final class Ship {
     public UUID id = UUID.randomUUID(), owner;
@@ -69,7 +70,8 @@ public final class Ship {
     private ShipPose transformPose, envelopePose, hullWorldPose;
     private ShipPose.Transform cachedTransform;
     private AABB cachedEnvelope, cachedHullWorld, hullWorldSource;
-    private final TagCells engineCells = new TagCells(SkydockBlocks.ENGINES), envelopeCells = new TagCells(SkydockBlocks.ENVELOPES), bunkerCells = new TagCells(SkydockBlocks.FUEL_BUNKERS);
+    private final TagCells engineCells = new TagCells(HullStats.Classifier.TAGS::engine), envelopeCells = new TagCells(SkydockBlocks.ENVELOPES),
+            bunkerCells = new TagCells(SkydockBlocks.FUEL_BUNKERS);
     private List<Surface> cachedSurface;
     private int surfaceRevision = -1;
     private List<Surface> cachedSkids;
@@ -191,19 +193,21 @@ public final class Ship {
         if (collisionWorldPose != pose || collisionWorldSource != local) { cachedCollisionWorld = transform().toWorld(local); collisionWorldPose = pose; collisionWorldSource = local; }
         return cachedCollisionWorld;
     }
+    /** Cells holding an engine: an old engine block or a formed engine's controller, recomputed only when the hull changes. */
     public List<BlockPos> enginePositions() { return engineCells.of(blocks, revision); }
     /** Cells holding an aether envelope, recomputed only when the hull changes. */
     public List<BlockPos> envelopePositions() { return envelopeCells.of(blocks, revision); }
     /** Cells holding a fuel bunker, recomputed only when the hull changes. */
     public List<BlockPos> bunkerPositions() { return bunkerCells.of(blocks, revision); }
-    /** The hull cells carrying one block tag, cached on the block revision and the tag. */
+    /** The hull cells whose state passes one test (usually a block tag), cached on the block revision. */
     private static final class TagCells {
-        private final TagKey<Block> tag; private List<BlockPos> cells; private int revision;
-        TagCells(TagKey<Block> tag) { this.tag = tag; }
+        private final Predicate<BlockState> test; private List<BlockPos> cells; private int revision;
+        TagCells(TagKey<Block> tag) { this(state -> state.is(tag)); }
+        TagCells(Predicate<BlockState> test) { this.test = test; }
         List<BlockPos> of(Map<BlockPos, BlockState> blocks, int revision) {
             if (cells == null || this.revision != revision) {
                 List<BlockPos> found = new ArrayList<>();
-                for (var entry : blocks.entrySet()) if (entry.getValue().is(tag)) found.add(entry.getKey());
+                for (var entry : blocks.entrySet()) if (test.test(entry.getValue())) found.add(entry.getKey());
                 cells = List.copyOf(found); this.revision = revision;
             }
             return cells;

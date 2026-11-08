@@ -85,8 +85,12 @@ public final class BrassConduitBlock extends Block implements EntityBlock {
         return withLinks(state, links(pos, at, BrassConduitBlock::joins));
     }
 
-    /** The block tags a conduit links to besides other conduits: engines, fuel bunkers, oil tanks and crystal racks. Never ducts or nozzles. */
-    static final List<TagKey<Block>> JOINED_TAGS = List.of(SkydockBlocks.ENGINES, SkydockBlocks.FUEL_BUNKERS, SkydockBlocks.OIL_TANKS, SkydockBlocks.CRYSTAL_RACKS);
+    /**
+     * The block tags a conduit links to besides other conduits: engines, fuel bunkers, oil tanks, crystal racks, and the multiblock
+     * engines' controllers and body cells. Never ducts or nozzles.
+     */
+    static final List<TagKey<Block>> JOINED_TAGS = List.of(SkydockBlocks.ENGINES, SkydockBlocks.FUEL_BUNKERS, SkydockBlocks.OIL_TANKS, SkydockBlocks.CRYSTAL_RACKS,
+            SkydockBlocks.ENGINE_CONTROLLERS, SkydockBlocks.ENGINE_BODIES);
 
     /** What a conduit links to: another conduit, or a block in one of {@link #JOINED_TAGS}. */
     static boolean joins(BlockState neighbour) {

@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "skydock:boiler_plating",
+    "skydock:steam_cylinder",
+    "skydock:steam_outlet",
+    "skydock:turbine_casing",
+    "skydock:turbine_rotor_housing",
+    "skydock:exhaust_outlet",
+    "skydock:aether_frame",
+    "skydock:aether_resonator",
+    "skydock:aether_outlet"
+  ]
+}

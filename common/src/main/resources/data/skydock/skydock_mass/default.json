@@ -27,7 +27,15 @@
     "skydock:boarding_ramp": 30,
     "skydock:ballast": 250,
     "minecraft:obsidian": 50,
-    "minecraft:gold_block": 190
+    "minecraft:gold_block": 190,
+    "skydock:steam_engine_small": 51.06,
+    "skydock:steam_engine_medium": 53.57,
+    "skydock:turbine_engine_medium": 44.64,
+    "skydock:turbine_engine_large": 45.64,
+    "skydock:aether_engine_large": 51.09,
+    "skydock:steam_engine_controls": 50,
+    "skydock:turbine_engine_controls": 50,
+    "skydock:aether_engine_breech": 50
   },
   "lift": {
     "skydock:aether_envelope": 1500
