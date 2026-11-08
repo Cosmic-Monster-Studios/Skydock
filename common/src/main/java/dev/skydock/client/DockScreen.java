@@ -45,6 +45,9 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
     private int previewX, previewY, previewW, previewH;
     private int costsX, costsY, costsW, costsH, costScroll;
     private int requestTicks;
+    /** The snapshot {@link #oldEngine} was worked out for, so the preview is scanned once per snapshot, not every frame. */
+    private DockView.Snapshot oldEngineFor;
+    private boolean oldEngine;
     private boolean waiting;
     /** The whole footer status while its shown lines are cut short, so hovering them can show the rest. */
     private String cutStatus;
@@ -239,6 +242,10 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
         int rightTop = bodyY + (wide ? 0 : 25);
         costsY = rightTop + (wide ? 104 : 89);
         costsW = rightW - 1;
+        // The old-engine hint sits under the stats and pushes the materials list down by its lines.
+        List<FormattedCharSequence> oldEngineLines = hasOldEngine()
+                ? font.split(FormattedText.of(I18n.get("gui.skydock.dock_old_engine")), costsW - 6).stream().limit(2).toList() : List.of();
+        costsY += oldEngineLines.size() * 10;
         costsH = Math.max(20, bodyBottom - costsY);
 
         if (wide) {
@@ -264,10 +271,21 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
         int rx = costsX, ry = rightTop;
         graphics.drawString(font, I18n.get("gui.skydock.figures"), rx + 3, ry + 3, INK, false);
         if (snapshot != null) renderStats(graphics, rx + 3, ry + (wide ? 16 : 13), costsW - 6, snapshot.stats());
+        for (int i = 0; i < oldEngineLines.size(); i++) graphics.drawString(font, oldEngineLines.get(i), rx + 3, ry + (wide ? 16 : 13) + 77 + i * 10, MISSING, false);
         if (wide) graphics.drawString(font, I18n.get("gui.skydock.materials"), rx + 3, costsY - 12, INK, false);
         graphics.fill(costsX, costsY, costsX + costsW, costsY + costsH, 0xCCF6EED8);
         renderCosts(graphics);
         renderFooterStatus(graphics);
+    }
+
+    /** Whether the previewed design has an old-style engine (one in {@code #skydock:engines}), which still works but is no longer crafted. */
+    private boolean hasOldEngine() {
+        if (snapshot == null) return false;
+        if (oldEngineFor != snapshot) {
+            oldEngineFor = snapshot;
+            oldEngine = snapshot.preview().stream().anyMatch(block -> block.state().is(dev.skydock.block.SkydockBlocks.ENGINES));
+        }
+        return oldEngine;
     }
 
     private void renderStats(GuiGraphics graphics, int x, int y, int width, DockView.Stats stats) {

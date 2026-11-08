@@ -22,6 +22,8 @@ Every engine has five fuel slots and accepts furnace fuel. The progression is:
 | 3 | Turbine Engine | Higher thrust, efficiency, and top speed |
 | 4 | Aether Drive | Highest thrust, efficiency, and top speed |
 
+These four are the old-style engines. They still fly, burn and save as before in existing ships and patterns, and `/give` still makes them, but they are no longer crafted, sold or found in crates, and they are hidden from the creative tab and recipe viewers; the dock screen marks a design that uses one. Crates and the cargo shop give the new engine controls in their place.
+
 Engines burn fuel in proportion to their load, the larger of the throttle and 35 % of the steering input. Full throttle burns at the full rate; 10 % throttle makes the same fuel last ten times longer.
 
 Use an engine to open its five-slot fuel and instruments screen. Sneaking does not open a separate engine screen.

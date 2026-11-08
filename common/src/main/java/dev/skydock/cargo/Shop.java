@@ -1,19 +1,23 @@
 package dev.skydock.cargo;
 
 import com.google.gson.JsonParser;
+import dev.skydock.block.SkydockBlocks;
 import dev.skydock.data.ShipPattern;
 import dev.skydock.data.ShipPatterns;
+import dev.skydock.engine.FuelOils;
 import dev.skydock.ship.ShipManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
+import java.util.function.Predicate;
 
 /**
  * The reputation shop: rank-locked items and ship patterns bought with spent reputation (rank is kept), and the crate pattern
@@ -27,10 +31,10 @@ public final class Shop {
               {"rank": 1, "price": 60, "item": "skydock:warp_anchor"},
               {"rank": 1, "price": 40, "item": "skydock:shipwright_hammer"},
               {"rank": 2, "price": 120, "item": "skydock:lift_cell", "count": 16},
-              {"rank": 2, "price": 150, "item": "skydock:engine_reinforced"},
-              {"rank": 3, "price": 400, "item": "skydock:engine_turbine"},
+              {"rank": 2, "price": 150, "item": "skydock:steam_engine_controls"},
+              {"rank": 3, "price": 400, "item": "skydock:turbine_engine_controls"},
               {"rank": 3, "price": 500, "pattern": "skydock:brig_freighter"},
-              {"rank": 4, "price": 1200, "item": "skydock:engine_aether"},
+              {"rank": 4, "price": 1200, "item": "skydock:aether_engine_breech"},
               {"rank": 4, "price": 1500, "pattern": "skydock:cruiser_freighter"},
               {"rank": 5, "price": 4000, "pattern": "skydock:dreadnought_freighter"},
               {"rank": 5, "price": 200, "item": "skydock:brass_lantern", "count": 64},
@@ -38,6 +42,8 @@ public final class Shop {
               {"rank": 5, "price": 200, "item": "skydock:timber_railing", "count": 64},
               {"rank": 5, "price": 200, "item": "skydock:signal_flag", "count": 64}
             ]}""";
+    /** Turbine engine controls, the cell that makes a pattern a turbine design. */
+    private static final Predicate<BlockState> TURBINE = s -> s.is(SkydockBlocks.TURBINE_ENGINE_CONTROLS.get());
     /** The running server, so a reload can resync open terminals; null while none runs. */
     private static volatile MinecraftServer server;
     /** Null until a reload sets data; the defaults resolve lazily because their items must be registered first. */
@@ -101,10 +107,33 @@ public final class Shop {
         return "";
     }
 
-    /** Built-ins and free datapack patterns are visible to everyone, shop-only ones to players who unlocked them. */
-    public static boolean visible(Set<ResourceLocation> unlocked, ShipPattern pattern) { return !pattern.shopOnly() || unlocked.contains(pattern.id()); }
+    /**
+     * Whether the fuel-oil gate shows a pattern: a steam twin only in a pack without fuel oil, a design with turbine controls only in
+     * a pack with it, and any other always.
+     */
+    public static boolean fuelVisible(boolean hasTurbine, boolean isTwin, boolean oilAvailable) {
+        return isTwin ? !oilAvailable : !hasTurbine || oilAvailable;
+    }
+    /** Whether a pattern is the steam twin of another: its marker alone decides, never its id. */
+    public static boolean isTwin(ShipPattern pattern) { return pattern.steamTwinOf() != null; }
+    /** Whether any cell of the pattern holds turbine engine controls. */
+    public static boolean hasTurbine(ShipPattern pattern) { return hasTurbine(pattern, TURBINE); }
+    static boolean hasTurbine(ShipPattern pattern, Predicate<BlockState> turbine) {
+        return pattern.blocks().stream().anyMatch(cell -> turbine.test(cell.state()));
+    }
+
+    /**
+     * Built-ins and free datapack patterns are visible to everyone, shop-only ones to players who unlocked them (a twin unlocks with
+     * its original); either way, the fuel-oil gate ({@link #fuelVisible}) must show it.
+     */
+    public static boolean visible(Set<ResourceLocation> unlocked, ShipPattern pattern) {
+        return visible(unlocked, pattern, TURBINE, FuelOils.available());
+    }
+    static boolean visible(Set<ResourceLocation> unlocked, ShipPattern pattern, Predicate<BlockState> turbine, boolean oilAvailable) {
+        return fuelVisible(hasTurbine(pattern, turbine), isTwin(pattern), oilAvailable) && (!pattern.shopOnly() || unlocked.contains(pattern.unlockId()));
+    }
     public static boolean visible(ServerPlayer player, ShipPattern pattern) {
-        if (!pattern.shopOnly()) return true;
+        if (!pattern.shopOnly()) return fuelVisible(hasTurbine(pattern), isTwin(pattern), FuelOils.available());
         // Read without creating a profile, so looking at a dock never dirties the saved data.
         CargoProfile profile = CargoSavedData.get(player.getServer()).profiles.get(player.getUUID());
         return profile != null && visible(profile.unlocked, pattern);

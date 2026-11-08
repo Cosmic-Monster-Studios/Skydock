@@ -321,6 +321,7 @@
   "gui.skydock.per_second": "%s/s",
   "gui.skydock.degrees_per_second": "%s°/s",
   "gui.skydock.size": "%s × %s × %s blocks",
+  "gui.skydock.dock_old_engine": "Old-style engine: still works, no longer crafted",
   "gui.skydock.no_materials": "No materials listed",
   "gui.skydock.contacting": "Contacting dock…",
   "gui.skydock.updating": "Updating plan…",

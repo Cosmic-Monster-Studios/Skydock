@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "skydock:engine"
+          "name": "skydock:steam_engine_controls"
         },
         {
           "type": "minecraft:item",

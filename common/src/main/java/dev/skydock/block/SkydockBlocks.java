@@ -78,6 +78,8 @@ public final class SkydockBlocks {
     public static final TagKey<Block> ENGINE_BODIES = TagKey.create(Registries.BLOCK, Skydock.id("engine_bodies"));
     public static final Map<DockTier, RegistrySupplier<DockControllerBlock>> DOCKS = new EnumMap<>(DockTier.class);
     public static final List<RegistrySupplier<Item>> ALL_ITEMS = new ArrayList<>();
+    /** The old engines: they still place, load, fly and drop themselves, but are no longer crafted or listed in the creative tab. */
+    public static final Set<String> RETIRED = Set.of("engine", "engine_reinforced", "engine_turbine", "engine_aether");
     /** Every block whose moving pieces a part renderer draws; they share {@link #PART_ENTITY}. */
     public static final List<RegistrySupplier<? extends Block>> PART_BLOCKS = new ArrayList<>();
     static { for (DockTier tier : DockTier.values()) DOCKS.put(tier, register(tier.key() + "_dock_controller", () -> new DockControllerBlock(tier))); }
@@ -216,11 +218,13 @@ public final class SkydockBlocks {
     public static RegistrySupplier<Block> piece(String id) {
         return BLOCKS.register(id, () -> new Block(BlockBehaviour.Properties.of().noLootTable().noOcclusion().noCollission()));
     }
+    /** Whether the block item with this id path goes in the creative tab: every one but the {@link #RETIRED} engines. */
+    public static boolean inTab(String id) { return !RETIRED.contains(id); }
     public static void init() {
         SkydockSounds.init(); SkydockParticles.init(); EnginePieces.init();
         LOOT_CONDITIONS.register("fuel_oil_available", () -> FuelOilCondition.TYPE);
         BLOCKS.register(); ITEMS.register(); ENTITIES.register(); ENTITY_TYPES.register(); MENUS.register(); TABS.register(); LOOT_CONDITIONS.register(); FEATURES.register();
-        CreativeTabRegistry.appendStack(TAB, ALL_ITEMS.stream().map(i -> (Supplier<ItemStack>) () -> new ItemStack(i.get())));
+        CreativeTabRegistry.appendStack(TAB, ALL_ITEMS.stream().filter(i -> inTab(i.getId().getPath())).map(i -> (Supplier<ItemStack>) () -> new ItemStack(i.get())));
         CreativeTabRegistry.appendStack(TAB, () -> new ItemStack(SHIPWRIGHT_HAMMER.get()));
         CreativeTabRegistry.appendStack(TAB, () -> new ItemStack(WARP_ANCHOR.get()));
         CreativeTabRegistry.appendStack(TAB, () -> new ItemStack(AETHER_CRYSTAL.get()));

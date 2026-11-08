@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "skydock:engine_aether"
+          "name": "skydock:aether_engine_breech"
         }
       ]
     },
@@ -34,11 +34,28 @@
         },
         {
           "type": "minecraft:item",
-          "name": "skydock:engine_turbine"
+          "name": "skydock:turbine_engine_controls",
+          "conditions": [
+            {
+              "condition": "skydock:fuel_oil_available"
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "skydock:engine_reinforced"
+          "name": "skydock:steam_engine_controls",
+          "conditions": [
+            {
+              "condition": "minecraft:inverted",
+              "term": {
+                "condition": "skydock:fuel_oil_available"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "skydock:steam_engine_controls"
         }
       ]
     },
