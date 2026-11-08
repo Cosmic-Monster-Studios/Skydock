@@ -1,6 +1,6 @@
 /**
  * Flight-feel part geometry: the brass conduit (core, arm, inventory and the glow sleeve), the smokestack (segment and capped top)
- * and the speed pennant (mast mount and one streamer segment). Only axis-aligned boxes are used.
+ * and the speed pennant's mast mount. Only axis-aligned boxes are used.
  *
  * Brass conduit: a slim square brass pipe on the cell's centre line. The core is the joint: a brass box frame round a glass inspection
  * cube. Each arm is authored pointing north (z 0-5) and the multipart blockstate turns it to the other five faces.
@@ -10,9 +10,10 @@
  * smokestack_top is the same funnel with a flared cap and a sooty mouth.
  *
  * Speed pennant: a brass mast mount whose finial sits at (8, 15, 8), the point the streamer hangs from.
- * speed_pennant_segment is one plain streamer panel authored along +Z from its joint at (8, 8, 0) to the next joint at (8, 8, 3.2)
- * (0.2 block, 1/7 of the full 1.4-block streamer); the renderer turns +Z toward the next joint and stretches Z to the joint gap.
- * Panels meet end to end and never overlap. speed_pennant_tip is the same panel with a forked end, drawn as the last segment.
+ * The streamer has no model: the renderer draws it as one two-sided cloth ribbon through its seven segments, a quarter block tall
+ * (y 6-10 about each joint) with the pennant_cloth rows v 24-40 across its height and 3.2 units of U per segment. Its quads share
+ * their joint vertices, so no seam opens at a bend. The last segment's final quarter forks into an upper and a lower prong
+ * (y 8.5-10 and 6-7.5).
  */
 const round = n => Math.round(n * 100000) / 100000;
 const sets = {};
@@ -81,12 +82,6 @@ model('speed_pennant', () => {
   box('streamer swivel', 'bunker_soot', [7.4, 14, 7.4], [8.6, 14.6, 8.6]);
   octXZ('finial ball', 'bunker_brass', 1.1, 14.6, 16);
   box('finial spike', 'edge', [7.7, 15.6, 7.7], [8.3, 16, 8.3]);
-});
-model('speed_pennant_segment', () => box('cloth panel', 'pennant_cloth', [7.9, 6, 0], [8.1, 10, 3.2]));
-model('speed_pennant_tip', () => {
-  box('cloth body', 'pennant_cloth', [7.9, 6, 0], [8.1, 10, 2.4]);
-  box('cloth fork upper', 'pennant_cloth', [7.9, 8.5, 2.4], [8.1, 10, 3.2]);
-  box('cloth fork lower', 'pennant_cloth', [7.9, 6, 2.4], [8.1, 7.5, 3.2]);
 });
 
 export default sets;

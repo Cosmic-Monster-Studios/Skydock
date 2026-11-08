@@ -59,7 +59,7 @@ const OUT = outputDirectory('textures-feel.mjs');
 }
 
 // Pennant cloth: teal bunting in a fine twill, with brass-thread hems, a dark selvedge inside each, a row of brass chevrons pointing
-// down the streamer, and soft folds. A segment's side faces land on v 24-40 (model y 10-6).
+// down the streamer, and soft folds. The streamer ribbon's height reads v 24-40, one chevron per 3.2-unit segment.
 {
   const teal = hex('#2b7a73'), dark = hex('#174a46'), light = hex('#55ad9f'), gold = hex('#d8ad5e'), goldD = hex('#9a7134');
   const t = new Tex((x, y) => { const twill = ((x * 2 + y) % 4 < 2 ? 5 : -5) + (h2(x, y, 171) - .5) * 6;

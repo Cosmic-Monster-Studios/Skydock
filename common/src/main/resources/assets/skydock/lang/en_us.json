@@ -73,8 +73,6 @@
   "block.skydock.brass_conduit_glow": "Brass Conduit Glow",
   "block.skydock.smokestack": "Smokestack",
   "block.skydock.speed_pennant": "Speed Pennant",
-  "block.skydock.speed_pennant_segment": "Speed Pennant Streamer",
-  "block.skydock.speed_pennant_tip": "Speed Pennant Streamer Tip",
   "gamerule.skydockCollisionDamage": "Airship collision damage",
   "gamerule.skydockCollisionDamage.description": "Hard ship impacts break hull blocks, and moving hulls hurt creatures in their path.",
   "death.attack.skydock.ship_collision": "%1$s was struck by an airship",

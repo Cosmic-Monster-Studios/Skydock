@@ -29,7 +29,7 @@ const ids = [
   'rudder_fin', 'rudder_fin_vane', 'stabiliser', 'stabiliser_gyro',
   'aether_envelope', 'fuel_bunker', 'fuel_bunker_needle',
   'brass_conduit', 'brass_conduit_glow',
-  'smokestack', 'speed_pennant', 'speed_pennant_segment', 'speed_pennant_tip'
+  'smokestack', 'speed_pennant'
 ];
 const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker', 'speed_pennant']);
 // Blocks whose multipart blockstate is Java-owned: each is imported as named part models plus an item model that uses one of them.
@@ -92,7 +92,6 @@ function defaultParticle(id) {
   if (id.startsWith('brass_conduit')) return 'conduit_brass';
   if (id.startsWith('smokestack')) return 'stack_iron';
   if (id === 'speed_pennant') return 'conduit_brass';
-  if (id === 'speed_pennant_segment' || id === 'speed_pennant_tip') return 'pennant_cloth';
   if (new Set(['helm', 'seat', 'mooring_clamp', 'canvas_awning', 'timber_railing', 'signal_flag']).has(id)) return 'wood';
   if (new Set(['scout_dock_controller', 'brig_dock_controller', 'cruiser_dock_controller', 'dreadnought_dock_controller']).has(id)) return 'teal';
   return 'brass';
