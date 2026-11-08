@@ -242,7 +242,7 @@ public final class DockingGhosts {
     private static double impactSpeed(Ship ship) {
         return CollisionForecast.impactSpeed(ship.velocity, ship.yawVelocity, CollisionForecast.hullRadius(ship));
     }
-    /** TERRAIN AHEAD or SHIP AHEAD with the time to contact, for the pilot: red when blocks would break, else amber. */
+    /** TERRAIN or SHIP with the time to contact, for the pilot: red when blocks would break, else amber. */
     private static Optional<HudStatus.Alert> collisionAlert(HudStatus.View view) {
         if (view.role() != HudStatus.Role.PILOT) return Optional.empty();
         Ship ship = view.ship();

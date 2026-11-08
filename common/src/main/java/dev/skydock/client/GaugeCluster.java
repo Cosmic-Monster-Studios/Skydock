@@ -96,8 +96,10 @@ public final class GaugeCluster {
             g.fill(px, py, px + thick, py + thick, colour);
         }
     }
+    /** The widest centred line, in GUI pixels; longer text is cut to fit. */
+    static final int TEXT_WIDTH = W - 8;
     private static void centred(GuiGraphics g, Minecraft mc, String text, int cx, int y, int colour) {
-        text = mc.font.plainSubstrByWidth(text, W - 8);
+        text = mc.font.plainSubstrByWidth(text, TEXT_WIDTH);
         g.drawString(mc.font, text, cx - mc.font.width(text) / 2, y, colour, false);
     }
     /** Draws the telegraph dial, its label, the set step and the alert. */

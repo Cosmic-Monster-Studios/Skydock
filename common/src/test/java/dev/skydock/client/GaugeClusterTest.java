@@ -19,6 +19,46 @@ import static org.junit.jupiter.api.Assertions.*;
 class GaugeClusterTest {
     @BeforeAll static void bootstrap() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
 
+    /**
+     * Advances of the vanilla default font's ASCII page, worked out as its bitmap provider does: a glyph's width is its rightmost
+     * opaque column plus one, its advance one more; the space is 4 (font/include/space.json).
+     */
+    private static int[] asciiAdvances() throws java.io.IOException {
+        try (var in = GaugeClusterTest.class.getResourceAsStream("/assets/minecraft/textures/font/ascii.png")) {
+            assertNotNull(in, "the vanilla font page is on the test classpath");
+            java.awt.image.BufferedImage page = javax.imageio.ImageIO.read(in);
+            int cell = page.getWidth() / 16;
+            int[] advances = new int[128];
+            for (int c = 33; c < 127; c++) {
+                int x0 = c % 16 * cell, y0 = c / 16 * cell, width = 0;
+                for (int x = 0; x < cell; x++) for (int y = 0; y < cell; y++) if ((page.getRGB(x0 + x, y0 + y) >>> 24) != 0) width = x + 1;
+                advances[c] = width * 8 / cell + 1;
+            }
+            advances[' '] = 4;
+            return advances;
+        }
+    }
+    private static int width(int[] advances, String text) {
+        int w = 0;
+        for (char c : text.toCharArray()) { assertTrue(c > 31 && c < 127, "ASCII only: " + text); w += advances[c]; }
+        return w;
+    }
+    @Test void everyAlertShowsWholeInTheGauge() throws java.io.IOException {
+        int[] advances = asciiAdvances();
+        assertEquals(6, advances['T']); assertEquals(4, advances['I']); assertEquals(2, advances['.']);
+        com.google.gson.JsonObject lang = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/resources/assets/skydock/lang/en_us.json"))).getAsJsonObject();
+        for (String key : java.util.List.of("hud.skydock.alert_landed", "hud.skydock.alert_ramp"))
+            assertTrue(width(advances, lang.get(key).getAsString()) <= GaugeCluster.TEXT_WIDTH, key);
+        // Every time the look-ahead can show, from 0.0 to its horizon, formatted as CollisionForecast formats it.
+        double horizon = CollisionForecast.SAMPLES * CollisionForecast.STEP_TICKS / 20.0;
+        for (String key : java.util.List.of("hud.skydock.alert_terrain", "hud.skydock.alert_ship"))
+            for (int tenths = 0; tenths <= Math.round(horizon * 10); tenths++) {
+                String text = String.format(java.util.Locale.ROOT, lang.get(key).getAsString(), String.format(java.util.Locale.ROOT, "%.1f", tenths / 10.0));
+                assertTrue(width(advances, text) <= GaugeCluster.TEXT_WIDTH, text + " is " + width(advances, text) + " px");
+            }
+    }
+
     @Test void theClusterSitsCentredAtTheRightEdge() { assertArrayEquals(new int[] {750, 176}, GaugeCluster.origin(854, 480, false, 60)); }
     @Test void aSidebarMovesItLeftBelowThePanel() {
         assertArrayEquals(new int[] {8, 64}, GaugeCluster.origin(854, 480, true, 60));
