@@ -5,6 +5,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /** When a stop on landing skids is a touchdown rather than a crash, and how a landed ship moves and stays landed. */
 public final class Touchdown {
@@ -26,6 +27,8 @@ public final class Touchdown {
         for (double clearance : clearanceBelowSkids) if (clearance <= PROBE) return true;
         return false;
     }
+    /** Whether a ship just set down at a new spot rests on its skids; a hull without skids is never probed and is not landed. */
+    public static boolean restsOnSkids(boolean hasSkids, Supplier<List<Double>> clearanceBelowSkids) { return hasSkids && stillLanded(clearanceBelowSkids.get()); }
     /** The gap from the skid's sole down to the highest top among the boxes below; infinite over nothing. */
     public static double clearance(AABB skid, Iterable<AABB> below) {
         double top = Double.NEGATIVE_INFINITY;

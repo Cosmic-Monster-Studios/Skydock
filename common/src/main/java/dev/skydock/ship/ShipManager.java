@@ -487,6 +487,8 @@ public final class ShipManager {
         ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.appliedThrottle = ship.appliedClimb = 0;
         ship.throttle = ship.steering = ship.climb = 0; ship.cruise = false; ship.cruiseSpeed = 0; ship.telegraph = Telegraph.STOP;
         ship.holdAltitude = Double.NaN; ship.headingLock = Double.NaN; ship.moored = true; ship.landed = false; ship.blocked = false; ship.idleTicks = 0;
+        // The stale state is cleared above; the skids are probed where the ship now rests, before its ramps lower.
+        ship.landed = Touchdown.restsOnSkids(!ship.skidSurfaces().isEmpty(), () -> ShipPhysics.skidClearances(level, ship, ship.pose));
         long tick = server.overworld().getGameTime();
         ship.history.accept(tick, ship.pose, ship.velocity, ship.yawVelocity);
         fleetChanged(); forceTickets(server, ship);

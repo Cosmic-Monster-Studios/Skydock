@@ -50,6 +50,11 @@ class LandedTest {
         assertFalse(Touchdown.stillLanded(List.of(.26, Double.POSITIVE_INFINITY)));
         assertFalse(Touchdown.stillLanded(List.of()), "a ship with no skid left cannot stay landed");
     }
+    @Test void aShipSetDownAtANewSpotIsLandedOnlyOnSkidsWithGroundUnderThem() {
+        assertTrue(Touchdown.restsOnSkids(true, () -> List.of(0.0, Double.POSITIVE_INFINITY)), "a summoned skid ship resting on grass is landed");
+        assertFalse(Touchdown.restsOnSkids(true, () -> List.of(.5)), "one hovering half a block up is not");
+        assertFalse(Touchdown.restsOnSkids(false, () -> { throw new AssertionError("a hull with no skids is not probed"); }));
+    }
     @Test void clearanceIsTheGapToTheHighestTopBelow() {
         AABB skid = new AABB(0, 64.1, 0, 1, 64.35, 1);
         assertEquals(.1, Touchdown.clearance(skid, List.of(new AABB(0, 63, 0, 1, 64, 1), new AABB(0, 63, 0, 1, 63.5, 1))), 1e-9);
