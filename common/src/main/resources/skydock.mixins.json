@@ -4,6 +4,6 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "mixins": ["EntityCollisionMixin", "PlayerEdgeMixin", "PlayerMenuMixin", "ServerMenuMixin", "ServerMenuPacketMixin", "ServerFlightMixin", "ChunkMapAccessor"],
-  "client": ["CameraMixin", "ClientInteractionMixin", "KeyboardInputMixin", "LocalPlayerCameraMixin", "LocalPlayerMovementMixin"],
+  "client": ["CameraMixin", "ClientInteractionMixin", "KeyboardInputMixin", "LocalPlayerCameraMixin", "LocalPlayerMovementMixin", "EntityRenderDispatcherMixin"],
   "injectors": {"defaultRequire": 1}
 }

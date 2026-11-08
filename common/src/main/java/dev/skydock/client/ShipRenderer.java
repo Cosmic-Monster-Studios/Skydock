@@ -197,13 +197,13 @@ public final class ShipRenderer {
         for (Ship ship : ships) {
             if (!ship.dimension.equals(mc.level.dimension()) || ship.bounds().distanceToSqr(eye) > 256 * 256) continue;
             Mesh shown = meshes.get(ship.id);
-            if (frustum != null && !frustum.isVisible(ship.hullWorldBounds().inflate(Math.max(2, shown == null ? 0 : shown.reach)))) continue;
+            if (frustum != null && !frustum.isVisible(ship.hullWorldBounds().inflate(Math.max(2, shown == null ? 0 : shown.reach) + TiltMath.sweep(ship.hullBounds())))) continue;
             Mesh mesh = mesh(mc, ship);
             if (mesh == null) continue;
             ShipPose a = ship.previousPose, b = ship.pose;
             double x = a.x() + (b.x() - a.x()) * partialTick, y = a.y() + (b.y() - a.y()) * partialTick, z = a.z() + (b.z() - a.z()) * partialTick;
             float yaw = (float) (a.yaw() + net.minecraft.util.Mth.wrapDegrees(b.yaw() - a.yaw()) * partialTick);
-            Matrix4f model = new Matrix4f(viewMatrix).translate((float) (x - eye.x), (float) (y - eye.y), (float) (z - eye.z)).rotateY((float) Math.toRadians(-yaw));
+            Matrix4f model = ShipTilt.apply(new Matrix4f(viewMatrix).translate((float) (x - eye.x), (float) (y - eye.y), (float) (z - eye.z)).rotateY((float) Math.toRadians(-yaw)), ship, partialTick);
             for (Layer layer : mesh.layers) {
                 layer.type.setupRenderState();
                 var shader = RenderSystem.getShader(); if (shader.CHUNK_OFFSET != null) shader.CHUNK_OFFSET.set(0.0f, 0.0f, 0.0f);
@@ -212,6 +212,7 @@ public final class ShipRenderer {
             if (mesh.dynamic.isEmpty() && mesh.partCells.isEmpty()) continue;
             // Buffered entity layers already receive the camera view matrix from Minecraft.
             PoseStack poses = new PoseStack(); poses.translate(x - eye.x, y - eye.y, z - eye.z); poses.mulPose(Axis.YP.rotationDegrees(-yaw));
+            ShipTilt.apply(poses, ship, partialTick);
             MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
             ShipPose.Transform transform = ship.transform();
             // The mesh may still be the previous snapshot's while a rebuild runs, so read states from it.
@@ -275,6 +276,7 @@ public final class ShipRenderer {
         if (hit != null) {
             Ship ship = hit.ship(); ShipPose pose = ship.previousPose.interpolate(ship.pose, partialTick); PoseStack selection = new PoseStack();
             selection.translate(pose.x() - eye.x, pose.y() - eye.y, pose.z() - eye.z); selection.mulPose(Axis.YP.rotationDegrees((float) -pose.yaw()));
+            ShipTilt.apply(selection, ship, partialTick);
             selection.translate(-ship.center().x, 0, -ship.center().z);
             LevelRenderer.renderLineBox(selection, buffers.getBuffer(RenderType.lines()), new AABB(hit.localHit().getBlockPos()).inflate(.003), .9f, 1, 1, .9f);
         }
