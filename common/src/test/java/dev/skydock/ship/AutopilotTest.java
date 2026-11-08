@@ -41,7 +41,7 @@ class AutopilotTest {
         return ship;
     }
 
-    @Test void inputTableFollowsTheSpec() {
+    @Test void eachModeAnswersEachInput() {
         for (Autopilot.Input input : Autopilot.Input.values()) {
             assertEquals(Autopilot.Response.END, Autopilot.respond(Autopilot.Mode.GLIDE, input), "every pilot input ends a glide: " + input);
             assertEquals(Autopilot.Response.IGNORE, Autopilot.respond(Autopilot.Mode.NPC, input), "NPC mode answers to nobody: " + input);

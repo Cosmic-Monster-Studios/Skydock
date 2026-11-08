@@ -65,7 +65,7 @@ class GlideControllerTest {
         Ship ship = ship(new ShipPose(0, 64, 8, 0), Vec3.ZERO); ship.cruise = true; ship.telegraph = Telegraph.FULL; ship.holdAltitude = 70; ship.headingLock = 90;
         GlideController.prepare(ship);
         assertFalse(ship.cruise); assertEquals(Telegraph.STOP, ship.telegraph); assertTrue(Double.isNaN(ship.holdAltitude)); assertTrue(Double.isNaN(ship.headingLock));
-        assertEquals(.3, Telegraph.demand(ship.cruise, 0, .3f, ship.telegraph), 1e-6, "at STOP plan 1 passes the throttle through, never as a held W");
+        assertEquals(.3, Telegraph.demand(ship.cruise, 0, .3f, ship.telegraph), 1e-6, "at STOP the telegraph passes the throttle through, never as a held W");
         assertEquals(-.3, Telegraph.demand(ship.cruise, 0, -.3f, ship.telegraph), 1e-6);
     }
 }
