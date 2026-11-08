@@ -86,6 +86,22 @@ final class PartFiles {
         assertTrue(json("assets/skydock/lang/en_us.json").has("block.skydock." + id), id + " lang");
     }
 
+    /**
+     * A plain world block with one blockstate variant on its own block model: an item model, a self-drop, a recipe making {@code count},
+     * a mining tool and a name, with no mass entry and no place in the decorations tag.
+     */
+    static void assertWorldBlock(String id, String tool, int count) throws IOException {
+        JsonObject states = json("assets/skydock/blockstates/" + id + ".json").getAsJsonObject("variants");
+        assertEquals(Set.of(""), states.keySet(), id + " variants");
+        assertEquals("skydock:block/" + id, states.getAsJsonObject("").get("model").getAsString(), id + " model");
+        assertTrue(exists("assets/skydock/models/block/" + id + ".json"), id + " block model");
+        assertTrue(exists("assets/skydock/models/item/" + id + ".json"), id + " item model");
+        assertDrops(id, tool, count);
+        assertFalse(json("data/skydock/skydock_mass/default.json").getAsJsonObject("blocks").has("skydock:" + id), id + " has no mass entry");
+        assertFalse(values("data/skydock/tags/block/decorations.json").contains("skydock:" + id), id + " is not a decoration");
+        assertTrue(json("assets/skydock/lang/en_us.json").has("block.skydock." + id), id + " lang");
+    }
+
     /** A self-drop that survives explosions, a recipe making {@code count}, and the one mining tool. */
     private static void assertDrops(String id, String tool, int count) throws IOException {
         JsonArray pools = json("data/skydock/loot_table/blocks/" + id + ".json").getAsJsonArray("pools");

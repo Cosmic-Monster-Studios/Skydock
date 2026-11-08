@@ -1,0 +1,24 @@
+{
+  "key": {
+    "H": {
+      "item": "minecraft:chain"
+    },
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " H ",
+    "CBC",
+    "C C"
+  ],
+  "category": "misc",
+  "result": {
+    "id": "skydock:mooring_post",
+    "count": 1
+  }
+}

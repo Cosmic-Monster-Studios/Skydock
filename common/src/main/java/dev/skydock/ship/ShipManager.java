@@ -485,6 +485,7 @@ public final class ShipManager {
         long tick = server.overworld().getGameTime();
         ship.history.accept(tick, ship.pose, ship.velocity, ship.yawVelocity);
         fleetChanged(); forceTickets(server, ship);
+        Moorings.onMoored(server, ship);
         ShipNetwork.syncPose(server, ship); ShipNetwork.syncPlayers(server);
         ShipSavedData.get(server).setDirty();
         warpEffect(level, from, ship.hullBounds().getSize(), net.minecraft.core.particles.ParticleTypes.PORTAL);

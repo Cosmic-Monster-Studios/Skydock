@@ -30,7 +30,7 @@ const ids = [
   'aether_envelope', 'fuel_bunker', 'fuel_bunker_needle',
   'brass_conduit', 'brass_conduit_glow',
   'smokestack', 'speed_pennant', 'landing_skid',
-  'boarding_ramp', 'boarding_ramp_tread'
+  'boarding_ramp', 'boarding_ramp_tread', 'mooring_post'
 ];
 const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker', 'speed_pennant', 'boarding_ramp']);
 // Blocks laid along a horizontal axis: the runners of a landing skid.

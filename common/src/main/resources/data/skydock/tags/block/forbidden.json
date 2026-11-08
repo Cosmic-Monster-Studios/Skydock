@@ -16,6 +16,8 @@
     "skydock:copper_crate",
     "skydock:brass_crate",
     "skydock:gold_crate",
-    "skydock:aether_crate"
+    "skydock:aether_crate",
+    "skydock:mooring_post",
+    "skydock:harbour_mooring_post"
   ]
 }

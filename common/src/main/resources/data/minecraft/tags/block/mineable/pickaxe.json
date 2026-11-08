@@ -21,6 +21,7 @@
     "skydock:fuel_bunker",
     "skydock:brass_conduit",
     "skydock:smokestack",
-    "skydock:landing_skid"
+    "skydock:landing_skid",
+    "skydock:mooring_post"
   ]
 }

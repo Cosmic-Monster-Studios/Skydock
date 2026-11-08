@@ -19,4 +19,22 @@ class LandingPartFilesTest {
         PartFiles.assertV2Palette("boarding_ramp");
         PartFiles.assertV2Palette("boarding_ramp_tread");
     }
+    @Test void theMooringPostShipsItsResources() throws IOException {
+        PartFiles.assertWorldBlock("mooring_post", "pickaxe", 1);
+        assertTrue(PartFiles.values("data/skydock/tags/block/forbidden.json").contains("skydock:mooring_post"), "mooring_post forbidden aboard");
+        PartFiles.assertV2Palette("mooring_post");
+        for (String name : new String[] {"post_copper", "post_iron"})
+            assertTrue(PartFiles.exists("assets/skydock/textures/block/palette_v2/" + name + ".png"), name + " texture");
+    }
+    @Test void theHarbourMooringPostIsUnbreakableAndUncrafted() throws IOException {
+        String id = "harbour_mooring_post";
+        assertEquals(Set.of(""), PartFiles.json("assets/skydock/blockstates/" + id + ".json").getAsJsonObject("variants").keySet(), id + " variants");
+        assertEquals("skydock:block/mooring_post", PartFiles.json("assets/skydock/models/item/" + id + ".json").get("parent").getAsString(), id + " item model");
+        assertEquals(0, PartFiles.json("data/skydock/loot_table/blocks/" + id + ".json").getAsJsonArray("pools").size(), id + " drops nothing");
+        assertFalse(PartFiles.exists("data/skydock/recipe/" + id + ".json"), id + " recipe");
+        assertTrue(PartFiles.values("data/skydock/tags/block/forbidden.json").contains("skydock:" + id), id + " forbidden aboard");
+        for (String tool : new String[] {"pickaxe", "axe"})
+            assertFalse(PartFiles.values("data/minecraft/tags/block/mineable/" + tool + ".json").contains("skydock:" + id), id + " in " + tool);
+        assertTrue(PartFiles.json("assets/skydock/lang/en_us.json").has("block.skydock." + id), id + " lang");
+    }
 }

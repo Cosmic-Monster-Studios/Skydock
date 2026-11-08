@@ -149,7 +149,8 @@ public final class ShipInteractions {
         if (kind == DeviceBlock.Kind.HELM) {
             if (player.getUUID().equals(ship.pilot)) { ShipManager.release(player); return true; }
             if (ship.pilot != null) { ShipManager.tell(player, "message.skydock.helm_occupied"); return true; }
-            ship.pilot = player.getUUID(); ship.pilotHelm = local.immutable(); ship.lastInputTick = player.level().getGameTime(); ship.moored = false;
+            if (ship.moored && Moorings.requestUnmoor(player.getServer(), ship, player) == Moorings.Unmoor.REFUSED) return true;
+            ship.pilot = player.getUUID(); ship.pilotHelm = local.immutable(); ship.lastInputTick = player.level().getGameTime();
             ship.pilotAnchor = ship.worldToBlock(player.position());
             ship.seated.remove(player.getUUID());
             if (player.getAbilities().flying) { player.getAbilities().flying = false; player.onUpdateAbilities(); }
@@ -159,9 +160,13 @@ public final class ShipInteractions {
                     Component.keybind("key.skydock.cruise"), Component.keybind("key.skydock.release"))); return true;
         }
         if (kind == DeviceBlock.Kind.CLAMP) {
-            ShipPose berth = Ship.berthPose(ship.berthFrame(), BlockPos.ZERO, ship.center());
-            if (new Vec3(berth.x(), berth.y(), berth.z()).distanceToSqr(new Vec3(ship.pose.x(), ship.pose.y(), ship.pose.z())) > 25) { ShipManager.tell(player, "message.skydock.clamp_too_far"); return true; }
-            ship.moored = !ship.moored; ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.cruise = false; ship.telegraph = Telegraph.STOP; ShipManager.tell(player, ship.moored ? "message.skydock.clamp_secured" : "message.skydock.clamp_released"); return true;
+            // The clamp releases anywhere; it secures only where Moorings allows.
+            if (ship.moored) {
+                if (Moorings.requestUnmoor(player.getServer(), ship, player) == Moorings.Unmoor.NOW) ShipManager.tell(player, "message.skydock.clamp_released");
+                return true;
+            }
+            if (!Moorings.canMoor(player.serverLevel(), ship)) { ShipManager.tell(player, "message.skydock.clamp_too_far"); return true; }
+            Moorings.moor(player.getServer(), ship); ShipManager.tell(player, "message.skydock.clamp_secured"); return true;
         }
         if (kind == DeviceBlock.Kind.SEAT) {
             if (local.equals(ship.seated.get(player.getUUID()))) { ship.seated.remove(player.getUUID()); ShipManager.tell(player, "message.skydock.seat_stand"); return true; }

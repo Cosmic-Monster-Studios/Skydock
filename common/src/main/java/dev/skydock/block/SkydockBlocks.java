@@ -13,6 +13,8 @@ import dev.skydock.part.BrassConduitBlock;
 import dev.skydock.part.FuelBunkerBlock;
 import dev.skydock.part.FuelBunkerBlockEntity;
 import dev.skydock.part.LandingSkidBlock;
+import dev.skydock.part.MooringPostBlock;
+import dev.skydock.part.MooringPostBlockEntity;
 import dev.skydock.part.FuelBunkerMenu;
 import dev.skydock.part.RudderFinBlock;
 import dev.skydock.part.SmokestackBlock;
@@ -89,6 +91,9 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<LandingSkidBlock> LANDING_SKID = register("landing_skid", () -> new LandingSkidBlock(props()));
     public static final RegistrySupplier<BoardingRampBlock> BOARDING_RAMP = part("boarding_ramp", () -> new BoardingRampBlock(props().strength(3).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> BOARDING_RAMP_TREAD = piece("boarding_ramp_tread");
+    public static final RegistrySupplier<MooringPostBlock> MOORING_POST = register("mooring_post", () -> new MooringPostBlock(props()));
+    /** A harbour's own post: it cannot be broken and drops nothing. */
+    public static final RegistrySupplier<MooringPostBlock> HARBOUR_MOORING_POST = register("harbour_mooring_post", () -> new MooringPostBlock(props().strength(-1, 3600000)));
     public static final RegistrySupplier<BlockEntityType<DockBlockEntity>> DOCK_ENTITY = ENTITIES.register("dock_controller", () ->
             BlockEntityType.Builder.of(DockBlockEntity::new, DOCKS.values().stream().map(Supplier::get).toArray(Block[]::new)).build(null));
     public static final RegistrySupplier<BlockEntityType<EngineBlockEntity>> ENGINE_ENTITY = ENTITIES.register("engine", () ->
@@ -97,6 +102,8 @@ public final class SkydockBlocks {
             BlockEntityType.Builder.of(FuelBunkerBlockEntity::new, FUEL_BUNKER.get()).build(null));
     public static final RegistrySupplier<BlockEntityType<PartBlockEntity>> PART_ENTITY = ENTITIES.register("part", () ->
             BlockEntityType.Builder.of(PartBlockEntity::new, PART_BLOCKS.stream().map(Supplier::get).toArray(Block[]::new)).build(null));
+    public static final RegistrySupplier<BlockEntityType<MooringPostBlockEntity>> MOORING_POST_ENTITY = ENTITIES.register("mooring_post", () ->
+            BlockEntityType.Builder.of(MooringPostBlockEntity::new, MOORING_POST.get(), HARBOUR_MOORING_POST.get()).build(null));
     public static final RegistrySupplier<MenuType<DockMenu>> DOCK_MENU = MENUS.register("dock", () -> MenuRegistry.ofExtended(DockMenu::new));
     public static final RegistrySupplier<MenuType<DeviceMenu>> DEVICE_MENU = MENUS.register("device", () -> MenuRegistry.ofExtended(DeviceMenu::new));
     public static final RegistrySupplier<MenuType<EngineMenu>> ENGINE_MENU = MENUS.register("engine", () -> new MenuType<>(EngineMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
