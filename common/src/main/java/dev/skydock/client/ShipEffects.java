@@ -1,12 +1,18 @@
 package dev.skydock.client;
 
 import dev.skydock.block.SkydockParticles;
+import dev.skydock.block.SkydockSounds;
 import dev.skydock.ship.DriveTelemetry;
 import dev.skydock.ship.Ship;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import java.util.*;
@@ -14,19 +20,28 @@ import java.util.*;
 /**
  * Smoke from old engines and smokestacks, spent from the shared {@link ParticleBudget}. Particles are made where the hull is now and
  * never take the ship's velocity, so a moving ship leaves its smoke behind. Formed engines emit from their own renderer.
+ * Also the engine loops of the six nearest burning engines, aether chimes, and the wind heard aboard.
  */
 public final class ShipEffects {
     private static final double EXHAUST_PUSH = .05, EXHAUST_LIFT = .02, STACK_RISE = .06;
+    private static final float CHIME_VOLUME = .6f, CHIME_PITCH = .9f, CHIME_PITCH_SPREAD = .2f;
+    private static final EffectMath.Parts PARTS = EffectMath.Parts.skydock();
     /** A ship's emitters for one hull revision, and the fractional particles owed by each group. */
     private static final class State {
         Ship ship; int revision;
         EffectMath.Emitters emitters;
         List<EffectMath.Puff> sootExhausts;
         EffectMath.Smoke stackSmoke;
+        /** Every engine aboard, old or formed, and their cells for the loops' per-tick check. */
+        List<HeardEngine> engines;
+        Set<BlockPos> engineCells;
         /** Engine smoke, FLANK large smoke, stack puffs and FLANK plumes. */
         final ParticleBudget.Pace engine = new ParticleBudget.Pace(), large = new ParticleBudget.Pace(), stack = new ParticleBudget.Pace(), plume = new ParticleBudget.Pace();
     }
     private static final Map<UUID, State> STATES = ClientShipState.map();
+    /** Each ship's playing engine loops, by engine then layer; an engine stays here while its layers fade. */
+    private static final Map<UUID, Map<HeardEngine, Map<String, EngineSoundInstance>>> LOOPS = ClientShipState.map();
+    private static final Map<UUID, WindSoundInstance> WIND = ClientShipState.map();
     /** This tick's ships and their camera distances, nearest first; reused so a tick allocates nothing for the ordering. */
     private static Ship[] order = new Ship[8];
     private static double[] distances = new double[8];
@@ -68,16 +83,89 @@ public final class ShipEffects {
             ParticleOptions plume = state.stackSmoke == EffectMath.Smoke.SOOT ? ParticleTypes.CAMPFIRE_COSY_SMOKE : SkydockParticles.STEAM_PUFF.get();
             for (int i = 0; i < n; i++) rise(mc, ship, e.stackTops().get(random.nextInt(e.stackTops().size())), plume);
         }
+        // Paused, the sound engine holds its channels; anything started now would play through the pause.
+        if (!paused) { engineSounds(mc, eye, random); wind(mc); }
     }
+
+    /**
+     * Keeps the loops on the six nearest burning engines. An engine no longer heard fades and keeps its slot until its last layer stops,
+     * so at most six engines ever play; one heard again resumes its fading layers, and a newly heard one waits for a free slot.
+     */
+    private static void engineSounds(Minecraft mc, Vec3 eye, RandomSource random) {
+        SoundManager sounds = mc.getSoundManager();
+        int playing = 0;
+        for (Iterator<Map<HeardEngine, Map<String, EngineSoundInstance>>> ships = LOOPS.values().iterator(); ships.hasNext(); ) {
+            Map<HeardEngine, Map<String, EngineSoundInstance>> engines = ships.next();
+            for (Iterator<Map<String, EngineSoundInstance>> it = engines.values().iterator(); it.hasNext(); ) {
+                Map<String, EngineSoundInstance> layers = it.next();
+                layers.values().removeIf(instance -> !sounds.isActive(instance));
+                if (layers.isEmpty()) it.remove(); else playing++;
+            }
+            if (engines.isEmpty()) ships.remove();
+        }
+        List<HeardEngine> all = new ArrayList<>();
+        for (Ship ship : SkydockClient.SHIPS.values()) if (ship.dimension.equals(mc.level.dimension())) all.addAll(state(ship).engines);
+        List<HeardEngine> heard = EffectMath.loudest(all,
+                engine -> eye.distanceTo(SkydockClient.SHIPS.get(engine.ship()).blockToWorld(Vec3.atCenterOf(engine.cell()))),
+                engine -> SkydockClient.SHIPS.get(engine.ship()).powered);
+        Set<HeardEngine> heardSet = new HashSet<>(heard);
+        for (Map<HeardEngine, Map<String, EngineSoundInstance>> engines : LOOPS.values())
+            for (Map.Entry<HeardEngine, Map<String, EngineSoundInstance>> entry : engines.entrySet())
+                if (!heardSet.contains(entry.getKey())) entry.getValue().values().forEach(EngineSoundInstance::end);
+        for (HeardEngine engine : heard) {
+            Ship ship = SkydockClient.SHIPS.get(engine.ship());
+            if (EffectMath.chimes(engine.kind(), ship.powered, random.nextDouble())) {
+                Vec3 at = ship.blockToWorld(Vec3.atCenterOf(engine.cell()));
+                mc.level.playLocalSound(at.x, at.y, at.z, SkydockSounds.ENGINE_AETHER_CHIME.get(), SoundSource.NEUTRAL,
+                        CHIME_VOLUME, CHIME_PITCH + CHIME_PITCH_SPREAD * random.nextFloat(), false);
+            }
+            Map<String, EngineSoundInstance> layers = LOOPS.getOrDefault(engine.ship(), Map.of()).get(engine);
+            if (layers == null && playing >= EffectMath.MAX_ENGINE_LOOPS) continue;
+            if (layers == null) layers = new HashMap<>();
+            for (String layer : EffectMath.layers(engine.kind(), engine.formed())) {
+                EngineSoundInstance instance = layers.get(layer);
+                if (instance != null) { instance.resume(); continue; }
+                Optional<SoundEvent> event = SkydockSounds.byId(layer);
+                if (event.isEmpty()) continue;
+                instance = new EngineSoundInstance(engine, layer, event.get());
+                sounds.play(instance);
+                layers.put(layer, instance);
+            }
+            if (!layers.isEmpty() && LOOPS.computeIfAbsent(engine.ship(), id -> new HashMap<>()).put(engine, layers) == null) playing++;
+        }
+    }
+    /** Starts the wind once the player is aboard a ship (piloting, seated or attached) and none is playing for it. */
+    private static void wind(Minecraft mc) {
+        if (mc.player == null) return;
+        for (Ship ship : SkydockClient.SHIPS.values()) {
+            if (!ship.dimension.equals(mc.level.dimension()) || !ShipTilt.aboard(mc.player, ship)) continue;
+            WindSoundInstance wind = WIND.get(ship.id);
+            if (wind != null && mc.getSoundManager().isActive(wind)) return;
+            wind = new WindSoundInstance(ship.id);
+            mc.getSoundManager().play(wind);
+            WIND.put(ship.id, wind);
+            return;
+        }
+    }
+    /** Whether the ship's current hull still has an engine at {@code cell}; a loop whose engine is gone stops. */
+    static boolean hasEngine(Ship ship, BlockPos cell) { return state(ship).engineCells.contains(cell); }
 
     /** The ship's effect state, its emitters rebuilt only when the hull changes (a new revision or a newly installed copy). */
     private static State state(Ship ship) {
         State state = STATES.computeIfAbsent(ship.id, id -> new State());
         if (state.emitters == null || state.ship != ship || state.revision != ship.revision) {
             state.ship = ship; state.revision = ship.revision;
-            state.emitters = EffectMath.emitters(ship.blocks, EffectMath.Parts.skydock());
+            state.emitters = EffectMath.emitters(ship.blocks, PARTS);
             state.sootExhausts = state.emitters.exhausts().stream().filter(p -> EffectMath.smoke(p.era()) == EffectMath.Smoke.SOOT).toList();
             state.stackSmoke = EffectMath.stackSmoke(state.emitters.eras());
+            List<BlockPos> cells = ship.enginePositions();
+            List<HeardEngine> engines = new ArrayList<>(cells.size());
+            for (BlockPos cell : cells) {
+                BlockState block = ship.state(cell);
+                engines.add(new HeardEngine(ship.id, cell, PARTS.kind().apply(block), PARTS.formed().applyAsInt(block)));
+            }
+            state.engines = List.copyOf(engines);
+            state.engineCells = Set.copyOf(cells);
         }
         return state;
     }

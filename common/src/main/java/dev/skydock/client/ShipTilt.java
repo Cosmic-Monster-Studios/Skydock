@@ -102,7 +102,7 @@ public final class ShipTilt {
                 * TiltMath.viewerScale(aboard(mc.player, ship), Math.sqrt(ship.hullWorldBounds().distanceToSqr(mc.player.getEyePosition())));
         return new double[]{lean.bank() * k, lean.pitch() * k};
     }
-    private static boolean aboard(Entity entity, Ship ship) {
+    static boolean aboard(Entity entity, Ship ship) {
         UUID id = entity.getUUID();
         return id.equals(ship.pilot) || ship.seated.containsKey(id) || ((ShipAttachmentAccess) entity).skydock$attachment().is(ship.id);
     }

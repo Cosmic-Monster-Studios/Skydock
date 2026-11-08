@@ -12,6 +12,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
@@ -93,5 +95,52 @@ class EffectMathTest {
         var e = EffectMath.emitters(Map.of(new BlockPos(3, 0, 0), Blocks.BRICKS.defaultBlockState(), new BlockPos(3, 1, 0), Blocks.BRICKS.defaultBlockState(),
                 new BlockPos(3, 2, 0), Blocks.BRICKS.defaultBlockState()), PARTS);
         assertEquals(1, e.stackTops().size()); assertNear(new Vec3(3.5, 3.05, .5), e.stackTops().getFirst());
+    }
+
+    @Test void engineLoudnessFollowsOutput() {
+        assertEquals(.25, EffectMath.engineVolume(0), 1e-9); assertEquals(1, EffectMath.engineVolume(1), 1e-9);
+        assertEquals(.625, EffectMath.engineVolume(-.5), 1e-9, "astern is as loud"); assertEquals(1, EffectMath.engineVolume(2), 1e-9);
+    }
+    @Test void eachKindPlaysItsErasLayersAndOldEnginesOnlyTheBase() {
+        assertEquals(List.of("engine.steam.fire"), EffectMath.layers(EngineKind.BRASS, 0));
+        assertEquals(List.of("engine.steam.fire"), EffectMath.layers(EngineKind.COMPOUND, 0));
+        assertEquals(List.of("engine.turbine.run_medium"), EffectMath.layers(EngineKind.TURBINE, 0));
+        assertEquals(List.of("engine.aether.hum"), EffectMath.layers(EngineKind.AETHER, 0));
+        assertEquals(List.of("engine.steam.fire"), EffectMath.layers(EngineKind.STEAM_SMALL, 1));
+        assertEquals(List.of("engine.steam.fire", "engine.steam.governor"), EffectMath.layers(EngineKind.STEAM_MEDIUM, 2));
+        assertEquals(List.of("engine.turbine.run_medium", "engine.turbine.oil_burner"), EffectMath.layers(EngineKind.OIL_TURBINE, 1));
+        assertEquals(List.of("engine.turbine.run_large", "engine.turbine.oil_burner", "engine.turbine.lp_whine"), EffectMath.layers(EngineKind.OIL_TURBINE, 2));
+        assertEquals(List.of("engine.aether.hum"), EffectMath.layers(EngineKind.AETHER_DRIVE, 1));
+        for (EngineKind kind : EngineKind.values()) for (int formed = 0; formed <= 2; formed++)
+            assertTrue(EffectMath.layers(kind, formed).size() <= 3, kind + " " + formed);
+    }
+    @Test void layersFollowTheEngine() {
+        assertEquals(.85, EffectMath.layerPitch("engine.turbine.run_large", 0), 1e-9);
+        assertEquals(1.15, EffectMath.layerPitch("engine.aether.hum", 1), 1e-9);
+        assertEquals(1.15, EffectMath.layerPitch("engine.turbine.lp_whine", -2), 1e-9, "astern and overdrive clamp to full");
+        assertEquals(1, EffectMath.layerPitch("engine.steam.fire", 1), 1e-9, "the fire crackles at its own speed");
+        assertEquals(1, EffectMath.layerPitch("engine.turbine.oil_burner", .5), 1e-9);
+        assertFalse(EffectMath.pitched("engine.steam.governor"));
+    }
+    @Test void windIsSilentBelowTwoBlocksASecondAndFullAtTwelve() {
+        assertEquals(0, EffectMath.windVolume(1.9), 1e-9); assertEquals(Math.pow(.5, 1.5), EffectMath.windVolume(6), 1e-9);
+        assertEquals(1, EffectMath.windVolume(12), 1e-9); assertEquals(1, EffectMath.windVolume(20), 1e-9);
+        assertEquals(.8, EffectMath.windPitch(0), 1e-9); assertEquals(1.2, EffectMath.windPitch(12), 1e-9);
+    }
+    @Test void onlyTheSixNearestBurningEnginesWithinFortyEightBlocksAreHeard() {
+        List<Double> engines = new ArrayList<>(List.of(49., 5., 40., 10., 35., 15., 30., 20., 25., 47.));
+        assertEquals(List.of(5., 10., 15., 20., 25., 30.), EffectMath.loudest(engines, d -> d, d -> true));
+        assertEquals(List.of(), EffectMath.loudest(List.of(48.5, 60.), d -> d, d -> true));
+        assertEquals(List.of(10.), EffectMath.loudest(List.of(5., 10.), d -> { assertTrue(d > 6, "distance asked of an unheard engine"); return d; }, d -> d > 6), "a parked engine is quiet");
+    }
+    @Test void onlyABurningAetherDriveChimesAndRarely() {
+        assertTrue(EffectMath.chimes(EngineKind.AETHER_DRIVE, true, 0));
+        assertFalse(EffectMath.chimes(EngineKind.AETHER_DRIVE, true, EffectMath.CHIME_CHANCE));
+        assertFalse(EffectMath.chimes(EngineKind.AETHER_DRIVE, false, 0), "a dry drive is silent");
+        assertFalse(EffectMath.chimes(EngineKind.AETHER, true, 0), "the old Aether Drive has the hum only (C45)");
+    }
+    @Test void aLoopFadesOutAfterItsEngineStopsBurning() {
+        assertEquals(1, EffectMath.loopFade(0), 1e-9); assertEquals(.5, EffectMath.loopFade(5), 1e-9);
+        assertEquals(0, EffectMath.loopFade(10), 1e-9); assertEquals(0, EffectMath.loopFade(30), 1e-9);
     }
 }

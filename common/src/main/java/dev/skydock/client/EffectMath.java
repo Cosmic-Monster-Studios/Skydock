@@ -14,9 +14,10 @@ import net.minecraft.world.phys.Vec3;
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
 
-/** Pure rules behind engine and smokestack effects: colours by engine kind, smoke by era, emission rates and emitter points. */
+/** Pure rules behind engine and smokestack effects: colours by engine kind, smoke by era, emission rates, emitter points and engine and wind sound. */
 public final class EffectMath {
     public static final int AMBER = 0xE8A63A, COPPER = 0xD9733B, BLUE_WHITE = 0x9FD8FF, VIOLET = 0xB36BFF;
     /** FLANK extras, per second: large smoke per steam-era exhaust, and one plume per stack top. */
@@ -25,6 +26,11 @@ public final class EffectMath {
     private static final double ENGINE_FLANK_RATE = 12, STACK_FLANK_RATE = 10, FULL_RATE = 8, IDLE_RATE = 1;
     /** How far outside its cell's centre a puff starts. */
     private static final double PUFF_OFFSET = .55;
+    /** Engine loops carry 48 blocks (their sounds.json range); at most six engines play, each layer fading over 10 ticks. */
+    public static final int ENGINE_RANGE = 48, MAX_ENGINE_LOOPS = 6, FADE_TICKS = 10;
+    /** The chance per tick that a heard, burning aether drive chimes: about one every 20 s. */
+    public static final double CHIME_CHANCE = 1 / 400.0;
+    private static final double WIND_SILENT = 2, WIND_FULL = 12;
     private EffectMath() {}
 
     public enum Smoke { SOOT, STEAM, SPARK }
@@ -103,5 +109,53 @@ public final class EffectMath {
     }
     private static Vec3 puffPoint(BlockPos pos, Direction out) {
         return Vec3.atCenterOf(pos).add(out.getStepX() * PUFF_OFFSET, out.getStepY() * PUFF_OFFSET, out.getStepZ() * PUFF_OFFSET);
+    }
+
+    /** The sounds an engine loops, base layer first; {@code formed} is the controller's size, 0 for an old engine. */
+    public static List<String> layers(EngineKind kind, int formed) {
+        return switch (kind) {
+            case BRASS, COMPOUND, STEAM_SMALL -> List.of("engine.steam.fire");
+            case STEAM_MEDIUM -> List.of("engine.steam.fire", "engine.steam.governor");
+            case TURBINE -> List.of("engine.turbine.run_medium");
+            case OIL_TURBINE -> formed == 2 ? List.of("engine.turbine.run_large", "engine.turbine.oil_burner", "engine.turbine.lp_whine")
+                    : List.of("engine.turbine.run_medium", "engine.turbine.oil_burner");
+            case AETHER, AETHER_DRIVE -> List.of("engine.aether.hum");
+        };
+    }
+    /** Whether a layer rises in pitch with power; the fire, the governor and the oil burner keep their recorded speed. */
+    public static boolean pitched(String layer) {
+        return switch (layer) {
+            case "engine.turbine.run_medium", "engine.turbine.run_large", "engine.turbine.lp_whine", "engine.aether.hum" -> true;
+            default -> false;
+        };
+    }
+    /** 0.25 idling up to 1 at full output, astern as loud as ahead. */
+    public static double engineVolume(double output) { return .25 + .75 * Math.min(1, Math.abs(output)); }
+    public static double layerPitch(String layer, double output) { return pitched(layer) ? .85 + .3 * Math.min(1, Math.abs(output)) : 1; }
+    /** Silent below 2 b/s, then (speed ÷ 12)^1.5, full from 12 b/s. */
+    public static double windVolume(double speedBps) {
+        return speedBps < WIND_SILENT ? 0 : Math.min(1, Math.pow(speedBps / WIND_FULL, 1.5));
+    }
+    public static double windPitch(double speedBps) { return .8 + speedBps / 30; }
+    /** A loop's share of its last volume, {@code ticksUnpowered} ticks after its fade began. */
+    public static double loopFade(int ticksUnpowered) { return Math.clamp(1 - ticksUnpowered / (double) FADE_TICKS, 0, 1); }
+
+    /** The engines heard: the powered ones within {@link #ENGINE_RANGE}, nearest first, at most {@link #MAX_ENGINE_LOOPS}. */
+    public static <T> List<T> loudest(Collection<T> engines, ToDoubleFunction<T> distance, Predicate<T> powered) {
+        record Heard<T>(T engine, double distance) {}
+        List<Heard<T>> heard = new ArrayList<>();
+        for (T engine : engines) {
+            if (!powered.test(engine)) continue;
+            double d = distance.applyAsDouble(engine);
+            if (d <= ENGINE_RANGE) heard.add(new Heard<>(engine, d));
+        }
+        heard.sort(Comparator.comparingDouble(Heard::distance));
+        List<T> out = new ArrayList<>(Math.min(heard.size(), MAX_ENGINE_LOOPS));
+        for (int i = 0; i < heard.size() && i < MAX_ENGINE_LOOPS; i++) out.add(heard.get(i).engine());
+        return out;
+    }
+    /** Whether a heard engine chimes this tick: only a burning aether drive, never the old Aether Drive. */
+    public static boolean chimes(EngineKind kind, boolean powered, double roll) {
+        return kind == EngineKind.AETHER_DRIVE && powered && roll < CHIME_CHANCE;
     }
 }
