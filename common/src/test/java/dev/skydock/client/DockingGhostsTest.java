@@ -7,6 +7,7 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 
@@ -39,5 +40,11 @@ class DockingGhostsTest {
         assertEquals(Glide.Kind.POST, glide.target().kind(), "the berth 30 blocks away is too far to glide to");
         assertEquals(Glide.Kind.POST, DockingGhosts.choose(Optional.empty(), glide, at, 0, berth, post, OptionalDouble.empty()).orElseThrow().kind(), "not the berth the range order would show");
         assertEquals(Glide.Kind.BERTH, DockingGhosts.choose(Optional.of(Glide.Kind.BERTH), glide, at, 0, berth, post, OptionalDouble.empty()).orElseThrow().kind(), "a running glide keeps its own target's ghost");
+    }
+    @Test void dashesEveryBlockAndChevronsEveryTwo() {
+        List<Vec3[]> dashes = DockingGhosts.dashes(Vec3.ZERO, new Vec3(10, 0, 0));
+        assertEquals(10, dashes.size()); assertEquals(.5, dashes.get(3)[1].x - dashes.get(3)[0].x, 1e-9); assertEquals(3, dashes.get(3)[0].x, 1e-9);
+        assertEquals(List.of(new Vec3(2, 0, 0), new Vec3(4, 0, 0), new Vec3(6, 0, 0), new Vec3(8, 0, 0)), DockingGhosts.chevrons(Vec3.ZERO, new Vec3(10, 0, 0)));
+        assertEquals(64, DockingGhosts.dashes(Vec3.ZERO, new Vec3(200, 0, 0)).size()); assertEquals(32, DockingGhosts.chevrons(Vec3.ZERO, new Vec3(200, 0, 0)).size());
     }
 }
