@@ -48,29 +48,31 @@ public final class DockingGhosts {
     record Guide(Optional<Glide.Target> ghost, Glide.Choice glide, Optional<Vec3> post, Vec3 postCell, Vec3 helmCell) {}
     /**
      * The cached guide of one ship; its skid sample points and the surface cells searched for the one nearest a post, for one hull
-     * revision; and the kind of glide it is running.
+     * revision; and the target of the glide it is running, as {@link Glide#choose} gave it when the glide began.
      */
     private static final class Entry {
         Ship hull; int revision; List<Vec3> skidPoints, postCells; boolean skids; Vec3 helmCell;
-        long refreshed; Guide guide; Optional<Glide.Kind> gliding = Optional.empty();
+        long refreshed; Guide guide; Optional<Glide.Target> gliding = Optional.empty();
     }
     private static final Map<UUID, Entry> ENTRIES = ClientShipState.map();
     private DockingGhosts() {}
 
     /**
-     * The one target to show. A running glide ({@code gliding}) shows its own kind's target, when that input is present; otherwise an
+     * The one target to show. A running glide ({@code gliding}) shows its own kind's target: the berth or the ground when that input
+     * is present, and a post glide the target it began with, which the server holds fixed as the snapped heading changes. Otherwise an
      * admitted {@code glide} shows its target; otherwise the berth within {@link Glide#GHOST_RANGE} horizontally, else the post,
      * else the ground at rest {@code drop} below while slower than {@link Glide#ENTRY_SPEED} (blocks/tick).
      */
-    static Optional<Glide.Target> choose(Optional<Glide.Kind> gliding, Glide.Choice glide, ShipPose pose, double speedBpt,
+    static Optional<Glide.Target> choose(Optional<Glide.Target> gliding, Glide.Choice glide, ShipPose pose, double speedBpt,
                                          Optional<ShipPose> berth, Optional<ShipPose> post, OptionalDouble drop) {
         if (gliding.isPresent()) {
-            Optional<ShipPose> own = switch (gliding.get()) {
+            Glide.Kind kind = gliding.get().kind();
+            Optional<ShipPose> own = switch (kind) {
                 case BERTH -> berth;
-                case POST -> post;
+                case POST -> Optional.of(gliding.get().pose());
                 case LANDING -> rest(pose, drop);
             };
-            if (own.isPresent()) return Optional.of(new Glide.Target(gliding.get(), own.get()));
+            if (own.isPresent()) return Optional.of(new Glide.Target(kind, own.get()));
         }
         if (glide.admitted()) return Optional.of(glide.target());
         if (berth.isPresent() && Math.hypot(berth.get().x() - pose.x(), berth.get().z() - pose.z()) <= Glide.GHOST_RANGE)
@@ -98,9 +100,9 @@ public final class DockingGhosts {
         long now = SkydockClient.clientTick();
         boolean stale = entry.guide == null || now - entry.refreshed >= REFRESH || now < entry.refreshed;
         // The glide the last guide would have started is the one now running; it keeps its ghost until the autopilot lets go.
-        if (ship.autopilotMode == 0) entry.gliding = Optional.empty();
-        else if (ship.autopilotMode == 1 && entry.gliding.isEmpty() && !stale && entry.guide.glide().admitted())
-            entry.gliding = Optional.of(entry.guide.glide().target().kind());
+        if (ship.autopilotMode != 1) entry.gliding = Optional.empty();
+        else if (entry.gliding.isEmpty() && !stale && entry.guide.glide().admitted())
+            entry.gliding = Optional.of(entry.guide.glide().target());
         if (stale) { refresh(mc, ship, entry); entry.refreshed = now; }
         return Optional.of(entry.guide);
     }
@@ -122,7 +124,7 @@ public final class DockingGhosts {
         OptionalDouble drop = ship.landed ? OptionalDouble.empty() : Glide.skidDrop(entry.skidPoints, ship.pose, mc.level, Glide.LANDING_RANGE);
         Glide.Choice glide = Glide.choose(ship.pose, ship.velocity, berth, post, rise, entry.skids, ship.landed, drop, ship.handling().sideNozzles() > 0);
         // A glide running with nothing latched (no fresh guide when it began) takes the glide a press would start now: the best guess.
-        if (ship.autopilotMode == 1 && entry.gliding.isEmpty() && glide.admitted()) entry.gliding = Optional.of(glide.target().kind());
+        if (ship.autopilotMode == 1 && entry.gliding.isEmpty() && glide.admitted()) entry.gliding = Optional.of(glide.target());
         entry.guide = new Guide(choose(entry.gliding, glide, ship.pose, ship.velocity.length(), berth, post, drop), glide, centre, cell, entry.helmCell);
     }
     private static Vec3 helmCell(Ship ship) {

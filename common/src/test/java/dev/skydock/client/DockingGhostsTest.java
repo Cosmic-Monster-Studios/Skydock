@@ -39,7 +39,14 @@ class DockingGhostsTest {
         Glide.Choice glide = Glide.choose(at, Vec3.ZERO, berth, post, 0, false, false, OptionalDouble.empty(), false);
         assertEquals(Glide.Kind.POST, glide.target().kind(), "the berth 30 blocks away is too far to glide to");
         assertEquals(Glide.Kind.POST, DockingGhosts.choose(Optional.empty(), glide, at, 0, berth, post, OptionalDouble.empty()).orElseThrow().kind(), "not the berth the range order would show");
-        assertEquals(Glide.Kind.BERTH, DockingGhosts.choose(Optional.of(Glide.Kind.BERTH), glide, at, 0, berth, post, OptionalDouble.empty()).orElseThrow().kind(), "a running glide keeps its own target's ghost");
+        assertEquals(Glide.Kind.BERTH, DockingGhosts.choose(Optional.of(new Glide.Target(Glide.Kind.BERTH, berth.get())), glide, at, 0, berth, post, OptionalDouble.empty()).orElseThrow().kind(), "a running glide keeps its own target's ghost");
+    }
+    @Test void aRunningPostGlideKeepsTheTargetItBeganWith() {
+        ShipPose began = new ShipPose(0, 64, -10, 0), now = new ShipPose(1, 64, -4, 15);
+        Optional<Glide.Target> running = Optional.of(new Glide.Target(Glide.Kind.POST, began));
+        Glide.Target shown = DockingGhosts.choose(running, NONE, now, 0, Optional.empty(), Optional.of(now), OptionalDouble.empty()).orElseThrow();
+        assertEquals(Glide.Kind.POST, shown.kind());
+        assertEquals(began, shown.pose(), "not the target the post would give from the current heading");
     }
     @Test void dashesEveryBlockAndChevronsEveryTwo() {
         List<Vec3[]> dashes = DockingGhosts.dashes(Vec3.ZERO, new Vec3(10, 0, 0));
