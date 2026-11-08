@@ -10,6 +10,11 @@ public final class ShipMotion {
     private double cursor;
     public double time() { return cursor; }
     public long latestTick(long fallback) { return samples.isEmpty() ? fallback : samples.getLast().tick; }
+    /**
+     * The newest server pose received, or {@code fallback} before any. The drawn pose ({@link #advance}) trails it by at least two
+     * ticks, and by up to twelve once a stall on either side has let the cursor fall behind.
+     */
+    public ShipPose latest(ShipPose fallback) { return samples.isEmpty() ? fallback : samples.getLast().pose; }
     public boolean contains(double time) { return !samples.isEmpty() && time >= samples.getFirst().tick && time <= samples.getLast().tick + 2; }
     /** A move this far between samples is a jump (a summon), not flight; interpolating it would streak the hull across the map. */
     static final double JUMP = 32;

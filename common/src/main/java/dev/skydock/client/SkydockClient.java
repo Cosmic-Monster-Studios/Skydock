@@ -85,6 +85,11 @@ public final class SkydockClient {
         if (player == null) return null;
         return SHIPS.values().stream().filter(s -> player.getUUID().equals(s.pilot)).findFirst().orElse(null);
     }
+    /** {@code ship}'s newest pose from the server, ahead of the drawn {@link Ship#pose}, which trails it to interpolate smoothly. */
+    public static ShipPose latestPose(Ship ship) {
+        ShipMotion motion = motions.get(ship.id);
+        return motion == null ? ship.pose : motion.latest(ship.pose);
+    }
     public static boolean seated() { return seatedShip() != null; }
     public static Ship seatedShip() {
         var player = Minecraft.getInstance().player;

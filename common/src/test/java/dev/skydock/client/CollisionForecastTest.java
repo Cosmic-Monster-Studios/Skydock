@@ -52,9 +52,15 @@ class CollisionForecastTest {
         assertEquals(-2.5, poses.get(0).z(), 1e-9); assertEquals(10, poses.get(0).yaw(), 1e-9);
         assertEquals(-15, poses.get(5).z(), 1e-9); assertEquals(60, poses.get(5).yaw(), 1e-9);
     }
-    @Test void aWallAheadIsReportedAtTheSampleThatReachesIt() {
+    /** Within the refinement's step (5 ticks / 2^REFINE) after {@code seconds}, never before it. */
+    private static void touchesAt(double seconds, Forecast f) {
+        assertTrue(f.seconds() >= seconds && f.seconds() <= seconds + STEP / 20, "first touch at " + seconds + " s, forecast " + f.seconds());
+    }
+    private static final double STEP = (double) CollisionForecast.STEP_TICKS / (1 << CollisionForecast.REFINE);
+
+    @Test void aWallAheadIsReportedWhenTheHullFirstTouchesIt() {   // the bow at z -1 reaches -4 after 7.5 ticks, inside the second sample
         Forecast f = CollisionForecast.forecast(deck(Blocks.STONE), new Vec3(0, 0, -.4), 0, wall(box -> box.minZ < -4), List.of(), s -> false, 2000).orElseThrow();
-        assertEquals(.5, f.seconds(), 1e-9); assertFalse(f.againstShip());
+        touchesAt(.375, f); assertFalse(f.againstShip());
         assertEquals(Set.of(new BlockPos(15, 0, 15), new BlockPos(16, 0, 15)), f.contacts().stream().map(Contact::cell).collect(toSet()), "the bow row");
         assertEquals(8, f.contacts().getFirst().impactSpeed(), 1e-9);
     }
@@ -64,7 +70,7 @@ class CollisionForecastTest {
         for (Contact c : f.contacts()) assertEquals(whole, c.impactSpeed(), 1e-9, "ShipDamage.impact judges every contact by the hull radius: " + c.cell());
     }
     @Test void aThinWallBetweenSamplesIsStillSeen() {   // 12 b/s: samples 3 blocks apart, the wall only z in (-4.5, -4)
-        assertEquals(.5, CollisionForecast.forecast(deck(Blocks.STONE), new Vec3(0, 0, -.6), 0, wall(b -> b.minZ < -4 && b.maxZ > -4.5), List.of(), s -> false, 2000).orElseThrow().seconds(), 1e-9);
+        touchesAt(.25, CollisionForecast.forecast(deck(Blocks.STONE), new Vec3(0, 0, -.6), 0, wall(b -> b.minZ < -4 && b.maxZ > -4.5), List.of(), s -> false, 2000).orElseThrow());
     }
     @Test void movingAwayIsQuiet() {
         assertTrue(CollisionForecast.forecast(deck(Blocks.STONE), new Vec3(0, 0, .4), 0, wall(b -> b.minZ < -4), List.of(), s -> false, 2000).isEmpty());
@@ -76,8 +82,8 @@ class CollisionForecastTest {
     }
     @Test void aSampleTestsNoMoreBoxesThanItsBudget() {
         Counting wall = wall(b -> b.minZ < -4);
-        assertEquals(.5, CollisionForecast.forecast(deck(Blocks.STONE), new Vec3(0, 0, -.4), 0, wall, List.of(), s -> false, 1).orElseThrow().seconds(), 1e-9, "the front box is tested first");
-        assertEquals(2, wall.calls(), "one box test in each of the two samples run");
+        touchesAt(.375, CollisionForecast.forecast(deck(Blocks.STONE), new Vec3(0, 0, -.4), 0, wall, List.of(), s -> false, 1).orElseThrow());
+        assertEquals(2 + CollisionForecast.REFINE, wall.calls(), "one box test in each of the two samples run, then one per halving for the one struck box");
     }
     @Test void ownHullIsNeverAnObstacle() {
         Ship ship = deck(Blocks.STONE);
@@ -86,7 +92,24 @@ class CollisionForecastTest {
     @Test void aShipAheadIsReportedAsAShip() {
         Ship other = deck(Blocks.STONE); other.pose = other.previousPose = new ShipPose(0, 64, -6, 0);
         Forecast f = CollisionForecast.forecast(deck(Blocks.STONE), new Vec3(0, 0, -.4), 0, wall(b -> false), List.of(other), s -> false, 2000).orElseThrow();
-        assertEquals(.75, f.seconds(), 1e-9); assertTrue(f.againstShip());
+        touchesAt(.5, f); assertTrue(f.againstShip());
+    }
+    @Test void theForecastStartsFromTheGivenPoseNotTheDrawnOne() {
+        Ship ship = deck(Blocks.STONE); ship.pose = ship.previousPose = new ShipPose(0, 64, 2, 0);   // drawn 5 ticks behind the newest pose
+        Forecast f = CollisionForecast.forecast(ship, new ShipPose(0, 64, 0, 0), new Vec3(0, 0, -.4), 0, wall(b -> b.minZ < -4), List.of(), s -> s.pose, s -> false, 2000).orElseThrow();
+        touchesAt(.375, f);
+        touchesAt(.625, CollisionForecast.forecast(ship, new Vec3(0, 0, -.4), 0, wall(b -> b.minZ < -4), List.of(), s -> false, 2000).orElseThrow());
+        Ship other = deck(Blocks.STONE); other.pose = other.previousPose = new ShipPose(0, 64, -4, 0);
+        Forecast ahead = CollisionForecast.forecast(ship, new ShipPose(0, 64, 0, 0), new Vec3(0, 0, -.4), 0, wall(b -> false), List.of(other),
+                s -> s == other ? new ShipPose(0, 64, -6, 0) : s.pose, s -> false, 2000).orElseThrow();
+        touchesAt(.5, ahead); assertTrue(ahead.againstShip(), "another ship also starts from its given pose");
+    }
+    @Test void aForecastsSecondsCountDownUntilTheNext() {
+        Forecast f = terrainAt(1, 3);
+        assertEquals(.8, CollisionForecast.aged(f, 4).seconds(), 1e-9);
+        assertEquals(1, CollisionForecast.aged(f, -2).seconds(), 1e-9, "a clock that ran back takes nothing off");
+        assertEquals(0, CollisionForecast.aged(terrainAt(.1, 3), 4).seconds(), 1e-9);
+        assertEquals(f.contacts(), CollisionForecast.aged(f, 4).contacts());
     }
     @Test void aSkidTouchdownIsQuietAndAHardLandingIsNot() {
         Predicate<BlockState> iron = s -> s.is(Blocks.IRON_BLOCK);

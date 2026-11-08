@@ -20,6 +20,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import java.util.*;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -36,6 +37,8 @@ public final class CollisionForecast {
     public static final double QUIET_BELOW = 1.0;
     private static final double DEFLATE = 1e-5, LEADING = 1e-6;
     private static final int SECOND_BEEP = 3;
+    /** Halvings of the struck sample's quarter second that find when the hull first touches: 5 ticks / 2^5, under a hundredth of a second. */
+    static final int REFINE = 5;
 
     public record Contact(BlockPos cell, double impactSpeed, boolean skidTouchdown) {}
     public record Forecast(List<Contact> contacts, double seconds, boolean againstShip) {}
@@ -47,31 +50,46 @@ public final class CollisionForecast {
     private record Faces(Ship ship, int revision, List<Face> faces) {}
 
     private static final Map<UUID, Forecast> LATEST = ClientShipState.map();
+    /** The client tick each latest forecast was made, so its seconds count down between forecasts. */
+    private static final Map<UUID, Long> MADE = ClientShipState.map();
     private static final Map<UUID, Faces> FACES = ClientShipState.map();
     private static final ChimeGate GATE = new ChimeGate();
     private static double syncedMinSpeed = Double.NaN;
     private static int secondBeepIn;
     private CollisionForecast() {}
 
-    /** The pilot's latest forecast, empty when nothing is ahead or the ship is not the one piloted. */
-    public static Optional<Forecast> latest(UUID ship) { return Optional.ofNullable(LATEST.get(ship)); }
+    /**
+     * The pilot's latest forecast, empty when nothing is ahead or the ship is not the one piloted. Its seconds are counted from now:
+     * the ticks since it was made come off.
+     */
+    public static Optional<Forecast> latest(UUID ship) {
+        Forecast f = LATEST.get(ship);
+        if (f == null) return Optional.empty();
+        return Optional.of(aged(f, SkydockClient.clientTick() - MADE.getOrDefault(ship, SkydockClient.clientTick())));
+    }
+    /** {@code forecast} {@code ticks} later: the same contacts, that much sooner, never below zero. */
+    static Forecast aged(Forecast forecast, long ticks) {
+        return new Forecast(forecast.contacts(), Math.max(0, forecast.seconds() - Math.max(0, ticks) / 20.0), forecast.againstShip());
+    }
 
     public static void tick(Minecraft mc) {
         Ship ship = SkydockClient.piloted();
         if (ship == null || mc.level == null || !ship.dimension.equals(mc.level.dimension())) {
-            LATEST.clear(); GATE.reset(); secondBeepIn = 0; return;
+            LATEST.clear(); MADE.clear(); GATE.reset(); secondBeepIn = 0; return;
         }
         if (secondBeepIn > 0 && --secondBeepIn == 0) chime(mc);
         if (SkydockClient.clientTick() % PERIOD != 0) return;
-        LATEST.keySet().removeIf(id -> !id.equals(ship.id));
+        LATEST.keySet().removeIf(id -> !id.equals(ship.id)); MADE.keySet().retainAll(LATEST.keySet());
         double speed = impactSpeed(ship.velocity, ship.yawVelocity, hullRadius(ship));
         Optional<Forecast> forecast = Optional.empty();
         if (speed >= QUIET_BELOW) {
             List<Ship> others = SkydockClient.SHIPS.values().stream().filter(s -> s != ship && s.dimension.equals(ship.dimension)).toList();
-            forecast = forecast(ship, ship.velocity, ship.yawVelocity, probe(mc), others, s -> s.is(SkydockBlocks.SKIDS), BUDGET);
+            // From the newest server poses: the drawn poses trail them by up to twelve ticks, which would make every warning that much late.
+            forecast = forecast(ship, SkydockClient.latestPose(ship), ship.velocity, ship.yawVelocity, probe(mc), others, SkydockClient::latestPose,
+                    s -> s.is(SkydockBlocks.SKIDS), BUDGET);
         }
         // A slow or clear ship drops its last forecast, so no stale outline or alert lingers.
-        forecast.ifPresentOrElse(f -> LATEST.put(ship.id, f), () -> LATEST.remove(ship.id));
+        forecast.ifPresentOrElse(f -> { LATEST.put(ship.id, f); MADE.put(ship.id, SkydockClient.clientTick()); }, () -> { LATEST.remove(ship.id); MADE.remove(ship.id); });
         boolean red = forecast.map(f -> warns(f, speed) && red(f, minSpeed())).orElse(false);
         if (GATE.update(red)) { chime(mc); secondBeepIn = SECOND_BEEP; }
     }
@@ -99,26 +117,35 @@ public final class CollisionForecast {
     /** The poses {@code stepTicks} apart for {@code samples} steps, holding the velocity (blocks/tick) and turn (degrees/tick). */
     static List<ShipPose> poses(ShipPose pose, Vec3 velocity, double yawRate, int samples, int stepTicks) {
         List<ShipPose> result = new ArrayList<>(samples);
-        for (int k = 1; k <= samples; k++) {
-            double t = (double) k * stepTicks;
-            result.add(new ShipPose(pose.x() + velocity.x * t, pose.y() + velocity.y * t, pose.z() + velocity.z * t, pose.yaw() + yawRate * t));
-        }
+        for (int k = 1; k <= samples; k++) result.add(at(pose, velocity, yawRate, (double) k * stepTicks));
         return result;
     }
+    /** {@code pose} after {@code ticks}, holding the velocity (blocks/tick) and turn (degrees/tick). */
+    static ShipPose at(ShipPose pose, Vec3 velocity, double yawRate, double ticks) {
+        return new ShipPose(pose.x() + velocity.x * ticks, pose.y() + velocity.y * ticks, pose.z() + velocity.z * ticks, pose.yaw() + yawRate * ticks);
+    }
 
-    /**
-     * The first sample at which a leading surface box, swept from the previous sample, meets terrain or another ship's hull.
-     * {@code others} may include {@code ship}, which is skipped by id; each other ship is extrapolated by its own motion.
-     */
+    /** {@link #forecast(Ship, ShipPose, Vec3, double, Probe, List, Function, Predicate, int)} from the ships' own poses. */
     static Optional<Forecast> forecast(Ship ship, Vec3 velocity, double yawRate, Probe probe, List<Ship> others, Predicate<BlockState> skid, int budget) {
+        return forecast(ship, ship.pose, velocity, yawRate, probe, others, s -> s.pose, skid, budget);
+    }
+    /**
+     * The first sample at which a leading surface box, swept from the previous sample, meets terrain or another ship's hull, with
+     * the time of first touch found within that sample. {@code ship} starts at {@code start}; {@code others} may include
+     * {@code ship}, which is skipped by id; each other ship starts at {@code poseOf} and is extrapolated by its own motion.
+     */
+    static Optional<Forecast> forecast(Ship ship, ShipPose start, Vec3 velocity, double yawRate, Probe probe, List<Ship> others,
+                                       Function<Ship, ShipPose> poseOf, Predicate<BlockState> skid, int budget) {
         List<Face> faces = faces(ship);
-        List<ShipPose> poses = poses(ship.pose, velocity, yawRate, SAMPLES, STEP_TICKS);
+        List<ShipPose> poses = poses(start, velocity, yawRate, SAMPLES, STEP_TICKS);
         List<Ship> obstacles = others.stream().filter(o -> !o.id.equals(ship.id)).toList();
-        List<List<ShipPose>> otherPoses = obstacles.stream().map(o -> poses(o.pose, o.velocity, o.yawVelocity, SAMPLES, STEP_TICKS)).toList();
+        List<ShipPose> otherStarts = obstacles.stream().map(poseOf).toList();
+        List<List<ShipPose>> otherPoses = new ArrayList<>(obstacles.size());
+        for (int i = 0; i < obstacles.size(); i++) { Ship o = obstacles.get(i); otherPoses.add(poses(otherStarts.get(i), o.velocity, o.yawVelocity, SAMPLES, STEP_TICKS)); }
         double omega = Math.toRadians(yawRate), speed = impactSpeed(velocity, yawRate, hullRadius(ship));
         AABB hull = ship.hullBounds();
         for (int k = 1; k <= SAMPLES; k++) {
-            ShipPose previous = k == 1 ? ship.pose : poses.get(k - 2), pose = poses.get(k - 1);
+            ShipPose previous = k == 1 ? start : poses.get(k - 2), pose = poses.get(k - 1);
             ShipPose.Transform from = previous.transform(), to = pose.transform();
             AABB swept = to.toWorld(hull).minmax(from.toWorld(hull));
             boolean terrain = probe.solidNear(swept);
@@ -141,9 +168,11 @@ public final class CollisionForecast {
                 leading = leading.subList(0, budget);
             }
             Map<BlockPos, Boolean> struck = new LinkedHashMap<>();
+            List<Face> tested = new ArrayList<>();
             int used = 0;
             for (Face face : leading) {
                 if (used >= budget) break;
+                tested.add(face);
                 AABB box = to.toWorld(face.box()).minmax(from.toWorld(face.box())).deflate(DEFLATE);
                 if (terrain) { used++; if (probe.collides(box)) struck.putIfAbsent(face.cell(), false); }
                 for (int i : near) {
@@ -159,7 +188,25 @@ public final class CollisionForecast {
             List<Contact> contacts = new ArrayList<>(struck.size());
             for (BlockPos cell : struck.keySet())
                 contacts.add(new Contact(cell, speed, Touchdown.touchdown(List.of(ship.state(cell)), skid, down, across, againstShip)));
-            return Optional.of(new Forecast(List.copyOf(contacts), k * STEP_TICKS / 20.0, againstShip));
+            // The struck faces alone, swept from the sample's start for ever less time: the earliest touch, not the sample's end.
+            List<Face> striking = tested.stream().filter(face -> struck.containsKey(face.cell())).toList();
+            double lo = (k - 1) * STEP_TICKS, hi = k * STEP_TICKS;
+            for (int step = 0; step < REFINE; step++) {
+                double mid = (lo + hi) / 2;
+                ShipPose.Transform end = at(start, velocity, yawRate, mid).transform();
+                boolean touches = false;
+                for (Face face : striking) {
+                    AABB box = end.toWorld(face.box()).minmax(from.toWorld(face.box())).deflate(DEFLATE);
+                    if (terrain && probe.collides(box)) { touches = true; break; }
+                    for (int i : near) {
+                        Ship other = obstacles.get(i);
+                        if (!ShipCollision.hullShapes(other, at(otherStarts.get(i), other.velocity, other.yawVelocity, mid), box).isEmpty()) { touches = true; break; }
+                    }
+                    if (touches) break;
+                }
+                if (touches) hi = mid; else lo = mid;
+            }
+            return Optional.of(new Forecast(List.copyOf(contacts), hi / 20.0, againstShip));
         }
         return Optional.empty();
     }

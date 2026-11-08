@@ -26,6 +26,19 @@ class ShipMotionTest {
             last = x;
         }
     }
+    @Test void aClientStallLeavesTheDrawnPoseBehindButNotTheNewest() {
+        ShipMotion motion = new ShipMotion();
+        long server = 0;
+        ShipPose drawn = null;
+        for (int client = 0; client < 60; client++) {
+            // At client tick 20 the client stalls and drops 8 ticks while the server runs on: 9 poses arrive at once.
+            for (int i = 0; i < (client == 20 ? 9 : 1); i++) { server++; motion.accept(server, new ShipPose(0, 64, -.1 * server, 0), new Vec3(0, 0, -.1), 0); }
+            drawn = motion.advance();
+        }
+        assertEquals(-.1 * (server - 10), drawn.z(), 1e-9, "the drawn pose stays ten ticks behind: inside the cursor's band, nothing pulls it back");
+        assertEquals(-.1 * server, motion.latest(null).z(), 1e-9, "the newest pose is the server's");
+        assertNull(new ShipMotion().latest(null));
+    }
     @Test void hullRefreshBeforePhysicsDoesNotDisturbTheMotionTimeline() {
         ShipMotion server = new ShipMotion(), client = new ShipMotion();
         double last = 0;
