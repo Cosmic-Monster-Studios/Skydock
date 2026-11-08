@@ -154,7 +154,8 @@ public final class CollisionForecast {
             }
             if (struck.isEmpty()) continue;
             boolean againstShip = struck.containsValue(true);
-            double down = Math.abs(velocity.y) * 20, across = velocity.horizontalDistance() * 20;
+            // The turn counts toward a skid landing's horizontal speed as the server counts it, by the arc the hull's corners sweep.
+            double down = Math.abs(velocity.y) * 20, across = (velocity.horizontalDistance() + ShipDamage.turnArc(yawRate, hullRadius(ship))) * 20;
             List<Contact> contacts = new ArrayList<>(struck.size());
             for (BlockPos cell : struck.keySet())
                 contacts.add(new Contact(cell, speed, Touchdown.touchdown(List.of(ship.state(cell)), skid, down, across, againstShip)));

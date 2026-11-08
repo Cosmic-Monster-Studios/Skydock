@@ -97,6 +97,14 @@ class CollisionForecastTest {
         Forecast stone = CollisionForecast.forecast(deck(Blocks.STONE), new Vec3(0, -.05, 0), 0, wall(b -> b.minY < 63.5), List.of(), iron, 2000).orElseThrow();
         assertTrue(CollisionForecast.warns(stone, 1), "a hull that is not skids warns");
     }
+    @Test void aTurningSkidLandingCountsTheArcAsShipPhysicsDoes() {   // hull radius sqrt 2: 3 deg/tick sweeps 1.5 b/s, 5 deg/tick 2.5 b/s
+        Predicate<BlockState> iron = s -> s.is(Blocks.IRON_BLOCK);
+        Forecast gentle = CollisionForecast.forecast(deck(Blocks.IRON_BLOCK), new Vec3(0, -.05, 0), 3, wall(b -> b.minY < 63.5), List.of(), iron, 2000).orElseThrow();
+        assertTrue(gentle.contacts().stream().allMatch(Contact::skidTouchdown), "within the 2 b/s horizontal limit");
+        Forecast swinging = CollisionForecast.forecast(deck(Blocks.IRON_BLOCK), new Vec3(0, -.05, 0), 5, wall(b -> b.minY < 63.5), List.of(), iron, 2000).orElseThrow();
+        assertTrue(swinging.contacts().stream().noneMatch(Contact::skidTouchdown), "the arc puts it over the limit");
+        assertTrue(CollisionForecast.warns(swinging, CollisionForecast.impactSpeed(new Vec3(0, -.05, 0), 5, Math.sqrt(2))));
+    }
     @Test void slowShipsNeverWarnAndDamagingHitsAreRed() {
         assertTrue(CollisionForecast.warns(terrainAt(.5, 3), 1)); assertFalse(CollisionForecast.warns(terrainAt(.5, 3), .99), "below 1 b/s nothing warns");
         assertFalse(CollisionForecast.red(terrainAt(.5, 3), 3), "at the collision speed a hit is harmless"); assertTrue(CollisionForecast.red(terrainAt(.5, 3.01), 3));

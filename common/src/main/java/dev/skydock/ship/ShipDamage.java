@@ -62,7 +62,11 @@ public final class ShipDamage {
     }
     /** Blocks per second an impact is judged by: the speed plus the turn (degrees/tick) at {@code radius}, the same for every contact. */
     public static double impactSpeed(Vec3 velocity, double turn, double radius) {
-        return (velocity.length() + Math.abs(Math.toRadians(turn)) * radius) * 20;
+        return (velocity.length() + turnArc(turn, radius)) * 20;
+    }
+    /** Blocks a point {@code radius} from the pivot sweeps in one tick of a {@code turn} degrees/tick turn. */
+    public static double turnArc(double turn, double radius) {
+        return Math.abs(Math.toRadians(turn)) * radius;
     }
     /** {@code pose} is the pose the ship could not move into; {@code velocity} and {@code turn} are what it carried into the hit. */
     static void impact(MinecraftServer server, ServerLevel world, Ship ship, ShipPose pose, Vec3 velocity, double turn, List<Ship> neighbors) {

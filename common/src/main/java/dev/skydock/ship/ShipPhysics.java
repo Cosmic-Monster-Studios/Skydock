@@ -94,8 +94,7 @@ public final class ShipPhysics {
         // A hovering hull cannot move into terrain, so skip the full-envelope collision scan.
         if (velocity.lengthSqr() < 1e-8 && Math.abs(turn) < 1e-6) { ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.blocked = false; return; }
         AABB hull = ship.hullBounds();
-        double radius = Math.hypot(Math.max(Math.abs(hull.minX), Math.abs(hull.maxX)), Math.max(Math.abs(hull.minZ), Math.abs(hull.maxZ)));
-        double arc = Math.abs(Math.toRadians(turn)) * radius;
+        double arc = ShipDamage.turnArc(turn, ShipDamage.hullRadius(ship));
         // One box covers the whole tick: both end poses, widened by the arc any hull point sweeps while turning.
         ShipPose end = new ShipPose(ship.pose.x() + velocity.x, ship.pose.y() + velocity.y, ship.pose.z() + velocity.z, ship.pose.yaw() + turn);
         AABB swept = ship.hullWorldBounds().minmax(end.transform().toWorld(hull)).inflate(arc + .05);
