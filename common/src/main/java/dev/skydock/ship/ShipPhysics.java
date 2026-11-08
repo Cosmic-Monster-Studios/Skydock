@@ -14,9 +14,11 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.IntSupplier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -209,9 +211,12 @@ public final class ShipPhysics {
     }
     /** Tells whoever is flying, the pilot (who may be a teammate) or else the owner. */
     private static void tellFlyer(MinecraftServer server, Ship ship, String key) {
-        var flyer = server.getPlayerList().getPlayer(ship.pilot != null ? ship.pilot : ship.owner);
+        var flyer = flyerOnline(server, ship);
         if (flyer != null) ShipManager.tell(flyer, key);
     }
+    /** Whoever answers for the ship's flight: the pilot, or the owner when nobody holds the helm (a released helm leaves the telegraph rung). */
+    static UUID flyer(Ship ship) { return ship.pilot != null ? ship.pilot : ship.owner; }
+    static ServerPlayer flyerOnline(MinecraftServer server, Ship ship) { UUID id = flyer(ship); return id == null ? null : server.getPlayerList().getPlayer(id); }
     private enum Terrain { EMPTY, SOLID, UNLOADED }
     /** Classifies the chunk sections under a box without touching individual blocks; open sky is the common case. */
     private static Terrain terrain(ServerLevel world, AABB box) {

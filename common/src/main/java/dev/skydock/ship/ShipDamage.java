@@ -84,9 +84,9 @@ public final class ShipDamage {
         }
         // An ejected pod's cell must stop colliding on clients now, not at the next periodic hull sync.
         if (ejected[0]) dev.skydock.network.ShipNetwork.syncPlayers(server);
-        ServerPlayer pilot = ShipManager.pilotOnline(server, ship);
-        if (pilot != null && broken > 0)
-            pilot.displayClientMessage(broken == 1 ? Component.translatable("message.skydock.hull_breached_one") : Component.translatable("message.skydock.hull_breached", broken), true);
+        ServerPlayer flyer = ShipPhysics.flyerOnline(server, ship);
+        if (flyer != null && broken > 0)
+            flyer.displayClientMessage(broken == 1 ? Component.translatable("message.skydock.hull_breached_one") : Component.translatable("message.skydock.hull_breached", broken), true);
     }
     /** The hull cells touching terrain or another ship at {@code pose}, in surface order; the ships touched are added to {@code struck}. */
     static List<BlockPos> contacts(ServerLevel world, Ship ship, ShipPose pose, List<Ship> neighbors, Set<Ship> struck) {

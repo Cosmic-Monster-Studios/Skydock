@@ -30,4 +30,17 @@ class ShipDamageTest {
         assertFalse(ShipDamage.breaks(RULES, 5.9, 4));
         assertFalse(ShipDamage.breaks(RULES, 1000, -1));
     }
+    @Test void aFreighterRunningAsternAtTheTelegraphBreaksItsSternEngines() {
+        // 9.6 b/s is 6.6 over the safe speed: enough for engines (hardness 4), and a budget well above the two that lead astern.
+        double excess = 9.6 - RULES.minSpeed();
+        assertTrue(ShipDamage.breaks(RULES, excess, 4));
+        assertTrue(ShipDamage.budget(RULES, excess, 2700) >= 2);
+    }
+
+    @Test void theBreachIsToldToThePilotOrElseTheOwner() {
+        Ship ship = new Ship(); ship.owner = java.util.UUID.randomUUID();
+        assertEquals(ship.owner, ShipPhysics.flyer(ship), "a released helm with the telegraph rung still has someone to tell");
+        ship.pilot = java.util.UUID.randomUUID();
+        assertEquals(ship.pilot, ShipPhysics.flyer(ship));
+    }
 }
