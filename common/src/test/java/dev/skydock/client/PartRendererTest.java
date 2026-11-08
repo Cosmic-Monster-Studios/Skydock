@@ -25,6 +25,13 @@ class PartRendererTest {
         assertNull(c.ship()); assertEquals(Telegraph.STOP, c.telegraph()); assertEquals(0, c.output()); assertFalse(c.powered()); assertFalse(c.fuelled());
         assertNull(c.bestKind()); assertEquals(Vec3.ZERO, c.airflow()); assertEquals(100.25, c.time(), 1e-6);
     }
+    @Test void aWorldEngineIdlesAndBurnsOnlyWhenLit() {
+        PartContext c = PartContext.world(BlockPos.ZERO, Blocks.STONE.defaultBlockState(), 100, .5f, .2f, 7, 4, 0, true, EngineKind.STEAM_SMALL);
+        assertNull(c.ship()); assertEquals(Telegraph.STOP, c.telegraph()); assertEquals(0, c.output()); assertFalse(c.powered());
+        assertTrue(c.fuelled(), "a lit world engine is fuelled, so it turns over"); assertEquals(EngineKind.STEAM_SMALL, c.bestKind());
+        assertEquals(7, c.light()); assertEquals(4, c.distance()); assertEquals(100.5, c.time(), 1e-6);
+        assertFalse(PartContext.world(BlockPos.ZERO, Blocks.STONE.defaultBlockState(), 0, 0, 0, 0, 0, 0, false, EngineKind.STEAM_SMALL).fuelled());
+    }
     @Test void aboardTheContextReadsTheDriveAndTurnsAirflowIntoTheNorthFrame() {
         Ship s = new Ship(); s.pose = new ShipPose(0, 80, 0, 90); s.velocity = new Vec3(.5, 0, 0);
         s.telegraph = Telegraph.HALF; s.output = .5; s.powered = true; s.bestKind = EngineKind.AETHER_DRIVE; s.endurance = 300;

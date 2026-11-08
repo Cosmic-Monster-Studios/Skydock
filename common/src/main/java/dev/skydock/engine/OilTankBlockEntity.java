@@ -18,6 +18,7 @@ import net.minecraft.world.level.material.Fluid;
 public final class OilTankBlockEntity extends BlockEntity implements OilStore {
     public static final int CAPACITY = 32_000;
     private final FluidTank tank = new FluidTank(CAPACITY, this::setChanged);
+    private final SightGlass glass = new SightGlass();
 
     public OilTankBlockEntity(BlockPos pos, BlockState state) { super(SkydockBlocks.OIL_TANK_ENTITY.get(), pos, state); }
 
@@ -29,6 +30,9 @@ public final class OilTankBlockEntity extends BlockEntity implements OilStore {
     @Override public Fluid fluid() { return tank.fluid(); }
     @Override public int fill(Fluid fluid, int mb, boolean simulate) { return tank.fill(fluid, mb, simulate); }
     @Override public int drain(int mb, boolean simulate) { return tank.drain(mb, simulate); }
+
+    /** One server tick: the sight glass reaches clients when the level it shows changed, at most every ten ticks. */
+    void serverTick() { glass.send(this, tank); }
 
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);

@@ -1,0 +1,30 @@
+package dev.skydock.engine;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** A tank's sight glass reaches clients at most every ten ticks, and only when the level it shows changes. */
+class SightGlassTest {
+    @Test void theLevelIsSixteenStepsAndEmptyOnlyWhenEmpty() {
+        assertEquals(0, SightGlass.level(0, 32_000));
+        assertEquals(1, SightGlass.level(1, 32_000), "a drop of oil still shows");
+        assertEquals(8, SightGlass.level(16_000, 32_000));
+        assertEquals(16, SightGlass.level(32_000, 32_000));
+        assertEquals(16, SightGlass.level(31_999, 32_000));
+    }
+    @Test void anUnchangedLevelNeverSends() {
+        SightGlass glass = new SightGlass();
+        assertFalse(glass.due(5, 0), "the first look only learns what the client was sent with the chunk");
+        for (long t = 1; t < 100; t++) assertFalse(glass.due(5, t));
+    }
+    @Test void changesSendAtMostEveryTenTicks() {
+        SightGlass glass = new SightGlass();
+        glass.due(5, 0);
+        assertTrue(glass.due(6, 3), "the first change goes at once");
+        assertFalse(glass.due(7, 4)); assertFalse(glass.due(8, 12));
+        assertTrue(glass.due(8, 13), "a change held back goes ten ticks after the last send, with no further change needed");
+        assertFalse(glass.due(8, 40), "and only once");
+        assertFalse(glass.due(9, 22)); 
+        assertTrue(glass.due(8, 50) == false && glass.due(9, 50), "a level that came back to what was sent is not resent");
+    }
+}

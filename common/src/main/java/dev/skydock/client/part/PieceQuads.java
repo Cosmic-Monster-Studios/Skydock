@@ -59,6 +59,33 @@ public final class PieceQuads {
         int tint = FastColor.ARGB32.color(255, (int) (baked.red * 255), (int) (baked.green * 255), (int) (baked.blue * 255));
         for (BakedQuad quad : baked.quads) emit(consumer, pose, quad, quad.isTinted() ? tint : WHITE, light, OverlayTexture.NO_OVERLAY);
     }
+    /** A brightness 0..1 for a vertex at a position in the piece model's own block units. */
+    @FunctionalInterface public interface Shade { float at(float x, float y, float z); }
+
+    /** Draws {@code state}'s model as {@link #draw} does, each vertex's colour scaled by {@code shade} at its model position: a glow's flicker or pulse. */
+    public static void draw(BlockState state, PoseStack poses, MultiBufferSource buffers, int light, Shade shade) {
+        Baked baked = CACHE.get(state, PieceQuads::bake);
+        if (baked.quads.length == 0) return;
+        VertexConsumer consumer = buffers.getBuffer(baked.sheet);
+        PoseStack.Pose pose = poses.last();
+        for (BakedQuad quad : baked.quads) {
+            float r = quad.isTinted() ? baked.red : 1, g = quad.isTinted() ? baked.green : 1, b = quad.isTinted() ? baked.blue : 1;
+            int[] data = quad.getVertices();
+            Vec3i face = quad.getDirection().getNormal();
+            Vector3f normal = pose.transformNormal(face.getX(), face.getY(), face.getZ(), NORMAL);
+            Matrix4f matrix = pose.pose();
+            for (int v = 0, end = data.length / STRIDE * STRIDE; v < end; v += STRIDE) {
+                float x = Float.intBitsToFloat(data[v]), y = Float.intBitsToFloat(data[v + 1]), z = Float.intBitsToFloat(data[v + 2]);
+                float s = Math.clamp(shade.at(x, y, z), 0, 1);
+                Vector3f at = matrix.transformPosition(x, y, z, POSITION);
+                int packedNormal = data[v + 7];
+                byte nx = (byte) packedNormal, ny = (byte) (packedNormal >> 8), nz = (byte) (packedNormal >> 16);
+                if (nx != 0 || ny != 0 || nz != 0) normal.set(nx / 127f, ny / 127f, nz / 127f).mul(pose.normal());
+                consumer.addVertex(at.x(), at.y(), at.z(), FastColor.ARGB32.color(255, (int) (r * s * 255), (int) (g * s * 255), (int) (b * s * 255)),
+                        Float.intBitsToFloat(data[v + 4]), Float.intBitsToFloat(data[v + 5]), OverlayTexture.NO_OVERLAY, light, normal.x(), normal.y(), normal.z());
+            }
+        }
+    }
     /** One quad's four vertices, as {@code putBulkData} with full brightness and opaque alpha writes them. */
     static void emit(VertexConsumer consumer, PoseStack.Pose pose, BakedQuad quad, int color, int light, int overlay) {
         int[] data = quad.getVertices();

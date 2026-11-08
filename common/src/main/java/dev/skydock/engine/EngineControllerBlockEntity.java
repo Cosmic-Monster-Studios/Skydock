@@ -69,6 +69,8 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
     private int sinceFuelCheck;
     /** The turbine's tank, one object for the block entity's life so a capability built on it never goes stale; unused by other eras. */
     private final FluidTank tank = new FluidTank(TURBINE_TANK, this::setChanged);
+    /** The turbine's sight glass, sent to watching players when its shown level changes. */
+    private final SightGlass glass = new SightGlass();
     /** Fewest ticks between two cartridge sounds from one breech. */
     private static final int CARTRIDGE_TICKS = 10;
     /** The crystals in the breech at the last change, and when the cartridge last sounded; neither is saved. */
@@ -203,6 +205,7 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
     /** One server tick: at most one shape check, however many parts changed nearby, and once a second a fuel check. */
     void serverTick() {
         if (takeCheckRequest()) check();
+        if (era() == Era.TURBINE) glass.send(this, tank);
         if (++sinceFuelCheck >= FUEL_CHECK_TICKS) {
             sinceFuelCheck = 0;
             checkFuel();

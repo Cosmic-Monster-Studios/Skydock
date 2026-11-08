@@ -6,6 +6,7 @@ import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import dev.skydock.block.SkydockBlocks;
 import dev.skydock.client.part.BoardingRampRenderer;
 import dev.skydock.client.part.BrassConduitRenderer;
+import dev.skydock.client.part.EngineRenderer;
 import dev.skydock.client.part.EngineTelegraphRenderer;
 import dev.skydock.client.part.FuelBunkerRenderer;
 import dev.skydock.client.part.InstrumentPanelRenderer;
@@ -42,6 +43,10 @@ public final class ShipPartRenderers {
         SkydockBlocks.SPEED_PENNANT.listen(block -> register(block, new SpeedPennantRenderer()));
         SkydockBlocks.BRASS_CONDUIT.listen(block -> register(block, new BrassConduitRenderer()));
         SkydockBlocks.BOARDING_RAMP.listen(block -> register(block, new BoardingRampRenderer()));
+        EngineRenderer engines = new EngineRenderer();
+        SkydockBlocks.STEAM_ENGINE_CONTROLS.listen(block -> register(block, engines));
+        SkydockBlocks.TURBINE_ENGINE_CONTROLS.listen(block -> register(block, engines));
+        SkydockBlocks.AETHER_ENGINE_BREECH.listen(block -> register(block, engines));
         SkydockBlocks.PART_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.FUEL_BUNKER_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.ENGINE_CONTROLLER_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));

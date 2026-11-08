@@ -22,6 +22,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import dev.skydock.block.SkydockBlocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.Fluid;
@@ -46,6 +49,13 @@ public final class OilTankBlock extends HorizontalDirectionalBlock implements En
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new OilTankBlockEntity(pos, state); }
+
+    @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide || type != SkydockBlocks.OIL_TANK_ENTITY.get()) return null;
+        return (tickLevel, pos, tickState, entity) -> {
+            if (entity instanceof OilTankBlockEntity tank) tank.serverTick();
+        };
+    }
 
     @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                                         InteractionHand hand, BlockHitResult hit) {
