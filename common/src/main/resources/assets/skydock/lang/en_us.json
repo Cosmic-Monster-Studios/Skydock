@@ -140,6 +140,7 @@
   "message.skydock.telegraph_rung": "Telegraph: %s",
   "message.skydock.clamp_secured": "Mooring clamp secured.",
   "message.skydock.clamp_released": "Mooring clamp released.",
+  "message.skydock.ramp_occupied": "Someone is on a boarding ramp. Clear it first.",
   "message.skydock.cruise_no_fuel": "Cruise disengaged: engines need fuel.",
   "message.skydock.cruise_overweight": "Cruise disengaged: the landed ship has no lift to spare.",
   "message.skydock.telegraph_no_fuel": "Telegraph rung to STOP: the engines are out of fuel.",

@@ -58,15 +58,22 @@ public final class Moorings {
         ship.moored = true; ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.cruise = false; ship.telegraph = Telegraph.STOP;
         onMoored(server, ship);
     }
-    /** Casts the ship off; always at once for now. */
+    /** Casts the ship off at once, unless someone stands on one of its boarding ramps; then the requester is told and it stays moored. */
     public static Unmoor requestUnmoor(MinecraftServer server, Ship ship, ServerPlayer requester) {
         if (!ship.moored) return Unmoor.NOW;
+        ServerLevel level = server.getLevel(ship.dimension);
+        if (level != null && Ramps.occupied(level, ship)) {
+            if (requester != null) ShipManager.tell(requester, "message.skydock.ramp_occupied");
+            return Unmoor.REFUSED;
+        }
         ship.moored = false;
         onUnmoored(server, ship);
         return Unmoor.NOW;
     }
-    public static void onMoored(MinecraftServer server, Ship ship) {}
-    public static void onUnmoored(MinecraftServer server, Ship ship) {}
+    /** Lowers the boarding ramps wherever the ship moors. */
+    public static void onMoored(MinecraftServer server, Ship ship) { Ramps.lower(server, ship); }
+    /** Stows the boarding ramps as the ship casts off. */
+    public static void onUnmoored(MinecraftServer server, Ship ship) { Ramps.retract(server, ship); }
 
     /** Every Mooring Post in the loaded chunks within {@code radiusChunks} of {@code centre} (a square); works on either side. */
     public static List<BlockPos> posts(Level level, ChunkPos centre, int radiusChunks) {

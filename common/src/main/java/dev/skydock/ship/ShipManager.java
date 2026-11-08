@@ -415,6 +415,7 @@ public final class ShipManager {
             tell(player, "message.skydock.redock_alignment"); return;
         }
         ServerLevel world = player.serverLevel();
+        if (Ramps.occupied(world, ship)) { tell(player, "message.skydock.ramp_occupied"); return; }
         Set<BlockPos> solid = new HashSet<>();
         for (var entry : ship.blocks.entrySet()) {
             BlockPos at = DockFrame.toWorld(origin, frame.rotation(), entry.getKey());
@@ -425,6 +426,8 @@ public final class ShipManager {
         Entity standing = world.getEntities((Entity) null, frame.envelope(), e -> e instanceof net.minecraft.world.entity.LivingEntity living && living.isAlive()
                 && !living.isSpectator() && !rides(e, ship) && inCells(solid, e.getBoundingBox())).stream().findFirst().orElse(null);
         if (standing != null) { tell(player, "message.skydock.berth_occupied", standing.getDisplayName(), standing.blockPosition().toShortString()); return; }
+        // The berth receives the hull with its ramps stowed.
+        Ramps.retract(player.getServer(), ship);
         refresh(player.getServer(), ship); ShipTransfer.snapshot(ship, player.getServer().getLevel(SHIPYARD), ship.yard, net.minecraft.world.level.block.Rotation.NONE);
         ShipPose old = ship.pose; ship.pose = berth;
         carry(world, ship, old);
@@ -472,6 +475,8 @@ public final class ShipManager {
             if (roomFor(level, ship, pose)) { spot = pose; break; }
         if (spot == null) { tell(player, "message.skydock.summon_no_room"); return false; }
         wake(server, ship);
+        // Nobody is on a ramp (aboard refused the summon otherwise): the hull warps stowed, and onMoored lowers its ramps at the new spot.
+        Ramps.retract(server, ship);
         Vec3 from = ship.hullWorldBounds().getCenter();
         // Items, orbs, boats and minecarts on the hull turn and move with it, about the old pivot into the new pose, and are left at rest.
         ShipPose old = ship.pose;
@@ -536,7 +541,9 @@ public final class ShipManager {
     static boolean carriedWith(Class<?> type, boolean attachable, boolean attachedHere, boolean attachedElsewhere, boolean supported) {
         return !net.minecraft.world.entity.LivingEntity.class.isAssignableFrom(type) && !neverCarried(type) && attachable && !attachedElsewhere && (attachedHere || supported);
     }
-    private static boolean onHullOrInCell(Ship ship, Entity e) { return onHull(ship, ship.pose, e.getBoundingBox()) || inHullCell(ship, ship.pose, e.position()); }
+    private static boolean onHullOrInCell(Ship ship, Entity e) {
+        return onHull(ship, ship.pose, e.getBoundingBox()) || inHullCell(ship, ship.pose, e.position()) || Ramps.onRamp(ship, e.getBoundingBox());
+    }
     private static boolean attachedTo(Ship ship, Entity e) { Ship on = attachedShip(e); return on != null && on.id.equals(ship.id); }
     private static boolean carriedWith(Ship ship, Entity e) {
         Ship on = attachedShip(e); boolean here = on != null && on.id.equals(ship.id);

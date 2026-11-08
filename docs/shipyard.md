@@ -65,13 +65,19 @@ At the helm, **W/S** applies forward or reverse thrust, **A/D** turns, and **Spa
 
 The mooring clamp secures a ship within five blocks of its reserved berth, resting on landing skids, or with a hull block within four blocks of a Mooring Post below 1.6 blocks/second, and releases it anywhere. Securing it stops movement, cruise and the telegraph.
 
+## Landing gear
+
+Fit **Landing Skids** as the lowest blocks of the hull. Come down on them gently (at most 5 blocks/second down and 2 across, nothing but skids touching) and the ship lands without damage; it skims slowly when it has lift to spare and lifts off on climb. A landed ship can be clamped where it rests, as can one beside a Mooring Post or near its berth.
+
+**Boarding Ramps** run a gangway of up to 12 treads out and down the way they face whenever the ship moors or is summoned. A gangway stops short of terrain, ships and creatures (not dropped items) and stays up if its end would rest on nothing. Taking the helm, releasing the clamp or redocking stows it; launching leaves it up. Nobody can cast off while someone stands on a ramp.
+
 ## Repair
 
 Use a **Shipwright's Hammer** (three iron ingots and two sticks, set diagonally: ingots at top middle, top right and middle right; sticks at middle and bottom left) aboard a ship you may operate, within 8 blocks of the hull. Each use restores up to 16 missing blocks, nearest first, to the hull recorded at launch. Every block costs one of its item, taken from containers aboard and then from your inventory, and one point of the hammer's 250 durability. Blocks without an item form, places already filled, and places a creature stands in are skipped. Restored containers start empty. A popped aether envelope is restored like any other lost block, for one envelope.
 
 ## Summoning
 
-Bind a **Warp Anchor** (ender pearl in a ring of four copper ingots, echo shard below) by using it on your dock controller or on a hull block of your launched ship (devices such as the helm still work with it in hand). Activate it anywhere in that dimension to warp the ship launched from that dock in beside you, stopped and moored. It needs open space near you, will not move a ship with anyone aboard, has 64 uses and a one-minute recharge. The ship keeps its berth and can redock there as usual.
+Bind a **Warp Anchor** (ender pearl in a ring of four copper ingots, echo shard below) by using it on your dock controller or on a hull block of your launched ship (devices such as the helm still work with it in hand). Activate it anywhere in that dimension to warp the ship launched from that dock in beside you, stopped and moored. It needs open space near you, will not move a ship with anyone aboard, has 64 uses and a one-minute recharge. The ship keeps its berth and can redock there as usual. A summoned ship lowers its boarding ramps at the new spot, and a creature on a ramp counts as aboard.
 
 ## Docking
 
