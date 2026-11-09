@@ -296,6 +296,17 @@ public final class CargoService {
         player.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1, 1);
     }
 
+    /** The most terminals the chart is told of, and how far from the player (blocks, horizontally) it hears of them. */
+    public static final int KNOWN_SITES = 32, KNOWN_RANGE = 6000;
+
+    /** The registered (generated) terminals in {@code from}'s dimension within {@link #KNOWN_RANGE}, nearest first, at most {@link #KNOWN_SITES}. */
+    static List<CargoSavedData.Terminal> knownSites(java.util.Collection<CargoSavedData.Terminal> terminals, GlobalPos from) {
+        return terminals.stream()
+            .filter(t -> t.generated() && t.pos().dimension().equals(from.dimension()) && Offers.distance(t.pos().pos(), from.pos()) <= KNOWN_RANGE)
+            .sorted(java.util.Comparator.comparingDouble(t -> Offers.distance(t.pos().pos(), from.pos())))
+            .limit(KNOWN_SITES).toList();
+    }
+
     /** Sends the player's profile (an empty one, not stored, for a player who has none), the rank ladder, the shop stock (pattern entries carry the pattern's name) and each active contract's destination pad. */
     public static void sync(ServerPlayer player) {
         CargoSavedData data = CargoSavedData.get(player.getServer()); CargoProfile p = data.peek(player.getUUID());
@@ -307,6 +318,11 @@ public final class CargoService {
             shop.add(line);
         }
         tag.put("Shop", shop);
+        ListTag known = new ListTag();
+        for (CargoSavedData.Terminal t : knownSites(data.terminals.values(), GlobalPos.of(player.level().dimension(), player.blockPosition()))) {
+            CompoundTag site = new CompoundTag(); site.put("Pos", Contract.savePos(t.pos())); site.putLong("Pad", t.pad().asLong()); known.add(site);
+        }
+        tag.put("Terminals", known);
         List<CargoNetwork.Destination> destinations = new ArrayList<>();
         for (Contract c : p.contracts.values()) {
             GlobalPos at = resolveDestination(data.terminals, c.destination);

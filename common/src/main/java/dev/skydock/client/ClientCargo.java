@@ -15,7 +15,12 @@ public final class ClientCargo {
     private static List<Listing> shop = List.of();
     private static List<CargoNetwork.Destination> destinations = List.of();
     private static List<Rank> ranks = CargoRanks.defaults();
+    private static List<Site> sites = List.of();
     private ClientCargo() {}
+
+    /** A terminal the chart shows; {@code harbour} and {@code predicted} are false for the registered terminals this sync carries. */
+    public record Site(net.minecraft.core.GlobalPos pos, net.minecraft.core.BlockPos pad, boolean harbour, boolean predicted) {}
+    public static List<Site> sites() { return sites; }
 
     public static CargoProfile profile() { return profile; }
     public static List<CargoNetwork.Destination> destinations() { return destinations; }
@@ -29,7 +34,7 @@ public final class ClientCargo {
     public static Rank byLevel(int level) { for (Rank r : ranks) if (r.level() == level) return r; return ranks.getFirst(); }
 
     /** Back to the state before any sync, for leaving a world: the next server's cargo never shows this one's. */
-    public static void clear() { profile = new CargoProfile(); shop = List.of(); destinations = List.of(); ranks = CargoRanks.defaults(); }
+    public static void clear() { profile = new CargoProfile(); shop = List.of(); destinations = List.of(); ranks = CargoRanks.defaults(); sites = List.of(); }
 
     public static void receive(CargoNetwork.Sync sync) {
         CompoundTag tag = sync.profile();
@@ -37,6 +42,13 @@ public final class ClientCargo {
         List<Listing> stock = new ArrayList<>(); ListTag lines = tag.getList("Shop", Tag.TAG_COMPOUND);
         for (int i = 0; i < lines.size(); i++) { CompoundTag line = lines.getCompound(i); ShopEntry e = ShopEntry.load(line); stock.add(new Listing(i, e, line.contains("Name") ? line.getString("Name") : e.pattern() == null ? "" : e.pattern().toString())); }
         shop = List.copyOf(stock);
+        List<Site> known = new ArrayList<>(); ListTag terminals = tag.getList("Terminals", Tag.TAG_COMPOUND);
+        for (int i = 0; i < Math.min(terminals.size(), CargoService.KNOWN_SITES); i++) {
+            CompoundTag entry = terminals.getCompound(i);
+            net.minecraft.core.GlobalPos at = net.minecraft.core.GlobalPos.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, entry.get("Pos")).result().orElse(null);
+            if (at != null && entry.contains("Pad", Tag.TAG_LONG)) known.add(new Site(at, net.minecraft.core.BlockPos.of(entry.getLong("Pad")), false, false));
+        }
+        sites = List.copyOf(known);
         profile = CargoProfile.load(tag); destinations = List.copyOf(sync.destinations()); ranks = ladder.isEmpty() ? CargoRanks.defaults() : List.copyOf(ladder);
     }
 }

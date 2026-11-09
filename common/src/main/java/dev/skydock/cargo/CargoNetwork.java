@@ -25,6 +25,8 @@ public final class CargoNetwork {
     private CargoNetwork() {}
 
     /** Where an active contract's pods go: the destination terminal's dimension and pad. */
+    /** The most destinations one sync may carry (a profile holds far fewer contracts); a larger count is refused before anything is allocated. */
+    public static final int MAX_DESTINATIONS = 256;
     public record Destination(long contract, ResourceKey<Level> dimension, BlockPos pad) {}
 
     /** The player's profile NBT (plus the rank ladder under {@code Ranks}) and each active contract's destination. */
@@ -35,7 +37,8 @@ public final class CargoNetwork {
             buffer.writeVarInt(packet.destinations.size());
             for (Destination d : packet.destinations) { buffer.writeVarLong(d.contract); buffer.writeResourceKey(d.dimension); buffer.writeBlockPos(d.pad); }
         }, buffer -> {
-            CompoundTag profile = buffer.readNbt(); int count = buffer.readVarInt(); List<Destination> out = new ArrayList<>();
+            CompoundTag profile = buffer.readNbt(); int count = buffer.readVarInt(); if (count < 0 || count > MAX_DESTINATIONS) throw new io.netty.handler.codec.DecoderException("Too many destinations: " + count);
+            List<Destination> out = new ArrayList<>();
             for (int i = 0; i < count; i++) out.add(new Destination(buffer.readVarLong(), buffer.readResourceKey(Registries.DIMENSION), buffer.readBlockPos()));
             return new Sync(profile == null ? new CompoundTag() : profile, out);
         });

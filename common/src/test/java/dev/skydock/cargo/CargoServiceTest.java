@@ -179,4 +179,16 @@ class CargoServiceTest {
         data.registerTerminal(HERE, HERE.pos().north(5));
         assertEquals("", CargoService.shopRefusal(data, HERE));
     }
+
+    @Test void theChartKnowsTheNearestRegisteredTerminalsWithin6000Blocks() {
+        var near = new CargoSavedData.Terminal(THERE, THERE.pos(), true);
+        var far = new CargoSavedData.Terminal(GlobalPos.of(Level.OVERWORLD, new BlockPos(0, 70, 5_900)), BlockPos.ZERO, true);
+        var beyond = new CargoSavedData.Terminal(GlobalPos.of(Level.OVERWORLD, new BlockPos(6_100, 70, 0)), BlockPos.ZERO, true);
+        var predicted = new CargoSavedData.Terminal(GlobalPos.of(Level.OVERWORLD, new BlockPos(50, 63, 0)), BlockPos.ZERO, false);
+        var nether = new CargoSavedData.Terminal(GlobalPos.of(Level.NETHER, new BlockPos(10, 70, 0)), BlockPos.ZERO, true);
+        assertEquals(java.util.List.of(near, far), CargoService.knownSites(java.util.List.of(far, beyond, predicted, nether, near), HERE));
+        var many = java.util.stream.IntStream.range(0, 40).mapToObj(i -> new CargoSavedData.Terminal(GlobalPos.of(Level.OVERWORLD, new BlockPos(100 * i, 70, 0)), BlockPos.ZERO, true)).toList();
+        assertEquals(CargoService.KNOWN_SITES, CargoService.knownSites(many, HERE).size());
+    }
+
 }

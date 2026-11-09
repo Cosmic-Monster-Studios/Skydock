@@ -7,6 +7,8 @@ import dev.skydock.cargo.CrateRank;
 import dev.skydock.cargo.Rank;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.Bootstrap;
@@ -39,6 +41,30 @@ class ClientCacheTest {
         ClientCargo.clear();
         assertEquals(0, ClientCargo.profile().reputation); assertNull(ClientCargo.pad(4));
         assertEquals(CargoRanks.defaults(), ClientCargo.ranks()); assertTrue(ClientCargo.shop().isEmpty());
+    }
+
+    @Test void knownSitesArriveWithTheSyncAndAreForgottenOnClear() {
+        GlobalPos at = GlobalPos.of(Level.OVERWORLD, new BlockPos(700, 70, 0));
+        CompoundTag tag = new CargoProfile().save(); ListTag sites = new ListTag(); CompoundTag site = new CompoundTag();
+        site.put("Pos", GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, at).getOrThrow()); site.putLong("Pad", new BlockPos(700, 64, 4).asLong());
+        sites.add(site); sites.add(new CompoundTag());   // unreadable: skipped
+        tag.put("Terminals", sites);
+        ClientCargo.receive(new CargoNetwork.Sync(tag, List.of()));
+        assertEquals(List.of(new ClientCargo.Site(at, new BlockPos(700, 64, 4), false, false)), ClientCargo.sites());
+        ClientCargo.clear(); assertTrue(ClientCargo.sites().isEmpty());
+    }
+
+    @Test void aSyncNamingMoreSitesThanTheCapKeepsOnlyTheCap() {
+        CompoundTag tag = new CargoProfile().save(); ListTag sites = new ListTag();
+        for (int i = 0; i < 500; i++) {
+            CompoundTag site = new CompoundTag();
+            site.put("Pos", GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, GlobalPos.of(Level.OVERWORLD, new BlockPos(i, 70, 0))).getOrThrow()); site.putLong("Pad", 0);
+            sites.add(site);
+        }
+        tag.put("Terminals", sites);
+        ClientCargo.receive(new CargoNetwork.Sync(tag, List.of()));
+        assertEquals(dev.skydock.cargo.CargoService.KNOWN_SITES, ClientCargo.sites().size());
+        ClientCargo.clear();
     }
 
     @Test void perShipClientStateIsPrunedAndCleared() {
