@@ -106,7 +106,7 @@ public final class SkydockClient {
         Ship ship = ShipManager.attachedShip(player);
         if (ship == null) {
             ship = SHIPS.values().stream().filter(candidate -> candidate.dimension.equals(player.level().dimension())
-                    && ShipCollision.supported(candidate, candidate.pose, player.getBoundingBox())).findFirst().orElse(null);
+                    && ShipCollision.grabs(candidate, candidate.pose, player.getBoundingBox(), ShipCollision.climber(player))).findFirst().orElse(null);
             if (ship != null) ShipManager.attach(player, ship);
         }
         ShipMotion motion = ship == null ? null : motions.get(ship.id);

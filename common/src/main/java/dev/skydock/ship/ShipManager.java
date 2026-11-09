@@ -230,13 +230,13 @@ public final class ShipManager {
         Ship ship = attachedShip(entity);
         if (ship == null) {
             ship = ships(entity.level()).stream()
-                    .filter(candidate -> ShipCollision.supported(candidate, candidate.pose, entity.getBoundingBox()))
+                    .filter(candidate -> ShipCollision.grabs(candidate, candidate.pose, entity.getBoundingBox(), ShipCollision.climber(entity)))
                     .findFirst().orElse(null);
             if (ship == null) return ShipMovementFrame.Frame.none(0);
             attachment.attach(ship.id);
         }
         Vec3 localFeet = ship.worldToBlock(entity.position());
-        boolean departing = !ShipCollision.aboveHull(ship, ship.pose, entity.getBoundingBox());
+        boolean departing = !ShipCollision.holds(ship, ship.pose, entity.getBoundingBox(), ShipCollision.climber(entity));
         ShipMovementFrame.Frame frame = new ShipMovementFrame.Frame(0, ship.id, shipTime, localFeet, departing);
         if (departing) attachment.detach(entity, true);
         return frame;
@@ -269,8 +269,9 @@ public final class ShipManager {
             ShipPose historical = ship.history.sample(frame.shipTime());
             AABB historicalBox = player.getBoundingBox().move(packetPosition.subtract(player.position()));
             AABB currentBox = player.getBoundingBox().move(rebased.subtract(player.position()));
-            if (!ShipCollision.supported(ship, historical, historicalBox)
-                    || !ShipCollision.supported(ship, ship.pose, currentBox)) return packet;
+            boolean climber = ShipCollision.climber(player);
+            if (!ShipCollision.grabs(ship, historical, historicalBox, climber)
+                    || !ShipCollision.grabs(ship, ship.pose, currentBox, climber)) return packet;
             if (switching) attachment.detach(player, false);
             attachment.attach(ship.id);
         } else {
@@ -1067,12 +1068,12 @@ public final class ShipManager {
                     if (other == null || ShipAttachment.strayed(other.collisionWorldBounds(), entity.position())) attachment.detach(entity, false);
                 }
                 if (attachment.ship() != null && !attached) continue;
-                if (!attached && ShipCollision.supported(ship, previous, entity.getBoundingBox())) {
+                if (!attached && ShipCollision.grabs(ship, previous, entity.getBoundingBox(), ShipCollision.climber(entity))) {
                     attachment.attach(ship.id);
                     attached = true;
                 }
                 if (!attached) continue;
-                if (!ShipCollision.aboveHull(ship, previous, entity.getBoundingBox())) {
+                if (!ShipCollision.holds(ship, previous, entity.getBoundingBox(), ShipCollision.climber(entity))) {
                     attachment.detach(entity, true);
                     continue;
                 }

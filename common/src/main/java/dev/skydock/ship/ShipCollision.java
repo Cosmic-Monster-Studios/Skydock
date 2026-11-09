@@ -1,12 +1,15 @@
 package dev.skydock.ship;
 
 import net.minecraft.core.*;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.*;
 import java.util.*;
+import java.util.function.Predicate;
 
 /** Broad phase is the rotated occupied hull box; narrow phase samples nearby hull voxel shapes. */
 public final class ShipCollision {
@@ -82,6 +85,34 @@ public final class ShipCollision {
             if (top <= entity.minY + .08 && top >= entity.minY - ATTACHMENT_HEIGHT) return true;
         }
         return false;
+    }
+    /** Whether a {@code #minecraft:climbable} hull block holds the cell at {@code box}'s feet or at its body centre. */
+    public static boolean onClimbable(Ship ship, ShipPose pose, AABB box) { return onClimbable(ship, pose, box, CLIMBABLE); }
+    static boolean onClimbable(Ship ship, ShipPose pose, AABB box, Predicate<BlockState> climbable) {
+        Vec3 centre = box.getCenter();
+        return climbable.test(ship.state(cell(ship, pose, new Vec3(centre.x, box.minY, centre.z))))
+                || climbable.test(ship.state(cell(ship, pose, centre)));
+    }
+    private static final Predicate<BlockState> CLIMBABLE = state -> state.is(BlockTags.CLIMBABLE);
+    private static BlockPos cell(Ship ship, ShipPose pose, Vec3 point) { return BlockPos.containing(pose.toLocal(point).add(ship.center())); }
+    /** Whether {@code entity} is on a climbable block of any hull: vanilla's ladder test, for blocks that move with a ship. */
+    public static boolean climbable(LivingEntity entity) {
+        if (entity.isSpectator()) return false;
+        AABB box = entity.getBoundingBox();
+        for (Ship ship : ShipManager.ships(entity.level()))
+            if (ship.hullWorldBounds().intersects(box) && onClimbable(ship, ship.pose, box)) return true;
+        return false;
+    }
+    /** Whether {@code entity} can climb at all, and so be held by a hull's ladders. */
+    public static boolean climber(Entity entity) { return entity instanceof LivingEntity && !entity.isSpectator(); }
+    /** Whether {@code box} joins the ship frame: standing on the hull, or, for a climber, on one of its climbable blocks. */
+    public static boolean grabs(Ship ship, ShipPose pose, AABB box, boolean climber) {
+        return supported(ship, pose, box) || climber && onClimbable(ship, pose, box);
+    }
+    /** Whether {@code box} stays in the ship frame: above the hull, or, for a climber, on one of its climbable blocks, even below the hull. */
+    public static boolean holds(Ship ship, ShipPose pose, AABB box, boolean climber) { return holds(ship, pose, box, climber, CLIMBABLE); }
+    static boolean holds(Ship ship, ShipPose pose, AABB box, boolean climber, Predicate<BlockState> climbable) {
+        return aboveHull(ship, pose, box) || climber && onClimbable(ship, pose, box, climbable);
     }
     public static Vec3 collide(Entity entity, Vec3 requested) {
         // Ejected pods fall through hulls and land only on terrain.

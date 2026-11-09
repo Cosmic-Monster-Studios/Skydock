@@ -30,6 +30,6 @@ public abstract class ServerFlightMixin {
     private void skydock$deckIsGround(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
         ShipManager.finishMovement(player, skydock$teleportPending);
         var ship = ShipManager.attachedShip(player);
-        if (ship != null && ShipCollision.aboveHull(ship, ship.pose, player.getBoundingBox())) clientIsFloating = false;
+        if (ship != null && ShipCollision.holds(ship, ship.pose, player.getBoundingBox(), true)) clientIsFloating = false;
     }
 }
