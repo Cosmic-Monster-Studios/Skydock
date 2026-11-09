@@ -10,7 +10,11 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -201,6 +205,30 @@ class CivilShipsAuditTest {
         return true;
     }
 
+    /** The face-connected groups of {@code cells}, ordered by their lowest x. */
+    static List<Set<BlockPos>> faceGroups(Collection<BlockPos> cells) {
+        Set<BlockPos> left = new HashSet<>(cells);
+        List<Set<BlockPos>> groups = new ArrayList<>();
+        while (!left.isEmpty()) {
+            BlockPos start = left.iterator().next();
+            Set<BlockPos> group = new HashSet<>(List.of(start));
+            left.remove(start);
+            ArrayDeque<BlockPos> queue = new ArrayDeque<>(group);
+            while (!queue.isEmpty()) {
+                BlockPos p = queue.poll();
+                for (Direction d : Direction.values()) if (left.remove(p.relative(d))) { group.add(p.relative(d)); queue.add(p.relative(d)); }
+            }
+            groups.add(group);
+        }
+        groups.sort(Comparator.comparingInt(g -> g.stream().mapToInt(BlockPos::getX).min().orElseThrow()));
+        return groups;
+    }
+
+    /** The Chebyshev distance: the largest of the three axis distances, as the envelope pop radius measures it. */
+    static int chebyshev(BlockPos a, BlockPos b) {
+        return Math.max(Math.abs(a.getX() - b.getX()), Math.max(Math.abs(a.getY() - b.getY()), Math.abs(a.getZ() - b.getZ())));
+    }
+
     // ---- The designs ----
 
     @Test void gullCourierLandsOnItsSkidsAndCarriesOnePod() {
@@ -220,6 +248,35 @@ class CivilShipsAuditTest {
                 && Direction.Plane.HORIZONTAL.stream().filter(d -> cells.get(p.relative(d)).startsWith("skydock:timber_railing")).count() >= 2),
                 "an open railed deck cell for the pod");   // air on a hull cell, nothing above it, walled on four sides, at least two of them railings
         assertLivery(id, "white", "teal");
+        assertSearchlightsReachable(id);
+    }
+
+    @Test void lanternMothFliesOnEnvelopeWingsAndLightsTheNight() {
+        String id = "lantern_moth"; int centre = (32 - 15) / 2 + 15 / 2;
+        PatternAudit.Audit a = assertTable(id, DockTier.SCOUT, 15, 11, 19, 820, 8_000, 12_000, "steam_engine_small", 1, 1, 0, 2, 9.6, 0);
+        assertEquals(1, a.parts().get(HullStats.Part.BUNKER));
+        assertEquals(8, a.parts().get(HullStats.Part.ENVELOPE));
+        List<Set<BlockPos>> lobes = faceGroups(PatternAudit.find(id, "skydock:aether_envelope"));
+        assertEquals(List.of(4, 4), lobes.stream().map(Set::size).toList(), "two lobes of four envelopes");
+        assertTrue(lobes.get(0).stream().allMatch(p -> p.getX() < centre) && lobes.get(1).stream().allMatch(p -> p.getX() > centre), "one lobe each side");
+        assertTrue(lobes.get(0).stream().allMatch(p -> lobes.get(1).stream().allMatch(q -> chebyshev(p, q) > 2)), "a pop in one lobe never reaches the other");
+        List<BlockPos> liftJets = PatternAudit.find(id, "skydock:steam_jet[facing=down]");
+        assertTrue(liftJets.stream().anyMatch(p -> p.getX() < centre) && liftJets.stream().anyMatch(p -> p.getX() > centre), "a lift jet under each lobe");
+        assertEquals(2, PatternAudit.count(id, "skydock:searchlight[facing=north]")); assertEquals(2, PatternAudit.count(id, "skydock:searchlight"));
+        List<BlockPos> bowLights = bow(id, "skydock:searchlight");
+        assertTrue(PatternAudit.find(id, "skydock:searchlight").stream().anyMatch(belly -> belly.getY() == 0 && bowLights.stream().anyMatch(b -> !b.equals(belly))),
+                "one searchlight at the bow and another on the belly, in the keel layer");
+        for (String colour : List.of("red", "green", "white")) assertEquals(1, PatternAudit.count(id, "skydock:running_light[color=" + colour + "]"), colour);
+        assertEquals(3, PatternAudit.count(id, "skydock:running_light"));
+        BlockPos red = PatternAudit.find(id, "skydock:running_light[color=red]").getFirst(), green = PatternAudit.find(id, "skydock:running_light[color=green]").getFirst(),
+                white = PatternAudit.find(id, "skydock:running_light[color=white]").getFirst();
+        assertTrue(red.getX() < centre, "red to port"); assertTrue(green.getX() > centre, "green to starboard");
+        assertTrue(white.getY() > Math.max(red.getY(), green.getY()), "the white masthead light is the highest");
+        assertTrue(PatternAudit.count(id, "skydock:brass_lantern") >= 8, "lanterns along the rails");
+        BlockPos helm = PatternAudit.find(id, "skydock:helm").getFirst();
+        assertTrue(PatternAudit.find(id, "skydock:instrument_panel").stream().anyMatch(p -> p.distManhattan(helm) <= 3), "an instrument panel at the helm");
+        assertFalse(bow(id, "skydock:mooring_clamp").isEmpty());
+        assertLivery(id, "blue");
         assertSearchlightsReachable(id);
     }
 }

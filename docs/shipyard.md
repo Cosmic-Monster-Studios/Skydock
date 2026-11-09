@@ -77,6 +77,7 @@ A Rudder Fin weighs 15 kg and a Stabiliser 40 kg. Rudder Fins are mined with an 
 Each dock offers three patterns appropriate to its tier: a cutter, twin-hull ship, and hauler. Across the four dock tiers, the shipyard offers twelve built-in patterns, fitted with multiblock engines, ducts and jets. Packs without fuel oil also get a steam twin of each turbine ship: Meridian Clipper (Steam), Cloudsplitter (Steam) and Grand Caravan (Steam). The mod also ships free designs, each listed after the three built-ins of its tier. Every design flies on one of the multiblock engines, with its ducts, jets and fuel store aboard. The shipped designs are:
 
 - **Gull Courier** (Scout): a one-pod runner that lands and moors on its skids.
+- **Lantern Moth** (Scout): a night explorer on envelope wings, with searchlights and running lights.
 
 Datapacks can add patterns or replace built-ins; the dock interface shows three at a time, and the ◀ ▶ buttons page through the rest.
 

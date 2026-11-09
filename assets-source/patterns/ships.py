@@ -41,9 +41,14 @@ Palette = {
     "white": ("skydock:riveted_plating", {"color": "white"}, False, True),
     "teal": ("skydock:riveted_plating", {"color": "teal"}, False, True),
     "brass": ("skydock:riveted_plating", {"color": "brass"}, False, True),
+    "blue": ("skydock:riveted_plating", {"color": "blue"}, False, True),
     "porthole": ("skydock:brass_porthole", {}, False, True),
     "canopy": ("skydock:canopy_glass", {}, False, True),
     "skid": ("skydock:landing_skid", {"axis": "z"}, False, False),
+    "envelope": ("skydock:aether_envelope", {}, False, False),
+    "panel": ("skydock:instrument_panel", {"facing": "south"}, False, False),
+    "ladder": ("skydock:rope_ladder", {"facing": "west"}, False, False),
+    "fence": ("minecraft:spruce_fence", {"north": "false", "east": "false", "south": "false", "west": "false", "waterlogged": "false"}, False, False),
     "ramp": ("skydock:boarding_ramp", {"facing": "south"}, False, False),
     "searchlight": ("skydock:searchlight", {"facing": "north"}, False, False),
     "smokestack": ("skydock:smokestack", {"up": "false"}, False, False),
@@ -53,6 +58,8 @@ Palette = {
     "figurehead": ("skydock:figurehead", {"design": "eagle", "facing": "north"}, True, False),
     "pennant": ("skydock:speed_pennant", {"facing": "south"}, True, False),
     "carpet": ("minecraft:cyan_carpet", {}, True, False),
+    "blue_carpet": ("minecraft:blue_carpet", {}, True, False),
+    "awning": ("skydock:canvas_awning", {"facing": "north"}, True, False),
 }
 
 # Design id -> (era, the controller's formed value), as EngineDesign.ALL.
@@ -599,12 +606,108 @@ def gull_courier():
     return ship
 
 
+def lantern_moth():
+    """A night explorer, 15 x 11 x 19: a broad, shallow hull in dusky blue with a glass-banded hold below the deck, an open bridge at the
+    bow, the small steam engine amidships, and a mast behind it carrying two wings: a lobe of four aether envelopes each side, ten blocks
+    apart so a pop in one never reaches the other, spread on canvas. A searchlight stands in the bow pulpit and another is set in the
+    belly at the forefoot, reached from the hold; red and green lights mark the wingtips, a white one the masthead, and brass lanterns
+    line the rails and hang under the wings. The keel pipe feeds an aft jet under the transom and a lift jet under each lobe."""
+    ship = Ship("lantern_moth", "scout", (15, 11, 19))
+    length, cx = 19, 7
+    halves = hull_curve(length, 6, 6, 5)
+    floor, hold, deck, walk, wing = 0, 1, 3, 4, 8
+    plan = {(cx + dx, z) for z in range(length) for dx in range(-halves[z], halves[z] + 1)}
+    edge = {(x, z) for x, z in plan if any((x + dx, z + dz) not in plan for dx in (-1, 0, 1) for dz in (-1, 0, 1))}
+
+    # The hull: the deck at y 3 (blue rim, spruce inside), the hold's sides under its edge at y 1 (blue) and y 2 (a band of canopy glass,
+    # brass portholes between), and the hold's floor at y 0 under the rest, dark oak, so the hold is a room two blocks high.
+    for x, z in sorted(plan, key=lambda p: (p[1], p[0])):
+        ship.put(x, deck, z, "blue" if (x, z) in edge else "plank")
+        if (x, z) in edge:
+            ship.put(x, hold, z, "blue")
+            ship.put(x, hold + 1, z, "porthole" if z % 3 == 1 and z not in (0, length - 1) else "canopy")
+        else:
+            ship.put(x, floor, z, "dark")
+
+    # The bridge: the helm with its instrument panel and clamp, a canvas roof on four posts, and the bow pulpit before it: a searchlight
+    # on the stem between two blue bulwarks, so it shines clear over the bow and is switched from the pulpit.
+    ship.put(cx, walk, 4, "helm")
+    ship.put(cx - 1, walk, 4, "panel")
+    ship.put(cx + 1, walk, 4, "clamp")
+    ship.put(cx, walk, 0, "searchlight")
+    ship.put(cx - 1, walk, 1, "blue")
+    ship.put(cx + 1, walk, 1, "blue")
+    for x in (cx - 2, cx + 2):
+        for z in (3, 5):
+            for y in range(walk, walk + 3):
+                ship.put(x, y, z, "fence")
+    for x in range(cx - 2, cx + 3):
+        for z in range(3, 6):
+            ship.put(x, walk + 3, z, "awning")
+
+    # The belly searchlight: set in the floor at the forefoot, its beam clear ahead under the bow, switched from inside the hold.
+    ship.put(cx, floor, 2, "searchlight", replace=True)
+
+    # The drive: the small steam engine amidships, controls to the bow with a clear cell in front, the bunker to port of it. The keel
+    # outlet's pipe drops through the deck and hold into the floor, runs aft to a jet under the transom and across to a lift jet under
+    # each lobe.
+    outlets = engine(ship, "steam_engine_small", cx, walk, 10, facing="north")
+    store(ship, "steam", cx - 2, walk, 11, facing="west")
+    ox, oy, oz = keel_outlet(outlets, cx)
+    duct(ship, "steam", [(ox, y, oz) for y in range(floor, oy)] + [(cx, floor, z) for z in range(oz, length - 2)]
+         + [(x, floor, oz) for x in range(cx - 4, cx + 5)], replace=True)
+    jet(ship, "steam", cx, floor, length - 2, "south", replace=True)
+    for x in (cx - 5, cx + 5):
+        jet(ship, "steam", x, floor, oz, "down", replace=True)
+
+    # The hatch: a rope ladder down through the deck into the hold, lit by brass lanterns and carpeted in blue.
+    for y in range(hold, deck + 1):
+        ship.put(cx + 3, y, 8, "ladder", replace=True)
+    for x, z in ((cx - 3, 5), (cx + 3, 5), (cx - 3, 15), (cx + 3, 15), (cx, 8)):
+        ship.put(x, hold, z, "hull_lantern")
+    for (x, y, z), cell in sorted(ship.cells.items()):
+        if y == floor and cell[0] == "minecraft:dark_oak_planks" and (x, hold, z) not in ship.cells:
+            ship.put(x, hold, z, "blue_carpet")
+
+    # The mast behind the engine, its yard out to both wingtips, and the wings: a lobe of four envelopes each side on a spread of
+    # canvas, lanterns hanging beneath, a running light at each tip and the white light at the masthead.
+    for y in range(walk, 11):
+        ship.put(cx, y, 14, "log")
+    for x in list(range(0, cx)) + list(range(cx + 1, 15)):
+        ship.put(x, wing, 14, "fence")
+    spread = {9: (3, 5), 10: (1, 5), 11: (0, 5), 12: (0, 5), 13: (0, 5), 15: (0, 5), 16: (1, 5), 17: (3, 5)}
+    for side, facing in ((1, "west"), (-1, "east")):
+        mirror = (lambda x: x) if side == 1 else (lambda x: 14 - x)
+        for x, z in ((1, 12), (2, 12), (1, 13), (2, 13)):
+            ship.put(mirror(x), wing, z, "envelope")
+        for z, (lo, hi) in spread.items():
+            for x in range(lo, hi + 1):
+                if (mirror(x), wing, z) not in ship.cells:
+                    ship.put(mirror(x), wing, z, "awning", facing=facing)
+        for z in (11, 16):
+            ship.put(mirror(3), wing - 1, z, "lantern")
+    ship.put(0, wing + 1, 14, "red_light")
+    ship.put(14, wing + 1, 14, "green_light")
+    ship.put(cx, 11, 14, "white_light")
+
+    # The rails round the deck, with a lantern on a post every third row each side; the pulpit stays open for the searchlight.
+    rails(ship, walk)
+    ship.remove(cx, walk, 1)
+    for z in (4, 7, 10, 13, 16):
+        for x in (cx - halves[z], cx + halves[z]):
+            ship.put(x, walk + 1, z, "lantern")
+
+    resolve_neighbours(ship)
+    return ship
+
+
 SHIPS: dict[str, Callable[[], Ship]] = {
     "brig_freighter": brig_freighter,
     "cruiser_freighter": cruiser_freighter,
     "cruiser_freighter_steam": lambda: cruiser_freighter(steam=True),
     "dreadnought_freighter": dreadnought_freighter,
     "gull_courier": gull_courier,
+    "lantern_moth": lantern_moth,
 }
 
 

@@ -134,6 +134,7 @@ The **Brass Porthole** is a full 10 kg hull block with a round window on every s
 Each dock tier offers three built-in construction patterns, for a catalog of twelve ships, plus three steam twins (Meridian Clipper (Steam), Cloudsplitter (Steam) and Grand Caravan (Steam)) and the Clipper Freighter (Steam) for packs without fuel oil. The mod also ships free designs, which each dock lists after its own built-ins. Every design flies on one of the multiblock engines, with its ducts, jets and fuel store aboard. The shipped designs are:
 
 - **Gull Courier** (Scout): a one-pod runner that lands and moors on its skids.
+- **Lantern Moth** (Scout): a night explorer on envelope wings, with searchlights and running lights.
 
 Datapacks can add more (see [Datapacks](#datapacks)), and the dock screen pages through them three at a time with the ◀ ▶ buttons. Select a pattern and decoration option in the dock interface, then assemble it with the required resources in one or more vanilla chests touching the controller. Touching double chests are supported. The full material cost is required in Survival and Adventure; a player in Creative mode assembles for free. Monsters do not spawn inside a ship while it assembles, and a wild monster or bat that wanders in is removed rather than pausing the build; a player, pet, villager or named mob in the way still pauses it. Every built-in pattern places brass lanterns, kept even without decorations, so no covered floor of the finished ship is dark enough for monsters.
 
