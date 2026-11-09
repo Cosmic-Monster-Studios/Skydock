@@ -131,9 +131,9 @@ public final class ShipInteractions {
             if (paint.isPresent()) {
                 // A refused edit (a cell that is not a key, a hull that is not editable) spends nothing.
                 if (ShipEdits.setState(player.getServer(), ship, local, state.setValue(dev.skydock.part.RivetedPlatingBlock.COLOR, paint.get()))) {
-                    if (dev.skydock.part.PlatingColor.spends(held, player.getAbilities().instabuild)) held.shrink(1);
                     Vec3 at = ship.blockToWorld(Vec3.atCenterOf(local));
                     player.level().playSound(null, at.x, at.y, at.z, dev.skydock.part.RivetedPlatingBlock.paintSound(held), SoundSource.BLOCKS, 1f, 1f);
+                    if (dev.skydock.part.PlatingColor.spends(held, player.getAbilities().instabuild)) held.shrink(1);
                 }
                 return;
             }
