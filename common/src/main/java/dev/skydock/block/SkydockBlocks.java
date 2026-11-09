@@ -29,6 +29,7 @@ import dev.skydock.menu.EngineMenu;
 import dev.skydock.part.BoardingRampBlock;
 import dev.skydock.part.BrassConduitBlock;
 import dev.skydock.part.CanopyGlass;
+import dev.skydock.part.FigureheadBlock;
 import dev.skydock.part.FuelBunkerBlock;
 import dev.skydock.part.FuelBunkerBlockEntity;
 import dev.skydock.part.LandingSkidBlock;
@@ -160,6 +161,8 @@ public final class SkydockBlocks {
     /** A brass bell on an iron bracket: rung by hand aboard or in the world, never by redstone; the bell that swings is a piece. */
     public static final RegistrySupplier<DeviceBlock> SHIPS_BELL = part("ships_bell", () -> new PartDeviceBlock(DeviceBlock.Kind.BELL, props().strength(3)));
     public static final RegistrySupplier<Block> SHIPS_BELL_SWING = piece("ships_bell_swing");
+    /** A carved brass figure on the bow, an eagle, a dragon or an automaton; a use changes the design. */
+    public static final RegistrySupplier<FigureheadBlock> FIGUREHEAD = register("figurehead", () -> new FigureheadBlock(props().strength(2)));
     /** An aether crystal: the aether drive's fuel, 24,000 furnace ticks each; not furnace fuel. */
     public static final RegistrySupplier<Item> AETHER_CRYSTAL = ITEMS.register("aether_crystal", () -> new Item(new Item.Properties()));
     /** A cluster growing on budding aether: no item, never crafted; only a large one drops crystals. */

@@ -68,6 +68,39 @@ class DeckPartFilesTest {
         assertEquals("minecraft:block.bell.use", sound.get("name").getAsString());
         assertEquals("event", sound.get("type").getAsString());
     }
+    @Test void aFigureheadIsADecorationWithThreeDesignsAndFourFacings() throws IOException {
+        Set<String> keys = new java.util.TreeSet<>();
+        for (String design : List.of("eagle", "dragon", "automaton")) for (String f : List.of("north", "east", "south", "west")) keys.add("design=" + design + ",facing=" + f);
+        assertEquals(12, keys.size());
+        assertVariantBlock("figurehead", keys, "pickaxe", 1, null);
+        JsonObject variants = json("assets/skydock/blockstates/figurehead.json").getAsJsonObject("variants");
+        List<String> facings = List.of("north", "east", "south", "west");
+        for (String design : List.of("eagle", "dragon", "automaton")) for (int i = 0; i < 4; i++) {
+            JsonObject v = variants.getAsJsonObject("design=" + design + ",facing=" + facings.get(i));
+            assertEquals("skydock:block/figurehead_" + design, v.get("model").getAsString());
+            assertEquals(90 * i, v.has("y") ? v.get("y").getAsInt() : 0, design + " " + facings.get(i) + " turns the figure");
+        }
+        assertEquals("skydock:block/figurehead_eagle", json("assets/skydock/models/item/figurehead.json").get("parent").getAsString());
+        assertFalse(exists("assets/skydock/models/block/figurehead.json"), "the figurehead has no single block model");
+    }
+    @Test void theFigureheadsTexturesAllExistAndTheirParticlesAreSet() throws IOException {
+        for (String design : List.of("eagle", "dragon", "automaton")) {
+            assertTexturesExist("figurehead_" + design);
+            assertTrue(json("assets/skydock/models/block/figurehead_" + design + ".json").getAsJsonObject("textures").has("particle"), design + " has a particle");
+        }
+    }
+    @Test void aFigureheadIsCraftedFromGoldIronAndCopper() throws IOException {
+        JsonObject recipe = json("data/skydock/recipe/figurehead.json");
+        assertEquals("misc", recipe.get("category").getAsString());
+        assertEquals(List.of(" G ", "CIC", " C "), recipe.getAsJsonArray("pattern").asList().stream().map(e -> e.getAsString()).toList());
+        JsonObject key = recipe.getAsJsonObject("key");
+        assertEquals("minecraft:gold_ingot", key.getAsJsonObject("G").get("item").getAsString());
+        assertEquals("minecraft:copper_ingot", key.getAsJsonObject("C").get("item").getAsString());
+        assertEquals("minecraft:iron_ingot", key.getAsJsonObject("I").get("item").getAsString());
+    }
+    @Test void theFigureheadIsAmongTheDecorations() throws IOException {
+        assertTrue(json("data/skydock/tags/block/decorations.json").getAsJsonArray("values").toString().contains("skydock:figurehead"));
+    }
     /** Two shaped recipes with one grid would shadow each other. */
     @Test void noTwoShapedRecipesShareAGrid() throws IOException {
         Map<String, String> grids = new HashMap<>();

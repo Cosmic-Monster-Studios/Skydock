@@ -10,9 +10,14 @@ Ramp-indexed like the engine tiles: light from the top-left, grain borrowed from
                   fits each side face to the whole tile, top to bottom, so the highlight runs down every face)
   wrought_iron    hammered black iron for the bell's bracket: seeded dimples, lit top and left edges
   lanyard         the braided canvas bell rope with a teal tracer
+  fig_brass       the automaton's riveted-bust brass: diagonal sheen bands over the brass grain, lit top and left lip
+  fig_polish      smooth polished brass for the eagle and dragon: faint grain, one broad soft diagonal highlight, lit and shadow lip
+  fig_rivet       the automaton's riveted plate: bevel, a seam across the middle, four rivets
+  fig_teal        the enamel inlay: teal plate framed in brass
+  fig_amber       the automaton's eyes: a glowing amber radial
 The plate's bevel and corner screws are model geometry, not paint.
 """
-import os, random, struct, zlib
+import math, os, random, struct, zlib
 
 ASSETS = "common/src/main/resources/assets/skydock"
 TEXTURES = ASSETS + "/textures/block/deck/{}.png"
@@ -74,6 +79,7 @@ BRASS = ramp("4b2e1b", "6c4929", "8d6638", "ae8547", "be9c66", "cbb289", "d9c8ab
 IRON = ramp("1d2022", "363c3e", "4f585a", "687576", "829191", "9fa9a8", "b9c1bf")
 TEAL = ramp("0e2224", "163837", "1d4a47", "245552", "2e6a64", "3e8378", "5fb3aa")
 CORD = ramp("4a3e2c", "6b5b42", "8e7c5c", "b0a07c", "c9bb98", "d8cba9", "ece2c8")
+AMBER = ramp("6a3a08", "9a5a10", "c87d1a", "e8a63a", "f4c260", "ffdc8e", "fff4d6")
 
 
 def lum(name):
@@ -84,10 +90,26 @@ def lum(name):
     return [[(v - mn) / max(1, mx - mn) for v in row] for row in l]
 
 
-def base(name, centre, spread):
-    """Ramp indices centred on {@code centre}, varied by the engine tile's grain."""
+def base(name, centre, spread, lo=None, hi=None):
+    """Ramp indices centred on {@code centre}, varied by the engine tile's grain (clamped to lo..hi when given)."""
     g = lum(name)
-    return [[centre + round((g[y][x] - .5) * spread) for x in R16] for y in R16]
+    idx = [[centre + round((g[y][x] - .5) * spread) for x in R16] for y in R16]
+    if lo is not None:
+        idx = [[max(lo, min(hi, v)) for v in row] for row in idx]
+    return idx
+
+
+def bevel(idx, lo=1, hi=5):
+    for i in R16:
+        idx[0][i] = hi; idx[i][0] = hi; idx[15][i] = lo; idx[i][15] = lo
+    idx[0][15] = idx[15][0] = 3
+    return idx
+
+
+def rivet(idx, x, y):
+    idx[y][x], idx[y][x + 1], idx[y + 1][x], idx[y + 1][x + 1] = 6, 5, 4, 1
+    if x + 2 < 15 and y + 2 < 15:
+        idx[y + 2][x + 2] = min(idx[y + 2][x + 2], 2)
 
 
 def paint(idx, rmp):
@@ -146,7 +168,53 @@ def lanyard():
     return out
 
 
-TILES = {"nameplate": nameplate, "nameplate_edge": nameplate_edge, "bell_brass": bell_brass, "wrought_iron": wrought_iron, "lanyard": lanyard}
+def fig_brass():
+    idx = base("brass", 3, 1.4)
+    for y in R16:
+        for x in R16:
+            idx[y][x] += (2 if (x + y) % 9 < 2 else 0) + (1 if (x + y) % 9 == 2 else 0)
+    for i in R16:
+        idx[0][i] += 1; idx[i][0] += 1; idx[15][i] -= 1; idx[i][15] -= 1
+    return paint(idx, BRASS)
+
+
+def fig_polish():
+    idx = base("brass", 3, .5)
+    for y in R16:
+        for x in R16:
+            d = x + y
+            idx[y][x] += 2 if 9 <= d <= 12 else 1 if d in (7, 8, 13, 14) else 0
+    for i in R16:
+        idx[0][i] += 1; idx[i][0] += 1; idx[15][i] -= 1; idx[i][15] -= 1
+    return paint(idx, BRASS)
+
+
+def fig_rivet():
+    idx = base("brass_plate", 3, 1.2)
+    bevel(idx, 1, 5)
+    for x in range(1, 15):
+        idx[7][x] = 1; idx[8][x] = 5
+    for x, y in ((2, 2), (12, 2), (2, 11), (12, 11)):
+        rivet(idx, x, y)
+    return paint(idx, BRASS)
+
+
+def fig_teal():
+    out = paint(base("teal_plate", 3, 1.2), TEAL)
+    for y in R16:
+        for x in R16:
+            if 1 <= x <= 14 and 1 <= y <= 14 and (x in (1, 14) or y in (1, 14)): out[y][x] = BRASS[5]
+            if x == 0 or y == 0: out[y][x] = BRASS[4]
+            if x == 15 or y == 15: out[y][x] = BRASS[2]
+    return out
+
+
+def fig_amber():
+    return paint([[min(6, max(2, 6.4 - math.hypot(x - 6.5, y - 6.5) * .55)) for x in R16] for y in R16], AMBER)
+
+
+TILES = {"nameplate": nameplate, "nameplate_edge": nameplate_edge, "bell_brass": bell_brass, "wrought_iron": wrought_iron, "lanyard": lanyard,
+         "fig_brass": fig_brass, "fig_polish": fig_polish, "fig_rivet": fig_rivet, "fig_teal": fig_teal, "fig_amber": fig_amber}
 
 if __name__ == "__main__":
     os.makedirs(os.path.dirname(TEXTURES), exist_ok=True)

@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "design=eagle,facing=north": {
+      "model": "skydock:block/figurehead_eagle"
+    },
+    "design=eagle,facing=east": {
+      "model": "skydock:block/figurehead_eagle",
+      "y": 90
+    },
+    "design=eagle,facing=south": {
+      "model": "skydock:block/figurehead_eagle",
+      "y": 180
+    },
+    "design=eagle,facing=west": {
+      "model": "skydock:block/figurehead_eagle",
+      "y": 270
+    },
+    "design=dragon,facing=north": {
+      "model": "skydock:block/figurehead_dragon"
+    },
+    "design=dragon,facing=east": {
+      "model": "skydock:block/figurehead_dragon",
+      "y": 90
+    },
+    "design=dragon,facing=south": {
+      "model": "skydock:block/figurehead_dragon",
+      "y": 180
+    },
+    "design=dragon,facing=west": {
+      "model": "skydock:block/figurehead_dragon",
+      "y": 270
+    },
+    "design=automaton,facing=north": {
+      "model": "skydock:block/figurehead_automaton"
+    },
+    "design=automaton,facing=east": {
+      "model": "skydock:block/figurehead_automaton",
+      "y": 90
+    },
+    "design=automaton,facing=south": {
+      "model": "skydock:block/figurehead_automaton",
+      "y": 180
+    },
+    "design=automaton,facing=west": {
+      "model": "skydock:block/figurehead_automaton",
+      "y": 270
+    }
+  }
+}

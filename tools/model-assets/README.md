@@ -54,6 +54,8 @@ The searchlight is a part set as well: `base` and `inventory` under `searchlight
 
 The ship's bell is a part set like the searchlight: `base` and `inventory` under `ships_bell.parts`, exported as `ships_bell_base` and `ships_bell_inventory`, with the item model's parent `skydock:block/ships_bell_inventory`. Its four-facing blockstate on the base model is hand-written and never written by the importer. Its `ships_bell_swing` piece is a plain id marked `"piece": true`. These entries carry no `palette` either: they mix `palette_v2` with the `deck` set.
 
+The figurehead is a part set of three designs: `eagle`, `dragon` and `automaton` under `figurehead.parts`, exported as `figurehead_eagle`, `figurehead_dragon` and `figurehead_automaton`, with the item model's parent `skydock:block/figurehead_eagle`. Its 12-variant blockstate (every design and facing) is hand-written and never written by the importer. These entries carry no `palette` either: they mix `palette_v2` with the `deck` set, and the overhanging faces carry no `cullface`.
+
 The running light is a part set with one part: `white` under `running_light.parts`, exported as `running_light_white`, which is also the item model's parent. Its 18-variant blockstate (every colour and facing) and the `running_light_red` and `running_light_green` child models are hand-written, and the importer never writes them. Its `running_light_glow` piece is a plain id marked `"piece": true`; the red and green glow pieces are hand-written child models with one-variant blockstates. Like the searchlight, these entries carry no `palette`.
 
 ## Pieces

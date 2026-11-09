@@ -57,6 +57,7 @@
     "skydock:searchlight",
     "skydock:running_light",
     "skydock:nameplate",
-    "skydock:ships_bell"
+    "skydock:ships_bell",
+    "skydock:figurehead"
   ]
 }
