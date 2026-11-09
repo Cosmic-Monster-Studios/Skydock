@@ -2,6 +2,7 @@ package dev.skydock.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.skydock.cargo.PodEntity;
 import dev.skydock.ship.FlightDynamics;
 import dev.skydock.ship.Ship;
 import dev.skydock.ship.ShipAttachmentAccess;
@@ -106,13 +107,15 @@ public final class ShipTilt {
         UUID id = entity.getUUID();
         return id.equals(ship.pilot) || ship.seated.containsKey(id) || ((ShipAttachmentAccess) entity).skydock$attachment().is(ship.id);
     }
-    /** The ship an entity rides: the one it is attached to, else one it pilots or sits in. */
+    /** The ship an entity rides: the one it is attached to, the one whose net holds it (a pod), else one it pilots or sits in. */
     private static Ship shipOf(Entity entity) {
-        UUID attached = ((ShipAttachmentAccess) entity).skydock$attachment().ship();
-        Ship ship = attached == null ? null : SkydockClient.SHIPS.get(attached);
+        return shipOf(entity.getUUID(), ((ShipAttachmentAccess) entity).skydock$attachment().ship(), entity instanceof PodEntity pod ? pod.netShip() : null, SkydockClient.SHIPS);
+    }
+    static Ship shipOf(UUID id, UUID attached, UUID netted, Map<UUID, Ship> ships) {
+        Ship ship = attached == null ? null : ships.get(attached);
         if (ship != null) return ship;
-        UUID id = entity.getUUID();
-        for (Ship candidate : SkydockClient.SHIPS.values()) if (id.equals(candidate.pilot) || candidate.seated.containsKey(id)) return candidate;
+        if (netted != null) return ships.get(netted);
+        for (Ship candidate : ships.values()) if (id.equals(candidate.pilot) || candidate.seated.containsKey(id)) return candidate;
         return null;
     }
 }

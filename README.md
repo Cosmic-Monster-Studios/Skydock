@@ -107,7 +107,7 @@ Accepting a contract gives you its **cargo pods**, each tagged with its destinat
 
 Reputation is paid per pod, and a late or ejected pod pays half. One **cargo crate** is paid per contract when its last pod arrives; a late, ejected or lost pod lowers that crate by one rank. If you deliver someone else's pod you get half reputation for each such pod and no crate. The pod counts as lost to the holder, who still earns their lowered completion crate if they delivered at least one pod (it waits for their next terminal visit). If the destination terminal is destroyed the contract fails, and its pods pay half of Deckhand reputation at any terminal. A contract still open two in-game days after its deadline expires: its undelivered pods count as lost (so a holder who delivered at least one pod gets the lowered crate), its pods become worthless, and you are told at your next terminal visit. Deadlines count game time actually played, so sleeping through the night or changing the time with `/time` does not use one up.
 
-A crash that would break a pod ejects it instead. It floats down under a balloon at about 1 block/second at most, drifts with the world wind (0 to 2 blocks/second, changing every five minutes) and lands only on terrain; pods pass through ships. A landed pod never despawns and anyone can pick it up and deliver it. A pod that drifts below the bottom of the world is lost.
+A crash that would break a pod ejects it instead. It floats down under a balloon at about 1 block/second at most, drifts with the world wind (0 to 2 blocks/second, changing every five minutes) and lands only on terrain; pods pass through ships. A landed pod never despawns and anyone can pick it up and deliver it. A drifting pod that touches any ship's rope net is caught and rides with the ship, and anyone may take it. It drifts free under its balloon if the net breaks, the ship redocks, or the ship is summoned. A pod that drifts below the bottom of the world is lost.
 
 | Rank | Reputation | Distance (blocks) | Base deadline | Crate | Per pod |
 | --- | ---: | --- | --- | --- | ---: |
@@ -241,7 +241,7 @@ A ship pattern with `"unlock": "shop"` is hidden and cannot be assembled until t
 
 ### Portability
 
-This portable JSON reload system stands in for a direct NeoForge data-map dependency, keeping the mass interface usable by a future Fabric adapter. The block tags `skydock:not_ship` and `skydock:forbidden` control exclusion and immovable content; the five cargo crates and both Mooring Posts are forbidden, and a launch refused for a forbidden block names it. Blocks in `skydock:skids` are landing skids. Waterlogged blocks and fluids must be drained before launch. Any hull block in `#minecraft:climbable` can be climbed in flight.
+This portable JSON reload system stands in for a direct NeoForge data-map dependency, keeping the mass interface usable by a future Fabric adapter. The block tags `skydock:not_ship` and `skydock:forbidden` control exclusion and immovable content; the five cargo crates and both Mooring Posts are forbidden, and a launch refused for a forbidden block names it. Blocks in `skydock:skids` are landing skids. Waterlogged blocks and fluids must be drained before launch. Any hull block in `#minecraft:climbable` can be climbed in flight. Any block in `#skydock:pod_nets` catches pods.
 
 ## Architecture and compatibility
 

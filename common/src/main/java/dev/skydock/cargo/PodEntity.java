@@ -1,7 +1,9 @@
 package dev.skydock.cargo;
 
 import dev.skydock.block.SkydockBlocks;
+import dev.skydock.part.PodNets;
 import dev.skydock.ship.Ship;
+import dev.skydock.ship.ShipManager;
 import dev.skydock.ship.ShipPose;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,12 +27,19 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Optional;
+import java.util.UUID;
+
 /**
  * A cargo pod thrown clear of a damaged hull. It tumbles, opens a balloon and drifts down with the wind, then sits
  * where it lands for good: it never despawns and cannot be hurt. Any player may pick it up; falling out of the world loses it.
+ * A drifting pod that touches a ship's rope net is caught and hangs from that net cell, riding with the ship, until the net
+ * breaks, the ship redocks or is summoned.
  */
 public final class PodEntity extends Entity {
     private static final EntityDataAccessor<Boolean> OPEN = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Optional<UUID>> NET_SHIP = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<BlockPos> NET_CELL = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.BLOCK_POS);
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
     private PodCargo cargo;
     private int age;
@@ -67,10 +76,54 @@ public final class PodEntity extends Entity {
     public PodCargo cargo() { return cargo; }
     public boolean open() { return entityData.get(OPEN); }
 
+    /** The ship and hull cell a pod hangs from. */
+    public record Net(UUID ship, BlockPos cell) {
+        void write(CompoundTag tag) { tag.putUUID("NetShip", ship); tag.putLong("NetCell", cell.asLong()); }
+        /** Present only when both the ship id and the cell were saved. */
+        static Optional<Net> read(CompoundTag tag) {
+            if (!tag.hasUUID("NetShip") || !tag.contains("NetCell", net.minecraft.nbt.Tag.TAG_LONG)) return Optional.empty();
+            return Optional.of(new Net(tag.getUUID("NetShip"), BlockPos.of(tag.getLong("NetCell"))));
+        }
+    }
+    /** The ship whose net holds this pod, or null when it is free. */
+    public UUID netShip() { return entityData.get(NET_SHIP).orElse(null); }
+    /** The hull cell of the net holding this pod; meaningful only while {@link #netShip()} is set. */
+    public BlockPos netCell() { return entityData.get(NET_CELL); }
+    private void net(Net net) { entityData.set(NET_SHIP, Optional.of(net.ship())); entityData.set(NET_CELL, net.cell()); }
+    /** Lets go of the net: the pod drifts again under its balloon from where it hung. */
+    public void release() {
+        entityData.set(NET_SHIP, Optional.empty()); entityData.set(NET_CELL, BlockPos.ZERO);
+        landed = false; setDeltaMovement(Vec3.ZERO);
+    }
+    /** Frees every pod netted to {@code ship}, before the hull leaves its pose. */
+    public static void freeNetted(ServerLevel level, Ship ship) {
+        for (PodEntity pod : level.getEntitiesOfClass(PodEntity.class, ship.hullWorldBounds().inflate(4), p -> ship.id.equals(p.netShip()))) pod.release();
+    }
+    /** Where a pod of {@code height} hangs from net {@code cell} at {@code pose}: centred on the cell. */
+    public static Vec3 hangPoint(Ship ship, ShipPose pose, BlockPos cell, double height) {
+        return pose.toWorld(Vec3.atCenterOf(cell).subtract(ship.center())).subtract(0, height / 2, 0);
+    }
+    private static boolean isNet(net.minecraft.world.level.block.state.BlockState state) { return state.is(SkydockBlocks.POD_NETS); }
+    private static Ship ship(ServerLevel world, UUID id) {
+        for (Ship ship : ShipManager.ships(world)) if (ship.id.equals(id)) return ship;
+        return null;
+    }
+
     @Override public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel world)) return;
         if (getY() < world.getMinBuildHeight()) { lose(world); return; }
+        UUID netted = netShip();
+        if (netted != null) {
+            Ship ship = ship(world, netted);
+            if (!PodNets.stillNetted(ship, netCell(), PodEntity::isNet)) release();
+            else { setPos(hangPoint(ship, ship.pose, netCell(), getBbHeight())); setDeltaMovement(Vec3.ZERO); return; }
+        }
+        if (!landed) for (Ship ship : ShipManager.ships(world)) {
+            if (!ship.hullWorldBounds().intersects(getBoundingBox())) continue;
+            Optional<BlockPos> cell = PodNets.find(ship, getBoundingBox(), PodEntity::isNet);
+            if (cell.isPresent()) { net(new Net(ship.id, cell.get())); setDeltaMovement(Vec3.ZERO); return; }
+        }
         if (landed) {
             setDeltaMovement(Vec3.ZERO);
             if (tickCount % 10 == 0 && world.noCollision(this, getBoundingBox().move(0, -.05, 0))) landed = false;
@@ -116,14 +169,17 @@ public final class PodEntity extends Entity {
     @Override public net.minecraft.world.phys.AABB getBoundingBoxForCulling() { var box = getBoundingBox(); return box.setMaxY(Math.max(box.maxY, box.minY + 4)).inflate(.25, 0, .25); }
     @Override public boolean shouldRenderAtSqrDistance(double distance) { return distance < 256 * 256; }
 
-    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(OPEN, false); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(OPEN, false); builder.define(NET_SHIP, Optional.empty()); builder.define(NET_CELL, BlockPos.ZERO); }
     @Override protected void addAdditionalSaveData(CompoundTag tag) {
         if (cargo != null) tag.put("Cargo", cargo.save());
         tag.putInt("Age", age); tag.putBoolean("Landed", landed);
+        UUID netted = netShip();
+        if (netted != null) new Net(netted, netCell()).write(tag);
     }
     @Override protected void readAdditionalSaveData(CompoundTag tag) {
         cargo = PodCargo.load(tag.getCompound("Cargo")).orElse(null);
         age = tag.getInt("Age"); landed = tag.getBoolean("Landed");
         entityData.set(OPEN, age >= PodDrift.TUMBLE);
+        Net.read(tag).ifPresentOrElse(this::net, () -> { entityData.set(NET_SHIP, Optional.empty()); entityData.set(NET_CELL, BlockPos.ZERO); });
     }
 }

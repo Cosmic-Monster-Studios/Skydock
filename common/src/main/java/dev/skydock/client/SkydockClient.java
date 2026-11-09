@@ -170,11 +170,20 @@ public final class SkydockClient {
             ShipMotion motion = motions.get(ship.id);
             if (motion != null) {
                 ship.pose = motion.advance();
-                if (ship.dimension.equals(mc.level.dimension())) ShipManager.carry(mc.level, ship, ship.previousPose);
+                if (ship.dimension.equals(mc.level.dimension())) { ShipManager.carry(mc.level, ship, ship.previousPose); hangPods(mc.level, ship); }
             }
         }
         ShipEffects.tick(mc);
         carriedYaw = net.minecraft.util.Mth.wrapDegrees(mc.player.getYRot() - yawBeforeCarry);
+    }
+    /** Pods netted to {@code ship} hang from their net cells on the hull's own timeline, from its previous pose to this one. */
+    private static void hangPods(net.minecraft.world.level.Level level, Ship ship) {
+        for (dev.skydock.cargo.PodEntity pod : level.getEntitiesOfClass(dev.skydock.cargo.PodEntity.class, ship.hullWorldBounds().inflate(4), p -> ship.id.equals(p.netShip()))) {
+            Vec3 now = dev.skydock.cargo.PodEntity.hangPoint(ship, ship.pose, pod.netCell(), pod.getBbHeight());
+            Vec3 before = dev.skydock.cargo.PodEntity.hangPoint(ship, ship.previousPose, pod.netCell(), pod.getBbHeight());
+            pod.setPos(now);
+            pod.xo = pod.xOld = before.x; pod.yo = pod.yOld = before.y; pod.zo = pod.zOld = before.z;
+        }
     }
     private static float axis(boolean positive, boolean negative) { return (positive ? 1 : 0) - (negative ? 1 : 0); }
     private static void receive(CompoundTag data) {
