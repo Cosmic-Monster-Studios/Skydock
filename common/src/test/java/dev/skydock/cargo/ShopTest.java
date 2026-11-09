@@ -121,4 +121,17 @@ class ShopTest {
         assertFalse(Shop.visible(owned, hull(ShipPattern.Unlock.NPC), noTurbine, true), "an npc hull is never shown, even when its id is in the unlocked set");
         assertFalse(Shop.visible(none, hull(ShipPattern.Unlock.NONE), s -> true, false), "a free turbine hull is still hidden without fuel oil");
     }
+
+    @Test void rollingAPrizeLeavesTheProfileForTheGrantToChange() {
+        List<ResourceLocation> shop = List.of(BRIG, CRUISER);
+        for (int seed = 0; seed < 200; seed++) for (CrateRank rank : CrateRank.values()) {
+            CargoProfile rolled = withReputation(0), applied = withReputation(0); rolled.unlocked.add(BRIG); applied.unlocked.add(BRIG);
+            Shop.Prize prize = Shop.roll(rolled, rank, shop, RandomSource.create(seed));
+            assertEquals(0, rolled.reputation); assertEquals(Set.of(BRIG), rolled.unlocked);
+            assertEquals(prize, Shop.cratePrize(applied, rank, shop, RandomSource.create(seed)), "same draws, seed " + seed);
+        }
+        CargoProfile owner = withReputation(0); owner.unlocked.addAll(shop);
+        assertTrue(Shop.roll(owner, CrateRank.AETHER, shop, RandomSource.create(1)).refunded());
+        assertEquals(0, owner.reputation, "the refund is paid once, by the grant");
+    }
 }

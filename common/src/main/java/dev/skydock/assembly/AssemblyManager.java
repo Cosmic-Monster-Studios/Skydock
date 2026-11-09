@@ -58,7 +58,7 @@ public final class AssemblyManager {
             String name = catalog == null ? job.pattern.getPath() : catalog.name();
             String description = catalog == null ? "pattern.skydock.restored.description" : catalog.description();
             return new ShipPattern(job.pattern, name, description, dock.tier(), job.cells.stream()
-                    .map(cell -> new ShipPattern.Block(cell.pos(), cell.state(), cell.decoration())).toList(), catalog != null && catalog.shopOnly(),
+                    .map(cell -> new ShipPattern.Block(cell.pos(), cell.state(), cell.decoration())).toList(), catalog == null ? ShipPattern.Unlock.NONE : catalog.unlock(),
                     catalog == null ? null : catalog.steamTwinOf());
         }
         return ShipPatterns.get(dock.selectedPattern()).filter(pattern -> pattern.tier() == dock.tier())

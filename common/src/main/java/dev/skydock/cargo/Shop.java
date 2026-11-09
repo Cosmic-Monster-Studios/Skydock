@@ -154,31 +154,30 @@ public final class Shop {
     public record Prize(ResourceLocation pattern, boolean refunded) {}
 
     /**
-     * Rolls the crate's pattern prize ({@link CrateShow#patternPrize}) into the profile. When the opener owns every shop pattern, or the
-     * shop has none loaded, the roll still decides whether a prize was won, and a won prize becomes {@link #PRIZE_REFUND} reputation.
+     * Rolls the crate's pattern prize ({@link CrateShow#patternPrize}) and applies nothing. When the opener owns every shop pattern, or the
+     * shop has none loaded, the roll still decides whether a prize was won, and a won prize is a {@link #PRIZE_REFUND} refund.
      */
-    public static Prize cratePrize(CargoProfile profile, CrateRank rank, List<ResourceLocation> shopPatterns, RandomSource random) {
+    static Prize roll(CargoProfile profile, CrateRank rank, List<ResourceLocation> shopPatterns, RandomSource random) {
         if (profile.unlocked.containsAll(shopPatterns)) {
-            if (!CrateShow.triesPrize(rank, random)) return new Prize(null, false);
-            profile.gain(PRIZE_REFUND); return new Prize(null, true);
+            return CrateShow.triesPrize(rank, random) ? new Prize(null, true) : new Prize(null, false);
         }
         Optional<ResourceLocation> won = CrateShow.patternPrize(rank, profile.unlocked, shopPatterns, random);
-        if (won.isEmpty()) return new Prize(null, false);
-        profile.unlocked.add(won.get());
-        return new Prize(won.get(), false);
+        return won.isEmpty() ? new Prize(null, false) : new Prize(won.get(), false);
     }
 
-    /** Applies a crate's pattern prize to its opener's saved profile whether or not they are online, telling and syncing them if they are. */
+    /** {@link #roll} applied to the profile: the pattern is unlocked, or the refund gained. */
+    public static Prize cratePrize(CargoProfile profile, CrateRank rank, List<ResourceLocation> shopPatterns, RandomSource random) {
+        Prize prize = roll(profile, rank, shopPatterns, random);
+        if (prize.refunded()) profile.gain(PRIZE_REFUND);
+        else if (prize.pattern() != null) profile.unlocked.add(prize.pattern());
+        return prize;
+    }
+
+    /** Applies a crate's pattern prize to its opener's saved profile whether or not they are online, through {@link Rewards#grant}. */
     public static void awardCratePrize(MinecraftServer server, UUID opener, CrateRank rank, RandomSource random) {
-        CargoSavedData data = CargoSavedData.get(server); CargoProfile profile = data.peek(opener); int rankBefore = profile.peakRank();
-        Prize prize = cratePrize(profile, rank, patterns(), random);
-        if (prize.pattern() == null && !prize.refunded()) return;
-        data.keep(opener, profile); data.setDirty();
-        ServerPlayer player = server.getPlayerList().getPlayer(opener);
-        if (player == null) return;
-        if (prize.refunded()) { ShipManager.tell(player, "message.skydock.crate_pattern_refund", PRIZE_REFUND); CargoService.announceRankUp(player, profile, rankBefore); }
-        else ShipManager.tell(player, "message.skydock.crate_pattern", patternName(prize.pattern()));
-        CargoService.sync(player);
+        Prize prize = roll(CargoSavedData.get(server).peek(opener), rank, patterns(), random);
+        if (prize.refunded()) Rewards.grant(server, opener, new Rewards.Grant(PRIZE_REFUND, null, List.of(), null), "message.skydock.crate_pattern_refund", PRIZE_REFUND);
+        else if (prize.pattern() != null) Rewards.grant(server, opener, new Rewards.Grant(0, prize.pattern(), List.of(), null), "message.skydock.crate_pattern", patternName(prize.pattern()));
     }
 
     public static Component patternName(ResourceLocation id) {

@@ -135,19 +135,19 @@ public final class CargoService {
 
     private static long now(MinecraftServer server) { return server.overworld().getGameTime(); }
     private static Component cargoName(String key) { return Component.translatable(CargoPodItem.nameKey(key)); }
-    private static void give(ServerPlayer player, ItemStack stack) { if (!player.getInventory().add(stack)) player.drop(stack, false); }
+    static void give(ServerPlayer player, ItemStack stack) { if (!player.getInventory().add(stack)) player.drop(stack, false); }
     /**
      * Pushes the main inventory to the client. The terminal's menu has no slots, and while it is open the client applies inventory-menu
      * updates only to the hotbar, so the rest is sent slot by slot; the inventory menu then broadcasts to bring its remote copy level.
      */
-    private static void syncInventory(ServerPlayer player) {
+    static void syncInventory(ServerPlayer player) {
         List<ItemStack> items = player.getInventory().items;
         for (int i = 0; i < items.size(); i++) player.connection.send(new ClientboundContainerSetSlotPacket(ClientboundContainerSetSlotPacket.PLAYER_INVENTORY, 0, i, items.get(i).copy()));
         player.inventoryMenu.broadcastChanges();
     }
     /** The lang key for {@code count} things: {@code one} for exactly one, else {@code many}. */
     public static String byCount(int count, String one, String many) { return count == 1 ? one : many; }
-    private static void giveCrate(ServerPlayer player, CrateRank rank) { give(player, new ItemStack(SkydockBlocks.CRATES.get(rank).get())); }
+    static void giveCrate(ServerPlayer player, CrateRank rank) { give(player, new ItemStack(SkydockBlocks.CRATES.get(rank).get())); }
 
     /** Whether the terminal is registered (generated, or placed by hand and registered by command), so it may show a board and take pods. */
     static boolean onNetwork(CargoSavedData data, GlobalPos terminal) { CargoSavedData.Terminal site = data.terminals.get(terminal); return site != null && site.generated(); }
