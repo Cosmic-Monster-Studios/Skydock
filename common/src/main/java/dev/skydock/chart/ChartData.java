@@ -4,6 +4,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import java.util.UUID;
 import net.minecraft.world.level.saveddata.SavedData;
 import java.util.*;
 
@@ -15,6 +17,15 @@ public final class ChartData extends SavedData {
     private final Map<Long, Integer> revisions = new HashMap<>();
 
     public ChartData() {}
+
+    public static ChartData get(MinecraftServer server, UUID chart) {
+        return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(ChartData::new, ChartData::load, null), PREFIX + chart);
+    }
+    /** Empties a dropped chart without reading its file: a new empty instance replaces the cached one and is queued for saving. */
+    public static void forget(MinecraftServer server, UUID chart) {
+        ChartData empty = new ChartData(); empty.setDirty();
+        server.overworld().getDataStorage().set(PREFIX + chart, empty);
+    }
 
     /**
      * Charts one pixel. The tile becomes the most recently charted; only a changed byte bumps the revision and dirties the file.
