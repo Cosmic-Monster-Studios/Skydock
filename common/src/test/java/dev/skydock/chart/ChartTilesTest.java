@@ -1,14 +1,20 @@
 package dev.skydock.chart;
 
+import net.minecraft.SharedConstants;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.MapColor;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ChartTilesTest {
+    @BeforeAll static void boot() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
+
     @Test void blocksMapToTilesOf1024AndPixelsOf8() {
         assertEquals(0, ChartTiles.tileOf(1023)); assertEquals(1, ChartTiles.tileOf(1024)); assertEquals(-1, ChartTiles.tileOf(-1)); assertEquals(-2, ChartTiles.tileOf(-1025));
         assertEquals(127, ChartTiles.pixelOf(1023)); assertEquals(0, ChartTiles.pixelOf(1024)); assertEquals(127, ChartTiles.pixelOf(-1)); assertEquals(126, ChartTiles.pixelOf(-9));
@@ -52,5 +58,17 @@ class ChartTilesTest {
         small.putInt("X", 4); small.putInt("Z", 4); small.putByteArray("Colors", new byte[100]); tiles.add(small);
         tiles.add(saved.getList("Tiles", Tag.TAG_COMPOUND).get(0)); bad.put("Tiles", tiles); bad.putLongArray("Order", new long[] {ChartTiles.key(9, 9)});
         assertEquals(1, ChartData.load(bad, RegistryAccess.EMPTY).keys().size());
+    }
+    @Test void chartsAreKeptOnlyForTheOverworld() {
+        assertTrue(ChartSampler.samples(Level.OVERWORLD)); assertFalse(ChartSampler.samples(Level.NETHER)); assertFalse(ChartSampler.samples(Level.END));
+    }
+    @Test void theSquareCentresOnThePivotsPixel() {
+        assertEquals(-16, ChartSampler.squareOrigin(4)); assertEquals(-17, ChartSampler.squareOrigin(-.5)); assertEquals(0, ChartSampler.squareOrigin(128));
+    }
+    @Test void aPixelWithNoWestNeighbourNeverFlattensChartedLand() {
+        assertTrue(ChartSampler.writes((byte) 5, true, (byte) 9));    // shaded from its west neighbour: always
+        assertTrue(ChartSampler.writes((byte) 5, false, (byte) 0));   // a row's first pixel on unexplored land
+        assertFalse(ChartSampler.writes((byte) 5, false, (byte) 9));  // the square's west edge over charted land keeps its shading
+        assertFalse(ChartSampler.writes((byte) 0, true, (byte) 0));   // a colourless column never writes
     }
 }

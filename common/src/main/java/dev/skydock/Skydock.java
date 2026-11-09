@@ -53,11 +53,13 @@ public final class Skydock {
         LifecycleEvent.SERVER_STOPPED.register(dev.skydock.cargo.TerminalSites::stopped);
         LifecycleEvent.SERVER_STOPPED.register(ShipManager::stop);
         LifecycleEvent.SERVER_STOPPED.register(server -> dev.skydock.chart.ChartNetwork.clear());
+        LifecycleEvent.SERVER_STOPPED.register(dev.skydock.chart.ChartSampler::stopped);
         LifecycleEvent.SERVER_STOPPED.register(AssemblyManager::stop);
         TickEvent.SERVER_PRE.register(server -> dev.skydock.engine.FuelOils.newTick());
         TickEvent.SERVER_PRE.register(ShipManager::tick);
         TickEvent.SERVER_PRE.register(dev.skydock.part.EnvelopePops::tick);
         TickEvent.SERVER_PRE.register(dev.skydock.ship.Ramps::tick);
+        TickEvent.SERVER_PRE.register(dev.skydock.chart.ChartSampler::tick);
         dev.architectury.event.events.common.EntityEvent.LIVING_CHECK_SPAWN.register((entity, world, x, y, z, type, spawner) ->
                 world instanceof net.minecraft.server.level.ServerLevel level && AssemblyManager.suppressesSpawns(level, x, y, z, type)
                         ? dev.architectury.event.EventResult.interruptFalse() : dev.architectury.event.EventResult.pass());
