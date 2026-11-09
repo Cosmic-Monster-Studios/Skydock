@@ -208,6 +208,12 @@ public final class ShipInteractions {
         // Use the real block, preserving its menu, slots and BE tick. Item placement is deliberately absent.
         actual.useWithoutItem(yard, player, remapped);
         if (player.containerMenu != before) menus.put(player.getUUID(), new RemoteMenu(ship.id, local.immutable(), actual, player.containerMenu));
+        resyncAfterUse(ship, actual, yard.getBlockState(at), () -> { ShipManager.refresh(player.getServer(), ship); dev.skydock.network.ShipNetwork.syncPlayers(player.getServer()); });
+    }
+    /** A use that changed the block state bumps the revision and resyncs at once; a use that changed none sends nothing. */
+    static boolean resyncAfterUse(Ship ship, BlockState before, BlockState after, Runnable resync) {
+        if (before == after) return false;
+        ship.revision++; resync.run(); return true;
     }
     public static boolean validRemoteMenu(Player player, AbstractContainerMenu menu) {
         RemoteMenu remote = menus.get(player.getUUID());
