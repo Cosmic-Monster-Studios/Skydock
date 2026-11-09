@@ -929,7 +929,7 @@ public final class ShipManager {
             ShipDamage.ram(level, ship);
             if (yard != null && tick % 10 == 0) returnLoose(yard, level, ship);
             if (tick % 2 == 0) ShipNetwork.syncPose(server, ship, false);
-            SavedState state = new SavedState(ship.pose, ship.velocity, ship.phase, ship.moored, ship.cruise, ship.pilot, ship.seated.size(), ship.revision, ship.mass, ship.lift, ship.holdAltitude, ship.headingLock, ship.cruiseSpeed, ship.telegraph, ship.landed);
+            SavedState state = new SavedState(ship.pose, ship.velocity, ship.phase, ship.moored, ship.cruise, ship.pilot, ship.seated.size(), ship.revision, ship.mass, ship.lift, ship.holdAltitude, ship.headingLock, ship.cruiseSpeed, ship.telegraph, ship.landed, ship.routeTable, ship.routeLeg);
             if (!state.equals(ship.savedState)) { ship.savedState = state; changed = true; }
         }
         // Region tickets load chunks, but an empty dimension otherwise stops BE ticks after 300 ticks.
@@ -941,7 +941,7 @@ public final class ShipManager {
         else { if (hullsChanged) ShipNetwork.syncHulls(server); ShipNetwork.syncMovedPlayers(server); }
         if (changed) data.setDirty();
     }
-    private record SavedState(ShipPose pose, Vec3 velocity, String phase, boolean moored, boolean cruise, UUID pilot, int seated, int revision, double mass, double lift, double holdAltitude, double headingLock, double cruiseSpeed, int telegraph, boolean landed) {}
+    private record SavedState(ShipPose pose, Vec3 velocity, String phase, boolean moored, boolean cruise, UUID pilot, int seated, int revision, double mass, double lift, double holdAltitude, double headingLock, double cruiseSpeed, int telegraph, boolean landed, BlockPos routeTable, int routeLeg) {}
     private static boolean playerWithin(MinecraftServer server, ResourceKey<Level> dimension, AABB box, double range) {
         for (ServerPlayer player : server.getPlayerList().getPlayers())
             if (player.level().dimension().equals(dimension) && box.distanceToSqr(player.position()) <= range * range) return true;

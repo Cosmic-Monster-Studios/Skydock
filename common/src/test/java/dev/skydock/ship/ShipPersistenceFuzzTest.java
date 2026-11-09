@@ -58,6 +58,7 @@ class ShipPersistenceFuzzTest {
         s.revision = Fuzz.edgyInt(r); s.cells = Fuzz.edgyInt(r); s.engines = Fuzz.edgyInt(r); s.phase = Fuzz.pick(r, "active", "transfer", "dormant", "");
         if (r.nextBoolean()) { s.transferOrigin = BlockPos.of(Fuzz.edgyLong(r)); s.transferDock = BlockPos.of(Fuzz.edgyLong(r)); s.transferDimension = dimension(r); s.transferFacing = Fuzz.pick(r, Direction.Plane.HORIZONTAL.stream().toList()); }
         if (r.nextBoolean()) { s.pilot = uuid(r); if (r.nextBoolean()) s.pilotAnchor = new Vec3(d.getAsDouble(), d.getAsDouble(), d.getAsDouble()); }
+        if (r.nextBoolean()) { s.routeTable = new BlockPos(r.nextInt(s.tier.width), r.nextInt(s.tier.height), r.nextInt(s.tier.length)); s.routeLeg = r.nextInt(12); }
         for (int i = r.nextInt(r.nextInt(10) == 0 ? 2000 : 60); i > 0; i--) s.blocks.put(cell(r, s.tier), state(r));
         for (var e : s.blocks.entrySet()) if (!e.getValue().isAir() && r.nextInt(4) != 0) s.blueprint.put(e.getKey(), r.nextInt(8) == 0 ? state(r) : e.getValue());
         for (int i = r.nextInt(4); i > 0; i--) s.blueprint.put(cell(r, s.tier), state(r));
@@ -83,10 +84,21 @@ class ShipPersistenceFuzzTest {
         assertEquals(a.revision, b.revision); assertEquals(a.cells, b.cells); assertEquals(a.engines, b.engines); assertEquals(a.phase, b.phase);
         assertEquals(a.transferOrigin, b.transferOrigin); assertEquals(a.transferDock, b.transferDock); assertEquals(a.transferDimension, b.transferDimension);
         if (a.transferOrigin != null) assertEquals(a.transferFacing, b.transferFacing);
+        assertEquals(a.routeTable, b.routeTable, "route table"); assertEquals(a.routeLeg, b.routeLeg, "route leg");
         assertEquals(a.pilot, b.pilot); same(a.pilot == null ? null : a.pilotAnchor, b.pilotAnchor, "pilot anchor");
         assertEquals(new ArrayList<>(a.blocks.entrySet()), new ArrayList<>(b.blocks.entrySet()), "hull cells, in order");
         assertEquals(new ArrayList<>(a.blueprint.entrySet()), new ArrayList<>(b.blueprint.entrySet()), "blueprint cells, in order");
         assertEquals(a.blockEntities, b.blockEntities);
+    }
+
+    @Test void aShipWithoutARouteSavesNoneAndALegNeedsItsTable() {
+        Ship s = ship(new Random(9), true); s.routeTable = null; s.routeLeg = 0;
+        CompoundTag tag = s.save(registries, false); assertFalse(tag.contains("RouteTable")); assertFalse(tag.contains("RouteLeg"));
+        tag.putInt("RouteLeg", 5); assertEquals(0, Ship.load(tag, registries).routeLeg);
+        tag.putLong("RouteTable", new BlockPos(3, 1, 4).asLong()); tag.putInt("RouteLeg", -7);
+        Ship back = Ship.load(tag, registries); assertEquals(new BlockPos(3, 1, 4), back.routeTable); assertEquals(0, back.routeLeg);
+        s.routeTable = new BlockPos(3, 1, 4); s.routeLeg = 0;
+        CompoundTag onZero = s.save(registries, false); assertTrue(onZero.contains("RouteTable")); assertFalse(onZero.contains("RouteLeg"));
     }
 
     @Test void randomShipsRoundTripExactly() {

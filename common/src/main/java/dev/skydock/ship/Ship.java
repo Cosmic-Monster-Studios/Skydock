@@ -49,6 +49,10 @@ public final class Ship {
     public Autopilot.Controller autopilot;
     /** Transient: the overworld game time an NPC autopilot's collision pause ends; 0 when it is not paused. */
     public long autopilotPausedUntil;
+    /** The local cell of the chart table flying this ship's route, null when none does. Saved in the hull header. */
+    public BlockPos routeTable;
+    /** The index of the route leg being flown; meaningful only with {@link #routeTable}. */
+    public int routeLeg;
     public double appliedThrottle, appliedClimb, yawVelocity;
     public boolean cruise;
     public double cruiseSpeed;
@@ -380,6 +384,7 @@ public final class Ship {
             tag.putDouble("AnchorX", pilotAnchor.x); tag.putDouble("AnchorY", pilotAnchor.y); tag.putDouble("AnchorZ", pilotAnchor.z);
         }
         if (landed) tag.putBoolean("Landed", true);
+        if (routeTable != null) { tag.putLong("RouteTable", routeTable.asLong()); if (routeLeg != 0) tag.putInt("RouteLeg", routeLeg); }
         if (includeBlocks) {
             writeStates(tag, "Palette", "BlockPositions", "BlockStates", blocks);
             writeStates(tag, "BlueprintPalette", "BlueprintPositions", "BlueprintStates", blueprint);
@@ -463,6 +468,7 @@ public final class Ship {
         ship.transferQuarantined = (tag.contains(QUARANTINED) ? tag.getBoolean(QUARANTINED) : tag.getBoolean(HELD)) && !ship.phase.equals("active");
         if (tag.hasUUID("Pilot")) ship.pilot = tag.getUUID("Pilot");
         if (tag.contains("AnchorX")) ship.pilotAnchor = new Vec3(tag.getDouble("AnchorX"), tag.getDouble("AnchorY"), tag.getDouble("AnchorZ"));
+        if (tag.contains("RouteTable", Tag.TAG_LONG)) { ship.routeTable = BlockPos.of(tag.getLong("RouteTable")); ship.routeLeg = Math.max(0, tag.getInt("RouteLeg")); }
         var lookup = registries.lookupOrThrow(Registries.BLOCK);
         if (tag.contains("Palette", Tag.TAG_LIST)) {
             readStates(tag, lookup, "Palette", "BlockPositions", "BlockStates", ship.blocks);
