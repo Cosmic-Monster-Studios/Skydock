@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -138,5 +139,14 @@ class EngineControlsMenuTest {
         assertEquals(0, EngineControlsMenu.engineSlot(null));
         assertEquals(1, EngineControlsMenu.engineSlot(new DriveNetworks.Network(Era.STEAM, java.util.List.of(c), java.util.List.of())));
         assertEquals(3, EngineControlsMenu.engineSlot(new DriveNetworks.Network(Era.STEAM, java.util.List.of(c, c.east(5), c.west(5)), java.util.List.of())));
+    }
+    @Test void theNozzleLineSaysWhyAnEnginePushesNothingAndBlockedShowsOnlyOnANetwork() {
+        assertEquals(EngineControlsMenu.NozzleLine.NO_NETWORK, EngineControlsMenu.nozzleLine(0, 3, 1));
+        assertEquals(EngineControlsMenu.NozzleLine.NONE, EngineControlsMenu.nozzleLine(1, 0, 0));
+        assertEquals(EngineControlsMenu.NozzleLine.COUNTS, EngineControlsMenu.nozzleLine(2, 2, 0));
+        assertEquals(EngineControlsMenu.NozzleLine.COUNTS, EngineControlsMenu.nozzleLine(1, 0, 2), "all blocked still lists the counts");
+        assertTrue(EngineControlsMenu.showsBlocked(1, 2));
+        assertFalse(EngineControlsMenu.showsBlocked(1, 0));
+        assertFalse(EngineControlsMenu.showsBlocked(0, 2));
     }
 }

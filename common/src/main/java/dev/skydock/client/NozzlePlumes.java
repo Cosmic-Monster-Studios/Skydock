@@ -5,6 +5,7 @@ import dev.skydock.block.SkydockParticles;
 import dev.skydock.engine.DriveNetworks;
 import dev.skydock.engine.DuctBlock;
 import dev.skydock.engine.NozzleBlock;
+import dev.skydock.ship.NozzleJob;
 import dev.skydock.ship.Ship;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.core.BlockPos;
@@ -29,10 +30,16 @@ import java.util.UUID;
 public final class NozzlePlumes {
     /** Particles a second per live jet at full output: four a tick. */
     static final double PER_JET = 80;
+    /** Particles a second a lift jet holding the ship up, or a trim jet bringing it down, makes at any output: one a tick. */
+    static final double FLOOR = 20;
+    /** The sink rate, blocks a tick, above which trim jets plume at the floor. */
+    static final double DESCENDING = -.01;
     private static final double SPEED = .15, SPEED_PER_OUTPUT = .25;
 
-    /** One unblocked jet on a network: its cell in the ship frame, the way it blows and its era. */
-    public record Jet(BlockPos cell, Direction blows, Era era) {}
+    /** One unblocked jet on a network: its cell in the ship frame, the way it blows, its job and its era. */
+    public record Jet(BlockPos cell, Direction blows, NozzleJob job, Era era) {
+        public Jet(BlockPos cell, Direction blows, Era era) { this(cell, blows, NozzleJob.of(blows), era); }
+    }
 
     /** A hull's jets for one revision: the unblocked jets on a network, their cells, and the aether conduit cells a network floods. */
     public record Jets(List<Jet> live, Set<BlockPos> cells, Set<BlockPos> conduits) {
@@ -62,7 +69,7 @@ public final class NozzlePlumes {
         for (DriveNetworks.Network n : nets.networks()) for (DriveNetworks.Nozzle z : n.nozzles()) {
             BlockState s = ship.state(z.cell());
             if (z.blocked() || !(s.getBlock() instanceof NozzleBlock)) continue;
-            live.add(new Jet(z.cell(), s.getValue(NozzleBlock.FACING), n.era()));
+            live.add(new Jet(z.cell(), s.getValue(NozzleBlock.FACING), z.job(), n.era()));
             cells.add(z.cell());
         }
         Set<BlockPos> conduits = new HashSet<>();
@@ -70,8 +77,39 @@ public final class NozzlePlumes {
         return new Jets(List.copyOf(live), Set.copyOf(cells), Set.copyOf(conduits));
     }
 
-    /** Particles a second for {@code jets} live jets at {@code output}. */
-    static double rate(double output, int jets) { return PER_JET * Math.min(1, Math.abs(output)) * jets; }
+    /**
+     * Particles a second from one live jet doing {@code job} at {@code output}: four a tick at full output, and never under one a tick for a
+     * lift jet while the ship is {@code airborne} (POWERED, neither landed nor moored) or a trim jet while it is {@code descending}.
+     */
+    static double jetRate(NozzleJob job, double output, boolean airborne, boolean descending) {
+        double rate = PER_JET * Math.min(1, Math.abs(output));
+        boolean floor = job == NozzleJob.LIFT && airborne || job == NozzleJob.TRIM && descending;
+        return floor ? Math.max(FLOOR, rate) : rate;
+    }
+    /** Particles a second from every jet in {@code live}. */
+    static double rate(List<Jet> live, double output, boolean airborne, boolean descending) {
+        double sum = 0;
+        for (Jet j : live) sum += jetRate(j.job(), output, airborne, descending);
+        return sum;
+    }
+    /** The jet a puff comes from, weighted by each jet's rate; {@code roll} is uniform in [0, 1). Null when nothing plumes. */
+    static Jet pick(List<Jet> live, double output, boolean airborne, boolean descending, double roll) {
+        double total = rate(live, output, airborne, descending), at = roll * total;
+        if (!(total > 0)) return null;
+        Jet last = null;
+        for (Jet j : live) {
+            double r = jetRate(j.job(), output, airborne, descending);
+            if (r <= 0) continue;
+            last = j;
+            if (at < r) return j;
+            at -= r;
+        }
+        return last;
+    }
+    /** Whether a powered ship's lift jets hold it up: in the air, not resting on its skids or at its moorings. */
+    static boolean airborne(boolean powered, boolean landed, boolean moored) { return powered && !landed && !moored; }
+    /** Whether the ship sinks fast enough for trim jets to plume at the floor. */
+    static boolean descending(boolean powered, double velocityY) { return powered && velocityY < DESCENDING; }
     /** The centre of the face a jet at {@code cell} blows out of. */
     static Vec3 mouth(BlockPos cell, Direction blows) {
         return Vec3.atCenterOf(cell).add(blows.getStepX() * .5, blows.getStepY() * .5, blows.getStepZ() * .5);

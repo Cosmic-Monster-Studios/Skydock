@@ -89,10 +89,15 @@ public final class ShipEffects {
             n = state.plume.emit(clientTick, (flank && fuelled ? EffectMath.PLUME_RATE : 0) * stacks, d, setting, paused);
             ParticleOptions plume = state.stackSmoke == EffectMath.Smoke.SOOT ? ParticleTypes.CAMPFIRE_COSY_SMOKE : SkydockParticles.STEAM_PUFF.get();
             for (int i = 0; i < n; i++) rise(mc, ship, e.stackTops().get(random.nextInt(e.stackTops().size())), plume);
-            // Jet plumes: four a tick per live jet at full output, each from a random live jet; live is every reached jet while POWERED.
+            // Jet plumes: four a tick per live jet at full output, a floor of one a tick for lift jets holding the ship up and trim jets
+            // bringing it down; live is every reached jet while POWERED. Each puff comes from a jet picked by its rate.
             List<NozzlePlumes.Jet> live = ship.powered ? NozzlePlumes.jets(ship).live() : List.of();
-            n = state.jets.emit(clientTick, NozzlePlumes.rate(ship.output, live.size()), d, setting, paused);
-            for (int i = 0; i < n; i++) NozzlePlumes.spawn(mc.particleEngine, ship, live.get(random.nextInt(live.size())), ship.output, random);
+            boolean airborne = NozzlePlumes.airborne(ship.powered, ship.landed, ship.moored), descending = NozzlePlumes.descending(ship.powered, ship.velocity.y);
+            n = state.jets.emit(clientTick, NozzlePlumes.rate(live, ship.output, airborne, descending), d, setting, paused);
+            for (int i = 0; i < n; i++) {
+                NozzlePlumes.Jet jet = NozzlePlumes.pick(live, ship.output, airborne, descending, random.nextDouble());
+                if (jet != null) NozzlePlumes.spawn(mc.particleEngine, ship, jet, ship.output, random);
+            }
         }
         // Paused, the sound engine holds its channels; anything started now would play through the pause.
         if (!paused) { engineSounds(mc, eye, random); wind(mc); }

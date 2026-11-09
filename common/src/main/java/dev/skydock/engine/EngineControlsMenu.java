@@ -262,6 +262,25 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
         return slots;
     }
 
+    /** What the screen's nozzle line says for a formed engine. */
+    public enum NozzleLine {
+        /** On no duct network: it burns but pushes nothing. */
+        NO_NETWORK,
+        /** Its network reaches no nozzle: it pushes nothing. */
+        NONE,
+        /** The nozzle counts by job. */
+        COUNTS
+    }
+
+    /** The nozzle line for an engine on a network of {@code engines} engines with {@code unblocked} and {@code blocked} nozzles. */
+    public static NozzleLine nozzleLine(int engines, int unblocked, int blocked) {
+        if (engines <= 0) return NozzleLine.NO_NETWORK;
+        return unblocked <= 0 && blocked <= 0 ? NozzleLine.NONE : NozzleLine.COUNTS;
+    }
+
+    /** Whether the screen adds the amber line for nozzles blowing into a block: only on a network, and only when there are any. */
+    public static boolean showsBlocked(int engines, int blocked) { return engines > 0 && blocked > 0; }
+
     /** The engines on {@code n}, 0 for none. */
     static int engineSlot(@Nullable DriveNetworks.Network n) { return n == null ? 0 : Math.min(Short.MAX_VALUE, n.engines().size()); }
 

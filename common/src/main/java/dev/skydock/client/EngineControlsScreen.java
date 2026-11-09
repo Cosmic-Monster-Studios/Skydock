@@ -105,12 +105,14 @@ public final class EngineControlsScreen extends AbstractContainerScreen<EngineCo
             String joined = fit(I18n.get("gui.skydock.engine_joined", engines - 1), BAR_RIGHT - BAR_LEFT + 40);
             g.drawString(font, joined, BAR_RIGHT - font.width(joined), 23, CANVAS, false);
         }
-        boolean any = menu.blocked() > 0;
-        for (int job = 0; job < EngineControlsMenu.JOBS; job++) any |= menu.nozzles(job) > 0;
-        if (engines == 0) line(g, I18n.get("gui.skydock.nozzle_no_network"), 45, HudStatus.AMBER);
-        else if (!any) line(g, I18n.get("gui.skydock.nozzle_none"), 45, HudStatus.AMBER);
-        else line(g, I18n.get("gui.skydock.engine_nozzles", menu.nozzles(0), menu.nozzles(1), menu.nozzles(2), menu.nozzles(3), menu.nozzles(4)), 45, BRASS);
-        if (engines > 0 && menu.blocked() > 0) line(g, I18n.get("gui.skydock.nozzle_blocked", menu.blocked()), 55, HudStatus.AMBER);
+        int unblocked = 0;
+        for (int job = 0; job < EngineControlsMenu.JOBS; job++) unblocked += menu.nozzles(job);
+        switch (EngineControlsMenu.nozzleLine(engines, unblocked, menu.blocked())) {
+            case NO_NETWORK -> line(g, I18n.get("gui.skydock.nozzle_no_network"), 45, HudStatus.AMBER);
+            case NONE -> line(g, I18n.get("gui.skydock.nozzle_none"), 45, HudStatus.AMBER);
+            case COUNTS -> line(g, I18n.get("gui.skydock.engine_nozzles", menu.nozzles(0), menu.nozzles(1), menu.nozzles(2), menu.nozzles(3), menu.nozzles(4)), 45, BRASS);
+        }
+        if (EngineControlsMenu.showsBlocked(engines, menu.blocked())) line(g, I18n.get("gui.skydock.nozzle_blocked", menu.blocked()), 55, HudStatus.AMBER);
     }
 
     /** One line of text at {@code y}, cut to the panel's width. */

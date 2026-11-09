@@ -26,6 +26,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -394,5 +395,28 @@ class DriveNetworksTest {
         DriveNetworks n = hull.build();
         assertEquals(Set.of(a, b, c), n.ducts(hull.at(), kinds(hull.engines)));
         assertEquals(Set.of(), new Hull().build().ducts(hull.at(), kinds(hull.engines)), "no networks, no ducts");
+    }
+    @Test void aFormedControllersNetworkIsKeyedByItsOwnPositionSoTheScreenFindsIt() {
+        // Jets: the screen lists counts, aboard (build) and in the world (around).
+        Hull jets = new Hull().engine(C, Era.STEAM, 2.0, O).put(O.east(), chain()).put(O.east().south(), dispenser(Direction.SOUTH))
+                .put(O.south(), dispenser(Direction.DOWN));
+        for (DriveNetworks n : List.of(jets.build(), DriveNetworks.around(C, jets.at(), 32, kinds(jets.engines)))) {
+            int i = n.networkOf(C);
+            assertTrue(i >= 0, "the controller's own position finds its network");
+            Network net = n.networks().get(i);
+            int[] slots = EngineControlsMenu.nozzleSlots(net);
+            assertArrayEquals(new int[] {1, 0, 0, 1, 0, 0}, slots);
+            assertEquals(EngineControlsMenu.NozzleLine.COUNTS, EngineControlsMenu.nozzleLine(EngineControlsMenu.engineSlot(net), 2, slots[5]));
+        }
+        // Ducts but no jets: still on a network, which reaches nothing.
+        Hull dry = new Hull().engine(C, Era.STEAM, 2.0, O).put(O.east(), chain()).put(O.east().east(), chain());
+        for (DriveNetworks n : List.of(dry.build(), DriveNetworks.around(C, dry.at(), 32, kinds(dry.engines)))) {
+            int i = n.networkOf(C);
+            assertTrue(i >= 0, "an engine with no jets is still on its own network");
+            Network net = n.networks().get(i);
+            assertArrayEquals(new int[6], EngineControlsMenu.nozzleSlots(net));
+            assertEquals(1, EngineControlsMenu.engineSlot(net));
+            assertEquals(EngineControlsMenu.NozzleLine.NONE, EngineControlsMenu.nozzleLine(EngineControlsMenu.engineSlot(net), 0, 0));
+        }
     }
 }

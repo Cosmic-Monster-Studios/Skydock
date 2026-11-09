@@ -12,9 +12,11 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
@@ -178,7 +180,7 @@ public record DriveNetworks(List<Network> networks) {
      */
     private static void joinReached(TreeMap<BlockPos, Kinds.Engine> engines, Kinds.Engine first, Function<BlockPos, BlockState> read, Kinds kinds) {
         ArrayDeque<BlockPos> queue = new ArrayDeque<>(first.outlets());
-        java.util.Set<BlockPos> visited = new java.util.HashSet<>(first.outlets());
+        Set<BlockPos> visited = new HashSet<>(first.outlets());
         while (!queue.isEmpty()) {
             BlockPos p = queue.poll();
             BlockState s = read.apply(p);
@@ -307,14 +309,14 @@ public record DriveNetworks(List<Network> networks) {
     }
 
     /** The duct cells these networks flood, read through {@code at}: what a renderer lights while the networks are live. */
-    public java.util.Set<BlockPos> ducts(Function<BlockPos, BlockState> at) { return ducts(at, Kinds.TAGS); }
+    public Set<BlockPos> ducts(Function<BlockPos, BlockState> at) { return ducts(at, Kinds.TAGS); }
 
     /**
      * The duct cells reached from every network engine's outlets through the same links the flood follows; jets end a branch. It reads at
      * most {@link #MAX_CELLS} cells, so it is bounded on any hull; built once per hull revision, never per tick.
      */
-    public java.util.Set<BlockPos> ducts(Function<BlockPos, BlockState> at, Kinds kinds) {
-        java.util.Set<BlockPos> ducts = new java.util.HashSet<>(), visited = new java.util.HashSet<>();
+    public Set<BlockPos> ducts(Function<BlockPos, BlockState> at, Kinds kinds) {
+        Set<BlockPos> ducts = new HashSet<>(), visited = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         for (Network n : networks) for (BlockPos e : n.engines) {
             Kinds.Engine engine = kinds.engine(e, at.apply(e));
