@@ -79,13 +79,57 @@ class NozzleDriveTest {
 
     @Test void aLandedOverweightShipHoversOffWhileHeld() {
         NozzleState four = new NozzleState(4, 0, 0, 0, 4, 0);
-        boolean wanted = Vectoring.hoverWanted(-.1, four.lift(), true);
+        boolean wanted = ShipPhysics.hoverWanted(-.1, four.lift(), true, true, .5);
         assertTrue(wanted);
-        assertTrue(ShipPhysics.gate(false, four, ShipPhysics.nozzleClimb(wanted, 0), 0, true, -.1, wanted), "nothing pressed, landed, b = -.1: it lifts off");
+        assertTrue(ShipPhysics.gate(false, four, ShipPhysics.nozzleClimb(wanted, .5), 0, true, -.1, wanted), "climbing, landed, b = -.1: it lifts off");
         boolean lapsed = Vectoring.hoverWanted(-.1, four.lift(), false);
         assertFalse(ShipPhysics.gate(true, four, ShipPhysics.nozzleClimb(lapsed, 0), 0, true, -.1, lapsed), "an unheld heavy landed ship stays down");
         assertFalse(ShipPhysics.gate(true, four, 1, 0, true, -.3, Vectoring.hoverWanted(-.3, 4, true)), "too heavy to hover stays down");
         assertEquals(1, ShipPhysics.nozzleClimb(true, -1), 0); assertEquals(-.4, ShipPhysics.nozzleClimb(false, -.4), 0);
+    }
+
+    @Test void aLandedOverweightShipBurnsNothingWhileThePilotSitsIdle() {
+        NozzleState four = new NozzleState(4, 0, 0, 0, 4, 0);
+        for (double climb : new double[] {0, .01, -1}) {
+            boolean idle = ShipPhysics.hoverWanted(-.1, four.lift(), true, true, climb);
+            assertFalse(idle, "landed, climb " + climb + ": no hover");
+            assertFalse(ShipPhysics.gate(false, four, ShipPhysics.nozzleClimb(idle, climb), 0, true, -.1, idle), "and nothing burns: climb " + climb);
+            assertFalse(ShipPhysics.gate(true, four, ShipPhysics.nozzleClimb(idle, climb), 0, true, -.1, idle), "throttle alone moves no landed heavy ship");
+        }
+        assertTrue(ShipPhysics.hoverWanted(-.1, four.lift(), true, false, 0), "in the air it hovers with no input");
+        assertTrue(ShipPhysics.hoverWanted(-.1, four.lift(), true, true, .02), "a climb, the pilot's or a glide's, lifts it off");
+    }
+
+    @Test void whileALandedShipStaysPutItsOtherEnginesDoNotBurn() {
+        // A lifts on a dry network; B, on a network with no lift jets, has fuel.
+        List<Double> liftLoads = new java.util.ArrayList<>(), otherLoads = new java.util.ArrayList<>();
+        Map<BlockPos, dev.skydock.engine.Burner> burners = new java.util.LinkedHashMap<>();
+        burners.put(B, burner(otherLoads, true));
+        burners.put(A, burner(liftLoads, false));
+        ShipPhysics.Burned stuck = ShipPhysics.burnFromGround(burners, p -> 1, dev.skydock.engine.FuelStores.NONE, A::equals, b -> b.burnedAt().containsKey(A));
+        assertEquals(List.of(1.0), liftLoads, "the lift engine tries");
+        assertTrue(otherLoads.isEmpty(), "the other engine is never asked to burn");
+        assertNull(stuck.best());
+        // With the lift engine fuelled it hovers, and the rest burn too.
+        liftLoads.clear();
+        burners.put(A, burner(liftLoads, true));
+        ShipPhysics.Burned off = ShipPhysics.burnFromGround(burners, p -> 1, dev.skydock.engine.FuelStores.NONE, A::equals, b -> b.burnedAt().containsKey(A));
+        assertEquals(List.of(1.0), otherLoads);
+        assertEquals(Map.of(A, 2.0, B, 2.0), off.burnedAt());
+        assertEquals(4.0, off.multiblock(), 0);
+    }
+
+    /** A multiblock steam burner with thrust 2 that burns when {@code fuelled}, recording each load. */
+    private static dev.skydock.engine.Burner burner(List<Double> loads, boolean fuelled) {
+        return new dev.skydock.engine.Burner() {
+            public dev.skydock.block.EngineKind kind() { return dev.skydock.block.EngineKind.STEAM_SMALL; }
+            public double thrust() { return 2.0; }
+            public double maxSpeed() { return .48; }
+            public boolean direct() { return false; }
+            public double fuelEfficiency() { return 1; }
+            public boolean burn(double load, dev.skydock.engine.FuelStores stores) { loads.add(load); return fuelled; }
+            public double fuelTicks() { return fuelled ? 1 : 0; }
+        };
     }
 
     @Test void withNoJetsTheGateIsTodays() {

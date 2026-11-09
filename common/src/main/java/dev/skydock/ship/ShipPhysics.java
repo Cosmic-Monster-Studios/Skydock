@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -55,10 +56,11 @@ public final class ShipPhysics {
         EngineKind poweredKind = null;
         double poweredSpeed = 0;
         double poweredThrust = 0;
-        // The jets the engines reach open the gate (the live ones are empty at rest); a held ship that its lift jets can hover burns them at full climb.
+        // The jets the engines reach open the gate (the live ones are empty at rest); a held ship that its lift jets can hover burns them at
+        // full climb, but on the ground only while asked to climb.
         DriveNetworks nets = ship.driveNetworks();
         List<NozzleState> networkNozzles = ship.networkNozzles();
-        boolean hoverWanted = Vectoring.hoverWanted(buoyancy, ship.fittedNozzles().lift(), held(ship));
+        boolean hoverWanted = hoverWanted(buoyancy, ship.fittedNozzles().lift(), held(ship), ship.landed, climbInput);
         double nozzleClimb = nozzleClimb(hoverWanted, climbInput);
         // A landed ship with no lift to spare cannot move, so its engines neither burn nor show output, unless it can hover off.
         boolean gate = gate(burnGate(ship.cruise, ship.throttle, ship.appliedThrottle, steeringInput, demand, ship.slide), ship.fittedNozzles(),
@@ -71,7 +73,11 @@ public final class ShipPhysics {
             Map<BlockPos, Burner> burners = new LinkedHashMap<>();
             for (BlockPos p : ship.enginePositions()) if (yard.getBlockEntity(ship.yard.offset(p)) instanceof Burner burner) burners.put(p, burner);
             // Old engines and engines on no network burn the plain load; the rest their network's.
-            Burned burned = burnAll(burners, p -> { int i = nets.networkOf(p); return i < 0 ? load : networkLoads[i]; }, FuelStores.of(yard, ship));
+            ToDoubleFunction<BlockPos> loads = p -> { int i = nets.networkOf(p); return i < 0 ? load : networkLoads[i]; };
+            // A landed ship too heavy to fly opened the gate only to hover off: nothing but its lift networks burns unless they can.
+            Burned burned = Touchdown.thrustAllowed(ship.landed, buoyancy) ? burnAll(burners, loads, FuelStores.of(yard, ship))
+                    : burnFromGround(burners, loads, FuelStores.of(yard, ship), p -> { int i = nets.networkOf(p); return i >= 0 && networkNozzles.get(i).lift() > 0; },
+                            first -> Handling.hovers(buoyancy, liveLift(nets, networkNozzles, first.burnedAt()), true));
             NozzleState[] live = liveNetworks(nets, networkNozzles, burned.burnedAt());
             for (NozzleState jets : live) liveNozzles = liveNozzles.plus(jets);
             // Old engines push directly; a multiblock engine pushes only through the jets its network reaches.
@@ -207,7 +213,31 @@ public final class ShipPhysics {
      * ({@code multiblock}), the fastest limit and best kind among them (null when none burned), and each multiblock engine that
      * burned with its thrust.
      */
-    record Burned(double direct, double multiblock, double maxSpeed, EngineKind best, Map<BlockPos, Double> burnedAt) {}
+    record Burned(double direct, double multiblock, double maxSpeed, EngineKind best, Map<BlockPos, Double> burnedAt) {
+        /** Both burns together. */
+        Burned plus(Burned o) {
+            Map<BlockPos, Double> at = new LinkedHashMap<>(burnedAt);
+            at.putAll(o.burnedAt);
+            EngineKind kind = best == null || o.best != null && o.best.rank() > best.rank() ? o.best : best;
+            return new Burned(direct + o.direct, multiblock + o.multiblock, Math.max(maxSpeed, o.maxSpeed), kind, Collections.unmodifiableMap(at));
+        }
+    }
+    /**
+     * Burns a landed ship's {@code lifting} engines (those on a network with lift jets) first, and the rest only when what burned
+     * {@code hovers} the ship, so no other engine burns while the ship stays put on its skids.
+     */
+    static Burned burnFromGround(Map<BlockPos, Burner> burners, ToDoubleFunction<BlockPos> load, FuelStores stores, Predicate<BlockPos> lifting, Predicate<Burned> hovers) {
+        Map<BlockPos, Burner> lift = new LinkedHashMap<>(), rest = new LinkedHashMap<>();
+        burners.forEach((p, b) -> (lifting.test(p) ? lift : rest).put(p, b));
+        Burned first = burnAll(lift, load, stores);
+        return hovers.test(first) ? first.plus(burnAll(rest, load, stores)) : first;
+    }
+    /** The lift jets of the networks with an engine that burned. */
+    static int liveLift(DriveNetworks nets, List<NozzleState> networkNozzles, Map<BlockPos, Double> burned) {
+        int lift = 0;
+        for (NozzleState jets : liveNetworks(nets, networkNozzles, burned)) lift += jets.lift();
+        return lift;
+    }
     /** Burns every engine once, each at its own {@code load}, in the map's order (the first to run short draws the stores first). */
     static Burned burnAll(Map<BlockPos, Burner> burners, ToDoubleFunction<BlockPos> load, FuelStores stores) {
         double direct = 0, multiblock = 0, maxSpeed = 0;
@@ -245,6 +275,13 @@ public final class ShipPhysics {
     /** Whether a landed ship stays put this tick: it has no lift to spare and its live lift jets ({@code liveLift}) cannot hover it. */
     static boolean landedHold(boolean landed, double buoyancy, int liveLift, boolean powered) {
         return !Touchdown.thrustAllowed(landed, buoyancy) && !Handling.hovers(buoyancy, liveLift, powered);
+    }
+    /**
+     * Whether the lift jets hover the ship this tick ({@link Vectoring#hoverWanted}); on the ground only while asked to climb (by the pilot,
+     * a hold or a glide), so a seated pilot doing nothing burns nothing.
+     */
+    static boolean hoverWanted(double buoyancy, int fittedLift, boolean held, boolean landed, double climbInput) {
+        return Vectoring.hoverWanted(buoyancy, fittedLift, held) && (!landed || climbInput > .01);
     }
     /** The climb the jets answer to: full while the ship hovers, so its lift jets burn and open the gate, else the climb input. */
     static double nozzleClimb(boolean hoverWanted, double climbInput) { return hoverWanted ? 1 : climbInput; }
