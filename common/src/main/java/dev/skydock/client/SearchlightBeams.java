@@ -143,8 +143,8 @@ public final class SearchlightBeams {
                 Sample sample = sample(mc.level, beam, now);
                 double farRadius = START_RADIUS + sample.distance() * Math.tan(Math.toRadians(SearchlightAim.BEAM / 2.0));
                 Vec3 end = beam.start().add(beam.direction().scale(sample.distance()));
-                cone(out, pose, eye, beam.start(), end, beam.direction(), farRadius, BEAM_ALPHA * beam.strength());
                 Vec3 normal = sample.normal() == null || sample.hull() == null ? sample.normal() : beamDirection(sample.hull(), sample.normal(), partialTick);
+                cone(out, pose, eye, beam.start(), farRim(end, beam.direction(), farRadius, normal), beam.direction(), BEAM_ALPHA * beam.strength());
                 if (normal != null) pool(out, pose, eye, end.add(normal.scale(POOL_LIFT)), normal, farRadius + POOL_MARGIN, POOL_ALPHA * beam.strength());
             }
             if (!halos.isEmpty()) {
@@ -206,14 +206,28 @@ public final class SearchlightBeams {
         return new Vec3[] {a, axis.cross(a).normalize()};
     }
 
-    /** An open cone, every side two triangles in both windings so it shows from inside too; alpha fades from the lamp to the far end. */
-    private static void cone(VertexConsumer out, Matrix4f pose, Vec3 eye, Vec3 start, Vec3 end, Vec3 axis, double farRadius, float alpha) {
-        Vec3[] b = basis(axis);
-        Vec3[] near = new Vec3[SIDES + 1], far = new Vec3[SIDES + 1];
+    /**
+     * The cone's far rim, {@link #SIDES} + 1 points with the first repeated: a circle of {@code radius} round {@code end} square to the
+     * beam, or, where the beam lands on a face ({@code normal} not null), that circle laid flat on the face. Square to a beam that meets
+     * the ground at a slant, the rim's upper half would stand above the pool as a dim wedge, seen alone once the lower half is underground.
+     */
+    static Vec3[] farRim(Vec3 end, Vec3 axis, double radius, Vec3 normal) {
+        Vec3[] b = basis(axis), rim = new Vec3[SIDES + 1];
         for (int i = 0; i <= SIDES; i++) {
             double t = Math.PI * 2 * i / SIDES;
-            Vec3 r = b[0].scale(Math.cos(t)).add(b[1].scale(Math.sin(t)));
-            near[i] = start.add(r.scale(START_RADIUS)); far[i] = end.add(r.scale(farRadius));
+            Vec3 point = end.add(b[0].scale(Math.cos(t) * radius)).add(b[1].scale(Math.sin(t) * radius));
+            rim[i] = normal == null ? point : point.subtract(normal.scale(point.subtract(end).dot(normal)));
+        }
+        return rim;
+    }
+
+    /** An open cone to the far rim, every side two triangles in both windings so it shows from inside too; alpha fades from the lamp to the far end. */
+    private static void cone(VertexConsumer out, Matrix4f pose, Vec3 eye, Vec3 start, Vec3[] far, Vec3 axis, float alpha) {
+        Vec3[] b = basis(axis);
+        Vec3[] near = new Vec3[SIDES + 1];
+        for (int i = 0; i <= SIDES; i++) {
+            double t = Math.PI * 2 * i / SIDES;
+            near[i] = start.add(b[0].scale(Math.cos(t) * START_RADIUS)).add(b[1].scale(Math.sin(t) * START_RADIUS));
         }
         for (int i = 0; i < SIDES; i++) {
             triangle(out, pose, eye, near[i], alpha, near[i + 1], alpha, far[i + 1], 0);

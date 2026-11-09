@@ -115,4 +115,21 @@ class SearchlightBeamsTest {
         assertTrue(smallest > 2);
         assertTrue(PartBlockEntityRenderer.offScreen(reaching(smallest), Blocks.STONE.defaultBlockState()));
     }
+    @Test void aBeamThatLandsOnTheGroundEndsFlatOnItSoNoRimStandsAboveThePool() {
+        // 20 degrees down onto flat ground: the cone's far rim, square to the beam, would stand above the pool as a grey wedge.
+        Vec3 axis = new Vec3(0, -Math.sin(Math.toRadians(20)), -Math.cos(Math.toRadians(20)));
+        Vec3 end = new Vec3(4, 70, -15); double radius = 1.7;
+        Vec3[] rim = SearchlightBeams.farRim(end, axis, radius, new Vec3(0, 1, 0));
+        for (Vec3 point : rim) {
+            assertEquals(end.y, point.y, 1e-9);
+            assertTrue(point.distanceTo(end) <= radius + 1e-9, "inside the pool");
+        }
+    }
+    @Test void aBeamThatLandsOnNothingEndsInARimSquareToItsAxis() {
+        Vec3 axis = new Vec3(0, -.5, -1).normalize(), end = new Vec3(0, 40, -64); double radius = 6.8;
+        for (Vec3 point : SearchlightBeams.farRim(end, axis, radius, null)) {
+            assertEquals(radius, point.distanceTo(end), 1e-9);
+            assertEquals(0, point.subtract(end).dot(axis), 1e-9);
+        }
+    }
 }
