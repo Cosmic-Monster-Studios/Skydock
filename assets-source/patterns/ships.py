@@ -9,6 +9,7 @@ read: the committed JSON is the artifact, and this script is how it is made.
 Coordinates are box-relative: a ship's box is (W, H, L), and a cell (x, y, z) stands in the dock at
 ((tier width - W) // 2 + x, y, 3 + z). The bow faces low z, the dock's controller."""
 import json
+import math
 import re
 import sys
 from collections.abc import Callable
@@ -23,7 +24,9 @@ TAGS = RESOURCES / "data/skydock/tags/block"
 TIERS = {"scout": (32, 20, 32), "brig": (48, 28, 48), "cruiser": (64, 36, 64), "dreadnought": (96, 48, 96)}
 FRONT_MARGIN = 3
 
-# Material name -> (block id, default props, decoration flag, solid flag). Solid marks a full cube that fences connect to.
+# Material name -> (block id, default props, decoration flag, solid flag). Solid marks a full cube that fences and panes connect to; mark a
+# vanilla material solid exactly when its faces are sturdy, as vanilla's own fence and pane test reads them. A raw block id passed to put
+# is never solid. Plating, running lights and figureheads always author their colour or design (a default is matched by no audit).
 Palette = {
     "plank": ("minecraft:spruce_planks", {}, False, True),
     "dark": ("minecraft:dark_oak_planks", {}, False, True),
@@ -34,6 +37,22 @@ Palette = {
     "clamp": ("skydock:mooring_clamp", {"facing": "south"}, False, False),
     "railing": ("skydock:timber_railing", {"north": "false", "east": "false", "south": "false", "west": "false", "waterlogged": "false"}, True, False),
     "lantern": ("skydock:brass_lantern", {}, True, False),
+    "hull_lantern": ("skydock:brass_lantern", {}, False, False),
+    "white": ("skydock:riveted_plating", {"color": "white"}, False, True),
+    "teal": ("skydock:riveted_plating", {"color": "teal"}, False, True),
+    "brass": ("skydock:riveted_plating", {"color": "brass"}, False, True),
+    "porthole": ("skydock:brass_porthole", {}, False, True),
+    "canopy": ("skydock:canopy_glass", {}, False, True),
+    "skid": ("skydock:landing_skid", {"axis": "z"}, False, False),
+    "ramp": ("skydock:boarding_ramp", {"facing": "south"}, False, False),
+    "searchlight": ("skydock:searchlight", {"facing": "north"}, False, False),
+    "smokestack": ("skydock:smokestack", {"up": "false"}, False, False),
+    "red_light": ("skydock:running_light", {"color": "red", "facing": "up"}, True, False),
+    "green_light": ("skydock:running_light", {"color": "green", "facing": "up"}, True, False),
+    "white_light": ("skydock:running_light", {"color": "white", "facing": "up"}, True, False),
+    "figurehead": ("skydock:figurehead", {"design": "eagle", "facing": "north"}, True, False),
+    "pennant": ("skydock:speed_pennant", {"facing": "south"}, True, False),
+    "carpet": ("minecraft:cyan_carpet", {}, True, False),
 }
 
 # Design id -> (era, the controller's formed value), as EngineDesign.ALL.
@@ -67,6 +86,15 @@ CONDUIT_JOINS = set().union(*(_tag(t) for t in ("engines", "fuel_bunkers", "oil_
 # Blocks a timber railing joins besides railings: full cubes. Engine bodies, ducts and stores are not, so a railing beside one stays open.
 SOLID = {block for block, _, _, solid in Palette.values() if solid} | {jet for _, _, jet, _ in ERA_BLOCKS.values()} \
     | {controls for controls, _, _, _ in ERA_BLOCKS.values()}
+
+
+def steam_variant(id, steam):
+    """A turbine design's builder takes steam=False; with steam=True it builds its twin. Returns (pattern id, steam_twin_of) for Ship:
+    the twin is "<id>_steam" and names its original by its namespaced id, as PatternJson reads it. The twin lays the same hull with a
+    steam medium for each turbine medium, two side by side for each turbine large, Fuel Bunkers for Oil Tanks, and steam pipes and jets
+    run from the outlets engine() returns for the engines it actually places. SHIPS lists "<id>": <id> and
+    "<id>_steam": lambda: <id>(steam=True)."""
+    return (f"{id}_steam", f"skydock:{id}") if steam else (id, None)
 
 
 class Ship:
@@ -115,6 +143,28 @@ def box(ship, lo, hi, material, **props):
             for z in range(lo[2], hi[2] + 1):
                 if x in (lo[0], hi[0]) or y in (lo[1], hi[1]) or z in (lo[2], hi[2]):
                     ship.put(x, y, z, material, **props)
+
+
+def _round(value):
+    """Java's Math.round: halves round up."""
+    return math.floor(value + .5)
+
+
+def hull_curve(length, half_beam, bow_run, stern_run):
+    """Half-width per row z = 0..length-1: a sine-curved bow, a straight waist and a gently drawn-in stern (ShipPatterns.cutterHalf)."""
+    transom = length - 1
+    halves = []
+    for z in range(length):
+        if z == 0:
+            halves.append(0)
+        elif z < bow_run:
+            halves.append(max(1, _round(half_beam * math.sin(math.pi / 2 * z / bow_run))))
+        elif z > transom - stern_run:
+            t = (z - (transom - stern_run)) / stern_run
+            halves.append(half_beam - _round(half_beam * .35 * t * t))
+        else:
+            halves.append(half_beam)
+    return halves
 
 
 _SHAPES = {}
@@ -204,8 +254,25 @@ def _duct_joins(era, side, neighbour):
     return _outlet_era(neighbour) == era
 
 
+def _fence_family(block):
+    """Wooden fences and the timber railing (tagged #minecraft:wooden_fences) join each other; the nether brick fence only its own kind."""
+    if block == "skydock:timber_railing" or block.startswith("minecraft:") and block.endswith("_fence") and block != "minecraft:nether_brick_fence":
+        return "wooden"
+    return "nether" if block == "minecraft:nether_brick_fence" else None
+
+
+def _pane(block):
+    return block in ("minecraft:glass_pane", "minecraft:iron_bars") or block.startswith("minecraft:") and block.endswith("_stained_glass_pane")
+
+
+def _wall(block):
+    return block.startswith("minecraft:") and block.endswith("_wall")
+
+
 def resolve_neighbours(ship):
-    """Sets lift cell, brass conduit, duct and timber railing arms from the cells around them."""
+    """Sets the arms of lift cells, brass conduits, ducts, smokestacks, fences, timber railings and panes from the cells around them.
+    Fences and railings join their own family and solid materials, panes join panes, walls and solid materials. A fence's arm toward a
+    fence gate depends on the gate's facing: a builder sets it by hand after this."""
     def at(pos, side):
         d = DIRECTIONS[side]
         return ship.cells.get((pos[0] + d[0], pos[1] + d[1], pos[2] + d[2]))
@@ -224,10 +291,19 @@ def resolve_neighbours(ship):
             era = _era_of(block, 1)
             for side in DIRECTIONS:
                 cell[1][side] = "true" if _duct_joins(era, side, at(pos, side)) else "false"
-        elif block == "skydock:timber_railing":
+        elif block == "skydock:smokestack":
+            n = at(pos, "up")
+            cell[1]["up"] = "true" if n is not None and n[0] == block else "false"
+        elif _fence_family(block) is not None:
+            family = _fence_family(block)
             for side in HORIZONTAL:
                 n = at(pos, side)
-                cell[1][side] = "true" if n is not None and (n[0] == block or n[0] in SOLID) else "false"
+                cell[1][side] = "true" if n is not None and (_fence_family(n[0]) == family or n[0] in SOLID) else "false"
+            cell[1]["waterlogged"] = "false"
+        elif _pane(block):
+            for side in HORIZONTAL:
+                n = at(pos, side)
+                cell[1][side] = "true" if n is not None and (_pane(n[0]) or _wall(n[0]) or n[0] in SOLID) else "false"
             cell[1]["waterlogged"] = "false"
 
 
@@ -416,14 +492,105 @@ def brig_freighter():
 
 
 def cruiser_freighter(steam=False):
+    id, twin_of = steam_variant("cruiser_freighter", steam)
     if steam:
-        return freighter("cruiser_freighter", "cruiser_freighter_steam", [("steam_engine_medium", -4), ("steam_engine_medium", 4)],
-                         aft=4, reach=3, steam_twin_of="skydock:cruiser_freighter")
-    return freighter("cruiser_freighter", "cruiser_freighter", [("turbine_engine_large", 0)], aft=3, reach=3)
+        return freighter("cruiser_freighter", id, [("steam_engine_medium", -4), ("steam_engine_medium", 4)], aft=4, reach=3, steam_twin_of=twin_of)
+    return freighter("cruiser_freighter", id, [("turbine_engine_large", 0)], aft=3, reach=3)
 
 
 def dreadnought_freighter():
     return freighter("dreadnought_freighter", "dreadnought_freighter", [("aether_engine_large", 0)], aft=3, reach=3)
+
+
+# ---- the civil designs ---------------------------------------------------------------------------------------------------
+
+def rails(ship, y):
+    """Timber railings round the edge of the deck below y, on every edge cell still open. An edge cell has an empty cell among its eight
+    neighbours, so where the hull widens or narrows the rail steps along the wider row and no diagonal gap opens."""
+    deck = {(x, z) for (x, yy, z), c in ship.cells.items() if yy == y - 1 and not c[2]}
+    for x, z in sorted(deck, key=lambda p: (p[1], p[0])):
+        edge = any((x + dx, z + dz) not in deck for dx in (-1, 0, 1) for dz in (-1, 0, 1))
+        if edge and (x, y, z) not in ship.cells:
+            ship.put(x, y, z, "railing")
+
+
+def gull_courier():
+    """A one-pod runner, 9 x 8 x 17: a stepped hull on four skids, a white wheelhouse forward with the helm and its clamp, a railed pod
+    pen behind it, the small steam engine aft with its bunker beside it, and a stern ramp. The keel pipe feeds an aft jet through the
+    transom and a port-and-starboard pair at the bow."""
+    ship = Ship("gull_courier", "scout", (9, 8, 17))
+    length, cx = 17, 4
+    halves = hull_curve(length, 4, 5, 4)
+    bottom, hold, deck, walk = 1, 2, 3, 4
+
+    # The hull: a narrow bottom at y 1 (teal rim), the hold's sides at y 2 (teal), and the deck at y 3 (white rim, spruce inside).
+    for z in range(length):
+        h = halves[z]
+        for dx in range(-h, h + 1):
+            x, rim = cx + dx, abs(dx) == h or z in (0, length - 1)
+            ship.put(x, deck, z, "white" if rim else "plank")
+            if rim:
+                ship.put(x, hold, z, "teal")
+            if abs(dx) <= h - 1 and z > 0:
+                ship.put(x, bottom, z, "teal" if abs(dx) == h - 1 or z == length - 1 else "dark")
+    for z in (5, 8, 11):
+        for x in (cx - halves[z], cx + halves[z]):
+            ship.put(x, hold, z, "porthole", replace=True)
+    for x, z in ((2, 4), (6, 4), (2, 13), (6, 13)):
+        ship.put(x, 0, z, "skid")
+    for z in range(6, 10):
+        for x in (cx - 1, cx + 1):
+            ship.put(x, bottom, z, "lift", replace=True)
+
+    # The wheelhouse, x 2-6 and z 2-6: white walls with a band of canopy glass at eye height, doors either side, a teal roof.
+    x0, x1, z0, z1 = 2, 6, 2, 6
+    for y in range(walk, walk + 3):
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if x in (x0, x1) or z in (z0, z1):
+                    corner = x in (x0, x1) and z in (z0, z1)
+                    ship.put(x, y, z, "canopy" if y == walk + 1 and not corner else "white")
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            ship.put(x, walk + 3, z, "teal")
+    for x, facing in ((x0, "east"), (x1, "west")):
+        for y, half in ((walk, "lower"), (walk + 1, "upper")):
+            ship.put(x, y, z1 - 1, "minecraft:spruce_door", replace=True, facing=facing, half=half, hinge="left", open="false", powered="false")
+    ship.put(cx, walk, z0 + 1, "helm")
+    ship.put(cx - 1, walk, z0 + 1, "clamp")
+    ship.put(cx + 1, walk, z0 + 1, "hull_lantern")
+    for x in range(x0 + 1, x1):
+        for z in range(z0 + 1, z1):
+            if (x, walk, z) not in ship.cells:
+                ship.put(x, walk, z, "carpet")
+    ship.put(x0, walk + 4, z0, "red_light")
+    ship.put(x1, walk + 4, z0, "green_light")
+    ship.put(cx, walk + 4, z1, "pennant")
+
+    # The foredeck: a searchlight before the wheelhouse and the figurehead at the stem.
+    ship.put(cx, walk, 1, "searchlight")
+    ship.put(cx, walk, 0, "figurehead")
+
+    # The pod pen behind the wheelhouse: one open deck cell, walled by the wheelhouse and railed on three sides.
+    for x, z in ((cx - 1, z1 + 1), (cx - 1, z1 + 2), (cx, z1 + 2), (cx + 1, z1 + 2), (cx + 1, z1 + 1)):
+        ship.put(x, walk, z, "railing")
+
+    # The drive: a small steam engine on the after deck, controls to the bow with a clear cell in front, the bunker to port of it.
+    outlets = engine(ship, "steam_engine_small", cx, walk, 10, facing="north")
+    store(ship, "steam", cx - 2, walk, 11, facing="west")
+    ox, oy, oz = max(outlets)
+    keel = [(ox, y, oz) for y in range(bottom, oy)] + [(cx, bottom, z) for z in range(3, length - 1)]
+    duct(ship, "steam", keel + [(cx - 1, bottom, 3), (cx + 1, bottom, 3)], replace=True)
+    jet(ship, "steam", cx, bottom, length - 1, "south", replace=True)
+    jet(ship, "steam", cx - 2, bottom, 3, "west", replace=True)
+    jet(ship, "steam", cx + 2, bottom, 3, "east", replace=True)
+
+    # The stern: the ramp in the middle of the transom rail, lowering aft.
+    ship.put(cx, walk, length - 1, "ramp")
+    rails(ship, walk)
+
+    resolve_neighbours(ship)
+    return ship
 
 
 SHIPS: dict[str, Callable[[], Ship]] = {
@@ -431,6 +598,7 @@ SHIPS: dict[str, Callable[[], Ship]] = {
     "cruiser_freighter": cruiser_freighter,
     "cruiser_freighter_steam": lambda: cruiser_freighter(steam=True),
     "dreadnought_freighter": dreadnought_freighter,
+    "gull_courier": gull_courier,
 }
 
 

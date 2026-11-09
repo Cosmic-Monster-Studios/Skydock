@@ -1,12 +1,20 @@
 package dev.skydock.data;
 
+import dev.skydock.ship.HullStats;
+import dev.skydock.ship.NozzleJob;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.DoublePredicate;
 import java.util.stream.Stream;
 
 import static dev.skydock.data.ShipPattern.Unlock.NONE;
@@ -50,12 +58,9 @@ class CivilShipsAuditTest {
         }
     }
 
-    /** Design §6 and §10: shipped hulls fly on formed engines only. */
-    @Test void noShippedDesignUsesAnOldEngine() throws IOException {
-        for (String id : shipped()) {
-            assertEquals(0, PatternAudit.count(id, "#skydock:engines"), id + " carries an old single-block engine");
-            assertFalse(PatternAudit.engines(id).isEmpty(), id + " has no formed engine");
-        }
+    /** Design §6 and §10: shipped hulls fly on formed engines only (OldEnginesRetiredTest checks that none names an old engine). */
+    @Test void everyShippedDesignFliesOnAFormedEngine() throws IOException {
+        for (String id : shipped()) assertFalse(PatternAudit.engines(id).isEmpty(), id + " has no formed engine");
     }
 
     /** R7, C53: a turbine design is hidden in a pack with no fuel oil, so it needs a steam twin that is shown there instead. */
@@ -65,5 +70,108 @@ class CivilShipsAuditTest {
             assertTrue(Files.exists(PATTERNS.resolve(id + "_steam.json")), id + " has no steam twin");
             assertEquals(id, PatternAudit.steamTwinOf(id + "_steam"));
         }
+    }
+
+    // ---- The revised ship table and its helpers ----
+
+    /** One row of the revised ship table: free, every engine one design with its controls to the bow and outlets aft, jets aft / side / lift. */
+    static PatternAudit.Audit assertTable(String id, DockTier tier, int width, int height, int length, int cells, double mass, double lift,
+                                          String design, int engines, int aft, int side, int liftJets, double speed, double podsKg) {
+        PatternAudit.Audit a = PatternAudit.audit(id);
+        PatternAudit.assertValid(a, podsKg, ShipPattern.Unlock.NONE);
+        assertEquals(tier, a.tier(), id);
+        assertEquals(List.of(width, height, length), List.of(a.width(), a.height(), a.length()), id + " core box");
+        PatternAudit.assertNear(a.cells(), cells, id + " cells"); PatternAudit.assertNear(a.mass(), mass, id + " mass"); PatternAudit.assertNear(a.lift(), lift, id + " lift");
+        assertEquals(engines, a.engines(), id);
+        List<PatternAudit.Engine> formed = PatternAudit.engines(id);
+        assertEquals(Collections.nCopies(engines, design), formed.stream().map(e -> e.design().id()).toList(), id + " engines");
+        assertTrue(formed.stream().allMatch(e -> e.facing() == Direction.NORTH), id + " controls face the bow, outlets aft");
+        Map<NozzleJob, Integer> jets = PatternAudit.nozzles(id);
+        assertEquals(List.of(aft, side, liftJets), List.of(jets.get(NozzleJob.MAIN), jets.get(NozzleJob.SIDE), jets.get(NozzleJob.LIFT)), id + " jets aft / side / lift");
+        PatternAudit.assertNear(PatternAudit.topSpeed(id), speed, id + " speed");
+        return a;
+    }
+
+    /** A steam twin (R7): its original's tier, box and unlock, steam mediums only, all its thrust through the aft jets, shown only without fuel oil. */
+    static PatternAudit.Audit assertTwin(String original, int engines, int aft, int side, int liftJets) {
+        String id = original + "_steam";
+        PatternAudit.Audit a = PatternAudit.audit(id), o = PatternAudit.audit(original);
+        PatternAudit.assertValid(a, 0, o.unlock());
+        assertEquals(original, PatternAudit.steamTwinOf(id));
+        assertEquals(List.of(o.tier(), o.width(), o.height(), o.length()), List.of(a.tier(), a.width(), a.height(), a.length()), id + " keeps its original's box");
+        PatternAudit.assertNear(a.cells(), o.cells(), id + " cells"); PatternAudit.assertNear(a.mass(), o.mass(), id + " mass"); PatternAudit.assertNear(a.lift(), o.lift(), id + " lift");
+        assertEquals(Collections.nCopies(engines, "steam_engine_medium"), PatternAudit.engines(id).stream().map(e -> e.design().id()).toList(), id + " engines");
+        assertTrue(PatternAudit.engines(id).stream().allMatch(e -> e.facing() == Direction.NORTH), id + " controls face the bow");
+        Map<NozzleJob, Integer> jets = PatternAudit.nozzles(id);
+        assertEquals(List.of(aft, side, liftJets), List.of(jets.get(NozzleJob.MAIN), jets.get(NozzleJob.SIDE), jets.get(NozzleJob.LIFT)), id + " jets aft / side / lift");
+        assertEquals(3.5 * engines, PatternAudit.thrust(id), 1e-9, id + " jets pass the engines' whole thrust");
+        assertEquals(10.0, PatternAudit.topSpeed(id), 1e-9, id + " flies at the steam medium's limit");
+        assertFalse(PatternAudit.visible(original, false), original + " is hidden without fuel oil"); assertTrue(PatternAudit.visible(original, true));
+        assertTrue(PatternAudit.visible(id, false), id + " is shown without fuel oil"); assertFalse(PatternAudit.visible(id, true));
+        return a;
+    }
+
+    /** The livery: every listed plating colour appears, and no plate has any other colour. */
+    static void assertLivery(String id, String... colours) {
+        int total = PatternAudit.count(id, "skydock:riveted_plating"), listed = 0;
+        assertTrue(total > 0, id + " has no riveted plating");
+        for (String colour : colours) {
+            int n = PatternAudit.count(id, "skydock:riveted_plating[color=" + colour + "]");
+            assertTrue(n > 0, id + " has no " + colour + " plating");
+            listed += n;
+        }
+        assertEquals(total, listed, id + " has plating outside its livery " + List.of(colours));
+    }
+
+    /** A skid ship: its lowest layer is skids only, and every ramp is low enough to reach flat ground once landed (P11: 12 out, 6 down). */
+    static void assertLandsOnSkids(String id) {
+        List<BlockPos> bottom = PatternAudit.cells(id).keySet().stream().filter(p -> p.getY() == 0).toList();
+        assertFalse(bottom.isEmpty(), id + " has no lowest layer");
+        assertEquals(new HashSet<>(bottom), new HashSet<>(PatternAudit.find(id, "#skydock:skids").stream().filter(p -> p.getY() == 0).toList()),
+                id + " lowest layer is skids only");
+        for (BlockPos r : PatternAudit.find(id, "skydock:boarding_ramp")) assertTrue(r.getY() <= 6, id + " ramp at " + r + " reaches flat ground");
+    }
+
+    /** The cells of {@code blockState} whose z, from the core's front at z 3, satisfies {@code inRange} (Decisions: north frame). */
+    private static List<BlockPos> inZ(String id, String blockState, DoublePredicate inRange) {
+        return PatternAudit.find(id, blockState).stream().filter(p -> inRange.test(p.getZ() - 3)).toList();
+    }
+
+    /** At the bow: the front quarter of the core. */
+    static List<BlockPos> bow(String id, String blockState) { double l = PatternAudit.audit(id).length(); return inZ(id, blockState, z -> z < l / 4); }
+    /** At the stern: the last quarter of the core. */
+    static List<BlockPos> stern(String id, String blockState) { double l = PatternAudit.audit(id).length(); return inZ(id, blockState, z -> z >= l - l / 4); }
+    /** Fore: the front half of the core. */
+    static List<BlockPos> fore(String id, String blockState) { double l = PatternAudit.audit(id).length(); return inZ(id, blockState, z -> z < l / 2); }
+    /** Aft: the back half of the core. */
+    static List<BlockPos> aft(String id, String blockState) { double l = PatternAudit.audit(id).length(); return inZ(id, blockState, z -> z >= l / 2); }
+
+    /** Side jets come in port and starboard pairs: the live SIDE jets split evenly between blowing east and blowing west. */
+    static void assertSideJetsPaired(String id) {
+        int side = PatternAudit.nozzles(id).get(NozzleJob.SIDE);
+        int east = PatternAudit.count(id, "#skydock:nozzles[facing=east]"), west = PatternAudit.count(id, "#skydock:nozzles[facing=west]");
+        assertTrue(side > 0 && side % 2 == 0, id + " has " + side + " live side jets");
+        assertEquals(List.of(side / 2, side / 2), List.of(east, west), id + " side jets east / west");
+    }
+
+    // ---- The designs ----
+
+    @Test void gullCourierLandsOnItsSkidsAndCarriesOnePod() {
+        String id = "gull_courier";
+        PatternAudit.Audit a = assertTable(id, DockTier.SCOUT, 9, 8, 17, 490, 7_100, 8_000, "steam_engine_small", 1, 1, 2, 0, 9.6, 40);
+        assertEquals(4, a.parts().get(HullStats.Part.SKID)); assertLandsOnSkids(id);
+        assertEquals(8, PatternAudit.count(id, "skydock:lift_cell"));
+        assertEquals(1, a.parts().get(HullStats.Part.BUNKER)); assertSideJetsPaired(id);
+        assertEquals(1, PatternAudit.count(id, "skydock:boarding_ramp")); assertEquals(1, stern(id, "skydock:boarding_ramp[facing=south]").size());
+        assertEquals(1, a.clamps());
+        BlockPos helm = PatternAudit.find(id, "skydock:helm").getFirst(), clamp = PatternAudit.find(id, "skydock:mooring_clamp").getFirst();
+        assertTrue(helm.distManhattan(clamp) <= 2, "the clamp sits beside the helm, so the courier moors on its skids");
+        Map<BlockPos, String> cells = PatternAudit.cells(id); Set<BlockPos> decorative = new HashSet<>(PatternAudit.find(id, "#skydock:decorations"));
+        assertTrue(cells.keySet().stream().filter(deck -> !decorative.contains(deck)).map(BlockPos::above).anyMatch(p -> !cells.containsKey(p)
+                && cells.keySet().stream().noneMatch(q -> q.getX() == p.getX() && q.getZ() == p.getZ() && q.getY() > p.getY())
+                && Direction.Plane.HORIZONTAL.stream().allMatch(d -> cells.containsKey(p.relative(d)))
+                && Direction.Plane.HORIZONTAL.stream().filter(d -> cells.get(p.relative(d)).startsWith("skydock:timber_railing")).count() >= 2),
+                "an open railed deck cell for the pod");   // air on a hull cell, nothing above it, walled on four sides, at least two of them railings
+        assertLivery(id, "white", "teal");
     }
 }

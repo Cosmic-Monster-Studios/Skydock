@@ -581,6 +581,8 @@
   "pattern.skydock.cruiser_freighter_steam.description": "The Clipper Freighter with two medium steam engines where its turbine stood. Unlocks with it. Built for packs without fuel oil.",
   "pattern.skydock.dreadnought_freighter.name": "Leviathan Freighter",
   "pattern.skydock.dreadnought_freighter.description": "A great railed cargo deck split into two holds, lifted by deep keel cells and driven by an aether drive aft.",
+  "pattern.skydock.gull_courier.name": "Gull Courier",
+  "pattern.skydock.gull_courier.description": "A compact one-pod runner on landing skids, with a stern ramp and a clamp at the helm so it can moor wherever it lands.",
   "gui.skydock.cargo.shop_balance": "To spend: %s rep",
   "gui.skydock.cargo.shop_rank": "%s · %s rep",
   "gui.skydock.cargo.shop_price": "%s rep",
