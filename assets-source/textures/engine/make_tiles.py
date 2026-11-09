@@ -361,6 +361,36 @@ amber[:7, ::4], amber[8:, ::4] = 3, 5
 amber[7, :] = 6
 tiles["sight_amber"] = paint(amber, R["fire"])
 
+# ---------- Added for the ducts and nozzles (after every earlier draw, so the earlier tiles keep their bytes) ----------
+ADDED |= {"lagging_cream", "trunk_flange", "blued_lip", "aether_glass_dim"}
+# Cream lagging on the steam pipe: the cream enamel's grain with a diagonal wrap seam every 4 px, each seam lit on its far side.
+lag_seam = (xs + ys) % 4 == 0
+lag = field(3.6, 0.5, fbm(0.06))
+lag[lag_seam] = 2
+lag[(xs + ys) % 4 == 1] = np.minimum(5, lag[(xs + ys) % 4 == 1] + 1)
+tiles["lagging_cream"] = paint(lag, R["cream"])
+# Exhaust trunk flange: gunmetal plate, a dark bore in the middle and eight rivets in the 2 px ring (1-3 and 13-15) that a
+# 14 px flange shows round a 10 px trunk.
+TRUNK_RIVETS = ((1, 1), (13, 1), (1, 13), (13, 13), (7, 1), (1, 7), (13, 7), (7, 13))
+fl = plate(gun(), 4)
+fl[3:13, 3:13] = 1
+fl[4:12, 4:12] = 0
+for x, y in TRUNK_RIVETS:
+    rivet(fl, x, y, 5, 3)
+tiles["trunk_flange"] = paint(fl, R["gunmetal"])
+# Heat-blued lip: steel tempered in patches, mostly blue and purple with straw and bronze where it ran hottest.
+TEMPER = stops("#2a3550", "#34508a", "#4a6fb0", "#6a4e8e", "#9a6a4a", "#c99a52")
+blued_f = 0.7 * vnoise(2) + 0.3 * vnoise(4) + 0.15 * rng.random((N, N))
+tiles["blued_lip"] = paint(field(2.3, 2.4, blued_f), TEMPER)
+# Unlit aether glass: the violet crystal's facets sunk to the dark end of its ramp behind two pale glass glints, placed so a
+# 6 px window cut from the middle of the tile shows them.
+crystal_idx = np.array([[R["violet"].index(tuple(int(q) for q in px[:3])) for px in row] for row in tiles["violet_crystal"]])
+img = paint(np.clip(crystal_idx - 2, 0, 3), R["violet"])
+for x, y in ((6, 9), (7, 8), (8, 7), (9, 10), (10, 9)):
+    img[y, x, :3] = R["violet"][5]
+img[8, 7, :3] = R["violet"][6]
+tiles["aether_glass_dim"] = img
+
 # ---------- Write tiles ----------
 for name, img in tiles.items():
     Image.fromarray(img, "RGBA").save(os.path.join(OUT, name + ".png"))

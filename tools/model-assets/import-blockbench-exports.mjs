@@ -29,6 +29,8 @@ const ids = [
   'rudder_fin', 'rudder_fin_vane', 'stabiliser', 'stabiliser_gyro',
   'aether_envelope', 'fuel_bunker', 'fuel_bunker_needle',
   'brass_conduit', 'brass_conduit_glow',
+  'steam_pipe', 'exhaust_trunk', 'aether_conduit', 'aether_conduit_glow',
+  'steam_jet', 'steam_jet_glow', 'exhaust_jet', 'exhaust_jet_glow', 'aether_jet', 'aether_jet_glow',
   'smokestack', 'speed_pennant', 'landing_skid',
   'boarding_ramp', 'boarding_ramp_tread', 'mooring_post',
   'boiler_plating', 'steam_cylinder', 'steam_outlet', 'steam_engine_controls',
@@ -46,6 +48,9 @@ const axisIds = new Set(['landing_skid']);
 const partSets = {
   timber_railing: { parts: ['post', 'side', 'inventory'], item: 'inventory', legacy: true },
   brass_conduit: { parts: ['core', 'arm', 'inventory'], item: 'inventory' },
+  steam_pipe: { parts: ['core', 'side', 'inventory'], item: 'inventory' },
+  exhaust_trunk: { parts: ['core', 'side', 'inventory'], item: 'inventory' },
+  aether_conduit: { parts: ['core', 'side', 'inventory'], item: 'inventory' },
   smokestack: { parts: ['segment', 'top'], item: 'top' }
 };
 const liftBitOrder = ['east', 'west', 'up', 'down', 'south', 'north'];
@@ -99,6 +104,11 @@ function defaultParticle(id) {
   if (id === 'fuel_bunker_needle') return 'bunker_brass';
   if (id.startsWith('timber_railing_')) return 'wood';
   if (id.startsWith('brass_conduit')) return 'conduit_brass';
+  if (id.startsWith('steam_pipe')) return 'lagging_cream';
+  if (id.startsWith('exhaust_trunk')) return 'trunk_flange';
+  if (id.startsWith('exhaust_jet')) return 'blued_lip';
+  if (id.startsWith('aether_conduit')) return 'brass_plate';
+  if (id.startsWith('aether_jet')) return 'brass_plate';
   if (id.startsWith('smokestack')) return 'stack_iron';
   if (id === 'speed_pennant') return 'conduit_brass';
   if (id === 'landing_skid') return 'skid_iron';

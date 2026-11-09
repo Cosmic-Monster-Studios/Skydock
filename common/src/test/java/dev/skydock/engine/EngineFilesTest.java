@@ -66,10 +66,11 @@ class EngineFilesTest {
                     "X", "minecraft:blast_furnace")));
     private static final Set<String> EMISSIVE = Set.of("fire", "glow", "violet_crystal");
     private static final List<String> APPROVED = List.of(
-            "brass", "brass_band", "brass_plate", "brass_worn", "budding_aether", "builder_plate", "coal", "cream",
-            "cream_plate", "fire", "gauge", "gauge_small", "glass", "glow", "gunmetal", "gunmetal_grille",
-            "gunmetal_plate", "hazard", "iron", "iron_plate", "iron_rivets", "iron_tread", "sight_amber",
-            "spruce_beam", "spruce_planks", "teal", "teal_chipped", "teal_plate", "telegraph_dial", "violet_crystal");
+            "aether_glass_dim", "blued_lip", "brass", "brass_band", "brass_plate", "brass_worn", "budding_aether",
+            "builder_plate", "coal", "cream", "cream_plate", "fire", "gauge", "gauge_small", "glass", "glow",
+            "gunmetal", "gunmetal_grille", "gunmetal_plate", "hazard", "iron", "iron_plate", "iron_rivets",
+            "iron_tread", "lagging_cream", "sight_amber", "spruce_beam", "spruce_planks", "teal", "teal_chipped",
+            "teal_plate", "telegraph_dial", "trunk_flange", "violet_crystal");
 
     private static Set<String> tiles() throws IOException {
         Set<String> names = new TreeSet<>();

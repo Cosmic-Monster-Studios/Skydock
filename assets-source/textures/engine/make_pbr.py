@@ -20,7 +20,9 @@ M = {"iron": (100, 230, 0, 0), "gunmetal": (125, 230, 0, 0), "brass": (190, 255,
      "coal": (85, 10, 20, 0), "coal_glint": (175, 10, 0, 0), "crystal": (230, 15, 170, 110), "glass": (250, 10, 0, 0),
      "paint": (150, 10, 0, 0), "fire": (20, 10, 0, 0), "glow": (180, 10, 0, 0),
      # Added for the engine parts: a rough porous stone, and crystal flecks that shine like the crystal but do not glow.
-     "stone": (70, 10, 30, 0), "crystal_fleck": (230, 15, 170, 0)}
+     "stone": (70, 10, 30, 0), "crystal_fleck": (230, 15, 170, 0),
+     # Added for the ducts and nozzles: porous cloth lagging, and tempered steel smoother than plain iron.
+     "lagging": (45, 10, 60, 0), "blued": (150, 230, 0, 0)}
 LUM = np.array([0.30, 0.59, 0.11])
 
 
@@ -166,6 +168,18 @@ m[T["bud_fleck"]] = "crystal_fleck"
 one("budding_aether", h, m)
 # Amber sight glass: a flat pane, as smooth as the glass tile's pane (opaque, so it carries no frame).
 one("sight_amber", np.full((N, N), 0.8), "glass")
+# Added for the ducts and nozzles. Lagging: cloth grain, each wrap seam a groove.
+h = base("lagging_cream", 0.06)
+h[T["lag_seam"]] -= 0.1
+one("lagging_cream", h, "lagging")
+# Trunk flange: plate seams, the bore sunk into the middle, eight rivet heads standing proud in the ring.
+h = seams(base("trunk_flange", 0.06))
+h[3:13, 3:13] = 0.7
+h[4:12, 4:12] = 0.5
+one("trunk_flange", rivets(h, T["TRUNK_RIVETS"]), "gunmetal")
+one("blued_lip", base("blued_lip", 0.04), "blued")
+# Unlit aether glass: a flat pane over crystal that shines but does not glow (the lit look is a separate glow piece).
+one("aether_glass_dim", np.full((N, N), 0.8), "crystal_fleck")
 
 
 def normal_map(h, strength=2.2):
