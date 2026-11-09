@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "skydock:block/chart_table"
+    },
+    "facing=east": {
+      "model": "skydock:block/chart_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "skydock:block/chart_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "skydock:block/chart_table",
+      "y": 270
+    }
+  }
+}

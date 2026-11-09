@@ -16,6 +16,7 @@
     "skydock:speed_pennant",
     "skydock:boarding_ramp",
     "skydock:rope_net",
-    "skydock:rope_ladder"
+    "skydock:rope_ladder",
+    "skydock:chart_table"
   ]
 }

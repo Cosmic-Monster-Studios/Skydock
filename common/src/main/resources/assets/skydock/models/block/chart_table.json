@@ -1,0 +1,11641 @@
+{
+  "credit": "Made with Blockbench",
+  "textures": {
+    "0": "skydock:block/palette_v2/dark",
+    "1": "skydock:block/palette_v2/brass",
+    "2": "skydock:block/palette_v2/wood",
+    "3": "skydock:block/palette_v2/edge",
+    "4": "skydock:block/palette_v2/cream",
+    "5": "skydock:block/palette_v2/teal",
+    "6": "skydock:block/palette_v2/leather",
+    "7": "skydock:block/palette_v2/amber",
+    "8": "skydock:block/palette_v2/iron",
+    "particle": "skydock:block/palette_v2/wood"
+  },
+  "elements": [
+    {
+      "name": "toe-kick plinth",
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        1,
+        15
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          0.5,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            15,
+            15,
+            16
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            1,
+            15,
+            15,
+            16
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1,
+            15,
+            15,
+            16
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            1,
+            15,
+            15,
+            16
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#0",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "post shoe 0 0",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        2.25,
+        1,
+        2.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1.125,
+          0.5,
+          1.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            13.75,
+            15,
+            16,
+            16
+          ],
+          "texture": "#0",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            13.75,
+            15,
+            16,
+            16
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0,
+            15,
+            2.25,
+            16
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0,
+            15,
+            2.25,
+            16
+          ],
+          "texture": "#0",
+          "cullface": "west"
+        },
+        "down": {
+          "uv": [
+            0,
+            13.75,
+            2.25,
+            16
+          ],
+          "texture": "#0",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "post shoe band 0 0",
+      "from": [
+        0,
+        1,
+        0
+      ],
+      "to": [
+        2.25,
+        1.4,
+        2.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1.125,
+          1.2,
+          1.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            13.75,
+            14.6,
+            16,
+            15
+          ],
+          "texture": "#1",
+          "cullface": "north"
+        },
+        "west": {
+          "uv": [
+            0,
+            14.6,
+            2.25,
+            15
+          ],
+          "texture": "#1",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "name": "post 0 0",
+      "from": [
+        0,
+        1.4,
+        0
+      ],
+      "to": [
+        2.25,
+        10.5,
+        2.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1.125,
+          5.95,
+          1.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            13.75,
+            5.5,
+            16,
+            14.6
+          ],
+          "texture": "#2",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            13.75,
+            5.5,
+            16,
+            14.6
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            0,
+            5.5,
+            2.25,
+            14.6
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            0,
+            5.5,
+            2.25,
+            14.6
+          ],
+          "texture": "#2",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "name": "post shoe 0 13.75",
+      "from": [
+        0,
+        0,
+        13.75
+      ],
+      "to": [
+        2.25,
+        1,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1.125,
+          0.5,
+          14.875
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            13.75,
+            15,
+            16,
+            16
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0,
+            15,
+            2.25,
+            16
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0,
+            15,
+            2.25,
+            16
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            13.75,
+            15,
+            16,
+            16
+          ],
+          "texture": "#0",
+          "cullface": "west"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.25,
+            2.25
+          ],
+          "texture": "#0",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "post shoe band 0 13.75",
+      "from": [
+        0,
+        1,
+        13.75
+      ],
+      "to": [
+        2.25,
+        1.4,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1.125,
+          1.2,
+          14.875
+        ]
+      },
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            14.6,
+            2.25,
+            15
+          ],
+          "texture": "#1",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            13.75,
+            14.6,
+            16,
+            15
+          ],
+          "texture": "#1",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "name": "post 0 13.75",
+      "from": [
+        0,
+        1.4,
+        13.75
+      ],
+      "to": [
+        2.25,
+        10.5,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1.125,
+          5.95,
+          14.875
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            13.75,
+            5.5,
+            16,
+            14.6
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            0,
+            5.5,
+            2.25,
+            14.6
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            0,
+            5.5,
+            2.25,
+            14.6
+          ],
+          "texture": "#2",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            13.75,
+            5.5,
+            16,
+            14.6
+          ],
+          "texture": "#2",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "name": "post shoe 13.75 0",
+      "from": [
+        13.75,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        1,
+        2.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.875,
+          0.5,
+          1.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            15,
+            2.25,
+            16
+          ],
+          "texture": "#0",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            13.75,
+            15,
+            16,
+            16
+          ],
+          "texture": "#0",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            13.75,
+            15,
+            16,
+            16
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0,
+            15,
+            2.25,
+            16
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            13.75,
+            13.75,
+            16,
+            16
+          ],
+          "texture": "#0",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "post shoe band 13.75 0",
+      "from": [
+        13.75,
+        1,
+        0
+      ],
+      "to": [
+        16,
+        1.4,
+        2.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.875,
+          1.2,
+          1.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            14.6,
+            2.25,
+            15
+          ],
+          "texture": "#1",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            13.75,
+            14.6,
+            16,
+            15
+          ],
+          "texture": "#1",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "name": "post 13.75 0",
+      "from": [
+        13.75,
+        1.4,
+        0
+      ],
+      "to": [
+        16,
+        10.5,
+        2.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.875,
+          5.95,
+          1.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            5.5,
+            2.25,
+            14.6
+          ],
+          "texture": "#2",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            13.75,
+            5.5,
+            16,
+            14.6
+          ],
+          "texture": "#2",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            13.75,
+            5.5,
+            16,
+            14.6
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            0,
+            5.5,
+            2.25,
+            14.6
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "post shoe 13.75 13.75",
+      "from": [
+        13.75,
+        0,
+        13.75
+      ],
+      "to": [
+        16,
+        1,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.875,
+          0.5,
+          14.875
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            15,
+            2.25,
+            16
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0,
+            15,
+            2.25,
+            16
+          ],
+          "texture": "#0",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            13.75,
+            15,
+            16,
+            16
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            13.75,
+            15,
+            16,
+            16
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            13.75,
+            0,
+            16,
+            2.25
+          ],
+          "texture": "#0",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "post shoe band 13.75 13.75",
+      "from": [
+        13.75,
+        1,
+        13.75
+      ],
+      "to": [
+        16,
+        1.4,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.875,
+          1.2,
+          14.875
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            14.6,
+            2.25,
+            15
+          ],
+          "texture": "#1",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            13.75,
+            14.6,
+            16,
+            15
+          ],
+          "texture": "#1",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "name": "post 13.75 13.75",
+      "from": [
+        13.75,
+        1.4,
+        13.75
+      ],
+      "to": [
+        16,
+        10.5,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.875,
+          5.95,
+          14.875
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            5.5,
+            2.25,
+            14.6
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            0,
+            5.5,
+            2.25,
+            14.6
+          ],
+          "texture": "#2",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            13.75,
+            5.5,
+            16,
+            14.6
+          ],
+          "texture": "#2",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            13.75,
+            5.5,
+            16,
+            14.6
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "carcass core",
+      "from": [
+        1,
+        2.5,
+        1
+      ],
+      "to": [
+        12.5,
+        10.5,
+        15
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          6.75,
+          6.5,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            1,
+            5.5,
+            15,
+            13.5
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "pigeonhole floor",
+      "from": [
+        12.5,
+        2.5,
+        1
+      ],
+      "to": [
+        15.75,
+        3.25,
+        15
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.125,
+          2.875,
+          8
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            12.5,
+            1,
+            15.75,
+            15
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "pigeonhole roof",
+      "from": [
+        12.5,
+        9.75,
+        1
+      ],
+      "to": [
+        15.75,
+        10.5,
+        15
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.125,
+          10.125,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            1,
+            5.5,
+            15,
+            6.25
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            1,
+            15.75,
+            15
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "base rail",
+      "from": [
+        0,
+        1,
+        0
+      ],
+      "to": [
+        16,
+        2.5,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          1.75,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            13.5,
+            16,
+            15
+          ],
+          "texture": "#2",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            0,
+            13.5,
+            16,
+            15
+          ],
+          "texture": "#2",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            0,
+            13.5,
+            16,
+            15
+          ],
+          "texture": "#2",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            0,
+            13.5,
+            16,
+            15
+          ],
+          "texture": "#2",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "base rail bead",
+      "from": [
+        0.15,
+        2.5,
+        0.15
+      ],
+      "to": [
+        15.85,
+        2.75,
+        15.85
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          2.625,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.15,
+            13.25,
+            15.85,
+            13.5
+          ],
+          "texture": "#3"
+        },
+        "east": {
+          "uv": [
+            0.15,
+            13.25,
+            15.85,
+            13.5
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            0.15,
+            13.25,
+            15.85,
+            13.5
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            0.15,
+            13.25,
+            15.85,
+            13.5
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            0.15,
+            0.15,
+            15.85,
+            15.85
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "apron lower",
+      "from": [
+        0,
+        10.5,
+        0
+      ],
+      "to": [
+        16,
+        11,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          10.75,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            5,
+            16,
+            5.5
+          ],
+          "texture": "#2",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            0,
+            5,
+            16,
+            5.5
+          ],
+          "texture": "#2",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            0,
+            5,
+            16,
+            5.5
+          ],
+          "texture": "#2",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            0,
+            5,
+            16,
+            5.5
+          ],
+          "texture": "#2",
+          "cullface": "west"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "apron brass band",
+      "from": [
+        0,
+        11,
+        0
+      ],
+      "to": [
+        16,
+        11.75,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          11.375,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            4.25,
+            16,
+            5
+          ],
+          "texture": "#1",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            0,
+            4.25,
+            16,
+            5
+          ],
+          "texture": "#1",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            0,
+            4.25,
+            16,
+            5
+          ],
+          "texture": "#1",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            0,
+            4.25,
+            16,
+            5
+          ],
+          "texture": "#1",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "name": "apron upper",
+      "from": [
+        0,
+        11.75,
+        0
+      ],
+      "to": [
+        16,
+        12,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          11.875,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            4,
+            16,
+            4.25
+          ],
+          "texture": "#2",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            0,
+            4,
+            16,
+            4.25
+          ],
+          "texture": "#2",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            0,
+            4,
+            16,
+            4.25
+          ],
+          "texture": "#2",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            16,
+            4.25
+          ],
+          "texture": "#2",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "name": "north drawer back board",
+      "from": [
+        2.25,
+        2.5,
+        0.75
+      ],
+      "to": [
+        13.75,
+        10.5,
+        1
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          6.5,
+          0.875
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.25,
+            5.5,
+            13.75,
+            13.5
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "north drawer rail",
+      "from": [
+        2.25,
+        6.25,
+        0.5
+      ],
+      "to": [
+        13.75,
+        6.75,
+        0.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          6.5,
+          0.625
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.25,
+            9.25,
+            13.75,
+            9.75
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            2.25,
+            0.5,
+            13.75,
+            0.75
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            2.25,
+            15.25,
+            13.75,
+            15.5
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "north drawer muntin",
+      "from": [
+        7.75,
+        6.75,
+        0.5
+      ],
+      "to": [
+        8.25,
+        10.5,
+        0.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          8.625,
+          0.625
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.75,
+            5.5,
+            8.25,
+            9.25
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            15.25,
+            5.5,
+            15.5,
+            9.25
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            0.5,
+            5.5,
+            0.75,
+            9.25
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "north drawer west front",
+      "from": [
+        8.5,
+        7,
+        0.35
+      ],
+      "to": [
+        13.5,
+        10.25,
+        0.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11,
+          8.625,
+          0.55
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            5.75,
+            7.5,
+            9
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            15.25,
+            5.75,
+            15.65,
+            9
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            0.35,
+            5.75,
+            0.75,
+            9
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            8.5,
+            0.35,
+            13.5,
+            0.75
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            15.25,
+            13.5,
+            15.65
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "north drawer west frame top",
+      "from": [
+        8.5,
+        9.85,
+        0.2
+      ],
+      "to": [
+        13.5,
+        10.25,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11,
+          10.05,
+          0.275
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            5.75,
+            7.5,
+            6.15
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            5.75,
+            15.8,
+            6.15
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            5.75,
+            0.35,
+            6.15
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            8.5,
+            0.2,
+            13.5,
+            0.35
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            15.65,
+            13.5,
+            15.8
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "north drawer west frame bottom",
+      "from": [
+        8.5,
+        7,
+        0.2
+      ],
+      "to": [
+        13.5,
+        7.4,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11,
+          7.2,
+          0.275
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            8.6,
+            7.5,
+            9
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            8.6,
+            15.8,
+            9
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            8.6,
+            0.35,
+            9
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            8.5,
+            0.2,
+            13.5,
+            0.35
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            15.65,
+            13.5,
+            15.8
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "north drawer west frame left",
+      "from": [
+        13.1,
+        7.4,
+        0.2
+      ],
+      "to": [
+        13.5,
+        9.85,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.3,
+          8.625,
+          0.275
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            6.15,
+            2.9,
+            8.6
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            6.15,
+            15.8,
+            8.6
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            6.15,
+            0.35,
+            8.6
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "north drawer west frame right",
+      "from": [
+        8.5,
+        7.4,
+        0.2
+      ],
+      "to": [
+        8.9,
+        9.85,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.7,
+          8.625,
+          0.275
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.1,
+            6.15,
+            7.5,
+            8.6
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            6.15,
+            15.8,
+            8.6
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            6.15,
+            0.35,
+            8.6
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "north drawer west pull plate 5",
+      "from": [
+        9.75,
+        8.125,
+        0.25
+      ],
+      "to": [
+        12.25,
+        8.825,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11,
+          8.475,
+          0.3
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3.75,
+            7.175,
+            6.25,
+            7.875
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            7.175,
+            15.75,
+            7.875
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            7.175,
+            0.35,
+            7.875
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            9.75,
+            0.25,
+            12.25,
+            0.35
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            9.75,
+            15.65,
+            12.25,
+            15.75
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "north drawer west pull bar 5",
+      "from": [
+        10,
+        8.275,
+        0
+      ],
+      "to": [
+        12,
+        8.675,
+        0.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11,
+          8.475,
+          0.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            7.325,
+            6,
+            7.725
+          ],
+          "texture": "#3",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            15.75,
+            7.325,
+            16,
+            7.725
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            0,
+            7.325,
+            0.25,
+            7.725
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            12,
+            0.25
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            10,
+            15.75,
+            12,
+            16
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "north drawer west escutcheon",
+      "from": [
+        10.7,
+        9.025,
+        0.25
+      ],
+      "to": [
+        11.3,
+        9.625,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11,
+          9.325,
+          0.3
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4.7,
+            6.375,
+            5.3,
+            6.975
+          ],
+          "texture": "#3"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            6.375,
+            15.75,
+            6.975
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            6.375,
+            0.35,
+            6.975
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            10.7,
+            0.25,
+            11.3,
+            0.35
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            10.7,
+            15.65,
+            11.3,
+            15.75
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "north drawer west keyhole",
+      "from": [
+        10.9,
+        9.125,
+        0.2
+      ],
+      "to": [
+        11.1,
+        9.475,
+        0.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11,
+          9.3,
+          0.225
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4.9,
+            6.525,
+            5.1,
+            6.875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            15.75,
+            6.525,
+            15.8,
+            6.875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            6.525,
+            0.25,
+            6.875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            10.9,
+            0.2,
+            11.1,
+            0.25
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            10.9,
+            15.75,
+            11.1,
+            15.8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "north drawer east front",
+      "from": [
+        2.5,
+        7,
+        0.35
+      ],
+      "to": [
+        7.5,
+        10.25,
+        0.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          5,
+          8.625,
+          0.55
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            8.5,
+            5.75,
+            13.5,
+            9
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            15.25,
+            5.75,
+            15.65,
+            9
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            0.35,
+            5.75,
+            0.75,
+            9
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            2.5,
+            0.35,
+            7.5,
+            0.75
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            2.5,
+            15.25,
+            7.5,
+            15.65
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "north drawer east frame top",
+      "from": [
+        2.5,
+        9.85,
+        0.2
+      ],
+      "to": [
+        7.5,
+        10.25,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          5,
+          10.05,
+          0.275
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            8.5,
+            5.75,
+            13.5,
+            6.15
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            5.75,
+            15.8,
+            6.15
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            5.75,
+            0.35,
+            6.15
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            2.5,
+            0.2,
+            7.5,
+            0.35
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            2.5,
+            15.65,
+            7.5,
+            15.8
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "north drawer east frame bottom",
+      "from": [
+        2.5,
+        7,
+        0.2
+      ],
+      "to": [
+        7.5,
+        7.4,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          5,
+          7.2,
+          0.275
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            8.5,
+            8.6,
+            13.5,
+            9
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            8.6,
+            15.8,
+            9
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            8.6,
+            0.35,
+            9
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            2.5,
+            0.2,
+            7.5,
+            0.35
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            2.5,
+            15.65,
+            7.5,
+            15.8
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "north drawer east frame left",
+      "from": [
+        7.1,
+        7.4,
+        0.2
+      ],
+      "to": [
+        7.5,
+        9.85,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          7.3,
+          8.625,
+          0.275
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            8.5,
+            6.15,
+            8.9,
+            8.6
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            6.15,
+            15.8,
+            8.6
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            6.15,
+            0.35,
+            8.6
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "north drawer east frame right",
+      "from": [
+        2.5,
+        7.4,
+        0.2
+      ],
+      "to": [
+        2.9,
+        9.85,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          2.7,
+          8.625,
+          0.275
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            13.1,
+            6.15,
+            13.5,
+            8.6
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            6.15,
+            15.8,
+            8.6
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            6.15,
+            0.35,
+            8.6
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "north drawer east pull plate 11",
+      "from": [
+        3.75,
+        8.125,
+        0.25
+      ],
+      "to": [
+        6.25,
+        8.825,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          5,
+          8.475,
+          0.3
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            9.75,
+            7.175,
+            12.25,
+            7.875
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            7.175,
+            15.75,
+            7.875
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            7.175,
+            0.35,
+            7.875
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            3.75,
+            0.25,
+            6.25,
+            0.35
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            3.75,
+            15.65,
+            6.25,
+            15.75
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "north drawer east pull bar 11",
+      "from": [
+        4,
+        8.275,
+        0
+      ],
+      "to": [
+        6,
+        8.675,
+        0.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          5,
+          8.475,
+          0.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            7.325,
+            12,
+            7.725
+          ],
+          "texture": "#3",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            15.75,
+            7.325,
+            16,
+            7.725
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            0,
+            7.325,
+            0.25,
+            7.725
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            4,
+            0,
+            6,
+            0.25
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            4,
+            15.75,
+            6,
+            16
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "north drawer east escutcheon",
+      "from": [
+        4.7,
+        9.025,
+        0.25
+      ],
+      "to": [
+        5.3,
+        9.625,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          5,
+          9.325,
+          0.3
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            10.7,
+            6.375,
+            11.3,
+            6.975
+          ],
+          "texture": "#3"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            6.375,
+            15.75,
+            6.975
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            6.375,
+            0.35,
+            6.975
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            4.7,
+            0.25,
+            5.3,
+            0.35
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            4.7,
+            15.65,
+            5.3,
+            15.75
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "north drawer east keyhole",
+      "from": [
+        4.9,
+        9.125,
+        0.2
+      ],
+      "to": [
+        5.1,
+        9.475,
+        0.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          5,
+          9.3,
+          0.225
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            10.9,
+            6.525,
+            11.1,
+            6.875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            15.75,
+            6.525,
+            15.8,
+            6.875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            6.525,
+            0.25,
+            6.875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            4.9,
+            0.2,
+            5.1,
+            0.25
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            4.9,
+            15.75,
+            5.1,
+            15.8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "north drawer plan front",
+      "from": [
+        2.5,
+        2.75,
+        0.35
+      ],
+      "to": [
+        13.5,
+        6,
+        0.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          4.375,
+          0.55
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            10,
+            13.5,
+            13.25
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            15.25,
+            10,
+            15.65,
+            13.25
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            0.35,
+            10,
+            0.75,
+            13.25
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            2.5,
+            0.35,
+            13.5,
+            0.75
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "north drawer plan frame top",
+      "from": [
+        2.5,
+        5.6,
+        0.2
+      ],
+      "to": [
+        13.5,
+        6,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          5.8,
+          0.275
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            10,
+            13.5,
+            10.4
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            10,
+            15.8,
+            10.4
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            10,
+            0.35,
+            10.4
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            2.5,
+            0.2,
+            13.5,
+            0.35
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            2.5,
+            15.65,
+            13.5,
+            15.8
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "north drawer plan frame bottom",
+      "from": [
+        2.5,
+        2.75,
+        0.2
+      ],
+      "to": [
+        13.5,
+        3.15,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          2.95,
+          0.275
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            12.85,
+            13.5,
+            13.25
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            12.85,
+            15.8,
+            13.25
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            12.85,
+            0.35,
+            13.25
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            2.5,
+            0.2,
+            13.5,
+            0.35
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "north drawer plan frame left",
+      "from": [
+        13.1,
+        3.15,
+        0.2
+      ],
+      "to": [
+        13.5,
+        5.6,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.3,
+          4.375,
+          0.275
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            10.4,
+            2.9,
+            12.85
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            10.4,
+            15.8,
+            12.85
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            10.4,
+            0.35,
+            12.85
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "north drawer plan frame right",
+      "from": [
+        2.5,
+        3.15,
+        0.2
+      ],
+      "to": [
+        2.9,
+        5.6,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          2.7,
+          4.375,
+          0.275
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            13.1,
+            10.4,
+            13.5,
+            12.85
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            10.4,
+            15.8,
+            12.85
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            10.4,
+            0.35,
+            12.85
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "north drawer plan pull plate 4.75",
+      "from": [
+        10,
+        3.875,
+        0.25
+      ],
+      "to": [
+        12.5,
+        4.575,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11.25,
+          4.225,
+          0.3
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            11.425,
+            6,
+            12.125
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            11.425,
+            15.75,
+            12.125
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            11.425,
+            0.35,
+            12.125
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            10,
+            0.25,
+            12.5,
+            0.35
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            10,
+            15.65,
+            12.5,
+            15.75
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "north drawer plan pull bar 4.75",
+      "from": [
+        10.25,
+        4.025,
+        0
+      ],
+      "to": [
+        12.25,
+        4.425,
+        0.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11.25,
+          4.225,
+          0.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3.75,
+            11.575,
+            5.75,
+            11.975
+          ],
+          "texture": "#3",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            15.75,
+            11.575,
+            16,
+            11.975
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            0,
+            11.575,
+            0.25,
+            11.975
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            10.25,
+            0,
+            12.25,
+            0.25
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            10.25,
+            15.75,
+            12.25,
+            16
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "north drawer plan pull plate 11.25",
+      "from": [
+        3.5,
+        3.875,
+        0.25
+      ],
+      "to": [
+        6,
+        4.575,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          4.75,
+          4.225,
+          0.3
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            11.425,
+            12.5,
+            12.125
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            11.425,
+            15.75,
+            12.125
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            11.425,
+            0.35,
+            12.125
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            3.5,
+            0.25,
+            6,
+            0.35
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            3.5,
+            15.65,
+            6,
+            15.75
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "north drawer plan pull bar 11.25",
+      "from": [
+        3.75,
+        4.025,
+        0
+      ],
+      "to": [
+        5.75,
+        4.425,
+        0.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          4.75,
+          4.225,
+          0.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            10.25,
+            11.575,
+            12.25,
+            11.975
+          ],
+          "texture": "#3",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            15.75,
+            11.575,
+            16,
+            11.975
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            0,
+            11.575,
+            0.25,
+            11.975
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            3.75,
+            0,
+            5.75,
+            0.25
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            3.75,
+            15.75,
+            5.75,
+            16
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "north drawer plan escutcheon",
+      "from": [
+        7.7,
+        4.775,
+        0.25
+      ],
+      "to": [
+        8.3,
+        5.375,
+        0.35
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          5.075,
+          0.3
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.7,
+            10.625,
+            8.3,
+            11.225
+          ],
+          "texture": "#3"
+        },
+        "east": {
+          "uv": [
+            15.65,
+            10.625,
+            15.75,
+            11.225
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            10.625,
+            0.35,
+            11.225
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            7.7,
+            0.25,
+            8.3,
+            0.35
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            7.7,
+            15.65,
+            8.3,
+            15.75
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "north drawer plan keyhole",
+      "from": [
+        7.9,
+        4.875,
+        0.2
+      ],
+      "to": [
+        8.1,
+        5.225,
+        0.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          5.05,
+          0.225
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.9,
+            10.775,
+            8.1,
+            11.125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            15.75,
+            10.775,
+            15.8,
+            11.125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            10.775,
+            0.25,
+            11.125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            7.9,
+            0.2,
+            8.1,
+            0.25
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            7.9,
+            15.75,
+            8.1,
+            15.8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "west panel board",
+      "from": [
+        0.75,
+        2.5,
+        2.25
+      ],
+      "to": [
+        1,
+        10.5,
+        13.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.875,
+          6.5,
+          8
+        ]
+      },
+      "faces": {
+        "west": {
+          "uv": [
+            2.25,
+            5.5,
+            13.75,
+            13.5
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "west panel raised field",
+      "from": [
+        0.5,
+        3.5,
+        3.25
+      ],
+      "to": [
+        0.75,
+        9.5,
+        12.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.625,
+          6.5,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15.25,
+            6.5,
+            15.5,
+            12.5
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            6.5,
+            0.75,
+            12.5
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            3.25,
+            6.5,
+            12.75,
+            12.5
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            0.5,
+            3.25,
+            0.75,
+            12.75
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            3.25,
+            0.75,
+            12.75
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "west panel field bead",
+      "from": [
+        0.4,
+        4,
+        3.75
+      ],
+      "to": [
+        0.5,
+        9,
+        12.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.45,
+          6.5,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15.5,
+            7,
+            15.6,
+            12
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            0.4,
+            7,
+            0.5,
+            12
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            3.75,
+            7,
+            12.25,
+            12
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            0.4,
+            3.75,
+            0.5,
+            12.25
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            0.4,
+            3.75,
+            0.5,
+            12.25
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "west panel field inlay",
+      "from": [
+        0.3,
+        4.25,
+        4
+      ],
+      "to": [
+        0.4,
+        8.75,
+        12
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.35,
+          6.5,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15.6,
+            7.25,
+            15.7,
+            11.75
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            0.3,
+            7.25,
+            0.4,
+            11.75
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            4,
+            7.25,
+            12,
+            11.75
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            0.3,
+            4,
+            0.4,
+            12
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            0.3,
+            4,
+            0.4,
+            12
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "west corner plate 2.25 2.5",
+      "from": [
+        0.5,
+        2.5,
+        2.25
+      ],
+      "to": [
+        0.75,
+        4,
+        3.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.625,
+          3.25,
+          3
+        ]
+      },
+      "faces": {
+        "south": {
+          "uv": [
+            0.5,
+            12,
+            0.75,
+            13.5
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            2.25,
+            12,
+            3.75,
+            13.5
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            0.5,
+            2.25,
+            0.75,
+            3.75
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "west corner rivet 2.25 2.5",
+      "from": [
+        0.35,
+        3,
+        2.75
+      ],
+      "to": [
+        0.5,
+        3.5,
+        3.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.425,
+          3.25,
+          3
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15.5,
+            12.5,
+            15.65,
+            13
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            0.35,
+            12.5,
+            0.5,
+            13
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            2.75,
+            12.5,
+            3.25,
+            13
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            0.35,
+            2.75,
+            0.5,
+            3.25
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            0.35,
+            12.75,
+            0.5,
+            13.25
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "west corner plate 12.25 2.5",
+      "from": [
+        0.5,
+        2.5,
+        12.25
+      ],
+      "to": [
+        0.75,
+        4,
+        13.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.625,
+          3.25,
+          13
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15.25,
+            12,
+            15.5,
+            13.5
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            12.25,
+            12,
+            13.75,
+            13.5
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            0.5,
+            12.25,
+            0.75,
+            13.75
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "west corner rivet 12.25 2.5",
+      "from": [
+        0.35,
+        3,
+        12.75
+      ],
+      "to": [
+        0.5,
+        3.5,
+        13.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.425,
+          3.25,
+          13
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15.5,
+            12.5,
+            15.65,
+            13
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            0.35,
+            12.5,
+            0.5,
+            13
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            12.75,
+            12.5,
+            13.25,
+            13
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            0.35,
+            12.75,
+            0.5,
+            13.25
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            0.35,
+            2.75,
+            0.5,
+            3.25
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "west corner plate 2.25 9",
+      "from": [
+        0.5,
+        9,
+        2.25
+      ],
+      "to": [
+        0.75,
+        10.5,
+        3.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.625,
+          9.75,
+          3
+        ]
+      },
+      "faces": {
+        "south": {
+          "uv": [
+            0.5,
+            5.5,
+            0.75,
+            7
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            2.25,
+            5.5,
+            3.75,
+            7
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            12.25,
+            0.75,
+            13.75
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "west corner rivet 2.25 9",
+      "from": [
+        0.35,
+        9.5,
+        2.75
+      ],
+      "to": [
+        0.5,
+        10,
+        3.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.425,
+          9.75,
+          3
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15.5,
+            6,
+            15.65,
+            6.5
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            0.35,
+            6,
+            0.5,
+            6.5
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            2.75,
+            6,
+            3.25,
+            6.5
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            0.35,
+            2.75,
+            0.5,
+            3.25
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            0.35,
+            12.75,
+            0.5,
+            13.25
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "west corner plate 12.25 9",
+      "from": [
+        0.5,
+        9,
+        12.25
+      ],
+      "to": [
+        0.75,
+        10.5,
+        13.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.625,
+          9.75,
+          13
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15.25,
+            5.5,
+            15.5,
+            7
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            12.25,
+            5.5,
+            13.75,
+            7
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            2.25,
+            0.75,
+            3.75
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "west corner rivet 12.25 9",
+      "from": [
+        0.35,
+        9.5,
+        12.75
+      ],
+      "to": [
+        0.5,
+        10,
+        13.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.425,
+          9.75,
+          13
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15.5,
+            6,
+            15.65,
+            6.5
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            0.35,
+            6,
+            0.5,
+            6.5
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            12.75,
+            6,
+            13.25,
+            6.5
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            0.35,
+            12.75,
+            0.5,
+            13.25
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            0.35,
+            2.75,
+            0.5,
+            3.25
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "south panel board",
+      "from": [
+        2.25,
+        2.5,
+        15
+      ],
+      "to": [
+        13.75,
+        10.5,
+        15.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          6.5,
+          15.125
+        ]
+      },
+      "faces": {
+        "south": {
+          "uv": [
+            2.25,
+            5.5,
+            13.75,
+            13.5
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "south panel raised field",
+      "from": [
+        3.25,
+        3.5,
+        15.25
+      ],
+      "to": [
+        12.75,
+        9.5,
+        15.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          6.5,
+          15.375
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            0.5,
+            6.5,
+            0.75,
+            12.5
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            3.25,
+            6.5,
+            12.75,
+            12.5
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            15.25,
+            6.5,
+            15.5,
+            12.5
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            3.25,
+            15.25,
+            12.75,
+            15.5
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            3.25,
+            0.5,
+            12.75,
+            0.75
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "south panel field bead",
+      "from": [
+        3.75,
+        4,
+        15.5
+      ],
+      "to": [
+        12.25,
+        9,
+        15.6
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          6.5,
+          15.55
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            0.4,
+            7,
+            0.5,
+            12
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            3.75,
+            7,
+            12.25,
+            12
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            15.5,
+            7,
+            15.6,
+            12
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            3.75,
+            15.5,
+            12.25,
+            15.6
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            3.75,
+            0.4,
+            12.25,
+            0.5
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "south panel field inlay",
+      "from": [
+        4,
+        4.25,
+        15.6
+      ],
+      "to": [
+        12,
+        8.75,
+        15.7
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          6.5,
+          15.65
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            0.3,
+            7.25,
+            0.4,
+            11.75
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            4,
+            7.25,
+            12,
+            11.75
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            15.6,
+            7.25,
+            15.7,
+            11.75
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            4,
+            15.6,
+            12,
+            15.7
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            4,
+            0.3,
+            12,
+            0.4
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "south corner plate 2.25 2.5",
+      "from": [
+        2.25,
+        2.5,
+        15.25
+      ],
+      "to": [
+        3.75,
+        4,
+        15.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3,
+          3.25,
+          15.375
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            0.5,
+            12,
+            0.75,
+            13.5
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            2.25,
+            12,
+            3.75,
+            13.5
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            2.25,
+            15.25,
+            3.75,
+            15.5
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "south corner rivet 2.25 2.5",
+      "from": [
+        2.75,
+        3,
+        15.5
+      ],
+      "to": [
+        3.25,
+        3.5,
+        15.65
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3,
+          3.25,
+          15.575
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            0.35,
+            12.5,
+            0.5,
+            13
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            2.75,
+            12.5,
+            3.25,
+            13
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            15.5,
+            12.5,
+            15.65,
+            13
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            2.75,
+            15.5,
+            3.25,
+            15.65
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            2.75,
+            0.35,
+            3.25,
+            0.5
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "south corner plate 12.25 2.5",
+      "from": [
+        12.25,
+        2.5,
+        15.25
+      ],
+      "to": [
+        13.75,
+        4,
+        15.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13,
+          3.25,
+          15.375
+        ]
+      },
+      "faces": {
+        "south": {
+          "uv": [
+            12.25,
+            12,
+            13.75,
+            13.5
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            15.25,
+            12,
+            15.5,
+            13.5
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            12.25,
+            15.25,
+            13.75,
+            15.5
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "south corner rivet 12.25 2.5",
+      "from": [
+        12.75,
+        3,
+        15.5
+      ],
+      "to": [
+        13.25,
+        3.5,
+        15.65
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13,
+          3.25,
+          15.575
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            0.35,
+            12.5,
+            0.5,
+            13
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            12.75,
+            12.5,
+            13.25,
+            13
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            15.5,
+            12.5,
+            15.65,
+            13
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            12.75,
+            15.5,
+            13.25,
+            15.65
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            12.75,
+            0.35,
+            13.25,
+            0.5
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "south corner plate 2.25 9",
+      "from": [
+        2.25,
+        9,
+        15.25
+      ],
+      "to": [
+        3.75,
+        10.5,
+        15.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3,
+          9.75,
+          15.375
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            0.5,
+            5.5,
+            0.75,
+            7
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            2.25,
+            5.5,
+            3.75,
+            7
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            2.25,
+            0.5,
+            3.75,
+            0.75
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "south corner rivet 2.25 9",
+      "from": [
+        2.75,
+        9.5,
+        15.5
+      ],
+      "to": [
+        3.25,
+        10,
+        15.65
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3,
+          9.75,
+          15.575
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            0.35,
+            6,
+            0.5,
+            6.5
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            2.75,
+            6,
+            3.25,
+            6.5
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            15.5,
+            6,
+            15.65,
+            6.5
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            2.75,
+            15.5,
+            3.25,
+            15.65
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            2.75,
+            0.35,
+            3.25,
+            0.5
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "south corner plate 12.25 9",
+      "from": [
+        12.25,
+        9,
+        15.25
+      ],
+      "to": [
+        13.75,
+        10.5,
+        15.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13,
+          9.75,
+          15.375
+        ]
+      },
+      "faces": {
+        "south": {
+          "uv": [
+            12.25,
+            5.5,
+            13.75,
+            7
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            15.25,
+            5.5,
+            15.5,
+            7
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            12.25,
+            0.5,
+            13.75,
+            0.75
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "south corner rivet 12.25 9",
+      "from": [
+        12.75,
+        9.5,
+        15.5
+      ],
+      "to": [
+        13.25,
+        10,
+        15.65
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13,
+          9.75,
+          15.575
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            0.35,
+            6,
+            0.5,
+            6.5
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            12.75,
+            6,
+            13.25,
+            6.5
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            15.5,
+            6,
+            15.65,
+            6.5
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            12.75,
+            15.5,
+            13.25,
+            15.65
+          ],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [
+            12.75,
+            0.35,
+            13.25,
+            0.5
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "pigeonhole shelf",
+      "from": [
+        12.5,
+        6.25,
+        2.25
+      ],
+      "to": [
+        15.75,
+        6.75,
+        13.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.125,
+          6.5,
+          8
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            12.5,
+            2.25,
+            15.75,
+            13.75
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            2.25,
+            15.75,
+            13.75
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "pigeonhole shelf lip",
+      "from": [
+        15.75,
+        6.2,
+        2.25
+      ],
+      "to": [
+        16,
+        6.8,
+        13.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15.875,
+          6.5,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            2.25,
+            9.2,
+            13.75,
+            9.8
+          ],
+          "texture": "#1",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            2.25,
+            9.2,
+            13.75,
+            9.8
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            15.75,
+            2.25,
+            16,
+            13.75
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            15.75,
+            2.25,
+            16,
+            13.75
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "pigeonhole divider",
+      "from": [
+        12.5,
+        3.25,
+        7.75
+      ],
+      "to": [
+        15.75,
+        9.75,
+        8.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.125,
+          6.5,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            6.25,
+            3.5,
+            12.75
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            6.25,
+            15.75,
+            12.75
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "pigeonhole divider lip",
+      "from": [
+        15.75,
+        3.25,
+        7.7
+      ],
+      "to": [
+        16,
+        9.75,
+        8.3
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15.875,
+          6.5,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            6.25,
+            0.25,
+            12.75
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            7.7,
+            6.25,
+            8.3,
+            12.75
+          ],
+          "texture": "#1",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            15.75,
+            6.25,
+            16,
+            12.75
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            7.7,
+            6.25,
+            8.3,
+            12.75
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "pigeonhole floor lip",
+      "from": [
+        15.75,
+        2.75,
+        2.25
+      ],
+      "to": [
+        16,
+        3.25,
+        13.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15.875,
+          3,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            2.25,
+            12.75,
+            13.75,
+            13.25
+          ],
+          "texture": "#1",
+          "cullface": "east"
+        },
+        "up": {
+          "uv": [
+            15.75,
+            2.25,
+            16,
+            13.75
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            15.75,
+            2.25,
+            16,
+            13.75
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "pigeonhole roof lip",
+      "from": [
+        15.75,
+        9.75,
+        2.25
+      ],
+      "to": [
+        16,
+        10.25,
+        13.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15.875,
+          10,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            2.25,
+            5.75,
+            13.75,
+            6.25
+          ],
+          "texture": "#1",
+          "cullface": "east"
+        },
+        "up": {
+          "uv": [
+            15.75,
+            2.25,
+            16,
+            13.75
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            15.75,
+            2.25,
+            16,
+            13.75
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "pigeonhole cheek 2.25",
+      "from": [
+        12.5,
+        3.25,
+        1
+      ],
+      "to": [
+        16,
+        9.75,
+        2.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.25,
+          6.5,
+          1.625
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            13.75,
+            6.25,
+            15,
+            12.75
+          ],
+          "texture": "#2",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            6.25,
+            16,
+            12.75
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "pigeonhole cheek 13.75",
+      "from": [
+        12.5,
+        3.25,
+        13.75
+      ],
+      "to": [
+        16,
+        9.75,
+        15
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.25,
+          6.5,
+          14.375
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            6.25,
+            3.5,
+            12.75
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            1,
+            6.25,
+            2.25,
+            12.75
+          ],
+          "texture": "#2",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "name": "lower south chart roll -1",
+      "from": [
+        12.5,
+        3.3,
+        10.16
+      ],
+      "to": [
+        15.4,
+        3.65,
+        11.84
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.95,
+          3.475,
+          11
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.6,
+            12.35,
+            3.5,
+            12.7
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            4.16,
+            12.35,
+            5.84,
+            12.7
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            12.35,
+            15.4,
+            12.7
+          ],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            4.16,
+            15.4,
+            5.84
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "lower south chart roll -0.75",
+      "from": [
+        12.5,
+        3.65,
+        9.81
+      ],
+      "to": [
+        15.4,
+        4.07,
+        12.19
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.95,
+          3.86,
+          11
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.6,
+            11.93,
+            3.5,
+            12.35
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            3.81,
+            11.93,
+            6.19,
+            12.35
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            11.93,
+            15.4,
+            12.35
+          ],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            3.81,
+            15.4,
+            6.19
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "lower south chart roll -0.45",
+      "from": [
+        12.5,
+        4.07,
+        9.6
+      ],
+      "to": [
+        15.4,
+        5.33,
+        12.4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.95,
+          4.7,
+          11
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.6,
+            10.67,
+            3.5,
+            11.93
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            3.6,
+            10.67,
+            6.4,
+            11.93
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            10.67,
+            15.4,
+            11.93
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            12.5,
+            9.6,
+            15.4,
+            12.4
+          ],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            3.6,
+            15.4,
+            6.4
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "lower south chart roll 0.45",
+      "from": [
+        12.5,
+        5.33,
+        9.81
+      ],
+      "to": [
+        15.4,
+        5.75,
+        12.19
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.95,
+          5.54,
+          11
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.6,
+            10.25,
+            3.5,
+            10.67
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            3.81,
+            10.25,
+            6.19,
+            10.67
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            10.25,
+            15.4,
+            10.67
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            12.5,
+            9.81,
+            15.4,
+            12.19
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "lower south chart roll 0.75",
+      "from": [
+        12.5,
+        5.75,
+        10.16
+      ],
+      "to": [
+        15.4,
+        6.1,
+        11.84
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.95,
+          5.925,
+          11
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.6,
+            9.9,
+            3.5,
+            10.25
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            4.16,
+            9.9,
+            5.84,
+            10.25
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            9.9,
+            15.4,
+            10.25
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            12.5,
+            10.16,
+            15.4,
+            11.84
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "lower south chart roller",
+      "from": [
+        15.4,
+        4.28,
+        10.58
+      ],
+      "to": [
+        15.6,
+        5.12,
+        11.42
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15.5,
+          4.7,
+          11
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.4,
+            10.88,
+            0.6,
+            11.72
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            4.58,
+            10.88,
+            5.42,
+            11.72
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            15.4,
+            10.88,
+            15.6,
+            11.72
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            15.4,
+            10.58,
+            15.6,
+            11.42
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            15.4,
+            4.58,
+            15.6,
+            5.42
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "lower south chart ribbon",
+      "from": [
+        13.5,
+        3.25,
+        10.16
+      ],
+      "to": [
+        14.1,
+        6.15,
+        11.84
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.8,
+          4.7,
+          11
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1.9,
+            9.85,
+            2.5,
+            12.75
+          ],
+          "texture": "#5"
+        },
+        "east": {
+          "uv": [
+            4.16,
+            9.85,
+            5.84,
+            12.75
+          ],
+          "texture": "#5"
+        },
+        "south": {
+          "uv": [
+            13.5,
+            9.85,
+            14.1,
+            12.75
+          ],
+          "texture": "#5"
+        },
+        "west": {
+          "uv": [
+            10.16,
+            9.85,
+            11.84,
+            12.75
+          ],
+          "texture": "#5"
+        },
+        "up": {
+          "uv": [
+            13.5,
+            10.16,
+            14.1,
+            11.84
+          ],
+          "texture": "#5"
+        }
+      }
+    },
+    {
+      "name": "lower north chart roll -1",
+      "from": [
+        12.5,
+        3.3,
+        4.22
+      ],
+      "to": [
+        15.1,
+        3.625,
+        5.78
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.8,
+          3.4625,
+          5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.9,
+            12.375,
+            3.5,
+            12.7
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            10.22,
+            12.375,
+            11.78,
+            12.7
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            12.375,
+            15.1,
+            12.7
+          ],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            10.22,
+            15.1,
+            11.78
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "lower north chart roll -0.75",
+      "from": [
+        12.5,
+        3.625,
+        3.895
+      ],
+      "to": [
+        15.1,
+        4.015,
+        6.105
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.8,
+          3.82,
+          5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.9,
+            11.985,
+            3.5,
+            12.375
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            9.895,
+            11.985,
+            12.105,
+            12.375
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            11.985,
+            15.1,
+            12.375
+          ],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            9.895,
+            15.1,
+            12.105
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "lower north chart roll -0.45",
+      "from": [
+        12.5,
+        4.015,
+        3.7
+      ],
+      "to": [
+        15.1,
+        5.185,
+        6.3
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.8,
+          4.6,
+          5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.9,
+            10.815,
+            3.5,
+            11.985
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            9.7,
+            10.815,
+            12.3,
+            11.985
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            10.815,
+            15.1,
+            11.985
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            12.5,
+            3.7,
+            15.1,
+            6.3
+          ],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            9.7,
+            15.1,
+            12.3
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "lower north chart roll 0.45",
+      "from": [
+        12.5,
+        5.185,
+        3.895
+      ],
+      "to": [
+        15.1,
+        5.575,
+        6.105
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.8,
+          5.38,
+          5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.9,
+            10.425,
+            3.5,
+            10.815
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            9.895,
+            10.425,
+            12.105,
+            10.815
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            10.425,
+            15.1,
+            10.815
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            12.5,
+            3.895,
+            15.1,
+            6.105
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "lower north chart roll 0.75",
+      "from": [
+        12.5,
+        5.575,
+        4.22
+      ],
+      "to": [
+        15.1,
+        5.9,
+        5.78
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.8,
+          5.7375,
+          5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.9,
+            10.1,
+            3.5,
+            10.425
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            10.22,
+            10.1,
+            11.78,
+            10.425
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            10.1,
+            15.1,
+            10.425
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            12.5,
+            4.22,
+            15.1,
+            5.78
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "lower north chart roller",
+      "from": [
+        15.1,
+        4.21,
+        4.61
+      ],
+      "to": [
+        15.3,
+        4.99,
+        5.39
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15.2,
+          4.6,
+          5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.7,
+            11.01,
+            0.9,
+            11.79
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            10.61,
+            11.01,
+            11.39,
+            11.79
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            15.1,
+            11.01,
+            15.3,
+            11.79
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            15.1,
+            4.61,
+            15.3,
+            5.39
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            15.1,
+            10.61,
+            15.3,
+            11.39
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "lower north chart ribbon",
+      "from": [
+        13.5,
+        3.25,
+        4.22
+      ],
+      "to": [
+        14.1,
+        5.95,
+        5.78
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.8,
+          4.6,
+          5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1.9,
+            10.05,
+            2.5,
+            12.75
+          ],
+          "texture": "#5"
+        },
+        "east": {
+          "uv": [
+            10.22,
+            10.05,
+            11.78,
+            12.75
+          ],
+          "texture": "#5"
+        },
+        "south": {
+          "uv": [
+            13.5,
+            10.05,
+            14.1,
+            12.75
+          ],
+          "texture": "#5"
+        },
+        "west": {
+          "uv": [
+            4.22,
+            10.05,
+            5.78,
+            12.75
+          ],
+          "texture": "#5"
+        },
+        "up": {
+          "uv": [
+            13.5,
+            4.22,
+            14.1,
+            5.78
+          ],
+          "texture": "#5"
+        }
+      }
+    },
+    {
+      "name": "upper south chart roll -1",
+      "from": [
+        12.5,
+        6.8,
+        10.15
+      ],
+      "to": [
+        15.5,
+        7.1125,
+        11.65
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14,
+          6.95625,
+          10.9
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            8.8875,
+            3.5,
+            9.2
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            4.35,
+            8.8875,
+            5.85,
+            9.2
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            8.8875,
+            15.5,
+            9.2
+          ],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            4.35,
+            15.5,
+            5.85
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "upper south chart roll -0.75",
+      "from": [
+        12.5,
+        7.1125,
+        9.8375
+      ],
+      "to": [
+        15.5,
+        7.4875,
+        11.9625
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14,
+          7.3,
+          10.9
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            8.5125,
+            3.5,
+            8.8875
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            4.0375,
+            8.5125,
+            6.1625,
+            8.8875
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            8.5125,
+            15.5,
+            8.8875
+          ],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            4.0375,
+            15.5,
+            6.1625
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "upper south chart roll -0.45",
+      "from": [
+        12.5,
+        7.4875,
+        9.65
+      ],
+      "to": [
+        15.5,
+        8.6125,
+        12.15
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14,
+          8.05,
+          10.9
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            7.3875,
+            3.5,
+            8.5125
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            3.85,
+            7.3875,
+            6.35,
+            8.5125
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            7.3875,
+            15.5,
+            8.5125
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            12.5,
+            9.65,
+            15.5,
+            12.15
+          ],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            3.85,
+            15.5,
+            6.35
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "upper south chart roll 0.45",
+      "from": [
+        12.5,
+        8.6125,
+        9.8375
+      ],
+      "to": [
+        15.5,
+        8.9875,
+        11.9625
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14,
+          8.8,
+          10.9
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            7.0125,
+            3.5,
+            7.3875
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            4.0375,
+            7.0125,
+            6.1625,
+            7.3875
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            7.0125,
+            15.5,
+            7.3875
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            12.5,
+            9.8375,
+            15.5,
+            11.9625
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "upper south chart roll 0.75",
+      "from": [
+        12.5,
+        8.9875,
+        10.15
+      ],
+      "to": [
+        15.5,
+        9.3,
+        11.65
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14,
+          9.14375,
+          10.9
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            6.7,
+            3.5,
+            7.0125
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            4.35,
+            6.7,
+            5.85,
+            7.0125
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            6.7,
+            15.5,
+            7.0125
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            12.5,
+            10.15,
+            15.5,
+            11.65
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "upper south chart roller",
+      "from": [
+        15.5,
+        7.675,
+        10.525
+      ],
+      "to": [
+        15.7,
+        8.425,
+        11.275
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15.6,
+          8.05,
+          10.9
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.3,
+            7.575,
+            0.5,
+            8.325
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            4.725,
+            7.575,
+            5.475,
+            8.325
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            15.5,
+            7.575,
+            15.7,
+            8.325
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            15.5,
+            10.525,
+            15.7,
+            11.275
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            15.5,
+            4.725,
+            15.7,
+            5.475
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "upper south chart ribbon",
+      "from": [
+        13.5,
+        6.75,
+        10.15
+      ],
+      "to": [
+        14.1,
+        9.35,
+        11.65
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.8,
+          8.05,
+          10.9
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1.9,
+            6.65,
+            2.5,
+            9.25
+          ],
+          "texture": "#5"
+        },
+        "east": {
+          "uv": [
+            4.35,
+            6.65,
+            5.85,
+            9.25
+          ],
+          "texture": "#5"
+        },
+        "south": {
+          "uv": [
+            13.5,
+            6.65,
+            14.1,
+            9.25
+          ],
+          "texture": "#5"
+        },
+        "west": {
+          "uv": [
+            10.15,
+            6.65,
+            11.65,
+            9.25
+          ],
+          "texture": "#5"
+        },
+        "up": {
+          "uv": [
+            13.5,
+            10.15,
+            14.1,
+            11.65
+          ],
+          "texture": "#5"
+        }
+      }
+    },
+    {
+      "name": "strip 0 west brass rim",
+      "from": [
+        0,
+        12,
+        0
+      ],
+      "to": [
+        1,
+        12.5,
+        4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.5,
+          12.25,
+          2
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            3.5,
+            16,
+            4
+          ],
+          "texture": "#1",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            12,
+            3.5,
+            16,
+            4
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0,
+            3.5,
+            4,
+            4
+          ],
+          "texture": "#1",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            4
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "strip 0 east brass rim",
+      "from": [
+        15,
+        12,
+        0
+      ],
+      "to": [
+        16,
+        12.5,
+        4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15.5,
+          12.25,
+          2
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            3.5,
+            1,
+            4
+          ],
+          "texture": "#1",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            12,
+            3.5,
+            16,
+            4
+          ],
+          "texture": "#1",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            0,
+            3.5,
+            4,
+            4
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            15,
+            0,
+            16,
+            4
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "strip 0 west glass frame",
+      "from": [
+        1,
+        12,
+        0
+      ],
+      "to": [
+        1.75,
+        12.4,
+        4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1.375,
+          12.2,
+          2
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14.25,
+            3.6,
+            15,
+            4
+          ],
+          "texture": "#3",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            12,
+            3.6,
+            16,
+            4
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            1,
+            0,
+            1.75,
+            4
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "strip 0 east glass frame",
+      "from": [
+        14.25,
+        12,
+        0
+      ],
+      "to": [
+        15,
+        12.4,
+        4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.625,
+          12.2,
+          2
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            3.6,
+            1.75,
+            4
+          ],
+          "texture": "#3",
+          "cullface": "north"
+        },
+        "west": {
+          "uv": [
+            0,
+            3.6,
+            4,
+            4
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            14.25,
+            0,
+            15,
+            4
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "strip 0 chart",
+      "from": [
+        1.75,
+        12.15,
+        1.75
+      ],
+      "to": [
+        14.25,
+        12.3,
+        4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          12.225,
+          2.875
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            1.75,
+            1.75,
+            14.25,
+            4
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "strip 1 west brass rim",
+      "from": [
+        0,
+        12,
+        4
+      ],
+      "to": [
+        1,
+        13,
+        8
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.5,
+          12.5,
+          6
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            3,
+            16,
+            4
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            8,
+            3,
+            12,
+            4
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            4,
+            3,
+            8,
+            4
+          ],
+          "texture": "#1",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            1,
+            8
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "strip 1 east brass rim",
+      "from": [
+        15,
+        12,
+        4
+      ],
+      "to": [
+        16,
+        13,
+        8
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15.5,
+          12.5,
+          6
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            3,
+            1,
+            4
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            8,
+            3,
+            12,
+            4
+          ],
+          "texture": "#1",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            4,
+            3,
+            8,
+            4
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            15,
+            4,
+            16,
+            8
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "strip 1 west glass frame",
+      "from": [
+        1,
+        12,
+        4
+      ],
+      "to": [
+        1.75,
+        12.9,
+        8
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1.375,
+          12.45,
+          6
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14.25,
+            3.1,
+            15,
+            4
+          ],
+          "texture": "#3"
+        },
+        "east": {
+          "uv": [
+            8,
+            3.1,
+            12,
+            4
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            1,
+            4,
+            1.75,
+            8
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "strip 1 east glass frame",
+      "from": [
+        14.25,
+        12,
+        4
+      ],
+      "to": [
+        15,
+        12.9,
+        8
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.625,
+          12.45,
+          6
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            3.1,
+            1.75,
+            4
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            4,
+            3.1,
+            8,
+            4
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            14.25,
+            4,
+            15,
+            8
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "strip 1 chart",
+      "from": [
+        1.75,
+        12.65,
+        4
+      ],
+      "to": [
+        14.25,
+        12.8,
+        8
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          12.725,
+          6
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1.75,
+            3.2,
+            14.25,
+            3.35
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            1.75,
+            4,
+            14.25,
+            8
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "strip 1 glazing bar",
+      "from": [
+        1.75,
+        12.3,
+        4
+      ],
+      "to": [
+        14.25,
+        12.9,
+        4.3
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          12.6,
+          4.15
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1.75,
+            3.1,
+            14.25,
+            3.7
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            1.75,
+            3.1,
+            14.25,
+            3.7
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            1.75,
+            4,
+            14.25,
+            4.3
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "strip 2 west brass rim",
+      "from": [
+        0,
+        12,
+        8
+      ],
+      "to": [
+        1,
+        13.5,
+        12
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.5,
+          12.75,
+          10
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            2.5,
+            16,
+            4
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            4,
+            2.5,
+            8,
+            4
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            8,
+            2.5,
+            12,
+            4
+          ],
+          "texture": "#1",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            1,
+            12
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "strip 2 east brass rim",
+      "from": [
+        15,
+        12,
+        8
+      ],
+      "to": [
+        16,
+        13.5,
+        12
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15.5,
+          12.75,
+          10
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2.5,
+            1,
+            4
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            4,
+            2.5,
+            8,
+            4
+          ],
+          "texture": "#1",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            8,
+            2.5,
+            12,
+            4
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            15,
+            8,
+            16,
+            12
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "strip 2 west glass frame",
+      "from": [
+        1,
+        12,
+        8
+      ],
+      "to": [
+        1.75,
+        13.4,
+        12
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1.375,
+          12.7,
+          10
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14.25,
+            2.6,
+            15,
+            4
+          ],
+          "texture": "#3"
+        },
+        "east": {
+          "uv": [
+            4,
+            2.6,
+            8,
+            4
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            1,
+            8,
+            1.75,
+            12
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "strip 2 east glass frame",
+      "from": [
+        14.25,
+        12,
+        8
+      ],
+      "to": [
+        15,
+        13.4,
+        12
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.625,
+          12.7,
+          10
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            2.6,
+            1.75,
+            4
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            8,
+            2.6,
+            12,
+            4
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            14.25,
+            8,
+            15,
+            12
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "strip 2 chart",
+      "from": [
+        1.75,
+        13.15,
+        8
+      ],
+      "to": [
+        14.25,
+        13.3,
+        12
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          13.225,
+          10
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1.75,
+            2.7,
+            14.25,
+            2.85
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            1.75,
+            8,
+            14.25,
+            12
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "strip 2 glazing bar",
+      "from": [
+        1.75,
+        12.8,
+        8
+      ],
+      "to": [
+        14.25,
+        13.4,
+        8.3
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          13.1,
+          8.15
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1.75,
+            2.6,
+            14.25,
+            3.2
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            1.75,
+            2.6,
+            14.25,
+            3.2
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            1.75,
+            8,
+            14.25,
+            8.3
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "strip 3 west brass rim",
+      "from": [
+        0,
+        12,
+        12
+      ],
+      "to": [
+        1,
+        14,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.5,
+          13,
+          14
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            2,
+            16,
+            4
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            0,
+            2,
+            4,
+            4
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            0,
+            2,
+            1,
+            4
+          ],
+          "texture": "#1",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            12,
+            2,
+            16,
+            4
+          ],
+          "texture": "#1",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            12,
+            1,
+            16
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "strip 3 east brass rim",
+      "from": [
+        15,
+        12,
+        12
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15.5,
+          13,
+          14
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2,
+            1,
+            4
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            0,
+            2,
+            4,
+            4
+          ],
+          "texture": "#1",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            15,
+            2,
+            16,
+            4
+          ],
+          "texture": "#1",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            12,
+            2,
+            16,
+            4
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            15,
+            12,
+            16,
+            16
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "strip 3 west glass frame",
+      "from": [
+        1,
+        12,
+        12
+      ],
+      "to": [
+        1.75,
+        13.9,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1.375,
+          12.95,
+          14
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14.25,
+            2.1,
+            15,
+            4
+          ],
+          "texture": "#3"
+        },
+        "east": {
+          "uv": [
+            0,
+            2.1,
+            4,
+            4
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            1,
+            2.1,
+            1.75,
+            4
+          ],
+          "texture": "#3",
+          "cullface": "south"
+        },
+        "up": {
+          "uv": [
+            1,
+            12,
+            1.75,
+            16
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "strip 3 east glass frame",
+      "from": [
+        14.25,
+        12,
+        12
+      ],
+      "to": [
+        15,
+        13.9,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.625,
+          12.95,
+          14
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            2.1,
+            1.75,
+            4
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            14.25,
+            2.1,
+            15,
+            4
+          ],
+          "texture": "#3",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            12,
+            2.1,
+            16,
+            4
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            14.25,
+            12,
+            15,
+            16
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "strip 3 chart",
+      "from": [
+        1.75,
+        13.65,
+        12
+      ],
+      "to": [
+        14.25,
+        13.8,
+        14.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          13.725,
+          13.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1.75,
+            2.2,
+            14.25,
+            2.35
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            1.75,
+            12,
+            14.25,
+            14.25
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "strip 3 glazing bar",
+      "from": [
+        1.75,
+        13.3,
+        12
+      ],
+      "to": [
+        14.25,
+        13.9,
+        12.3
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          13.6,
+          12.15
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1.75,
+            2.1,
+            14.25,
+            2.7
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            1.75,
+            2.1,
+            14.25,
+            2.7
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            1.75,
+            12,
+            14.25,
+            12.3
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "front brass rim",
+      "from": [
+        1,
+        12,
+        0
+      ],
+      "to": [
+        15,
+        12.5,
+        1
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          12.25,
+          0.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            3.5,
+            15,
+            4
+          ],
+          "texture": "#1",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            1,
+            3.5,
+            15,
+            4
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            1,
+            0,
+            15,
+            1
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "front glass frame",
+      "from": [
+        1,
+        12,
+        1
+      ],
+      "to": [
+        15,
+        12.4,
+        1.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          12.2,
+          1.375
+        ]
+      },
+      "faces": {
+        "south": {
+          "uv": [
+            1,
+            3.6,
+            15,
+            4
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            15,
+            1.75
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "pencil ledge lip",
+      "from": [
+        1,
+        12.5,
+        0
+      ],
+      "to": [
+        15,
+        13,
+        0.4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          12.75,
+          0.2
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            3,
+            15,
+            3.5
+          ],
+          "texture": "#1",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            15.6,
+            3,
+            16,
+            3.5
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            1,
+            3,
+            15,
+            3.5
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0,
+            3,
+            0.4,
+            3.5
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            1,
+            0,
+            15,
+            0.4
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "ledge lip stop 1.5",
+      "from": [
+        1.5,
+        12.5,
+        0.4
+      ],
+      "to": [
+        2,
+        12.8,
+        1
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1.75,
+          12.65,
+          0.7
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            15,
+            3.2,
+            15.6,
+            3.5
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            1.5,
+            3.2,
+            2,
+            3.5
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            0.4,
+            3.2,
+            1,
+            3.5
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            1.5,
+            0.4,
+            2,
+            1
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "ledge lip stop 14",
+      "from": [
+        14,
+        12.5,
+        0.4
+      ],
+      "to": [
+        14.5,
+        12.8,
+        1
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.25,
+          12.65,
+          0.7
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            15,
+            3.2,
+            15.6,
+            3.5
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            14,
+            3.2,
+            14.5,
+            3.5
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            0.4,
+            3.2,
+            1,
+            3.5
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            14,
+            0.4,
+            14.5,
+            1
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "pencil",
+      "from": [
+        4,
+        12.5,
+        0.5
+      ],
+      "to": [
+        9.5,
+        12.9,
+        0.9
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          6.75,
+          12.7,
+          0.7
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6.5,
+            3.1,
+            12,
+            3.5
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            4,
+            3.1,
+            9.5,
+            3.5
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            0.5,
+            3.1,
+            0.9,
+            3.5
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            4,
+            0.5,
+            9.5,
+            0.9
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "pencil ferrule",
+      "from": [
+        9.5,
+        12.5,
+        0.5
+      ],
+      "to": [
+        10,
+        12.9,
+        0.9
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          9.75,
+          12.7,
+          0.7
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            3.1,
+            6.5,
+            3.5
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            15.1,
+            3.1,
+            15.5,
+            3.5
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            9.5,
+            3.1,
+            10,
+            3.5
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            9.5,
+            0.5,
+            10,
+            0.9
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "pencil eraser",
+      "from": [
+        10,
+        12.55,
+        0.55
+      ],
+      "to": [
+        10.4,
+        12.85,
+        0.85
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          10.2,
+          12.7,
+          0.7
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            5.6,
+            3.15,
+            6,
+            3.45
+          ],
+          "texture": "#6"
+        },
+        "east": {
+          "uv": [
+            15.15,
+            3.15,
+            15.45,
+            3.45
+          ],
+          "texture": "#6"
+        },
+        "south": {
+          "uv": [
+            10,
+            3.15,
+            10.4,
+            3.45
+          ],
+          "texture": "#6"
+        },
+        "up": {
+          "uv": [
+            10,
+            0.55,
+            10.4,
+            0.85
+          ],
+          "texture": "#6"
+        },
+        "down": {
+          "uv": [
+            10,
+            15.15,
+            10.4,
+            15.45
+          ],
+          "texture": "#6"
+        }
+      }
+    },
+    {
+      "name": "pencil point",
+      "from": [
+        3.4,
+        12.55,
+        0.55
+      ],
+      "to": [
+        4,
+        12.85,
+        0.85
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3.7,
+          12.7,
+          0.7
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            3.15,
+            12.6,
+            3.45
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            3.4,
+            3.15,
+            4,
+            3.45
+          ],
+          "texture": "#4"
+        },
+        "west": {
+          "uv": [
+            0.55,
+            3.15,
+            0.85,
+            3.45
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            3.4,
+            0.55,
+            4,
+            0.85
+          ],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [
+            3.4,
+            15.15,
+            4,
+            15.45
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "pencil lead",
+      "from": [
+        3.1,
+        12.62,
+        0.62
+      ],
+      "to": [
+        3.4,
+        12.78,
+        0.78
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3.25,
+          12.7,
+          0.7
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            12.6,
+            3.22,
+            12.9,
+            3.38
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            3.1,
+            3.22,
+            3.4,
+            3.38
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.62,
+            3.22,
+            0.78,
+            3.38
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            3.1,
+            0.62,
+            3.4,
+            0.78
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3.1,
+            15.22,
+            3.4,
+            15.38
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "back brass rim",
+      "from": [
+        1,
+        12,
+        15
+      ],
+      "to": [
+        15,
+        14,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          13,
+          15.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            2,
+            15,
+            4
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            1,
+            2,
+            15,
+            4
+          ],
+          "texture": "#1",
+          "cullface": "south"
+        },
+        "up": {
+          "uv": [
+            1,
+            15,
+            15,
+            16
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "back glass frame",
+      "from": [
+        1,
+        12,
+        14.25
+      ],
+      "to": [
+        15,
+        13.9,
+        15
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          12.95,
+          14.625
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            2.1,
+            15,
+            4
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            1,
+            14.25,
+            15,
+            15
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "ledge corner cap 0",
+      "from": [
+        0,
+        12.5,
+        0
+      ],
+      "to": [
+        1,
+        12.75,
+        1
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.5,
+          12.625,
+          0.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            3.25,
+            16,
+            3.5
+          ],
+          "texture": "#3",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            15,
+            3.25,
+            16,
+            3.5
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            0,
+            3.25,
+            1,
+            3.5
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            0,
+            3.25,
+            1,
+            3.5
+          ],
+          "texture": "#3",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "ledge corner cap 15",
+      "from": [
+        15,
+        12.5,
+        0
+      ],
+      "to": [
+        16,
+        12.75,
+        1
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15.5,
+          12.625,
+          0.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            3.25,
+            1,
+            3.5
+          ],
+          "texture": "#3",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            15,
+            3.25,
+            16,
+            3.5
+          ],
+          "texture": "#3",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            15,
+            3.25,
+            16,
+            3.5
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            0,
+            3.25,
+            1,
+            3.5
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            15,
+            0,
+            16,
+            1
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "coastline 0 0",
+      "from": [
+        2.1,
+        12.3,
+        2
+      ],
+      "to": [
+        3.6,
+        12.35,
+        2.3
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          2.85,
+          12.325,
+          2.15
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            2.1,
+            2,
+            3.6,
+            2.3
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "coastline 1 0",
+      "from": [
+        3.4,
+        12.3,
+        2.3
+      ],
+      "to": [
+        3.7,
+        12.35,
+        4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3.55,
+          12.325,
+          3.15
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            3.4,
+            2.3,
+            3.7,
+            4
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "coastline 1 1",
+      "from": [
+        3.4,
+        12.8,
+        4.3
+      ],
+      "to": [
+        3.7,
+        12.85,
+        4.4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3.55,
+          12.825,
+          4.35
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            3.4,
+            4.3,
+            3.7,
+            4.4
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "coastline 2 1",
+      "from": [
+        3.7,
+        12.8,
+        4.3
+      ],
+      "to": [
+        5.2,
+        12.85,
+        4.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          4.45,
+          12.825,
+          4.4
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            3.7,
+            4.3,
+            5.2,
+            4.5
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "coastline 3 1",
+      "from": [
+        5,
+        12.8,
+        4.5
+      ],
+      "to": [
+        5.3,
+        12.85,
+        6.6
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          5.15,
+          12.825,
+          5.55
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            5,
+            4.5,
+            5.3,
+            6.6
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "coastline 4 1",
+      "from": [
+        4.1,
+        12.8,
+        6.4
+      ],
+      "to": [
+        5,
+        12.85,
+        6.7
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          4.55,
+          12.825,
+          6.55
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            4.1,
+            6.4,
+            5,
+            6.7
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "coastline 5 1",
+      "from": [
+        3.8,
+        12.8,
+        6.7
+      ],
+      "to": [
+        4.1,
+        12.85,
+        8
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3.95,
+          12.825,
+          7.35
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            3.8,
+            6.7,
+            4.1,
+            8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "coastline 5 2",
+      "from": [
+        3.8,
+        13.3,
+        8.3
+      ],
+      "to": [
+        4.1,
+        13.35,
+        8.8
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3.95,
+          13.325,
+          8.55
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            3.8,
+            8.3,
+            4.1,
+            8.8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "coastline 6 2",
+      "from": [
+        3.8,
+        13.3,
+        8.6
+      ],
+      "to": [
+        6.1,
+        13.35,
+        8.9
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          4.95,
+          13.325,
+          8.75
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            3.8,
+            8.6,
+            6.1,
+            8.9
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "coastline 7 2",
+      "from": [
+        5.9,
+        13.3,
+        8.9
+      ],
+      "to": [
+        6.2,
+        13.35,
+        11.2
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          6.05,
+          13.325,
+          10.05
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            5.9,
+            8.9,
+            6.2,
+            11.2
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "coastline 8 2",
+      "from": [
+        6.2,
+        13.3,
+        10.9
+      ],
+      "to": [
+        7.6,
+        13.35,
+        11.2
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          6.9,
+          13.325,
+          11.05
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            6.2,
+            10.9,
+            7.6,
+            11.2
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "coastline 9 2",
+      "from": [
+        7.3,
+        13.3,
+        11.2
+      ],
+      "to": [
+        7.6,
+        13.35,
+        12
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          7.45,
+          13.325,
+          11.6
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            7.3,
+            11.2,
+            7.6,
+            12
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "coastline 9 3",
+      "from": [
+        7.3,
+        13.8,
+        12.3
+      ],
+      "to": [
+        7.6,
+        13.85,
+        13.9
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          7.45,
+          13.825,
+          13.1
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            7.3,
+            12.3,
+            7.6,
+            13.9
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "land wash 0 0",
+      "from": [
+        2.1,
+        12.3,
+        2.3
+      ],
+      "to": [
+        3.4,
+        12.32,
+        4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          2.75,
+          12.31,
+          3.15
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            2.1,
+            2.3,
+            3.4,
+            4
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "land wash 0 1",
+      "from": [
+        2.1,
+        12.8,
+        4.3
+      ],
+      "to": [
+        3.4,
+        12.82,
+        4.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          2.75,
+          12.81,
+          4.4
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            2.1,
+            4.3,
+            3.4,
+            4.5
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "land wash 1 1",
+      "from": [
+        2.1,
+        12.8,
+        4.5
+      ],
+      "to": [
+        5,
+        12.82,
+        6.4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3.55,
+          12.81,
+          5.45
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            2.1,
+            4.5,
+            5,
+            6.4
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "land wash 2 1",
+      "from": [
+        2.1,
+        12.8,
+        6.4
+      ],
+      "to": [
+        4.1,
+        12.82,
+        6.7
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3.1,
+          12.81,
+          6.55
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            2.1,
+            6.4,
+            4.1,
+            6.7
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "land wash 3 1",
+      "from": [
+        2.1,
+        12.8,
+        6.7
+      ],
+      "to": [
+        3.8,
+        12.82,
+        8
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          2.95,
+          12.81,
+          7.35
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            2.1,
+            6.7,
+            3.8,
+            8
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "land wash 3 2",
+      "from": [
+        2.1,
+        13.3,
+        8.3
+      ],
+      "to": [
+        3.8,
+        13.32,
+        8.9
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          2.95,
+          13.31,
+          8.6
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            2.1,
+            8.3,
+            3.8,
+            8.9
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "land wash 4 2",
+      "from": [
+        2.1,
+        13.3,
+        8.9
+      ],
+      "to": [
+        5.9,
+        13.32,
+        10.9
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          4,
+          13.31,
+          9.9
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            2.1,
+            8.9,
+            5.9,
+            10.9
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "land wash 5 2",
+      "from": [
+        2.1,
+        13.3,
+        10.9
+      ],
+      "to": [
+        6.2,
+        13.32,
+        11.2
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          4.15,
+          13.31,
+          11.05
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            2.1,
+            10.9,
+            6.2,
+            11.2
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "land wash 6 2",
+      "from": [
+        2.1,
+        13.3,
+        11.2
+      ],
+      "to": [
+        7.3,
+        13.32,
+        12
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          4.7,
+          13.31,
+          11.6
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            2.1,
+            11.2,
+            7.3,
+            12
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "land wash 6 3",
+      "from": [
+        2.1,
+        13.8,
+        12.3
+      ],
+      "to": [
+        7.3,
+        13.82,
+        13.9
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          4.7,
+          13.81,
+          13.1
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            2.1,
+            12.3,
+            7.3,
+            13.9
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "island wash a 2",
+      "from": [
+        10.4,
+        13.3,
+        9.9
+      ],
+      "to": [
+        12.2,
+        13.32,
+        11.2
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11.3,
+          13.31,
+          10.55
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            10.4,
+            9.9,
+            12.2,
+            11.2
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "island wash b 2",
+      "from": [
+        10.4,
+        13.3,
+        11.2
+      ],
+      "to": [
+        11.6,
+        13.32,
+        11.6
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11,
+          13.31,
+          11.4
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            10.4,
+            11.2,
+            11.6,
+            11.6
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "island n 2",
+      "from": [
+        10.4,
+        13.3,
+        9.6
+      ],
+      "to": [
+        12.2,
+        13.35,
+        9.9
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11.3,
+          13.325,
+          9.75
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            10.4,
+            9.6,
+            12.2,
+            9.9
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "island w 2",
+      "from": [
+        10.1,
+        13.3,
+        9.9
+      ],
+      "to": [
+        10.4,
+        13.35,
+        11.6
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          10.25,
+          13.325,
+          10.75
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            10.1,
+            9.9,
+            10.4,
+            11.6
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "island e 2",
+      "from": [
+        12.2,
+        13.3,
+        9.9
+      ],
+      "to": [
+        12.5,
+        13.35,
+        11.2
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          12.35,
+          13.325,
+          10.55
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            12.2,
+            9.9,
+            12.5,
+            11.2
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "island s 2",
+      "from": [
+        10.4,
+        13.3,
+        11.6
+      ],
+      "to": [
+        11.6,
+        13.35,
+        11.9
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11,
+          13.325,
+          11.75
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            10.4,
+            11.6,
+            11.6,
+            11.9
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "island se 2",
+      "from": [
+        11.6,
+        13.3,
+        11.2
+      ],
+      "to": [
+        12.2,
+        13.35,
+        11.6
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11.9,
+          13.325,
+          11.4
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            11.6,
+            11.2,
+            12.2,
+            11.6
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "rose east-west 3",
+      "from": [
+        10.2,
+        13.8,
+        13.15
+      ],
+      "to": [
+        13.8,
+        13.88,
+        13.45
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          12,
+          13.84,
+          13.3
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            10.2,
+            13.15,
+            13.8,
+            13.45
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "rose north-south 2",
+      "from": [
+        11.85,
+        13.3,
+        11.5
+      ],
+      "to": [
+        12.15,
+        13.38,
+        12
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          12,
+          13.34,
+          11.75
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            11.85,
+            11.5,
+            12.15,
+            12
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "rose north-south 3",
+      "from": [
+        11.85,
+        13.8,
+        12.3
+      ],
+      "to": [
+        12.15,
+        13.88,
+        14.2
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          12,
+          13.84,
+          13.25
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            11.85,
+            12.3,
+            12.15,
+            14.2
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "rose hub 3",
+      "from": [
+        11.65,
+        13.8,
+        12.95
+      ],
+      "to": [
+        12.35,
+        13.92,
+        13.65
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          12,
+          13.86,
+          13.3
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3.65,
+            2.08,
+            4.35,
+            2.2
+          ],
+          "texture": "#3"
+        },
+        "east": {
+          "uv": [
+            2.35,
+            2.08,
+            3.05,
+            2.2
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            11.65,
+            2.08,
+            12.35,
+            2.2
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            12.95,
+            2.08,
+            13.65,
+            2.2
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            11.65,
+            12.95,
+            12.35,
+            13.65
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "rose north tick 3",
+      "from": [
+        11.9,
+        13.8,
+        14.2
+      ],
+      "to": [
+        12.1,
+        13.86,
+        14.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          12,
+          13.83,
+          14.225
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            11.9,
+            14.2,
+            12.1,
+            14.25
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "route dash 0 1",
+      "from": [
+        5.5,
+        12.8,
+        6.4
+      ],
+      "to": [
+        6.1,
+        12.85,
+        6.6
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          5.8,
+          12.825,
+          6.5
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            5.5,
+            6.4,
+            6.1,
+            6.6
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "route dash 1 1",
+      "from": [
+        6.5,
+        12.8,
+        6.8
+      ],
+      "to": [
+        7.1,
+        12.85,
+        7
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          6.8,
+          12.825,
+          6.9
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            6.5,
+            6.8,
+            7.1,
+            7
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "route dash 2 1",
+      "from": [
+        7.5,
+        12.8,
+        7.2
+      ],
+      "to": [
+        8.1,
+        12.85,
+        7.4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          7.8,
+          12.825,
+          7.3
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            7.5,
+            7.2,
+            8.1,
+            7.4
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "route dash 3 1",
+      "from": [
+        8.5,
+        12.8,
+        7.6
+      ],
+      "to": [
+        9.1,
+        12.85,
+        7.8
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.8,
+          12.825,
+          7.7
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            7.6,
+            9.1,
+            7.8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "route dash 4 2",
+      "from": [
+        9.3,
+        13.3,
+        8.3
+      ],
+      "to": [
+        9.9,
+        13.35,
+        8.4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          9.6,
+          13.325,
+          8.35
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            9.3,
+            8.3,
+            9.9,
+            8.4
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "route dash 5 2",
+      "from": [
+        9.9,
+        13.3,
+        8.9
+      ],
+      "to": [
+        10.5,
+        13.35,
+        9.1
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          10.2,
+          13.325,
+          9
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            9.9,
+            8.9,
+            10.5,
+            9.1
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "pin start head 1",
+      "from": [
+        5.05,
+        12.8,
+        5.55
+      ],
+      "to": [
+        5.75,
+        13.2,
+        6.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          5.4,
+          13,
+          5.9
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            10.25,
+            2.8,
+            10.95,
+            3.2
+          ],
+          "texture": "#7"
+        },
+        "east": {
+          "uv": [
+            9.75,
+            2.8,
+            10.45,
+            3.2
+          ],
+          "texture": "#7"
+        },
+        "south": {
+          "uv": [
+            5.05,
+            2.8,
+            5.75,
+            3.2
+          ],
+          "texture": "#7"
+        },
+        "west": {
+          "uv": [
+            5.55,
+            2.8,
+            6.25,
+            3.2
+          ],
+          "texture": "#7"
+        },
+        "up": {
+          "uv": [
+            5.05,
+            5.55,
+            5.75,
+            6.25
+          ],
+          "texture": "#7"
+        }
+      }
+    },
+    {
+      "name": "pin start cap 1",
+      "from": [
+        5.25,
+        12.8,
+        5.75
+      ],
+      "to": [
+        5.55,
+        13.3,
+        6.05
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          5.4,
+          13.05,
+          5.9
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            10.45,
+            2.7,
+            10.75,
+            3.2
+          ],
+          "texture": "#3"
+        },
+        "east": {
+          "uv": [
+            9.95,
+            2.7,
+            10.25,
+            3.2
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            5.25,
+            2.7,
+            5.55,
+            3.2
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            5.75,
+            2.7,
+            6.05,
+            3.2
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            5.25,
+            5.75,
+            5.55,
+            6.05
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "pin island head 2",
+      "from": [
+        10.85,
+        13.3,
+        10.35
+      ],
+      "to": [
+        11.55,
+        13.7,
+        11.05
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11.2,
+          13.5,
+          10.7
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4.45,
+            2.3,
+            5.15,
+            2.7
+          ],
+          "texture": "#7"
+        },
+        "east": {
+          "uv": [
+            4.95,
+            2.3,
+            5.65,
+            2.7
+          ],
+          "texture": "#7"
+        },
+        "south": {
+          "uv": [
+            10.85,
+            2.3,
+            11.55,
+            2.7
+          ],
+          "texture": "#7"
+        },
+        "west": {
+          "uv": [
+            10.35,
+            2.3,
+            11.05,
+            2.7
+          ],
+          "texture": "#7"
+        },
+        "up": {
+          "uv": [
+            10.85,
+            10.35,
+            11.55,
+            11.05
+          ],
+          "texture": "#7"
+        }
+      }
+    },
+    {
+      "name": "pin island cap 2",
+      "from": [
+        11.05,
+        13.3,
+        10.55
+      ],
+      "to": [
+        11.35,
+        13.8,
+        10.85
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11.2,
+          13.55,
+          10.7
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4.65,
+            2.2,
+            4.95,
+            2.7
+          ],
+          "texture": "#3"
+        },
+        "east": {
+          "uv": [
+            5.15,
+            2.2,
+            5.45,
+            2.7
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            11.05,
+            2.2,
+            11.35,
+            2.7
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            10.55,
+            2.2,
+            10.85,
+            2.7
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            11.05,
+            10.55,
+            11.35,
+            10.85
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "sounding 7.6 9.8 2",
+      "from": [
+        7.48,
+        13.3,
+        9.68
+      ],
+      "to": [
+        7.72,
+        13.35,
+        9.92
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          7.6,
+          13.325,
+          9.8
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            7.48,
+            9.68,
+            7.72,
+            9.92
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sounding 8.2 12.6 3",
+      "from": [
+        8.08,
+        13.8,
+        12.48
+      ],
+      "to": [
+        8.32,
+        13.85,
+        12.72
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.2,
+          13.825,
+          12.6
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            8.08,
+            12.48,
+            8.32,
+            12.72
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sounding 9.6 13.3 3",
+      "from": [
+        9.48,
+        13.8,
+        13.18
+      ],
+      "to": [
+        9.72,
+        13.85,
+        13.42
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          9.6,
+          13.825,
+          13.3
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            9.48,
+            13.18,
+            9.72,
+            13.42
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sounding 13.2 11.8 2",
+      "from": [
+        13.08,
+        13.3,
+        11.68
+      ],
+      "to": [
+        13.32,
+        13.35,
+        11.92
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.2,
+          13.325,
+          11.8
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            13.08,
+            11.68,
+            13.32,
+            11.92
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sounding 13 8.9 2",
+      "from": [
+        12.88,
+        13.3,
+        8.78
+      ],
+      "to": [
+        13.12,
+        13.35,
+        9.02
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13,
+          13.325,
+          8.9
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            12.88,
+            8.78,
+            13.12,
+            9.02
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sounding 8.6 3 0",
+      "from": [
+        8.48,
+        12.3,
+        2.88
+      ],
+      "to": [
+        8.72,
+        12.35,
+        3.12
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.6,
+          12.325,
+          3
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            8.48,
+            2.88,
+            8.72,
+            3.12
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sounding 6.4 2.6 0",
+      "from": [
+        6.28,
+        12.3,
+        2.48
+      ],
+      "to": [
+        6.52,
+        12.35,
+        2.72
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          6.4,
+          12.325,
+          2.6
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            6.28,
+            2.48,
+            6.52,
+            2.72
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "scale bar 0 0",
+      "from": [
+        9.5,
+        12.3,
+        2.5
+      ],
+      "to": [
+        10.5,
+        12.35,
+        2.85
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          10,
+          12.325,
+          2.675
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            9.5,
+            2.5,
+            10.5,
+            2.85
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "scale bar 1 0",
+      "from": [
+        10.5,
+        12.3,
+        2.5
+      ],
+      "to": [
+        11.5,
+        12.35,
+        2.85
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11,
+          12.325,
+          2.675
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            10.5,
+            2.5,
+            11.5,
+            2.85
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "scale bar 2 0",
+      "from": [
+        11.5,
+        12.3,
+        2.5
+      ],
+      "to": [
+        12.5,
+        12.35,
+        2.85
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          12,
+          12.325,
+          2.675
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            11.5,
+            2.5,
+            12.5,
+            2.85
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "scale bar 3 0",
+      "from": [
+        12.5,
+        12.3,
+        2.5
+      ],
+      "to": [
+        13.5,
+        12.35,
+        2.85
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13,
+          12.325,
+          2.675
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            12.5,
+            2.5,
+            13.5,
+            2.85
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "scale tick 9.5 0",
+      "from": [
+        9.42,
+        12.3,
+        2.3
+      ],
+      "to": [
+        9.58,
+        12.35,
+        3.05
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          9.5,
+          12.325,
+          2.675
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            9.42,
+            2.3,
+            9.58,
+            3.05
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "scale tick 13.5 0",
+      "from": [
+        13.42,
+        12.3,
+        2.3
+      ],
+      "to": [
+        13.58,
+        12.35,
+        3.05
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.5,
+          12.325,
+          2.675
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            13.42,
+            2.3,
+            13.58,
+            3.05
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "dividers hinge",
+      "from": [
+        12.8,
+        12.9,
+        5
+      ],
+      "to": [
+        13.6,
+        13.35,
+        5.8
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.2,
+          13.125,
+          5.4
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.4,
+            2.65,
+            3.2,
+            3.1
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            10.2,
+            2.65,
+            11,
+            3.1
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            12.8,
+            2.65,
+            13.6,
+            3.1
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            5,
+            2.65,
+            5.8,
+            3.1
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            12.8,
+            5,
+            13.6,
+            5.8
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            12.8,
+            10.2,
+            13.6,
+            11
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "dividers hinge pin",
+      "from": [
+        13.05,
+        13.35,
+        5.25
+      ],
+      "to": [
+        13.35,
+        13.45,
+        5.55
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.2,
+          13.4,
+          5.4
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.65,
+            2.55,
+            2.95,
+            2.65
+          ],
+          "texture": "#3"
+        },
+        "east": {
+          "uv": [
+            10.45,
+            2.55,
+            10.75,
+            2.65
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            13.05,
+            2.55,
+            13.35,
+            2.65
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            5.25,
+            2.55,
+            5.55,
+            2.65
+          ],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [
+            13.05,
+            5.25,
+            13.35,
+            5.55
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "dividers leg north 0",
+      "from": [
+        11.9,
+        12.9,
+        4.87
+      ],
+      "to": [
+        12.8,
+        13.2,
+        5.22
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          12.35,
+          13.05,
+          5.045
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3.2,
+            2.8,
+            4.1,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "east": {
+          "uv": [
+            10.78,
+            2.8,
+            11.13,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "south": {
+          "uv": [
+            11.9,
+            2.8,
+            12.8,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "west": {
+          "uv": [
+            4.87,
+            2.8,
+            5.22,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "up": {
+          "uv": [
+            11.9,
+            4.87,
+            12.8,
+            5.22
+          ],
+          "texture": "#8"
+        },
+        "down": {
+          "uv": [
+            11.9,
+            10.78,
+            12.8,
+            11.13
+          ],
+          "texture": "#8"
+        }
+      }
+    },
+    {
+      "name": "dividers leg south 0",
+      "from": [
+        11.9,
+        12.9,
+        5.4
+      ],
+      "to": [
+        12.8,
+        13.2,
+        5.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          12.35,
+          13.05,
+          5.575
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3.2,
+            2.8,
+            4.1,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "south": {
+          "uv": [
+            11.9,
+            2.8,
+            12.8,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "west": {
+          "uv": [
+            5.4,
+            2.8,
+            5.75,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "up": {
+          "uv": [
+            11.9,
+            5.4,
+            12.8,
+            5.75
+          ],
+          "texture": "#8"
+        },
+        "down": {
+          "uv": [
+            11.9,
+            10.25,
+            12.8,
+            10.6
+          ],
+          "texture": "#8"
+        }
+      }
+    },
+    {
+      "name": "dividers leg north 1",
+      "from": [
+        11,
+        12.9,
+        4.69
+      ],
+      "to": [
+        11.9,
+        13.2,
+        5.04
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11.45,
+          13.05,
+          4.865
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4.1,
+            2.8,
+            5,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "east": {
+          "uv": [
+            10.96,
+            2.8,
+            11.31,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "south": {
+          "uv": [
+            11,
+            2.8,
+            11.9,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "west": {
+          "uv": [
+            4.69,
+            2.8,
+            5.04,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "up": {
+          "uv": [
+            11,
+            4.69,
+            11.9,
+            5.04
+          ],
+          "texture": "#8"
+        },
+        "down": {
+          "uv": [
+            11,
+            10.96,
+            11.9,
+            11.31
+          ],
+          "texture": "#8"
+        }
+      }
+    },
+    {
+      "name": "dividers leg south 1",
+      "from": [
+        11,
+        12.9,
+        5.58
+      ],
+      "to": [
+        11.9,
+        13.2,
+        5.93
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11.45,
+          13.05,
+          5.755
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4.1,
+            2.8,
+            5,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "east": {
+          "uv": [
+            10.07,
+            2.8,
+            10.42,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "south": {
+          "uv": [
+            11,
+            2.8,
+            11.9,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "west": {
+          "uv": [
+            5.58,
+            2.8,
+            5.93,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "up": {
+          "uv": [
+            11,
+            5.58,
+            11.9,
+            5.93
+          ],
+          "texture": "#8"
+        },
+        "down": {
+          "uv": [
+            11,
+            10.07,
+            11.9,
+            10.42
+          ],
+          "texture": "#8"
+        }
+      }
+    },
+    {
+      "name": "dividers leg north 2",
+      "from": [
+        10.1,
+        12.9,
+        4.51
+      ],
+      "to": [
+        11,
+        13.2,
+        4.86
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          10.55,
+          13.05,
+          4.685
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            2.8,
+            5.9,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "east": {
+          "uv": [
+            11.14,
+            2.8,
+            11.49,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "south": {
+          "uv": [
+            10.1,
+            2.8,
+            11,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "west": {
+          "uv": [
+            4.51,
+            2.8,
+            4.86,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "up": {
+          "uv": [
+            10.1,
+            4.51,
+            11,
+            4.86
+          ],
+          "texture": "#8"
+        },
+        "down": {
+          "uv": [
+            10.1,
+            11.14,
+            11,
+            11.49
+          ],
+          "texture": "#8"
+        }
+      }
+    },
+    {
+      "name": "dividers leg south 2",
+      "from": [
+        10.1,
+        12.9,
+        5.76
+      ],
+      "to": [
+        11,
+        13.2,
+        6.11
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          10.55,
+          13.05,
+          5.935
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            2.8,
+            5.9,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "east": {
+          "uv": [
+            9.89,
+            2.8,
+            10.24,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "south": {
+          "uv": [
+            10.1,
+            2.8,
+            11,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "west": {
+          "uv": [
+            5.76,
+            2.8,
+            6.11,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "up": {
+          "uv": [
+            10.1,
+            5.76,
+            11,
+            6.11
+          ],
+          "texture": "#8"
+        },
+        "down": {
+          "uv": [
+            10.1,
+            9.89,
+            11,
+            10.24
+          ],
+          "texture": "#8"
+        }
+      }
+    },
+    {
+      "name": "dividers leg north 3",
+      "from": [
+        9.2,
+        12.9,
+        4.33
+      ],
+      "to": [
+        10.1,
+        13.2,
+        4.68
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          9.65,
+          13.05,
+          4.505
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            5.9,
+            2.8,
+            6.8,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "east": {
+          "uv": [
+            11.32,
+            2.8,
+            11.67,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "south": {
+          "uv": [
+            9.2,
+            2.8,
+            10.1,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "west": {
+          "uv": [
+            4.33,
+            2.8,
+            4.68,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "up": {
+          "uv": [
+            9.2,
+            4.33,
+            10.1,
+            4.68
+          ],
+          "texture": "#8"
+        },
+        "down": {
+          "uv": [
+            9.2,
+            11.32,
+            10.1,
+            11.67
+          ],
+          "texture": "#8"
+        }
+      }
+    },
+    {
+      "name": "dividers leg south 3",
+      "from": [
+        9.2,
+        12.9,
+        5.94
+      ],
+      "to": [
+        10.1,
+        13.2,
+        6.29
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          9.65,
+          13.05,
+          6.115
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            5.9,
+            2.8,
+            6.8,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "east": {
+          "uv": [
+            9.71,
+            2.8,
+            10.06,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "south": {
+          "uv": [
+            9.2,
+            2.8,
+            10.1,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "west": {
+          "uv": [
+            5.94,
+            2.8,
+            6.29,
+            3.1
+          ],
+          "texture": "#8"
+        },
+        "up": {
+          "uv": [
+            9.2,
+            5.94,
+            10.1,
+            6.29
+          ],
+          "texture": "#8"
+        },
+        "down": {
+          "uv": [
+            9.2,
+            9.71,
+            10.1,
+            10.06
+          ],
+          "texture": "#8"
+        }
+      }
+    },
+    {
+      "name": "dividers point north",
+      "from": [
+        8.7,
+        12.9,
+        4.33
+      ],
+      "to": [
+        9.2,
+        13.1,
+        4.68
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.95,
+          13,
+          4.505
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6.8,
+            2.9,
+            7.3,
+            3.1
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            8.7,
+            2.9,
+            9.2,
+            3.1
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            4.33,
+            2.9,
+            4.68,
+            3.1
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            8.7,
+            4.33,
+            9.2,
+            4.68
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            8.7,
+            11.32,
+            9.2,
+            11.67
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "dividers point south",
+      "from": [
+        8.7,
+        12.9,
+        5.94
+      ],
+      "to": [
+        9.2,
+        13.1,
+        6.29
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.95,
+          13,
+          6.115
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6.8,
+            2.9,
+            7.3,
+            3.1
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            8.7,
+            2.9,
+            9.2,
+            3.1
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            5.94,
+            2.9,
+            6.29,
+            3.1
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            8.7,
+            5.94,
+            9.2,
+            6.29
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            8.7,
+            9.71,
+            9.2,
+            10.06
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "parent": "block/block",
+  "gui_light": "front",
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

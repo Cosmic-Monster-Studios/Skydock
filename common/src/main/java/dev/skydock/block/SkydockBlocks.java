@@ -4,6 +4,8 @@ import dev.architectury.registry.registries.*;
 import dev.architectury.registry.menu.MenuRegistry;
 import dev.architectury.registry.CreativeTabRegistry;
 import dev.skydock.Skydock;
+import dev.skydock.chart.ChartTableBlock;
+import dev.skydock.chart.ChartTableBlockEntity;
 import dev.skydock.data.DockTier;
 import dev.skydock.engine.AetherClusterBlock;
 import dev.skydock.engine.AetherOutcropFeature;
@@ -174,6 +176,10 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<RopeNetBlock> ROPE_NET = register("rope_net", () -> new RopeNetBlock(rigging()));
     /** A climbable brass-wire ladder that hangs from the ladder or block above it, or against a wall. */
     public static final RegistrySupplier<RopeLadderBlock> ROPE_LADDER = register("rope_ladder", () -> new RopeLadderBlock(rigging()));
+    /** A slanted desk holding a ship's chart; the dropped table carries the chart, so a replaced table shows the same map. */
+    public static final RegistrySupplier<ChartTableBlock> CHART_TABLE = register("chart_table", () -> new ChartTableBlock(BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD).noOcclusion()));
+    public static final RegistrySupplier<BlockEntityType<ChartTableBlockEntity>> CHART_TABLE_ENTITY = ENTITIES.register("chart_table", () ->
+            BlockEntityType.Builder.of(ChartTableBlockEntity::new, CHART_TABLE.get()).build(null));
     /** An aether crystal: the aether drive's fuel, 24,000 furnace ticks each; not furnace fuel. */
     public static final RegistrySupplier<Item> AETHER_CRYSTAL = ITEMS.register("aether_crystal", () -> new Item(new Item.Properties()));
     /** A cluster growing on budding aether: no item, never crafted; only a large one drops crystals. */

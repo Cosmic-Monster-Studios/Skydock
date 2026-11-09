@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "CTC"
+  ],
+  "key": {
+    "M": { "item": "minecraft:compass" },
+    "C": { "item": "minecraft:copper_ingot" },
+    "T": { "item": "minecraft:cartography_table" }
+  },
+  "result": { "id": "skydock:chart_table", "count": 1 }
+}
