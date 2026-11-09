@@ -179,7 +179,15 @@ public final class ChartNetwork {
             case SPEED -> {
                 if (action.y >= Telegraph.SLOW && action.y <= Telegraph.FULL) table.routeSpeed(action.y);
             }
-            default -> {}   // ENGAGE and STOP come with the route autopilot.
+            case ENGAGE -> {
+                if (ship == null) { ShipManager.tell(player, "message.skydock.route_not_launched"); return; }
+                if (!ShipManager.permitted(player, ship)) { ShipManager.tell(player, "message.skydock.device_not_permitted"); return; }
+                RouteController.engage(player, ship, menu.local, table);
+            }
+            case STOP -> {
+                if (ship != null && ShipManager.permitted(player, ship)) RouteController.stop(player, ship);
+            }
+            default -> {}
         }
     }
 

@@ -1,5 +1,6 @@
 package dev.skydock.chart;
 
+import dev.skydock.ship.DriveTelemetry;
 import dev.skydock.ship.Telegraph;
 import dev.skydock.ship.TerrainProbe;
 import net.minecraft.core.BlockPos;
@@ -77,5 +78,12 @@ class RouteTest {
         // The hold it flew, which physics keeps within 8 blocks of the ship: the route keeps the hold as it finds it, never lower.
         assertEquals(130, RouteController.finalHold(130, 101.2), 1e-9);   // raised over a hill at the last waypoint: it does not sink into it
         assertEquals(101, RouteController.finalHold(Double.NaN, 101.2), 1e-9);
+    }
+    @Test void engagingNeedsAnUnmooredShipWithFuelAndAWaypoint() {
+        assertEquals("message.skydock.route_unmoor", RouteController.refusal(true, 2, 600, 3));
+        assertEquals("message.skydock.route_no_engine", RouteController.refusal(false, 0, DriveTelemetry.NO_ENGINES, 3));
+        assertEquals("message.skydock.route_need_fuel", RouteController.refusal(false, 2, 0, 3));
+        assertEquals("message.skydock.route_no_waypoints", RouteController.refusal(false, 2, 600, 0));
+        assertEquals("", RouteController.refusal(false, 2, 600, 1));
     }
 }

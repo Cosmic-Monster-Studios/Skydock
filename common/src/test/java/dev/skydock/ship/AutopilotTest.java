@@ -95,4 +95,10 @@ class AutopilotTest {
         Autopilot.end(null, s, null);
         assertNull(s.autopilot); assertEquals(0, s.autopilotMode); assertEquals(new BlockPos(1, 2, 3), s.routeTable); assertEquals(4, s.routeLeg);
     }
+    @Test void anAutopilotReplacingARouteForgetsItsTable() {
+        Ship s = new Ship(); s.autopilot = new RouteController(new BlockPos(1, 2, 3)); s.autopilotMode = Autopilot.Mode.ROUTE.ordinal();
+        s.routeTable = new BlockPos(1, 2, 3); s.routeLeg = 4;
+        Autopilot.attach(s, new Stub(Autopilot.Mode.GLIDE));
+        assertEquals(Autopilot.Mode.GLIDE.ordinal(), s.autopilotMode); assertNull(s.routeTable); assertEquals(0, s.routeLeg);
+    }
 }

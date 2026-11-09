@@ -2,16 +2,20 @@ package dev.skydock.chart;
 
 import dev.skydock.block.SkydockBlocks;
 import dev.skydock.ship.Autopilot;
+import dev.skydock.ship.DriveTelemetry;
 import dev.skydock.ship.FlightDynamics;
 import dev.skydock.ship.Navigation;
 import dev.skydock.ship.Ship;
 import dev.skydock.ship.ShipManager;
 import dev.skydock.ship.ShipPose;
+import dev.skydock.ship.ShipSavedData;
 import dev.skydock.ship.Telegraph;
 import dev.skydock.ship.TerrainProbe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -105,6 +109,47 @@ public final class RouteController implements Autopilot.Controller {
 
     /** The altitude a finished route holds: the hold it flew (physics keeps it within 8 blocks of the ship), or the ship's own. */
     static double finalHold(double hold, double y) { return Double.isNaN(hold) ? Math.round(y) : hold; }
+
+    /** Why a route cannot be flown, or "" when it can: the ship must be unmoored, have an engine and fuel, and the chart a waypoint. */
+    static String refusal(boolean moored, int engines, int endurance, int waypoints) {
+        if (moored) return "message.skydock.route_unmoor";
+        if (engines == 0) return "message.skydock.route_no_engine";
+        if (!DriveTelemetry.fuelled(endurance)) return "message.skydock.route_need_fuel";
+        if (waypoints == 0) return "message.skydock.route_no_waypoints";
+        return "";
+    }
+
+    /**
+     * Flies the route charted on the table at hull cell {@code table}, in place of whatever autopilot or cruise flew the ship. The
+     * replaced autopilot is ended first, so a glide leaves no held input behind and a route's fields are cleared before these are set.
+     */
+    public static void engage(ServerPlayer player, Ship ship, BlockPos table, ChartTableBlockEntity be) {
+        String refusal = refusal(ship.moored, ship.engines, ship.endurance, be.waypoints().size());
+        if (!refusal.isEmpty()) { ShipManager.tell(player, refusal); return; }
+        MinecraftServer server = player.server;
+        Autopilot.end(server, ship, null);
+        ship.cruise = false;
+        Autopilot.engage(server, ship, new RouteController(table.immutable()));
+        // Set in the same tick as the engage: the controller ends a route whose table is not the ship's.
+        ship.routeTable = table.immutable(); ship.routeLeg = 0;
+        ShipManager.tell(player, "message.skydock.route_engaged", be.waypoints().size(),
+                Component.translatable(Route.SPEED_KEYS.get(Route.clampSpeed(be.routeSpeed()) - Telegraph.SLOW)));
+    }
+
+    /** Stops the ship's route, if a route flies it: the telegraph goes to STOP and {@code player} is told. Otherwise nothing happens. */
+    public static void stop(ServerPlayer player, Ship ship) {
+        if (ship.autopilot == null || ship.autopilot.mode() != Autopilot.Mode.ROUTE) return;
+        ship.telegraph = Telegraph.STOP;
+        Autopilot.end(player.server, ship, null);
+        ShipManager.tell(player, "message.skydock.route_stopped");
+    }
+
+    /** Engages the route again on every active ship that was flying one when the server stopped; its saved table and leg stay. */
+    public static void resumeAll(MinecraftServer server) {
+        for (Ship ship : List.copyOf(ShipSavedData.get(server).ships.values()))
+            if (ship.phase.equals("active") && ship.routeTable != null && ship.autopilot == null)
+                Autopilot.engage(server, ship, new RouteController(ship.routeTable));
+    }
 
     @Override public void tick(MinecraftServer server, ServerLevel level, Ship ship) {
         // The table must still be the one the ship flies, and still a chart table in the hull.

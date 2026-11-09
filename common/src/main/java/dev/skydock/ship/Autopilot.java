@@ -51,8 +51,9 @@ public final class Autopilot {
         if (Math.abs(climb) > DEAD_ZONE) out.add(Input.CLIMB);
         return out;
     }
-    /** Hands the ship to {@code controller}: cruise goes off and any pause is dropped. Nothing is sent. */
+    /** Hands the ship to {@code controller}: cruise goes off, any pause is dropped and a replaced route forgets its table. Nothing is sent. */
     static void attach(Ship ship, Controller controller) {
+        drop(ship);
         ship.autopilot = controller; ship.autopilotMode = controller.mode().ordinal();
         ship.cruise = false; ship.autopilotPausedUntil = 0;
     }

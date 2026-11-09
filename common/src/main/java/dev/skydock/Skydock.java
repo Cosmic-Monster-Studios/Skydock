@@ -48,6 +48,7 @@ public final class Skydock {
         CommandRegistrationEvent.EVENT.register((dispatcher, registry, selection) -> SkydockCommands.register(dispatcher));
         LifecycleEvent.SERVER_STARTED.register(ShipManager::start);
         LifecycleEvent.SERVER_STARTED.register(dev.skydock.chart.ChartIndex::sweep);
+        LifecycleEvent.SERVER_STARTED.register(dev.skydock.chart.RouteController::resumeAll);
         LifecycleEvent.SERVER_STARTED.register(dev.skydock.cargo.Shop::started);
         LifecycleEvent.SERVER_STOPPED.register(dev.skydock.cargo.Shop::stopped);
         LifecycleEvent.SERVER_STOPPED.register(dev.skydock.cargo.TerminalSites::stopped);
