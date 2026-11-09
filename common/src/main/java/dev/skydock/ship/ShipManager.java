@@ -923,7 +923,7 @@ public final class ShipManager {
         // Region tickets load chunks, but an empty dimension otherwise stops BE ticks after 300 ticks.
         if (yard != null && awake) yard.resetEmptyTime();
         // A block change aboard that no use resynced (a lamp going out on a scheduled tick after its lever) reaches players now, not with the refresh.
-        boolean hullsChanged = yard != null && !HullWatch.SERVER.apply(data.ships.values(), yard::getBlockState).isEmpty();
+        boolean hullsChanged = yard != null && !HullWatch.SERVER.apply(data.ships.values(), yard::getBlockState, tick).isEmpty();
         ShipInteractions.tick(server);
         if (tick % 20 == 0) ShipNetwork.syncPlayers(server);
         else { if (hullsChanged) ShipNetwork.syncHulls(server); ShipNetwork.syncMovedPlayers(server); }
