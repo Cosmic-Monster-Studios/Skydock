@@ -136,9 +136,12 @@ public final class RouteController implements Autopilot.Controller {
                 Component.translatable(Route.SPEED_KEYS.get(Route.clampSpeed(be.routeSpeed()) - Telegraph.SLOW)));
     }
 
+    /** Whether a route flies {@code ship}. */
+    public static boolean flying(Ship ship) { return ship != null && ship.autopilot != null && ship.autopilot.mode() == Autopilot.Mode.ROUTE; }
+
     /** Stops the ship's route, if a route flies it: the telegraph goes to STOP and {@code player} is told. Otherwise nothing happens. */
     public static void stop(ServerPlayer player, Ship ship) {
-        if (ship.autopilot == null || ship.autopilot.mode() != Autopilot.Mode.ROUTE) return;
+        if (!flying(ship)) return;
         ship.telegraph = Telegraph.STOP;
         Autopilot.end(player.server, ship, null);
         ShipManager.tell(player, "message.skydock.route_stopped");

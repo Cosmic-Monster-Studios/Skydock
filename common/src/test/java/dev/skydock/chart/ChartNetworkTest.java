@@ -53,4 +53,26 @@ class ChartNetworkTest {
         sent.put(keys.get(0), 3); sent.put(keys.get(1), 1); sent.put(keys.get(2), 0);
         assertEquals(List.of(keys.get(2)), ChartNetwork.toSend(keys, revisions::get, sent, 512, 512));
     }
+    private static dev.skydock.ship.Ship flyingShip(boolean route, net.minecraft.core.BlockPos table) {
+        dev.skydock.ship.Ship ship = new dev.skydock.ship.Ship();
+        ship.autopilot = new dev.skydock.ship.Autopilot.Controller() {
+            @Override public dev.skydock.ship.Autopilot.Mode mode() { return route ? dev.skydock.ship.Autopilot.Mode.ROUTE : dev.skydock.ship.Autopilot.Mode.GLIDE; }
+            @Override public void tick(net.minecraft.server.MinecraftServer server, net.minecraft.server.level.ServerLevel level, dev.skydock.ship.Ship s) {}
+        };
+        ship.routeTable = table; return ship;
+    }
+    @Test void everyTableAboardLearnsThatARouteFliesButOnlyItsOwnIsEngaged() {
+        var flying = new net.minecraft.core.BlockPos(1, 2, 3); var other = new net.minecraft.core.BlockPos(5, 2, 3);
+        var ship = flyingShip(true, flying);
+        CompoundTag own = new CompoundTag(), away = new CompoundTag();
+        ChartNetwork.routeFlags(own, ship, flying); ChartNetwork.routeFlags(away, ship, other);
+        assertTrue(own.getBoolean("RouteFlying")); assertTrue(own.getBoolean("Engaged"));
+        assertTrue(away.getBoolean("RouteFlying")); assertFalse(away.getBoolean("Engaged"));
+    }
+    @Test void noRouteFlyingMeansNoFlagOnAnyTable() {
+        var ship = flyingShip(false, null);
+        CompoundTag t = new CompoundTag(); ChartNetwork.routeFlags(t, ship, new net.minecraft.core.BlockPos(1, 2, 3));
+        assertFalse(t.getBoolean("RouteFlying")); assertFalse(t.getBoolean("Engaged"));
+        assertFalse(RouteController.flying(new dev.skydock.ship.Ship()));
+    }
 }

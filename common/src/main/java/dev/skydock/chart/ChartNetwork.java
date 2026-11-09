@@ -209,10 +209,18 @@ public final class ChartNetwork {
                 RouteController.engage(player, ship, menu.local, table);
             }
             case STOP -> {
+                // Any table aboard may stop the ship's route, not only the one flying it.
                 if (ship != null && ShipManager.permitted(player, ship)) RouteController.stop(player, ship);
             }
             default -> {}
         }
+    }
+
+    /** The route flags of a state packet: whether this table flies the ship's route, and whether any table aboard does (any table may stop it). */
+    static void routeFlags(CompoundTag state, Ship ship, BlockPos local) {
+        boolean flying = RouteController.flying(ship);
+        state.putBoolean("RouteFlying", flying);
+        state.putBoolean("Engaged", flying && local.equals(ship.routeTable));
     }
 
     private static void sendState(ServerPlayer player, ChartMenu menu, Ship ship) {
@@ -225,7 +233,7 @@ public final class ChartNetwork {
         }
         state.put("Waypoints", waypoints);
         state.putInt("RouteSpeed", table.routeSpeed());
-        state.putBoolean("Engaged", flies(ship, menu) && ship.autopilot != null && ship.autopilot.mode() == Autopilot.Mode.ROUTE);
+        routeFlags(state, ship, menu.local);
         if (ship != null) {
             state.putDouble("ShipX", ship.pose.x()); state.putDouble("ShipZ", ship.pose.z()); state.putDouble("ShipYaw", ship.pose.yaw());
             if (ship.dock != null) { ShipPose berth = ship.homePose(); state.putDouble("BerthX", berth.x()); state.putDouble("BerthZ", berth.z()); }

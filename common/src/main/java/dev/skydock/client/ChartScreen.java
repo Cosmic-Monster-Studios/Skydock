@@ -73,7 +73,7 @@ public final class ChartScreen extends AbstractContainerScreen<ChartMenu> {
             int speed = Telegraph.SLOW + i;
             speeds.add(button(Route.SPEED_KEYS.get(i), () -> send(ChartNetwork.SPEED, 0, 0, speed, 0)));
         }
-        fly = button("gui.skydock.chart_fly", () -> send(engaged() ? ChartNetwork.STOP : ChartNetwork.ENGAGE, 0, 0, 0, 0));
+        fly = button("gui.skydock.chart_fly", () -> send(routeFlying() ? ChartNetwork.STOP : ChartNetwork.ENGAGE, 0, 0, 0, 0));
         zoomOut = button("gui.skydock.chart_altitude_down", () -> zoom(1));
         zoomIn = button("gui.skydock.chart_altitude_up", () -> zoom(-1));
         centre = button("gui.skydock.chart_centre", () -> { panX = 0; panZ = 0; });
@@ -90,6 +90,8 @@ public final class ChartScreen extends AbstractContainerScreen<ChartMenu> {
 
     private CompoundTag state() { return ClientCharts.state(menu.containerId); }
     private boolean engaged() { CompoundTag s = state(); return s != null && s.getBoolean("Engaged"); }
+    /** Whether a route flies the ship, from any table aboard: every table then offers Stop route. */
+    private boolean routeFlying() { CompoundTag s = state(); return s != null && s.getBoolean("RouteFlying"); }
     private List<int[]> waypoints() {
         CompoundTag s = state(); List<int[]> out = new ArrayList<>();
         if (s == null) return out;
@@ -148,7 +150,7 @@ public final class ChartScreen extends AbstractContainerScreen<ChartMenu> {
             b.selected = speed == Telegraph.SLOW + i; b.active = known;
         }
         fly.setBounds(columnX, bottom - 49, columnW, 14);
-        fly.setMessage(Component.translatable(engaged() ? "gui.skydock.chart_stop" : "gui.skydock.chart_fly"));
+        fly.setMessage(Component.translatable(routeFlying() ? "gui.skydock.chart_stop" : "gui.skydock.chart_fly"));
         fly.active = known && menu.ship != null;
         zoomOut.setBounds(columnX, bottom - 32, 16, 14); zoomIn.setBounds(columnX + 18, bottom - 32, 16, 14);
         centre.setBounds(columnX + 36, bottom - 32, columnW - 36, 14);
