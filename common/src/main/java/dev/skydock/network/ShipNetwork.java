@@ -31,9 +31,10 @@ public final class ShipNetwork {
     /**
      * Hull payloads are built once per revision and shared by every player that needs them. Each keeps the states it was
      * built from and those of the revision before it, so a player holding {@code previous} gets only the {@code delta}.
-     * With no earlier revision known, {@code previous} equals {@code revision} and every send is a full hull.
+     * With no earlier revision known, {@code previous} equals {@code revision} and every send is a full hull. The full hull's
+     * parts are built only when a player needs them, so a hull whose cells change tick after tick is not serialised whole each time.
      */
-    private record HullParts(int revision, long built, Map<BlockPos, BlockState> states, List<ListTag> parts,
+    private record HullParts(int revision, long built, Map<BlockPos, BlockState> states, java.util.function.Supplier<List<ListTag>> parts,
                              int previous, Map<BlockPos, BlockState> previousStates, int changed, List<ListTag> delta) {}
     private static final Map<UUID, HullParts> hulls = new HashMap<>();
     private record PoseSent(ShipState state, long tick) {}
@@ -175,6 +176,10 @@ public final class ShipNetwork {
             if (last == null || movedFar(last.dimension.equals(player.level().dimension()), last.position, player.position())) syncPlayer(player, false);
         }
     }
+    /** Sends every player who has said hello the hulls whose revision moved since their last sync; the manifest only if the ships they hold changed. */
+    public static void syncHulls(MinecraftServer server) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) if (hellos.containsKey(player.getUUID())) syncPlayer(player, false);
+    }
     /** Whether a ship that went out of range at {@code leftAt} is still held for the player at {@code now}. */
     static boolean heldOutOfRange(long leftAt, long now) { return now - leftAt <= UNTRACK_GRACE; }
     static boolean movedFar(boolean sameDimension, Vec3 synced, Vec3 now) {
@@ -207,7 +212,7 @@ public final class ShipNetwork {
                 HullParts hull = hullParts(player.getServer(), ship);
                 switch (HullDiff.plan(have, hull.previous, hull.revision, hull.changed, hull.states.size())) {
                     case DELTA -> sendShip(player, ship, "blocks_delta", hull.delta, hull.previous);
-                    case FULL -> sendShip(player, ship, "blocks", hull.parts, hull.previous);
+                    case FULL -> sendShip(player, ship, "blocks", hull.parts.get(), hull.previous);
                     case NONE -> {}
                 }
                 seen.put(ship.id, hull.revision);
@@ -251,7 +256,7 @@ public final class ShipNetwork {
         else if (cached != null) { previous = cached.previous; previousStates = cached.previousStates; }
         var yard = server.getLevel(ShipManager.SHIPYARD);
         Map<BlockPos, BlockState> changed = previousStates == null ? Map.of() : HullDiff.diff(previousStates, states, Blocks.AIR.defaultBlockState());
-        HullParts hull = new HullParts(ship.revision, now, states, cellParts(server, yard, ship, states), previous, previousStates,
+        HullParts hull = new HullParts(ship.revision, now, states, com.google.common.base.Suppliers.memoize(() -> cellParts(server, yard, ship, states)), previous, previousStates,
                 changed.size(), cellParts(server, yard, ship, changed));
         hulls.put(ship.id, hull);
         return hull;
