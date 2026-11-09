@@ -14,7 +14,7 @@ Set `JAVA_HOME` to a Java 21 JDK for the invocation, then run:
 ./gradlew :neoforge:runServer
 ```
 
-The installable mod is `neoforge/build/libs/skydock-neoforge-0.4.0-alpha.7.jar`. Do not install the `dev-shadow` or `sources` jars. Both client and server need Skydock and Architectury API. The development runs use `run/client` and `run/server`.
+The installable mod is `neoforge/build/libs/skydock-neoforge-0.4.0-alpha.8.jar`. Do not install the `dev-shadow` or `sources` jars. Both client and server need Skydock and Architectury API. The development runs use `run/client` and `run/server`.
 
 ## Build your first airship
 
