@@ -31,7 +31,7 @@ class HandlingCacheTest {
         registries = HolderLookup.Provider.create(Stream.of(BuiltInRegistries.BLOCK.asLookup()));
     }
 
-    /** A Scout deck with a side and a lift nozzle, three fins and two stabilisers. */
+    /** A Scout deck with a side and a lift nozzle that no engine feeds, three fins and two stabilisers. */
     static Ship hull(double mass) {
         Ship ship = new Ship(); ship.id = UUID.randomUUID(); ship.tier = DockTier.SCOUT; ship.dimension = Level.OVERWORLD; ship.dockFacing = Direction.NORTH;
         ship.dock = BlockPos.ZERO; ship.yard = new BlockPos(256, 64, 0);
@@ -55,13 +55,15 @@ class HandlingCacheTest {
     @Test void launchRefreshAndClientAgree() {
         Ship server = hull(61_234.567);
         Handling launched = server.handling(StandIns.CLASSIFIER);              // as launch leaves it: blocks and mass, no refresh yet
-        assertEquals(new Handling(3, 2, 1, 1, Handling.authority(2, 61_234.567)), launched);
+        // The jets face sideways and down but reach no engine, so they give no turn, slide or climb.
+        assertEquals(new Handling(3, 2, 0, 0, Handling.authority(2, 61_234.567)), launched);
+        assertEquals(1, HullStats.of(server.blocks.values(), StandIns.CLASSIFIER).nozzles(NozzleJob.SIDE), "the dock's count by facing still sees it");
         server.revision++;                                                     // a refresh that changed some other cell
         assertEquals(launched, server.handling(StandIns.CLASSIFIER));
         Ship client = Ship.load(server.save(registries, true), registries);
         roundTrip(ShipState.of(server, 7)).apply(client);
         Handling seen = client.handling(StandIns.CLASSIFIER);
-        assertEquals(List.of(3, 2, 1, 1), List.of(seen.fins(), seen.stabilisers(), seen.sideNozzles(), seen.liftNozzles()));
+        assertEquals(List.of(3, 2, 0, 0), List.of(seen.fins(), seen.stabilisers(), seen.sideNozzles(), seen.liftNozzles()));
         assertEquals(launched.authority(), seen.authority(), 1e-6, "the client's mass arrives as a float");
     }
 

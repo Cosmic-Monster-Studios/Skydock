@@ -77,4 +77,11 @@ class DriveTelemetryTest {
         assertEquals(Telegraph.FLANK, installed.telegraph); assertEquals(.75, installed.output); assertTrue(installed.powered);
         assertEquals(EngineKind.OIL_TURBINE, installed.bestKind); assertEquals(900, installed.endurance); assertEquals(2, installed.autopilotMode);
     }
+    @Test void carryCopiesTheNozzleState() {
+        Ship flying = hull(); flying.nozzles = new dev.skydock.engine.NozzleState(4, 0, 2, 2, 4, 0);
+        Ship installed = Ship.load(flying.save(registries, false), registries);
+        assertEquals(dev.skydock.engine.NozzleState.NONE, installed.nozzles, "live jets are never saved");
+        DriveTelemetry.carry(flying, installed);
+        assertEquals(flying.nozzles, installed.nozzles);
+    }
 }

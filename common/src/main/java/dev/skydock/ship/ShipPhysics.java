@@ -2,7 +2,10 @@ package dev.skydock.ship;
 
 import dev.skydock.block.*;
 import dev.skydock.engine.Burner;
+import dev.skydock.engine.DriveNetworks;
 import dev.skydock.engine.FuelStores;
+import dev.skydock.engine.NozzleState;
+import dev.skydock.engine.Vectoring;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -33,7 +36,9 @@ public final class ShipPhysics {
         Vec3 forward = ShipPose.rotate(new Vec3(0, 0, -1), ship.pose.yaw());
         double inertia = FlightDynamics.inertia(ship.mass);
         Handling handling = ship.handling();
-        double turnFactor = Handling.turnFactor(handling.fins(), Handling.airflow(ship.velocity.horizontalDistance()), 0);
+        double airflow = Handling.airflow(ship.velocity.horizontalDistance());
+        // The heading lock sizes its steering by last tick's live turn jets; the turn itself uses this tick's (below).
+        double lockTurnFactor = Handling.turnFactor(handling.fins(), airflow, ship.nozzles.turnSide());
         // Holds drive local copies of the pilot's inputs; the raw input fields stay the pilot's.
         double climbInput = ship.climb, steeringInput = ship.steering;
         if (!Double.isNaN(ship.holdAltitude)) {
@@ -42,7 +47,7 @@ public final class ShipPhysics {
         }
         if (!Double.isNaN(ship.headingLock)) {
             ship.headingLock = Mth.positiveModulo(ship.headingLock + ship.steering * 1.5, 360);
-            steeringInput = FlightDynamics.headingSteer(ship.headingLock, ship.pose.yaw(), ship.yawVelocity) / turnFactor;
+            steeringInput = FlightDynamics.headingSteer(ship.headingLock, ship.pose.yaw(), ship.yawVelocity) / lockTurnFactor;
         }
         double cruiseRequested = ship.cruise ? FlightDynamics.cruiseThrottle(ship.velocity.dot(forward), ship.cruiseSpeed) * inertia : 0;
         double demand = Telegraph.demand(ship.cruise, cruiseRequested, ship.throttle, ship.telegraph);
@@ -50,20 +55,33 @@ public final class ShipPhysics {
         EngineKind poweredKind = null;
         double poweredSpeed = 0;
         double poweredThrust = 0;
-        // A landed ship with no lift to spare cannot move, so its engines neither burn nor show output.
-        boolean gate = burnGate(ship.cruise, ship.throttle, ship.appliedThrottle, steeringInput, demand) && Touchdown.thrustAllowed(ship.landed, buoyancy);
+        // The jets the engines reach open the gate (the live ones are empty at rest); a held ship that its lift jets can hover burns them at full climb.
+        DriveNetworks nets = ship.driveNetworks();
+        List<NozzleState> networkNozzles = ship.networkNozzles();
+        boolean hoverWanted = Vectoring.hoverWanted(buoyancy, ship.fittedNozzles().lift(), held(ship));
+        double nozzleClimb = nozzleClimb(hoverWanted, climbInput);
+        // A landed ship with no lift to spare cannot move, so its engines neither burn nor show output, unless it can hover off.
+        boolean gate = gate(burnGate(ship.cruise, ship.throttle, ship.appliedThrottle, steeringInput, demand, ship.slide), ship.fittedNozzles(),
+                nozzleClimb, ship.slide, ship.landed, buoyancy, hoverWanted);
+        NozzleState liveNozzles = NozzleState.NONE;
         if (gate) {
             ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
             double load = burnLoad(ship.appliedThrottle, steeringInput, demand, ship.cruise, flank);
+            double[] networkLoads = networkLoads(networkNozzles, ship.appliedThrottle, steeringInput, demand, ship.cruise, flank, nozzleClimb, ship.slide);
             Map<BlockPos, Burner> burners = new LinkedHashMap<>();
             for (BlockPos p : ship.enginePositions()) if (yard.getBlockEntity(ship.yard.offset(p)) instanceof Burner burner) burners.put(p, burner);
-            Burned burned = burnAll(burners, p -> load, FuelStores.of(yard, ship));
-            poweredThrust = burned.direct() + burned.multiblock();
+            // Old engines and engines on no network burn the plain load; the rest their network's.
+            Burned burned = burnAll(burners, p -> { int i = nets.networkOf(p); return i < 0 ? load : networkLoads[i]; }, FuelStores.of(yard, ship));
+            NozzleState[] live = liveNetworks(nets, networkNozzles, burned.burnedAt());
+            for (NozzleState jets : live) liveNozzles = liveNozzles.plus(jets);
+            // Old engines push directly; a multiblock engine pushes only through the jets its network reaches.
+            poweredThrust = Vectoring.drive(burned.direct(), networkThrust(nets, burned.burnedAt()), live, ship.appliedThrottle < 0);
             poweredSpeed = burned.maxSpeed();
             poweredKind = burned.best();
         }
         if (settleDrive(ship, gate, poweredKind)) tellFlyer(server, ship, "message.skydock.telegraph_no_fuel");
         boolean powered = ship.powered;
+        ship.nozzles = powered ? liveNozzles : NozzleState.NONE;
         if (ship.cruise && !powered) {
             ship.cruise = false;
             tellFlyer(server, ship, Touchdown.thrustAllowed(ship.landed, buoyancy) ? "message.skydock.cruise_no_fuel" : "message.skydock.cruise_overweight");
@@ -77,18 +95,18 @@ public final class ShipPhysics {
         ship.appliedClimb = FlightDynamics.approach(ship.appliedClimb, climbInput, .12);
         double thrust = powered ? ship.appliedThrottle * FlightDynamics.ACCELERATION * poweredThrust * (flank ? Telegraph.FLANK_THRUST : 1) / inertia : 0;
         Vec3 lateral = new Vec3(ship.velocity.x, 0, ship.velocity.z).subtract(forward.scale(ship.velocity.dot(forward)));
-        int liveSide = 0;
-        double push = Handling.slidePush(powered, liveSide, ship.slide, inertia);
+        double push = Handling.slidePush(powered, ship.nozzles.slideSide(), ship.slide, inertia);
         Vec3 right = ShipPose.rotate(new Vec3(1, 0, 0), ship.pose.yaw());
         Vec3 velocity = ship.velocity.multiply(.97, .9, .97).subtract(lateral.scale(Handling.slideDamping(handling.authority(), push != 0)))
                 .add(forward.scale(thrust)).add(right.scale(push));
-        double vertical = buoyancy < 0 ? Handling.sink(buoyancy, 0, powered) : ship.appliedClimb * Handling.climbAuthority(buoyancy, 0, powered);
+        double vertical = Vectoring.vertical(buoyancy, ship.appliedClimb, ship.nozzles, powered);
         velocity = new Vec3(velocity.x, velocity.y * .75 + vertical * .25, velocity.z);
         double horizontalLimit = Touchdown.speedLimit(speedLimit, ship.landed);
         if (velocity.horizontalDistance() > horizontalLimit) {
             double scale = horizontalLimit / velocity.horizontalDistance(); velocity = new Vec3(velocity.x * scale, velocity.y, velocity.z * scale);
         }
         double hullLength = Math.max(ship.hullBounds().getXsize(), ship.hullBounds().getZsize());
+        double turnFactor = Handling.turnFactor(handling.fins(), airflow, ship.nozzles.turnSide());
         ship.yawVelocity = turnStep(ship.yawVelocity, steeringInput, powered, FlightDynamics.turnRate(ship.mass, hullLength), turnFactor, handling.authority());
         double turn = ship.yawVelocity;
         if (Touchdown.probes(ship.landed, velocity, turn)) ship.landed = Touchdown.stillLanded(skidClearances(world, ship, ship.pose));
@@ -180,7 +198,7 @@ public final class ShipPhysics {
     /** A moored ship rests: no motion, no cruise, the telegraph at STOP and the engines idle. */
     static void idle(Ship ship) {
         ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.cruise = false; ship.telegraph = Telegraph.STOP;
-        ship.appliedThrottle = ship.appliedClimb = ship.output = 0; ship.powered = false; ship.bestKind = null;
+        ship.appliedThrottle = ship.appliedClimb = ship.output = 0; ship.powered = false; ship.bestKind = null; ship.nozzles = NozzleState.NONE;
     }
     /**
      * What the engines burned this tick: the thrust of the old engines that burned ({@code direct}) and of the multiblock engines
@@ -211,9 +229,51 @@ public final class ShipPhysics {
     static boolean burnGate(boolean cruise, float throttle, double appliedThrottle, double steeringInput, double demand) {
         return cruise || Math.abs(throttle) > .001 || Math.abs(appliedThrottle) > .001 || Math.abs(steeringInput) > .01 || Math.abs(demand) > .001;
     }
+    /** Whether the engines are asked to burn, as {@link #burnGate(boolean, float, double, double, double)}, or a slide is held. */
+    static boolean burnGate(boolean cruise, float throttle, double appliedThrottle, double steeringInput, double demand, float slide) {
+        return burnGate(cruise, throttle, appliedThrottle, steeringInput, demand) || Math.abs(slide) > .01;
+    }
+    /**
+     * The tick's gate: the engines are {@code asked} or a jet they reach is in use, and the ship is airborne, buoyant or about to hover
+     * off ({@code hoverWanted}): a landed ship too heavy to fly still lifts off on four lift jets while held.
+     */
+    static boolean gate(boolean asked, NozzleState fitted, double nozzleClimb, double slide, boolean landed, double buoyancy, boolean hoverWanted) {
+        return (asked || Vectoring.burns(fitted, nozzleClimb, slide)) && (Touchdown.thrustAllowed(landed, buoyancy) || hoverWanted);
+    }
+    /** The climb the jets answer to: full while the ship hovers, so its lift jets burn and open the gate, else the climb input. */
+    static double nozzleClimb(boolean hoverWanted, double climbInput) { return hoverWanted ? 1 : climbInput; }
+    /** Whether anyone or anything holds the ship: a pilot, an autopilot, cruise or a driven telegraph. */
+    static boolean held(Ship ship) { return ship.pilot != null || ship.autopilot != null || ship.cruise || ship.telegraph != Telegraph.STOP; }
     /** Fuel load per engine for the tick; FLANK burns {@link Telegraph#FLANK_FUEL} times as much. */
     static double burnLoad(double appliedThrottle, double steeringInput, double demand, boolean cruise, boolean flank) {
         return FlightDynamics.effectiveLoad(appliedThrottle, steeringInput, demand, cruise) * (flank ? Telegraph.FLANK_FUEL : 1);
+    }
+    /** As the five-argument load, raised to the jets' load while the engine's jets are {@code vectored} (in use). */
+    static double burnLoad(double appliedThrottle, double steeringInput, double demand, boolean cruise, boolean flank, boolean vectored, double climb, double slide) {
+        return Handling.nozzleLoad(FlightDynamics.effectiveLoad(appliedThrottle, steeringInput, demand, cruise), vectored, climb, slide) * (flank ? Telegraph.FLANK_FUEL : 1);
+    }
+    /** The load each network's engines burn: vectored when that network's own jets are in use. */
+    static double[] networkLoads(List<NozzleState> networkNozzles, double appliedThrottle, double steeringInput, double demand, boolean cruise, boolean flank,
+                                 double climb, double slide) {
+        double[] loads = new double[networkNozzles.size()];
+        for (int i = 0; i < loads.length; i++)
+            loads[i] = burnLoad(appliedThrottle, steeringInput, demand, cruise, flank, Vectoring.burns(networkNozzles.get(i), climb, slide), climb, slide);
+        return loads;
+    }
+    /** Each network's thrust: the summed thrust of its engines that burned ({@code burnedThrust}); an unburned engine adds nothing. */
+    static double[] networkThrust(DriveNetworks nets, Map<BlockPos, Double> burnedThrust) {
+        double[] thrust = new double[nets.networks().size()];
+        for (int i = 0; i < thrust.length; i++) for (BlockPos e : nets.networks().get(i).engines()) thrust[i] += burnedThrust.getOrDefault(e, 0.0);
+        return thrust;
+    }
+    /** Each network's jets ({@code networkNozzles}) when one of its engines burned, else {@link NozzleState#NONE}. */
+    static NozzleState[] liveNetworks(DriveNetworks nets, List<NozzleState> networkNozzles, Map<BlockPos, Double> burned) {
+        NozzleState[] live = new NozzleState[networkNozzles.size()];
+        for (int i = 0; i < live.length; i++) {
+            live[i] = NozzleState.NONE;
+            for (BlockPos e : nets.networks().get(i).engines()) if (burned.containsKey(e)) { live[i] = networkNozzles.get(i); break; }
+        }
+        return live;
     }
     /** Records which engines burned, and rings a driven telegraph back to STOP when they ran dry; true when the flyer must be told. */
     static boolean settleDrive(Ship ship, boolean gate, EngineKind poweredKind) {

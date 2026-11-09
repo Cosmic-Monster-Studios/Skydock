@@ -5,6 +5,7 @@ import dev.skydock.data.DockTier;
 import dev.skydock.block.FenceConnections;
 import dev.skydock.block.SkydockBlocks;
 import dev.skydock.engine.DriveNetworks;
+import dev.skydock.engine.NozzleState;
 import dev.skydock.part.BoardingRampBlock;
 import dev.skydock.part.RampGeometry;
 import net.minecraft.core.*;
@@ -55,6 +56,8 @@ public final class Ship {
     public boolean powered;
     /** Transient: the best kind among the engines that burned this tick, null when none did; written by physics. */
     public dev.skydock.block.EngineKind bestKind;
+    /** Transient: the jets of the duct networks whose engines burned this tick, {@link NozzleState#NONE} unpowered; written by physics. */
+    public NozzleState nozzles = NozzleState.NONE;
     /** Transient: full-load fuel seconds, written by {@code ShipManager.refresh}. */
     public int endurance = DriveTelemetry.NO_ENGINES;
     /** Transient: the autopilot mode, written by {@link Autopilot} on the server and by the pose packet on the client. */
@@ -76,6 +79,9 @@ public final class Ship {
             crystalRackCells = new TagCells(SkydockBlocks.CRYSTAL_RACKS);
     private DriveNetworks cachedDriveNetworks;
     private int driveNetworksRevision = -1;
+    // Each network's unblocked jets and their sum, rebuilt with the networks.
+    private List<NozzleState> cachedNetworkNozzles = List.of();
+    private NozzleState cachedFittedNozzles = NozzleState.NONE;
     private List<Surface> cachedSurface;
     private int surfaceRevision = -1;
     private List<Surface> cachedSkids;
@@ -157,7 +163,7 @@ public final class Ship {
     void initializePivot() {
         if (pivot != null) return;
         Vec3 old = legacyCenter(), next = occupiedCenter();
-        pivot = next; cachedHullBounds = null; hullRevision = -1; cachedSurface = null; cachedSkids = null; cachedRampBoxes = null; cachedCollision = null;
+        pivot = next; cachedHullBounds = null; hullRevision = -1; cachedDriveNetworks = null; cachedSurface = null; cachedSkids = null; cachedRampBoxes = null; cachedCollision = null;
         if (pose != null) pose = rebase(pose, old, next);
         if (previousPose != null) previousPose = rebase(previousPose, old, next);
     }
@@ -202,11 +208,19 @@ public final class Ship {
     /** The duct networks joining the formed engines to their jets, in the block frame, rebuilt only when the hull changes. */
     public DriveNetworks driveNetworks() {
         if (cachedDriveNetworks == null || driveNetworksRevision != revision) {
-            cachedDriveNetworks = DriveNetworks.build(blocks, this::state, hullBounds().move(center()));
+            DriveNetworks nets = DriveNetworks.build(blocks, this::state, hullBounds().move(center()));
+            List<NozzleState> each = new ArrayList<>(nets.networks().size());
+            NozzleState fitted = NozzleState.NONE;
+            for (DriveNetworks.Network n : nets.networks()) { NozzleState jets = NozzleState.of(n); each.add(jets); fitted = fitted.plus(jets); }
+            cachedDriveNetworks = nets; cachedNetworkNozzles = List.copyOf(each); cachedFittedNozzles = fitted;
             driveNetworksRevision = revision;
         }
         return cachedDriveNetworks;
     }
+    /** {@link NozzleState#of} each of {@link #driveNetworks()}, in its order. */
+    public List<NozzleState> networkNozzles() { driveNetworks(); return cachedNetworkNozzles; }
+    /** Every jet the engines reach ({@link NozzleState#fitted}): what the ship can use once its engines burn. */
+    public NozzleState fittedNozzles() { driveNetworks(); return cachedFittedNozzles; }
     /** Cells holding an aether envelope, recomputed only when the hull changes. */
     public List<BlockPos> envelopePositions() { return envelopeCells.of(blocks, revision); }
     /** Cells holding a fuel bunker, recomputed only when the hull changes. */
@@ -229,11 +243,11 @@ public final class Ship {
             return cells;
         }
     }
-    /** Fitted handling parts and stabiliser authority, recomputed only when the hull or the mass changes. */
+    /** Fitted handling parts, the side and lift jets the engines reach, and stabiliser authority, recomputed only when the hull or the mass changes. */
     public Handling handling() { return handling(HullStats.Classifier.TAGS); }
     Handling handling(HullStats.Classifier classifier) {
         if (cachedHandling == null || handlingRevision != revision || Double.compare(handlingMass, mass) != 0 || handlingClassifier != classifier) {
-            cachedHandling = Handling.of(HullStats.of(blocks.values(), classifier), mass);
+            cachedHandling = Handling.of(HullStats.of(blocks.values(), classifier), mass).reaching(fittedNozzles());
             handlingRevision = revision; handlingMass = mass; handlingClassifier = classifier;
         }
         return cachedHandling;

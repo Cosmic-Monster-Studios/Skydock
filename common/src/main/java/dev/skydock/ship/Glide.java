@@ -1,5 +1,7 @@
 package dev.skydock.ship;
 
+import dev.skydock.engine.EngineControllerBlock;
+import dev.skydock.engine.NozzleState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -78,17 +80,20 @@ public final class Glide {
     }
 
     /**
-     * What the glide controller knows of a hull: its inertia, burning thrust T (at least 1), turn rate, fins and nozzles, buoyancy,
-     * and whether its engines burned last tick.
+     * What the glide controller knows of a hull: its inertia, burning thrust T (at least 1), turn rate, fins, the side jets it can slide
+     * on, the off-centre side jets it can turn on and the lift jets its engines reach, buoyancy, and whether its engines burned last tick.
      */
-    public record Craft(double inertia, double thrust, double turnRate, int fins, int sideNozzles, int liftNozzles, double buoyancy, boolean powered) {
+    public record Craft(double inertia, double thrust, double turnRate, int fins, int sideNozzles, int turnSide, int liftNozzles, double buoyancy, boolean powered) {
         public static Craft of(Ship ship) {
-            double thrust = 0;
-            for (BlockPos p : ship.enginePositions()) thrust += HullStats.Classifier.TAGS.thrust(ship.state(p));
+            // Old engines push directly; a multiblock engine through the aft jets its network reaches. Server and client build the same networks.
+            double direct = 0;
+            for (BlockPos p : ship.enginePositions()) if (EngineControllerBlock.design(ship.state(p)) == null) direct += HullStats.Classifier.TAGS.thrust(ship.state(p));
+            double thrust = direct + ship.driveNetworks().forwardThrust(p -> HullStats.Classifier.TAGS.thrust(ship.state(p)));
             double length = Math.max(ship.hullBounds().getXsize(), ship.hullBounds().getZsize());
-            Handling handling = ship.handling();
-            return new Craft(FlightDynamics.inertia(ship.mass), Math.max(1, thrust), FlightDynamics.turnRate(ship.mass, length),
-                    handling.fins(), handling.sideNozzles(), handling.liftNozzles(), ship.mass <= 0 ? 0 : (ship.lift - ship.mass) / ship.mass, ship.powered);
+            // The jets the engines reach, not the live ones: a ship at rest burned nothing last tick, yet a landing glide must plan its slide.
+            NozzleState reach = ship.fittedNozzles();
+            return new Craft(FlightDynamics.inertia(ship.mass), Math.max(1, thrust), FlightDynamics.turnRate(ship.mass, length), ship.handling().fins(),
+                    reach.slideSide(), reach.turnSide(), reach.lift(), ship.mass <= 0 ? 0 : (ship.lift - ship.mass) / ship.mass, ship.powered);
         }
     }
     /** The pilot inputs a glide sets for one tick. */
@@ -133,7 +138,7 @@ public final class Glide {
         }
         double throttle = Math.clamp((.03 * u + .2 * (u - forwardSpeed)) / FlightDynamics.ACCELERATION * craft.inertia() / craft.thrust(), -1, 1);
         double turn = Math.clamp(.1 * Mth.wrapDegrees(heading - pose.yaw()) - .5 * yawVelocity, -TURN, TURN);
-        double steering = Math.clamp(turn / (craft.turnRate() * Handling.turnFactor(craft.fins(), Handling.airflow(horizontalSpeed), craft.sideNozzles())), -1, 1);
+        double steering = Math.clamp(turn / (craft.turnRate() * Handling.turnFactor(craft.fins(), Handling.airflow(horizontalSpeed), craft.turnSide())), -1, 1);
         return new Command((float) throttle, towardZero(steering), (float) climb, (float) slide);
     }
     /** The float nearest {@code v} that is no larger in size, so a steering input never turns faster than the {@link #TURN} it was sized for. */

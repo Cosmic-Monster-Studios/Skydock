@@ -165,7 +165,7 @@ class GlideTest {
     private static final ShipPose TARGET = new ShipPose(100, 64, 100, 30);
 
     private static Glide.Craft craft(double mass, double thrust, double length, int sideNozzles) {
-        return new Glide.Craft(FlightDynamics.inertia(mass), thrust, FlightDynamics.turnRate(mass, length), 0, sideNozzles, 0, 1, true);
+        return new Glide.Craft(FlightDynamics.inertia(mass), thrust, FlightDynamics.turnRate(mass, length), 0, sideNozzles, sideNozzles, 0, 1, true);
     }
 
     /** One tick of {@code ShipPhysics.step}'s motion lines, with every engine fuelled and no collision. */
@@ -177,9 +177,8 @@ class GlideTest {
         void step(Glide.Command command) {
             Vec3 forward = ShipPose.rotate(new Vec3(0, 0, -1), pose.yaw()), right = ShipPose.rotate(new Vec3(1, 0, 0), pose.yaw());
             double turnFactor = Handling.turnFactor(craft.fins(), Handling.airflow(velocity.horizontalDistance()), 0);
-            // ShipPhysics.burnGate has no slide term yet (side nozzles push nothing in game), so the plant adds one: a pure sideways command opens the gate.
-            boolean powered = ShipPhysics.burnGate(false, command.throttle(), appliedThrottle, command.steering(), command.throttle())
-                    || Math.abs(command.slide()) > .01;
+            // As ShipPhysics' gate: a pure sideways command opens it.
+            boolean powered = ShipPhysics.burnGate(false, command.throttle(), appliedThrottle, command.steering(), command.throttle(), command.slide());
             appliedThrottle = FlightDynamics.approach(appliedThrottle, Math.clamp(command.throttle(), -1, 1), .1);
             appliedClimb = FlightDynamics.approach(appliedClimb, command.climb(), .12);
             double thrust = powered ? appliedThrottle * FlightDynamics.ACCELERATION * craft.thrust() / craft.inertia() : 0;
@@ -286,14 +285,14 @@ class GlideTest {
     }
     @Test void landingDescendsAtUpToOneBlockASecondToASoftTouchdown() {
         for (double buoyancy : new double[]{0, .2, 1, 5}) for (double height : new double[]{.5, 6, 24}) for (double bps : new double[]{0, 3.9}) {
-            Descent d = descend(new Glide.Craft(SCOUT.inertia(), SCOUT.thrust(), SCOUT.turnRate(), 0, 0, 0, buoyancy, true), height, bps);
+            Descent d = descend(new Glide.Craft(SCOUT.inertia(), SCOUT.thrust(), SCOUT.turnRate(), 0, 0, 0, 0, buoyancy, true), height, bps);
             String at = "buoyancy=" + buoyancy + " height=" + height + " bps=" + bps;
             assertTrue(d.groundTick() >= 0 && d.groundTick() <= 1200, "reaches the ground within 60 s: " + at);
             assertTrue(d.minVerticalBps() >= -1.01, "descends at up to 1 b/s: " + at);
             assertTrue(d.groundHorizontalBps() <= Touchdown.MAX_HORIZONTAL_BPS && d.groundVerticalBps() <= Touchdown.MAX_VERTICAL_BPS, "a skid touchdown: " + at);
         }
         for (double height : new double[]{.5, 6, 24}) {
-            Descent d = descend(new Glide.Craft(SCOUT.inertia(), SCOUT.thrust(), SCOUT.turnRate(), 0, 0, 0, -.5, true), height, 3.9);
+            Descent d = descend(new Glide.Craft(SCOUT.inertia(), SCOUT.thrust(), SCOUT.turnRate(), 0, 0, 0, 0, -.5, true), height, 3.9);
             assertTrue(d.groundTick() >= 0 && d.groundVerticalBps() <= Touchdown.MAX_VERTICAL_BPS, "an overweight hull still sinks softly: " + height);
         }
     }

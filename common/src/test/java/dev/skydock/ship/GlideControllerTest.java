@@ -15,7 +15,7 @@ class GlideControllerTest {
         Bootstrap.bootStrap();
     }
 
-    private static final Glide.Craft SCOUT = new Glide.Craft(FlightDynamics.inertia(4000), 1, FlightDynamics.turnRate(4000, 16), 0, 0, 0, 1, true);
+    private static final Glide.Craft SCOUT = new Glide.Craft(FlightDynamics.inertia(4000), 1, FlightDynamics.turnRate(4000, 16), 0, 0, 0, 0, 1, true);
 
     /** A fuelled one-engine ship at {@code pose}, moving at {@code velocity}. */
     private static Ship ship(ShipPose pose, Vec3 velocity) {

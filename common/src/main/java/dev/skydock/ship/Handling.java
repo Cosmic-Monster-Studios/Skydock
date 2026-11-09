@@ -16,6 +16,11 @@ public record Handling(int fins, int stabilisers, int sideNozzles, int liftNozzl
                 authority(stabilisers, mass));
     }
 
+    /** These parts with the side and lift jets the engines reach in place of every jet by facing, so a dead jet gives no turn, slide or climb. */
+    public Handling reaching(dev.skydock.engine.NozzleState reachable) {
+        return new Handling(fins, stabilisers, reachable.slideSide(), reachable.lift(), authority);
+    }
+
     /** Airflow row: horizontal speed over .2 blocks/tick, clamped to [.25, 1], and .25 for NaN; unused with no fins. */
     public static double airflow(double horizontalSpeed) {
         return Double.isNaN(horizontalSpeed) ? .25 : Math.clamp(horizontalSpeed / .2, .25, 1);
