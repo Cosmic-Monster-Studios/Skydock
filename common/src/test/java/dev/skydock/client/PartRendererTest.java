@@ -70,4 +70,19 @@ class PartRendererTest {
         assertEquals(ShipRenderer.MAX_PART_DRAWS, n);
         for (int k = 0; k < n; k++) assertEquals(cells - 1 - k, chosen[k]);
     }
+    @Test void aLongUnpoweredConduitRunSpendsNoDrawSlot() {
+        // 300 conduit cells right by the camera and 50 other parts further off: the conduits draw nothing unpowered, so all 50 parts draw.
+        Ship ship = new Ship(); ship.powered = false;
+        ShipPartRenderer conduit = dev.skydock.client.part.NozzleRenderer.conduit();
+        ShipPartRenderer rudder = (context, poses, buffers) -> {};
+        int conduits = 300, parts = 50, cells = conduits + parts;
+        double[] distance = new double[cells];
+        for (int i = 0; i < conduits; i++) distance[i] = ShipRenderer.partDistance(conduit, ship, new BlockPos(i, 0, 0), 1 + i * .01);
+        for (int i = conduits; i < cells; i++) distance[i] = ShipRenderer.partDistance(rudder, ship, new BlockPos(i, 0, 0), 20);
+        int[] chosen = new int[cells];
+        int n = ShipRenderer.choosePartCells(distance, cells, ShipRenderer.partBudget(0, cells), new long[cells], chosen);
+        assertEquals(parts, n, "every other part draws");
+        for (int k = 0; k < n; k++) assertTrue(chosen[k] >= conduits, "no conduit takes a slot");
+        assertEquals(-1, ShipRenderer.partDistance(rudder, ship, BlockPos.ZERO, ShipPartRenderer.RANGE_MOVING + 1), "beyond its range a part never draws");
+    }
 }

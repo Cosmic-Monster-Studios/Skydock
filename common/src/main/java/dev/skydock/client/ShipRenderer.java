@@ -62,6 +62,13 @@ public final class ShipRenderer {
         for (int k = 0; k < budget; k++) chosen[k] = (int) keys[k];
         return budget;
     }
+    /**
+     * Part cell {@code cell}'s distance for {@link #choosePartCells}, or -1 when it draws nothing this frame: beyond its renderer's range,
+     * or idle aboard {@code ship} (an unpowered conduit), so it spends no draw slot.
+     */
+    static double partDistance(ShipPartRenderer renderer, Ship ship, BlockPos cell, double distance) {
+        return distance > renderer.range() || renderer.idleAboard(ship, cell) ? -1 : distance;
+    }
     /** Render-thread scratch for the part pass, sized to the most part cells a mesh keeps. */
     private static final double[] partDistance = new double[MAX_PART_CELLS];
     private static final long[] partKeys = new long[MAX_PART_CELLS];
@@ -137,18 +144,26 @@ public final class ShipRenderer {
         Minecraft mc = Minecraft.getInstance();
         Map<RenderType, List<BlockPos>> byType = new LinkedHashMap<>();
         Set<BlockPos> dynamic = new LinkedHashSet<>();
-        List<BlockPos> partCells = new ArrayList<>();
+        List<BlockPos> partCells = new ArrayList<>(), conduits = new ArrayList<>();
         double reach = 0;
+        boolean aether = false;
         for (var entry : view.blocks().entrySet()) {
             BlockState state = entry.getValue(); if (state.isAir()) continue;
             ShipRenderLayers.Classified classified = ShipRenderLayers.classify(state);
             if (classified.inStaticMesh()) byType.computeIfAbsent(classified.layer(), key -> new ArrayList<>()).add(entry.getKey());
             else if (state.getRenderShape() == RenderShape.ENTITYBLOCK_ANIMATED || classified.layer() == RenderType.translucent()) dynamic.add(entry.getKey());
-            if (classified.hasPartRenderer() && partCells.size() < MAX_PART_CELLS) {
+            dev.skydock.engine.EngineDesign design = dev.skydock.engine.EngineControllerBlock.design(state);
+            if (design != null && design.era() == Era.AETHER) aether = true;
+            if (!classified.hasPartRenderer()) continue;
+            // Conduit glass glows only on an aether engine's network, so conduits queue behind every other part.
+            if (state.is(SkydockBlocks.AETHER_CONDUIT.get())) conduits.add(entry.getKey());
+            else if (partCells.size() < MAX_PART_CELLS) {
                 partCells.add(entry.getKey());
                 reach = Math.max(reach, ShipPartRenderers.get(state).reach(state));
             }
         }
+        // A hull with no formed aether engine keeps none of them.
+        if (aether) for (BlockPos p : conduits) if (partCells.size() < MAX_PART_CELLS) partCells.add(p);
         List<BuiltLayer> layers = new ArrayList<>();
         RandomSource random = RandomSource.create();
         PoseStack poses = new PoseStack();
@@ -249,8 +264,8 @@ public final class ShipRenderer {
                     ShipPartRenderer renderer = ShipPartRenderers.get(state);
                     partState[i] = state; partRenderer[i] = renderer;
                     if (renderer == null) { partDistance[i] = -1; continue; }
-                    double dx = p.getX() - ex, dy = p.getY() - ey, dz = p.getZ() - ez, distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                    partDistance[i] = distance > renderer.range() ? -1 : distance;
+                    double dx = p.getX() - ex, dy = p.getY() - ey, dz = p.getZ() - ez;
+                    partDistance[i] = partDistance(renderer, ship, p, Math.sqrt(dx * dx + dy * dy + dz * dz));
                 }
             }
             int chosen = budget == 0 ? 0 : choosePartCells(partDistance, cells, budget, partKeys, partChosen);

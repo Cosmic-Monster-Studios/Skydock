@@ -51,6 +51,13 @@ public final class NozzleRenderer implements ShipPartRenderer {
         poses.popPose();
     }
 
+    /** Unpowered, or off every live network, the cell draws nothing; the jets are cached per hull revision. */
+    @Override public boolean idleAboard(Ship ship, BlockPos cell) {
+        if (!ship.powered) return true;
+        NozzlePlumes.Jets jets = NozzlePlumes.jets(ship);
+        return !(conduit ? jets.conduits() : jets.cells()).contains(cell);
+    }
+
     /** The glow's brightness at {@code output}: a quarter while idling POWERED, full at full output either way. */
     static double brightness(double output) { return .25 + .75 * Math.min(1, Math.abs(output)); }
 
