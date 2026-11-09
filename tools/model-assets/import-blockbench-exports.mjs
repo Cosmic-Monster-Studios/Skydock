@@ -42,7 +42,8 @@ const ids = [
   'brass_porthole',
   'searchlight', 'searchlight_yoke', 'searchlight_head', 'searchlight_lens',
   'running_light', 'running_light_glow',
-  'nameplate'
+  'nameplate',
+  'ships_bell', 'ships_bell_swing'
 ];
 const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker', 'speed_pennant', 'boarding_ramp', 'steam_engine_controls', 'turbine_engine_controls', 'aether_engine_breech', 'oil_tank', 'crystal_rack', 'nameplate']);
 // Blocks laid along a horizontal axis: the runners of a landing skid.
@@ -57,7 +58,8 @@ const partSets = {
   aether_conduit: { parts: ['core', 'side', 'inventory'], item: 'inventory' },
   smokestack: { parts: ['segment', 'top'], item: 'top' },
   searchlight: { parts: ['base', 'inventory'], item: 'inventory' },
-  running_light: { parts: ['white'], item: 'white' }
+  running_light: { parts: ['white'], item: 'white' },
+  ships_bell: { parts: ['base', 'inventory'], item: 'inventory' }
 };
 const liftBitOrder = ['east', 'west', 'up', 'down', 'south', 'north'];
 const displayDefaults = {

@@ -52,6 +52,8 @@ The smokestack is a part set too: `segment` and `top` under `smokestack.parts`, 
 
 The searchlight is a part set as well: `base` and `inventory` under `searchlight.parts`, exported as `searchlight_base` and `searchlight_inventory`, with the item model's parent `skydock:block/searchlight_inventory`. Its blockstate is hand-written (every facing, lit or not, on the base model) and never written by the importer. Its `searchlight_yoke`, `searchlight_head` and `searchlight_lens` pieces are plain ids marked `"piece": true`. These models mix `palette_v2` tiles with the `glass` set, so their entries carry no `palette`: each texture resolves by its own folder.
 
+The ship's bell is a part set like the searchlight: `base` and `inventory` under `ships_bell.parts`, exported as `ships_bell_base` and `ships_bell_inventory`, with the item model's parent `skydock:block/ships_bell_inventory`. Its four-facing blockstate on the base model is hand-written and never written by the importer. Its `ships_bell_swing` piece is a plain id marked `"piece": true`. These entries carry no `palette` either: they mix `palette_v2` with the `deck` set.
+
 The running light is a part set with one part: `white` under `running_light.parts`, exported as `running_light_white`, which is also the item model's parent. Its 18-variant blockstate (every colour and facing) and the `running_light_red` and `running_light_green` child models are hand-written, and the importer never writes them. Its `running_light_glow` piece is a plain id marked `"piece": true`; the red and green glow pieces are hand-written child models with one-variant blockstates. Like the searchlight, these entries carry no `palette`.
 
 ## Pieces

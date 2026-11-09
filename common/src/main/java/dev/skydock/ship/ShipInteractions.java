@@ -141,11 +141,13 @@ public final class ShipInteractions {
         if (state.is(SkydockBlocks.LIFT_CELLS)) return DeviceBlock.Kind.LIFT;
         if (state.is(SkydockBlocks.BALLAST.get())) return DeviceBlock.Kind.BALLAST;
         if (state.is(SkydockBlocks.ENGINE_TELEGRAPH.get())) return DeviceBlock.Kind.TELEGRAPH;
+        if (state.is(SkydockBlocks.SHIPS_BELL.get())) return DeviceBlock.Kind.BELL;
         return null;
     }
     /** {@code hitLocation} is where the use struck the block in the ship's frame; null for a use from a menu. */
     private static boolean activate(ServerPlayer player, Ship ship, BlockPos local, DeviceBlock.Kind kind, Vec3 hitLocation) {
         if (kind == DeviceBlock.Kind.TELEGRAPH) return ringTelegraph(player, ship, local, hitLocation);
+        if (kind == DeviceBlock.Kind.BELL) { dev.skydock.part.ShipsBell.ringAboard(player.getServer(), ship, local); return true; }
         if (kind == DeviceBlock.Kind.HELM) {
             if (player.getUUID().equals(ship.pilot)) { ShipManager.release(player); return true; }
             if (ship.pilot != null) { ShipManager.tell(player, "message.skydock.helm_occupied"); return true; }

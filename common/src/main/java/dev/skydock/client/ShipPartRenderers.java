@@ -15,6 +15,7 @@ import dev.skydock.client.part.NozzleRenderer;
 import dev.skydock.client.part.RudderFinRenderer;
 import dev.skydock.client.part.RunningLightRenderer;
 import dev.skydock.client.part.SearchlightRenderer;
+import dev.skydock.client.part.ShipsBellRenderer;
 import dev.skydock.client.part.SpeedPennantRenderer;
 import dev.skydock.client.part.StabiliserRenderer;
 import dev.skydock.ship.Ship;
@@ -87,6 +88,7 @@ public final class ShipPartRenderers {
         SkydockBlocks.SEARCHLIGHT.listen(block -> register(block, new SearchlightRenderer()));
         SkydockBlocks.RUNNING_LIGHT.listen(block -> register(block, new RunningLightRenderer()));
         SkydockBlocks.NAMEPLATE.listen(block -> register(block, new NameplateRenderer()));
+        SkydockBlocks.SHIPS_BELL.listen(block -> register(block, new ShipsBellRenderer()));
         SkydockBlocks.PART_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.FUEL_BUNKER_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.ENGINE_CONTROLLER_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));

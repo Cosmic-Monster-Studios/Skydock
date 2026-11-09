@@ -10,4 +10,7 @@ class DeviceBlockTest {
         assertTrue(EntityBlock.class.isAssignableFrom(PartDeviceBlock.class));
         assertTrue(DeviceBlock.class.isAssignableFrom(PartDeviceBlock.class));
     }
+    @Test void theBellIsAnAnimatedKind() {
+        assertTrue(DeviceBlock.Kind.BELL.animated, "its swing is a piece a part renderer draws, so it is built as a PartDeviceBlock");
+    }
 }

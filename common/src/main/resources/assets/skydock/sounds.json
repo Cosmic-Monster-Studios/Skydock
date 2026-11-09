@@ -285,5 +285,14 @@
         "type": "event"
       }
     ]
+  },
+  "ships_bell": {
+    "subtitle": "subtitles.skydock.ships_bell",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event"
+      }
+    ]
   }
 }

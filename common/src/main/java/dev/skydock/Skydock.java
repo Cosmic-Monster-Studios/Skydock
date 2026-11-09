@@ -13,6 +13,7 @@ import dev.skydock.data.MassTable;
 import dev.skydock.data.PatternLoader;
 import dev.skydock.network.ShipNetwork;
 import dev.skydock.network.DockNetwork;
+import dev.skydock.network.PartNetwork;
 import dev.skydock.assembly.AssemblyManager;
 import dev.skydock.ship.ShipManager;
 import net.minecraft.resources.ResourceLocation;
@@ -32,6 +33,7 @@ public final class Skydock {
         dev.skydock.engine.AetherGrowth.init();
         ShipNetwork.init();
         DockNetwork.init();
+        PartNetwork.init();
         dev.skydock.cargo.CargoNetwork.init();
         dev.architectury.event.events.common.PlayerEvent.PLAYER_JOIN.register(dev.skydock.cargo.CargoService::sync);
         dev.architectury.event.events.common.PlayerEvent.PLAYER_QUIT.register(dev.skydock.ship.ShipManager::playerLeft);

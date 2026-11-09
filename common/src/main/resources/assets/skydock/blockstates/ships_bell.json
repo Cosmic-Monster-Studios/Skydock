@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "skydock:block/ships_bell_base"
+    },
+    "facing=east": {
+      "model": "skydock:block/ships_bell_base",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "skydock:block/ships_bell_base",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "skydock:block/ships_bell_base",
+      "y": 270
+    }
+  }
+}

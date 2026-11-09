@@ -157,6 +157,9 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<NameplateBlock> NAMEPLATE = register("nameplate", () -> new NameplateBlock(props().strength(2)));
     public static final RegistrySupplier<BlockEntityType<NameplateBlockEntity>> NAMEPLATE_ENTITY = ENTITIES.register("nameplate", () ->
             BlockEntityType.Builder.of(NameplateBlockEntity::new, NAMEPLATE.get()).build(null));
+    /** A brass bell on an iron bracket: rung by hand aboard or in the world, never by redstone; the bell that swings is a piece. */
+    public static final RegistrySupplier<DeviceBlock> SHIPS_BELL = part("ships_bell", () -> new PartDeviceBlock(DeviceBlock.Kind.BELL, props().strength(3)));
+    public static final RegistrySupplier<Block> SHIPS_BELL_SWING = piece("ships_bell_swing");
     /** An aether crystal: the aether drive's fuel, 24,000 furnace ticks each; not furnace fuel. */
     public static final RegistrySupplier<Item> AETHER_CRYSTAL = ITEMS.register("aether_crystal", () -> new Item(new Item.Properties()));
     /** A cluster growing on budding aether: no item, never crafted; only a large one drops crystals. */

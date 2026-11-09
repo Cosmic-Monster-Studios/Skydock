@@ -20,13 +20,14 @@ public final class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
         if (menu.view.ship() != null && actionable(menu.view.kind()))
             primaryAction = addRenderableWidget(Button.builder(actionLabel(), button -> action()).bounds(leftPos + 24, topPos + 132, imageWidth - 48, 20).build());
     }
-    private static boolean actionable(DeviceBlock.Kind kind) { return kind == DeviceBlock.Kind.HELM || kind == DeviceBlock.Kind.CLAMP || kind == DeviceBlock.Kind.SEAT; }
+    private static boolean actionable(DeviceBlock.Kind kind) { return kind == DeviceBlock.Kind.HELM || kind == DeviceBlock.Kind.CLAMP || kind == DeviceBlock.Kind.SEAT || kind == DeviceBlock.Kind.BELL; }
     private Component actionLabel() {
         int flags = menu.flags();
         return switch (menu.view.kind()) {
             case HELM -> (flags & 8) != 0 ? Component.translatable("gui.skydock.helm_release", SkydockClient.releaseKey()) : Component.translatable("gui.skydock.helm_engage");
             case CLAMP -> Component.translatable((flags & 1) != 0 ? "gui.skydock.clamp_release" : "gui.skydock.clamp_secure");
             case SEAT -> (flags & 32) != 0 ? Component.translatable("gui.skydock.seat_stand", SkydockClient.releaseKey()) : Component.translatable("gui.skydock.seat_take");
+            case BELL -> Component.translatable("gui.skydock.bell_ring");
             default -> Component.empty();
         };
     }
@@ -59,6 +60,7 @@ public final class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
             case SEAT -> new String[] { I18n.get((flags & 32) != 0 ? "gui.skydock.seat_seated" : (flags & 16) != 0 ? "gui.skydock.seat_occupied" : "gui.skydock.seat_available"), I18n.get("gui.skydock.seat_note1"), I18n.get("gui.skydock.seat_note2", SkydockClient.releaseKey()) };
             case LIFT -> new String[] { I18n.get(menu.amount() == 1 ? "gui.skydock.lift_one" : "gui.skydock.lift_many", menu.amount()), I18n.get("gui.skydock.lift_cluster", String.format(java.util.Locale.ROOT, "%.0f", menu.value())), I18n.get("gui.skydock.lift_note") };
             case TELEGRAPH -> telegraphLines(flags);
+            case BELL -> new String[] { I18n.get("gui.skydock.bell_note1"), I18n.get("gui.skydock.bell_note2") };
             case BALLAST -> new String[] { I18n.get("gui.skydock.ballast_mass", String.format(java.util.Locale.ROOT, "%.0f", menu.value())), I18n.get("gui.skydock.ballast_note1"), I18n.get("gui.skydock.ballast_note2") };
         };
     }

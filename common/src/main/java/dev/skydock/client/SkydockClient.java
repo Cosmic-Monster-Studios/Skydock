@@ -5,6 +5,7 @@ import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
 import dev.architectury.registry.menu.MenuRegistry;
 import dev.skydock.block.SkydockBlocks;
 import dev.skydock.network.DockNetwork;
+import dev.skydock.network.PartNetwork;
 import dev.skydock.network.ShipNetwork;
 import dev.skydock.network.ShipState;
 import dev.skydock.ship.*;
@@ -40,6 +41,7 @@ public final class SkydockClient {
         ShipNetwork.clientReceiver = SkydockClient::receive;
         ShipNetwork.poseReceiver = SkydockClient::receivePose;
         DockNetwork.clientReceiver = DockView::receive;
+        PartNetwork.clientReceiver = ClientPartEvents::receive;
         dev.skydock.cargo.CargoNetwork.clientReceiver = ClientCargo::receive;
         ShipManager.ClientShipAccess.provider = level -> {
             if (levelShips == null || levelShipsDimension != level.dimension()) {

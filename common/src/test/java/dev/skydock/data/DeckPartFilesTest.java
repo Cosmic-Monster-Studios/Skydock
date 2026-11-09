@@ -37,6 +37,37 @@ class DeckPartFilesTest {
         assertEquals("minecraft:copper_ingot", recipe.getAsJsonObject("key").getAsJsonObject("C").get("item").getAsString());
         assertEquals("minecraft:signs", recipe.getAsJsonObject("key").getAsJsonObject("S").get("tag").getAsString());
     }
+    @Test void aShipsBellIsADecorationThatFacesItsRinger() throws IOException {
+        assertVariantBlock("ships_bell", FACINGS, "pickaxe", 1, null);
+        JsonObject variants = json("assets/skydock/blockstates/ships_bell.json").getAsJsonObject("variants");
+        List<String> facings = List.of("north", "east", "south", "west");
+        for (int i = 0; i < 4; i++) {
+            JsonObject v = variants.getAsJsonObject("facing=" + facings.get(i));
+            assertEquals("skydock:block/ships_bell_base", v.get("model").getAsString());
+            assertEquals(90 * i, v.has("y") ? v.get("y").getAsInt() : 0, facings.get(i) + " turns the bracket");
+        }
+        assertEquals("skydock:block/ships_bell_inventory", json("assets/skydock/models/item/ships_bell.json").get("parent").getAsString());
+        assertFalse(exists("assets/skydock/models/block/ships_bell.json"), "the bell has no single block model");
+    }
+    @Test void theBellItselfIsAPiece() throws IOException { assertPiece("ships_bell_swing"); }
+    @Test void theShipsBellsTexturesAllExist() throws IOException {
+        for (String model : List.of("ships_bell_base", "ships_bell_swing", "ships_bell_inventory")) assertTexturesExist(model);
+    }
+    @Test void aShipsBellIsCraftedFromCopperGoldAndAChain() throws IOException {
+        JsonObject recipe = json("data/skydock/recipe/ships_bell.json");
+        assertEquals("misc", recipe.get("category").getAsString());
+        assertEquals(List.of(" H ", "CGC", " C "), recipe.getAsJsonArray("pattern").asList().stream().map(e -> e.getAsString()).toList());
+        JsonObject key = recipe.getAsJsonObject("key");
+        assertEquals("minecraft:chain", key.getAsJsonObject("H").get("item").getAsString());
+        assertEquals("minecraft:copper_ingot", key.getAsJsonObject("C").get("item").getAsString());
+        assertEquals("minecraft:gold_ingot", key.getAsJsonObject("G").get("item").getAsString());
+    }
+    @Test void theBellRingsWithTheVanillaBellUntilItsOwnRecordingLands() throws IOException {
+        JsonObject bell = json("assets/skydock/sounds.json").getAsJsonObject("ships_bell");
+        JsonObject sound = bell.getAsJsonArray("sounds").get(0).getAsJsonObject();
+        assertEquals("minecraft:block.bell.use", sound.get("name").getAsString());
+        assertEquals("event", sound.get("type").getAsString());
+    }
     /** Two shaped recipes with one grid would shadow each other. */
     @Test void noTwoShapedRecipesShareAGrid() throws IOException {
         Map<String, String> grids = new HashMap<>();

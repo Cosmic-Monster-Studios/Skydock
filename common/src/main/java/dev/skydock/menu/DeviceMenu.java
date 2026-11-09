@@ -120,6 +120,7 @@ public final class DeviceMenu extends AbstractContainerMenu {
         return Component.translatable(switch (kind) {
             case HELM -> "block.skydock.helm"; case CLAMP -> "block.skydock.mooring_clamp"; case SEAT -> "block.skydock.seat";
             case LIFT -> "block.skydock.lift_cell"; case BALLAST -> "block.skydock.ballast"; case TELEGRAPH -> "block.skydock.engine_telegraph";
+            case BELL -> "block.skydock.ships_bell";
         });
     }
     @Override public ItemStack quickMoveStack(Player player, int index) { return ItemStack.EMPTY; }
@@ -133,6 +134,7 @@ public final class DeviceMenu extends AbstractContainerMenu {
             case HELM -> state.is(SkydockBlocks.HELM.get()); case CLAMP -> state.is(SkydockBlocks.CLAMP.get());
             case SEAT -> state.is(SkydockBlocks.SEAT.get()); case LIFT -> state.is(SkydockBlocks.LIFT_CELLS);
             case BALLAST -> state.is(SkydockBlocks.BALLAST.get()); case TELEGRAPH -> state.is(SkydockBlocks.ENGINE_TELEGRAPH.get());
+            case BELL -> state.is(SkydockBlocks.SHIPS_BELL.get());
         };
     }
     @Override public boolean clickMenuButton(Player player, int button) {

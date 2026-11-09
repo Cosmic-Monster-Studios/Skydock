@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.*;
 public class DeviceBlock extends HorizontalDirectionalBlock {
     /** {@code animated} kinds are built as {@link PartDeviceBlock}s and carry a {@link PartBlockEntity} so a part renderer can draw them. */
     public enum Kind {
-        HELM(false), CLAMP(false), SEAT(false), LIFT(false), BALLAST(false), TELEGRAPH(true);
+        HELM(false), CLAMP(false), SEAT(false), LIFT(false), BALLAST(false), TELEGRAPH(true), BELL(true);
         public final boolean animated;
         Kind(boolean animated) { this.animated = animated; }
     }
@@ -36,6 +36,7 @@ public class DeviceBlock extends HorizontalDirectionalBlock {
             case HELM -> box(1, 0, 1, 15, 20, 15);
             // Full height, so the upper half rings ahead and the lower half astern.
             case TELEGRAPH -> box(3, 0, 3, 13, 16, 13);
+            case BELL -> box(2, 0, 2, 14, 16, 14);
             default -> super.getShape(state, level, pos, context);
         };
     }
@@ -43,6 +44,7 @@ public class DeviceBlock extends HorizontalDirectionalBlock {
         if (player instanceof ServerPlayer sp) {
             if (player.isShiftKeyDown()) DeviceMenu.openGround(sp, pos, kind, 1, kind == Kind.BALLAST ? MassTable.mass(state) : 0);
             else if (kind == Kind.HELM || kind == Kind.CLAMP || kind == Kind.SEAT) ShipManager.deviceOnGround(sp, kind, pos);
+            else if (kind == Kind.BELL) dev.skydock.part.ShipsBell.ringInWorld(sp.serverLevel(), pos, this);
         }
         if (!player.isShiftKeyDown() && (kind == Kind.LIFT || kind == Kind.BALLAST || kind == Kind.TELEGRAPH)) return InteractionResult.PASS;
         return InteractionResult.sidedSuccess(level.isClientSide);

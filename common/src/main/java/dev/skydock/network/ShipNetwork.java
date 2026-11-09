@@ -153,6 +153,15 @@ public final class ShipNetwork {
         send(player, msg);
     }
     public static void resync(MinecraftServer server) { sent.clear(); syncPlayers(server); }
+    /** The players in {@code ship}'s dimension who hold it: those its hull has been sent to and who still track it. */
+    public static List<ServerPlayer> trackers(MinecraftServer server, Ship ship) {
+        List<ServerPlayer> out = new ArrayList<>();
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            Map<UUID, Integer> held = sent.get(player.getUUID());
+            if (held != null && held.containsKey(ship.id) && player.level().dimension().equals(ship.dimension)) out.add(player);
+        }
+        return out;
+    }
     public static void syncPlayers(MinecraftServer server) {
         sent.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         hellos.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
