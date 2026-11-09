@@ -43,8 +43,9 @@ class ShipPatternsTest {
             DockTier.DREADNOUGHT, new Dimensions(29, 18, 43));
     private static final Map<String, Integer> LIFT_CELLS = Map.ofEntries(
             Map.entry("scout_cutter", 112), Map.entry("scout_twinhull", 102), Map.entry("scout_hauler", 92),
-            Map.entry("brig_cutter", 317), Map.entry("brig_twinhull", 324), Map.entry("brig_hauler", 312),
+            Map.entry("brig_cutter", 317), Map.entry("brig_twinhull", 324), Map.entry("brig_hauler", 288),
             Map.entry("cruiser_cutter", 676), Map.entry("cruiser_twinhull", 590), Map.entry("cruiser_hauler", 440),
+            Map.entry("cruiser_cutter_steam", 676), Map.entry("cruiser_twinhull_steam", 590), Map.entry("cruiser_hauler_steam", 440),
             Map.entry("dreadnought_cutter", 1200), Map.entry("dreadnought_twinhull", 1052), Map.entry("dreadnought_hauler", 704));
 
     @BeforeAll static void bootstrapVanillaRegistries() {
@@ -116,16 +117,18 @@ class ShipPatternsTest {
 
     @Test void catalogHasThreeStableAndDistinctChoicesPerTier() {
         List<ShipPattern> catalog = catalog();
-        assertEquals(12, catalog.size());
-        assertEquals(12, catalog.stream().map(ShipPattern::id).distinct().count());
-        assertEquals(12, catalog.stream().map(ShipPattern::name).distinct().count());
-        for (DockTier tier : DockTier.values()) {
-            List<ShipPattern> tierPatterns = catalog.stream().filter(pattern -> pattern.tier() == tier).toList();
-            assertEquals(3, tierPatterns.size(), tier.key());
+        assertEquals(15, catalog.size());
+        assertEquals(15, catalog.stream().map(ShipPattern::id).distinct().count());
+        assertEquals(15, catalog.stream().map(ShipPattern::name).distinct().count());
+        for (DockTier tier : DockTier.values()) for (boolean oil : new boolean[] {false, true}) {
+            List<ShipPattern> tierPatterns = catalog.stream().filter(pattern -> pattern.tier() == tier && !pattern.shopOnly()
+                    && dev.skydock.cargo.Shop.fuelVisible(BuiltInStandIns.hasTurbine(pattern), dev.skydock.cargo.Shop.isTwin(pattern), oil)).toList();
+            String report = tier.key() + (oil ? " with" : " without") + " fuel oil";
+            assertEquals(3, tierPatterns.size(), report);
             Set<Set<BlockPos>> silhouettes = tierPatterns.stream()
                     .map(pattern -> pattern.included(false).stream().map(ShipPattern.Block::pos).collect(Collectors.toSet()))
                     .collect(Collectors.toSet());
-            assertEquals(3, silhouettes.size(), tier.key() + " silhouettes");
+            assertEquals(3, silhouettes.size(), report + " silhouettes");
         }
     }
 
@@ -135,10 +138,10 @@ class ShipPatternsTest {
         ShipPattern replacement = new ShipPattern(first.id(), "Replaced", "", first.tier(), builtIns.get(1).blocks());
         ShipPattern extra = new ShipPattern(net.minecraft.resources.ResourceLocation.parse("pack:extra"), "Extra", "", DockTier.SCOUT, first.blocks());
         List<ShipPattern> merged = ShipPatterns.merge(builtIns, Map.of(extra.id(), extra, first.id(), replacement));
-        assertEquals(13, merged.size());
+        assertEquals(16, merged.size());
         assertEquals(replacement, merged.getFirst());
         assertEquals(extra, merged.getLast());
-        assertEquals(builtIns.subList(1, 12), merged.subList(1, 12));
+        assertEquals(builtIns.subList(1, 15), merged.subList(1, 15));
         ShipPattern retiered = new ShipPattern(first.id(), "Wrong tier", "", DockTier.BRIG, first.blocks());
         assertEquals(builtIns, ShipPatterns.merge(builtIns, Map.of(first.id(), retiered)), "a replacement must keep the built-in's tier");
     }
@@ -243,13 +246,12 @@ class ShipPatternsTest {
         for (ShipPattern pattern : catalog()) {
             Map<Block, Long> blocks = pattern.included(false).stream().collect(Collectors.groupingBy(
                     cell -> cell.state().getBlock(), HashMap::new, Collectors.counting()));
-            int expectedEngines = pattern.id().getPath().endsWith("_hauler") ? 1 : 2;
-            Block engine = testEngine(pattern.tier());
             int liftCells = blocks.getOrDefault(Blocks.WHITE_WOOL, 0L).intValue();
-            double mass = pattern.included(false).stream().mapToDouble(cell -> MassTable.mass(cell.state())).sum();
+            double mass = pattern.included(false).stream().mapToDouble(cell -> BuiltInStandIns.mass(cell.state())).sum();
             String report = report(pattern, liftCells, mass);
             assertEquals(1L, blocks.getOrDefault(Blocks.LECTERN, 0L).longValue(), report);
-            assertEquals((long) expectedEngines, blocks.getOrDefault(engine, 0L).longValue(), report);
+            List<String> engines = BuiltInStandIns.controllers(pattern).values().stream().map(dev.skydock.engine.EngineDesign::id).sorted().toList();
+            assertEquals(BuiltInStandIns.expectedEngines(pattern).stream().map(dev.skydock.engine.EngineDesign::id).sorted().toList(), engines, report);
             assertTrue(blocks.getOrDefault(Blocks.IRON_BLOCK, 0L) >= 1, report);
             assertTrue(blocks.getOrDefault(Blocks.OAK_STAIRS, 0L) >= 1, report);
             assertTrue(blocks.getOrDefault(Blocks.CHEST, 0L) >= 1, report);
@@ -294,21 +296,26 @@ class ShipPatternsTest {
         }
     }
 
-    /** The shared accumulator gives every number today's pattern loop gives, and finds no parts or nozzles in the catalog. */
-    @Test void hullStatsMatchTodaysCountsOverTheCatalog() {
+    /** The shared accumulator gives every number a plain loop over the cells gives: engine cells weigh but bear nothing, and the jets count by the way they blow. */
+    @Test void hullStatsMatchAPlainCountOverTheCatalog() {
         for (ShipPattern pattern : catalog()) for (boolean decorations : new boolean[] {false, true}) {
             String report = pattern.id() + (decorations ? " decorated" : " core");
             HullStats hull = new HullStats(CLASSIFIER);
             double mass = 0, power = 0, maxSpeed = 0;
-            int structural = 0, cells = 0, engines = 0, clamps = 0;
+            int structural = 0, cells = 0, engines = 0;
+            int[] parts = new int[HullStats.Part.values().length], nozzles = new int[NozzleJob.values().length];
             for (ShipPattern.Block cell : pattern.included(decorations)) {
                 BlockState state = cell.state();
                 hull.add(state, cell.decoration());
                 boolean decorative = cell.decoration() || CLASSIFIER.decoration(state);
                 if (!decorative) {
-                    structural++;
                     mass += MassTable.mass(state);
                     if (state.is(Blocks.WHITE_WOOL)) cells++;
+                    if (!CLASSIFIER.machinery(state)) {
+                        structural++;
+                        for (HullStats.Part part : HullStats.Part.values()) if (CLASSIFIER.counts(state, part)) parts[part.ordinal()]++;
+                        if (CLASSIFIER.nozzleFacing(state) != null) nozzles[NozzleJob.of(CLASSIFIER.nozzleFacing(state)).ordinal()]++;
+                    }
                 }
                 if (CLASSIFIER.engine(state)) {
                     engines++;
@@ -316,17 +323,21 @@ class ShipPatternsTest {
                     maxSpeed = Math.max(maxSpeed, CLASSIFIER.maxSpeed(state));
                 }
             }
-            assertEquals(mass, hull.mass(), 0, report);
+            assertEquals(mass, hull.mass(), 1e-6, report);
             assertEquals(cells * 1000.0, hull.lift(), 0, report);
             assertEquals(structural, hull.structural(), report);
             assertEquals(cells, hull.liftSources(), report);
             assertEquals(engines, hull.engines(), report);
+            assertEquals(BuiltInStandIns.expectedEngines(pattern).size(), engines, report);
             assertEquals(power, hull.power(), 0, report);
             assertEquals(maxSpeed, hull.maxSpeed(), 0, report);
             if (!decorations) assertEquals(LIFT_CELLS.get(pattern.id().getPath()).intValue(), hull.liftSources(), report);
             assertTrue(hull.structural() <= hull.support(MassTable.blocksPerCell()), report);
-            for (HullStats.Part part : HullStats.Part.values()) assertEquals(0, hull.count(part), report + " " + part);
-            for (NozzleJob job : NozzleJob.values()) assertEquals(0, hull.nozzles(job), report + " " + job);
+            for (HullStats.Part part : HullStats.Part.values()) assertEquals(parts[part.ordinal()], hull.count(part), report + " " + part);
+            for (NozzleJob job : NozzleJob.values()) assertEquals(nozzles[job.ordinal()], hull.nozzles(job), report + " " + job);
+            assertTrue(hull.count(HullStats.Part.NOZZLE) > 0 && hull.count(HullStats.Part.DUCT) > 0, report + " carries jets and ducts");
+            for (HullStats.Part part : new HullStats.Part[] {HullStats.Part.RUDDER, HullStats.Part.CANNON, HullStats.Part.ARMOUR, HullStats.Part.ENVELOPE, HullStats.Part.SKID})
+                assertEquals(0, hull.count(part), report + " " + part);
         }
     }
 
@@ -336,10 +347,11 @@ class ShipPatternsTest {
             int centerX = (int) bounds.minX + (int) bounds.getXsize() / 2;
             int frontZ = (int) bounds.minZ;
             Set<BlockPos> core = pattern.included(false).stream().map(ShipPattern.Block::pos).collect(Collectors.toSet());
-            if (pattern.id().getPath().endsWith("_cutter")) {
+            String family = pattern.id().getPath().replace("_steam", "");
+            if (family.endsWith("_cutter")) {
                 long bowWidth = core.stream().filter(pos -> pos.getY() == 1 && pos.getZ() == frontZ).count();
                 assertEquals(1, bowWidth, pattern.name() + " pointed bow");
-            } else if (pattern.id().getPath().endsWith("_twinhull")) {
+            } else if (family.endsWith("_twinhull")) {
                 assertFalse(core.contains(new BlockPos(centerX, 1, frontZ + 2)), pattern.name() + " open center channel");
             } else {
                 int middleZ = frontZ + (int) bounds.getZsize() / 2;
@@ -390,7 +402,7 @@ class ShipPatternsTest {
                 }
                 assertTrue(arms > 0, pattern.name() + " isolated railing at " + railing.pos());
             }
-            if (pattern.id().getPath().endsWith("_cutter"))
+            if (pattern.id().getPath().replace("_steam", "").endsWith("_cutter"))
                 assertTrue(railings.stream().anyMatch(cell -> hasArmOnBothAxes(cell.state())),
                         pattern.name() + " tapered bow has no corner railing state");
         }
@@ -403,16 +415,13 @@ class ShipPatternsTest {
         com.google.gson.JsonObject masses = rules.getAsJsonObject("blocks");
         double defaultMass = rules.get("default_mass").getAsDouble(), liftPerCell = rules.get("lift_per_cell").getAsDouble(), pod = masses.get("skydock:cargo_pod").getAsDouble();
         int perCell = rules.get("blocks_per_cell").getAsInt();
-        Map<String, DockTier> freighters = Map.of("brig_freighter", DockTier.BRIG, "cruiser_freighter", DockTier.CRUISER, "dreadnought_freighter", DockTier.DREADNOUGHT);
+        Map<String, DockTier> freighters = Map.of("brig_freighter", DockTier.BRIG, "cruiser_freighter", DockTier.CRUISER,
+                "cruiser_freighter_steam", DockTier.CRUISER, "dreadnought_freighter", DockTier.DREADNOUGHT);
         for (Map.Entry<String, DockTier> freighter : freighters.entrySet()) {
             String text = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/data/skydock/skydock_patterns/" + freighter.getKey() + ".json"));
             com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
             // Skydock's blocks are not registered in unit tests, so vanilla stand-ins take their place for the parse.
-            String vanilla = text.replaceAll("skydock:lift_cell\\[[^\\]]*\\]", "minecraft:white_wool").replace("skydock:helm", "minecraft:lectern")
-                    .replaceAll("skydock:engine[a-z_]*", "minecraft:blast_furnace").replace("skydock:timber_railing", "minecraft:oak_fence").replace("skydock:brass_lantern", "minecraft:lantern")
-                    .replaceAll("skydock:mooring_clamp(\\[[^\\]]*\\])?", "minecraft:lodestone");
-            ShipPattern pattern = PatternJson.parse(net.minecraft.resources.ResourceLocation.parse("skydock:" + freighter.getKey()),
-                    com.google.gson.JsonParser.parseString(vanilla).getAsJsonObject(), PatternJson::state, state -> state.is(Blocks.LECTERN));
+            ShipPattern pattern = PatternTwinsTest.parseShipped(freighter.getKey());
             assertTrue(pattern.shopOnly(), freighter.getKey());
             assertEquals(freighter.getValue(), pattern.tier(), freighter.getKey());
             assertConnected(pattern, false);
@@ -425,7 +434,7 @@ class ShipPatternsTest {
                 String id = json.getAsJsonObject("palette").get(String.valueOf(c)).getAsString().split("\\[")[0];
                 structural++; mass += masses.has(id) ? masses.get(id).getAsDouble() : defaultMass;
                 if (id.equals("skydock:lift_cell")) cells++;
-                if (id.startsWith("skydock:engine")) engines++;
+                if (id.endsWith("_engine_controls") || id.equals("skydock:aether_engine_breech")) engines++;
                 if (id.equals("skydock:mooring_clamp")) clamps++;
             }
             String report = freighter.getKey() + ": " + structural + " blocks, " + mass + " kg, " + cells + " cells, " + engines + " engines";
@@ -485,15 +494,6 @@ class ShipPatternsTest {
             case SOUTH -> CrossCollisionBlock.SOUTH;
             case WEST -> CrossCollisionBlock.WEST;
             default -> throw new IllegalArgumentException("Not horizontal: " + direction);
-        };
-    }
-
-    private static Block testEngine(DockTier tier) {
-        return switch (tier) {
-            case SCOUT -> Blocks.PISTON;
-            case BRIG -> Blocks.STICKY_PISTON;
-            case CRUISER -> Blocks.BLAST_FURNACE;
-            case DREADNOUGHT -> Blocks.SMOKER;
         };
     }
 

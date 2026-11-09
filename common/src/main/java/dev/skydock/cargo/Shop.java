@@ -118,7 +118,7 @@ public final class Shop {
     public static boolean isTwin(ShipPattern pattern) { return pattern.steamTwinOf() != null; }
     /** Whether any cell of the pattern holds turbine engine controls. */
     public static boolean hasTurbine(ShipPattern pattern) { return hasTurbine(pattern, TURBINE); }
-    static boolean hasTurbine(ShipPattern pattern, Predicate<BlockState> turbine) {
+    public static boolean hasTurbine(ShipPattern pattern, Predicate<BlockState> turbine) {
         return pattern.blocks().stream().anyMatch(cell -> turbine.test(cell.state()));
     }
 
@@ -129,7 +129,8 @@ public final class Shop {
     public static boolean visible(Set<ResourceLocation> unlocked, ShipPattern pattern) {
         return visible(unlocked, pattern, TURBINE, FuelOils.available());
     }
-    static boolean visible(Set<ResourceLocation> unlocked, ShipPattern pattern, Predicate<BlockState> turbine, boolean oilAvailable) {
+    /** {@link #visible(Set, ShipPattern)} with the turbine test and the fuel-oil answer given: the seam tests use with stand-in blocks. */
+    public static boolean visible(Set<ResourceLocation> unlocked, ShipPattern pattern, Predicate<BlockState> turbine, boolean oilAvailable) {
         return fuelVisible(hasTurbine(pattern, turbine), isTwin(pattern), oilAvailable) && (!pattern.shopOnly() || unlocked.contains(pattern.unlockId()));
     }
     public static boolean visible(ServerPlayer player, ShipPattern pattern) {

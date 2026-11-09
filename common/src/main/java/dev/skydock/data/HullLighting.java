@@ -28,20 +28,28 @@ final class HullLighting {
 
     /** Lights {@code cells} with {@code lantern}, handing each placement to {@code place} (which must add it to {@code cells}). */
     static void light(Map<BlockPos, BlockState> cells, BlockState lantern, BiConsumer<BlockPos, BlockState> place) {
+        light(cells, lantern, place, pos -> true);
+    }
+
+    /** As {@link #light(Map, BlockState, BiConsumer)}, standing lanterns only where {@code allowed} says, so none goes inside an engine's box. */
+    static void light(Map<BlockPos, BlockState> cells, BlockState lantern, BiConsumer<BlockPos, BlockState> place, java.util.function.Predicate<BlockPos> allowed) {
         Set<BlockPos> lit = new HashSet<>();
         for (BlockPos floor : darkFloors(cells)) {
             if (lit.contains(floor) || cells.containsKey(floor)) continue;
             BlockPos best = null;
             long bestScore = Long.MIN_VALUE;
             for (BlockPos candidate : near(cells, floor)) {
-                if (!spawnable(cells, candidate)) continue;
+                if (!spawnable(cells, candidate) || !allowed.test(candidate)) continue;
                 Set<BlockPos> reach = reach(cells, candidate, lantern.getLightEmission());
                 long gained = reach.stream().filter(pos -> !lit.contains(pos) && spawnable(cells, pos)).count();
                 // Out of the way first (never a doorway, a corridor or the floor in front of an opening), then a corner, then the most floor lit.
                 long score = (inTheWay(cells, candidate) ? 0 : 1L << 40) + (corner(cells, candidate) ? 1L << 30 : walls(cells, candidate) * (1L << 20)) + gained;
                 if (score > bestScore) { bestScore = score; best = candidate; }
             }
-            if (best == null) best = floor;
+            if (best == null) {
+                if (!allowed.test(floor)) throw new IllegalStateException("No place for a lantern lighting " + floor);
+                best = floor;
+            }
             place.accept(best, lantern);
             lit.addAll(reach(cells, best, lantern.getLightEmission()));
         }

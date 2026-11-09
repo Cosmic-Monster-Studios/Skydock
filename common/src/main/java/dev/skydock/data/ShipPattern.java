@@ -1,24 +1,27 @@
 package dev.skydock.data;
 
 import dev.skydock.Skydock;
+import dev.skydock.engine.DriveNetworks;
 import dev.skydock.engine.EngineBodyBlock;
 import dev.skydock.engine.EngineDesign;
 import dev.skydock.engine.EnginePartBlock;
 import dev.skydock.engine.EngineShape;
+import dev.skydock.engine.NozzleState;
 import dev.skydock.ship.FlightDynamics;
 import dev.skydock.ship.Handling;
 import dev.skydock.ship.HullStats;
-import dev.skydock.ship.NozzleJob;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -137,15 +140,32 @@ public record ShipPattern(ResourceLocation id, String name, String description, 
         return Collections.unmodifiableMap(cost);
     }
 
-    public Stats stats(boolean decorations) {
+    public Stats stats(boolean decorations) { return stats(decorations, HullStats.Classifier.TAGS, DriveNetworks.Kinds.TAGS); }
+
+    /**
+     * The design figures, with {@code classifier} and {@code kinds} reading the cells (tests pass stand-ins). Power is the old engines'
+     * thrust plus each duct network's engines capped by the aft jets it reaches; turn and climb count only reachable jets: off-centre
+     * side jets and lift jets on a network with an engine, not buried in the hull.
+     */
+    Stats stats(boolean decorations, HullStats.Classifier classifier, DriveNetworks.Kinds kinds) {
         List<Block> included = included(decorations);
-        HullStats hull = new HullStats(HullStats.Classifier.TAGS);
-        for (Block cell : included) hull.add(cell.state(), cell.decoration());
+        HullStats hull = new HullStats(classifier);
+        Map<BlockPos, BlockState> cells = new HashMap<>();
+        double direct = 0;
+        for (Block cell : included) {
+            hull.add(cell.state(), cell.decoration());
+            cells.put(cell.pos(), cell.state());
+            if (classifier.engine(cell.state()) && kinds.engine(cell.pos(), cell.state()) == null) direct += classifier.thrust(cell.state());
+        }
         AABB bounds = bounds(decorations);
+        BlockState air = Blocks.AIR.defaultBlockState();
+        DriveNetworks networks = DriveNetworks.build(cells, p -> cells.getOrDefault(p, air), bounds, kinds);
+        NozzleState fitted = NozzleState.fitted(networks);
+        double power = direct + networks.forwardThrust(p -> classifier.thrust(cells.get(p)));
         return new Stats(included.size(), hull.structural(), hull.mass(), hull.lift(), hull.liftSources(), hull.engines(),
-                hull.power(), hull.maxSpeed(), (int) bounds.getXsize(), (int) bounds.getYsize(), (int) bounds.getZsize(),
-                turnRate(hull.mass(), (int) Math.max(bounds.getXsize(), bounds.getZsize()), hull.count(HullStats.Part.RUDDER), hull.nozzles(NozzleJob.SIDE)),
-                climbRate(hull.mass(), hull.lift(), hull.nozzles(NozzleJob.LIFT), hull.engines() > 0),
+                power, hull.maxSpeed(), (int) bounds.getXsize(), (int) bounds.getYsize(), (int) bounds.getZsize(),
+                turnRate(hull.mass(), (int) Math.max(bounds.getXsize(), bounds.getZsize()), hull.count(HullStats.Part.RUDDER), fitted.turnSide()),
+                climbRate(hull.mass(), hull.lift(), fitted.lift(), hull.engines() > 0),
                 hull.count(HullStats.Part.CANNON), hull.count(HullStats.Part.ARMOUR));
     }
 

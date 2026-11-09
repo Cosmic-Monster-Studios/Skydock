@@ -81,6 +81,17 @@ class OldEnginesRetiredTest {
         }
     }
 
+    /** The built-ins and every shipped pattern file fly on multiblock engines: none names an old engine block. */
+    @Test void noShippedPatternHoldsAnOldEngine() throws IOException {
+        java.util.regex.Pattern old = java.util.regex.Pattern.compile("skydock:engine(_reinforced|_turbine|_aether)?(?![a-z_])");
+        List<Path> patterns = files("data/skydock/skydock_patterns");
+        assertEquals(4, patterns.size(), "the three freighters and the Cruiser freighter's steam twin");
+        for (Path pattern : patterns) assertFalse(old.matcher(Files.readString(pattern)).find(), pattern + " holds an old engine");
+        String builtIns = Files.readString(Path.of("src/main/java/dev/skydock/data/ShipPatterns.java"));
+        assertFalse(java.util.regex.Pattern.compile("SkydockBlocks\\.ENGINE(_REINFORCED|_TURBINE|_AETHER)?\\b").matcher(builtIns).find(),
+                "the built-in palette names an old engine block");
+    }
+
     @Test void recipeViewersHideThem() {
         JsonObject tag = json(RESOURCES.resolve("data/c/tags/item/hidden_from_recipe_viewers.json")).getAsJsonObject();
         assertFalse(tag.get("replace").getAsBoolean(), "added to, never replacing, other mods' hidden items");

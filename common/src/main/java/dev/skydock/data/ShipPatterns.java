@@ -1,15 +1,26 @@
 package dev.skydock.data;
 
 import dev.skydock.Skydock;
+import dev.skydock.block.Era;
 import dev.skydock.block.FenceConnections;
 import dev.skydock.block.LiftCellBlock;
 import dev.skydock.block.SkydockBlocks;
+import dev.skydock.cargo.Shop;
+import dev.skydock.engine.EngineBodyBlock;
+import dev.skydock.engine.EngineControllerBlock;
+import dev.skydock.engine.EngineDesign;
+import dev.skydock.engine.EngineShape;
+import dev.skydock.engine.Forming;
+import dev.skydock.engine.FuelOils;
+import dev.skydock.engine.NozzleBlock;
 import dev.skydock.part.BrassConduitBlock;
 import dev.skydock.part.SmokestackBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.FenceBlock;
@@ -104,9 +115,19 @@ public final class ShipPatterns {
         return List.copyOf(result);
     }
 
+    /**
+     * The pattern a fresh dock of {@code tier} opens on: the first that is free to everyone and shown in this pack (a turbine design only
+     * with fuel oil, a steam twin only without), else the tier's first.
+     */
     public static ShipPattern defaultFor(DockTier tier) {
         List<ShipPattern> patterns = forTier(tier);
         if (patterns.isEmpty()) throw new IllegalArgumentException("No pattern for " + tier);
+        return defaultFor(patterns, s -> s.is(SkydockBlocks.TURBINE_ENGINE_CONTROLS.get()), FuelOils.available());
+    }
+
+    static ShipPattern defaultFor(List<ShipPattern> patterns, java.util.function.Predicate<BlockState> turbine, boolean oilAvailable) {
+        for (ShipPattern pattern : patterns)
+            if (!pattern.shopOnly() && Shop.fuelVisible(Shop.hasTurbine(pattern, turbine), Shop.isTwin(pattern), oilAvailable)) return pattern;
         return patterns.getFirst();
     }
 
@@ -123,23 +144,112 @@ public final class ShipPatterns {
     static List<ShipPattern> createTestCatalog() { return createCatalog(Palette.vanillaTestPalette()); }
 
     private static List<ShipPattern> createCatalog(Palette palette) {
-        List<ShipPattern> patterns = new ArrayList<>(12);
-        patterns.add(cutter(palette, "scout_cutter", "pattern.skydock.scout_cutter.name", "pattern.skydock.scout_cutter.description", DockTier.SCOUT, new CutterPlan(11, 19, 9, 1, 5, 4, false, 0, 0)));
-        patterns.add(twinHull(palette, "scout_twinhull", "pattern.skydock.scout_twinhull.name", "pattern.skydock.scout_twinhull.description", DockTier.SCOUT, new TwinPlan(11, 19, 9, 1, 5, 4, false, 0, 0, 0)));
-        patterns.add(hauler(palette, "scout_hauler", "pattern.skydock.scout_hauler.name", "pattern.skydock.scout_hauler.description", DockTier.SCOUT, new HaulerPlan(11, 19, 9, 1, 3, 3, 4, false)));
+        List<ShipPattern> patterns = new ArrayList<>(15);
+        patterns.add(cutter(palette, "scout_cutter", DockTier.SCOUT, new CutterPlan(11, 19, 9, 1, 5, 4, false, 0, 0), false));
+        patterns.add(twinHull(palette, "scout_twinhull", DockTier.SCOUT, new TwinPlan(11, 19, 9, 1, 5, 4, false, 0, 0, 0), false));
+        patterns.add(hauler(palette, "scout_hauler", DockTier.SCOUT, new HaulerPlan(11, 19, 9, 1, 3, 3, 4, false), false));
 
-        patterns.add(cutter(palette, "brig_cutter", "pattern.skydock.brig_cutter.name", "pattern.skydock.brig_cutter.description", DockTier.BRIG, new CutterPlan(17, 27, 12, 2, 9, 5, false, 3, 2)));
-        patterns.add(twinHull(palette, "brig_twinhull", "pattern.skydock.brig_twinhull.name", "pattern.skydock.brig_twinhull.description", DockTier.BRIG, new TwinPlan(17, 27, 12, 2, 5, 4, true, 2, 2, 0)));
-        patterns.add(hauler(palette, "brig_hauler", "pattern.skydock.brig_hauler.name", "pattern.skydock.brig_hauler.description", DockTier.BRIG, new HaulerPlan(17, 27, 12, 2, 5, 4, 7, true)));
+        patterns.add(cutter(palette, "brig_cutter", DockTier.BRIG, new CutterPlan(17, 27, 12, 2, 9, 5, false, 3, 2), false));
+        patterns.add(twinHull(palette, "brig_twinhull", DockTier.BRIG, new TwinPlan(17, 27, 12, 2, 5, 4, true, 2, 2, 0), false));
+        patterns.add(hauler(palette, "brig_hauler", DockTier.BRIG, new HaulerPlan(17, 27, 12, 2, 5, 4, 7, true), false));
 
-        patterns.add(cutter(palette, "cruiser_cutter", "pattern.skydock.cruiser_cutter.name", "pattern.skydock.cruiser_cutter.description", DockTier.CRUISER, new CutterPlan(23, 35, 15, 3, 13, 7, true, 5, 3)));
-        patterns.add(twinHull(palette, "cruiser_twinhull", "pattern.skydock.cruiser_twinhull.name", "pattern.skydock.cruiser_twinhull.description", DockTier.CRUISER, new TwinPlan(23, 35, 15, 2, 7, 5, true, 3, 3, 2)));
-        patterns.add(hauler(palette, "cruiser_hauler", "pattern.skydock.cruiser_hauler.name", "pattern.skydock.cruiser_hauler.description", DockTier.CRUISER, new HaulerPlan(23, 35, 15, 2, 5, 5, 8, true)));
+        // Each turbine design is followed by its steam twin, which a pack without fuel oil shows in its place.
+        CutterPlan cruiserCutter = new CutterPlan(23, 35, 15, 3, 13, 7, true, 5, 3);
+        TwinPlan cruiserTwin = new TwinPlan(23, 35, 15, 2, 7, 5, true, 3, 3, 2);
+        HaulerPlan cruiserHauler = new HaulerPlan(23, 35, 15, 2, 5, 5, 8, true);
+        patterns.add(cutter(palette, "cruiser_cutter", DockTier.CRUISER, cruiserCutter, false));
+        patterns.add(cutter(palette, "cruiser_cutter", DockTier.CRUISER, cruiserCutter, true));
+        patterns.add(twinHull(palette, "cruiser_twinhull", DockTier.CRUISER, cruiserTwin, false));
+        patterns.add(twinHull(palette, "cruiser_twinhull", DockTier.CRUISER, cruiserTwin, true));
+        patterns.add(hauler(palette, "cruiser_hauler", DockTier.CRUISER, cruiserHauler, false));
+        patterns.add(hauler(palette, "cruiser_hauler", DockTier.CRUISER, cruiserHauler, true));
 
-        patterns.add(cutter(palette, "dreadnought_cutter", "pattern.skydock.dreadnought_cutter.name", "pattern.skydock.dreadnought_cutter.description", DockTier.DREADNOUGHT, new CutterPlan(29, 43, 18, 3, 17, 10, true, 6, 3)));
-        patterns.add(twinHull(palette, "dreadnought_twinhull", "pattern.skydock.dreadnought_twinhull.name", "pattern.skydock.dreadnought_twinhull.description", DockTier.DREADNOUGHT, new TwinPlan(29, 43, 18, 3, 9, 7, true, 5, 3, 2)));
-        patterns.add(hauler(palette, "dreadnought_hauler", "pattern.skydock.dreadnought_hauler.name", "pattern.skydock.dreadnought_hauler.description", DockTier.DREADNOUGHT, new HaulerPlan(29, 43, 18, 3, 7, 6, 10, true)));
+        patterns.add(cutter(palette, "dreadnought_cutter", DockTier.DREADNOUGHT, new CutterPlan(29, 43, 18, 3, 17, 10, true, 6, 3), false));
+        patterns.add(twinHull(palette, "dreadnought_twinhull", DockTier.DREADNOUGHT, new TwinPlan(29, 43, 18, 3, 9, 7, true, 5, 3, 2), false));
+        patterns.add(hauler(palette, "dreadnought_hauler", DockTier.DREADNOUGHT, new HaulerPlan(29, 43, 18, 3, 7, 6, 10, true), false));
         return List.copyOf(patterns);
+    }
+
+    /** One engine of a built-in: its design and its controller's offset across the keel. */
+    private record Mount(EngineDesign design, int dx) {}
+
+    /**
+     * A built-in's engines: its tier's (a small steam engine, a medium one, a large turbine, an aether drive), or on a Cruiser steam
+     * twin two medium steam engines side by side where the turbine stood.
+     */
+    private static List<Mount> mounts(DockTier tier, boolean steamTwin) {
+        if (steamTwin) {
+            if (tier != DockTier.CRUISER) throw new IllegalArgumentException("Only Cruiser designs carry turbines, so only they have steam twins");
+            EngineDesign medium = design("steam_engine_medium");
+            return List.of(new Mount(medium, -4), new Mount(medium, 4));
+        }
+        return List.of(new Mount(design(switch (tier) {
+            case SCOUT -> "steam_engine_small";
+            case BRIG -> "steam_engine_medium";
+            case CRUISER -> "turbine_engine_large";
+            case DREADNOUGHT -> "aether_engine_large";
+        }), 0));
+    }
+
+    private static EngineDesign design(String id) { return EngineDesign.byId(id).orElseThrow(); }
+
+    /** A builder for pattern {@code id}, or for its steam twin {@code <id>_steam}, which names {@code id} as its original. */
+    private static Builder builder(Palette palette, DockTier tier, String id, boolean steamTwin) {
+        return new Builder(tier, palette, steamTwin ? Skydock.id(id) : null);
+    }
+    private static String idOf(String id, boolean steamTwin) { return steamTwin ? id + "_steam" : id; }
+
+    /** Every engine's lowest outlet in the outlet row {@code z - 1}, nearest the keel {@code cx} first. */
+    private static BlockPos riserOutlet(List<BlockPos> outlets, int z, int cx) {
+        return outlets.stream().filter(o -> o.getZ() == z - 1)
+                .min(Comparator.<BlockPos>comparingInt(o -> Math.abs(o.getX() - cx)).thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getX))
+                .orElseThrow(() -> new IllegalStateException("No engine outlet one row fore of the transom at z=" + z));
+    }
+
+    /**
+     * The aft drive: a duct run along the transom row {@code z} at height {@code y}, spanning {@code from..to} and widened to every
+     * jet and riser; from each engine a riser joins its outlets to the run; and on top of the run the aft jets, blowing astern.
+     */
+    private static void transom(Builder b, Era era, List<List<BlockPos>> engines, int cx, int z, int y, int from, int to, int[] jets) {
+        int lo = from, hi = to;
+        for (List<BlockPos> outlets : engines) {
+            BlockPos outlet = riserOutlet(outlets, z, cx);
+            for (int yy = Math.min(y, outlet.getY()); yy <= Math.max(y, outlet.getY()); yy++) {
+                if (yy == y + 1) for (int jet : jets) if (jet == outlet.getX()) throw new IllegalStateException("A jet stands on the riser at x=" + jet);
+                if (yy != y) b.duct(era, outlet.getX(), yy, z);
+            }
+            lo = Math.min(lo, outlet.getX()); hi = Math.max(hi, outlet.getX());
+        }
+        for (int jet : jets) { lo = Math.min(lo, jet); hi = Math.max(hi, jet); }
+        for (int x = lo; x <= hi; x++) b.duct(era, x, y, z);
+        for (int jet : jets) b.nozzle(era, jet, y + 1, z, Direction.SOUTH);
+    }
+
+    /** Aft jet positions across a keel at {@code cx}: one just off it, two either side, three with one on it; four for two engines. */
+    private static int[] aftJets(int count, int cx) {
+        return switch (count) {
+            case 1 -> new int[] {cx - 1};
+            case 2 -> new int[] {cx - 2, cx + 2};
+            case 3 -> new int[] {cx - 2, cx, cx + 2};
+            case 4 -> new int[] {cx - 6, cx - 2, cx + 2, cx + 6};
+            default -> throw new IllegalArgumentException(count + " aft jets");
+        };
+    }
+
+    /** Aft jets per tier: enough to pass every engine's thrust (steam 2, exhaust 3, aether 4 a jet). */
+    private static int aftJetCount(DockTier tier, boolean steamTwin) {
+        return steamTwin ? 4 : switch (tier) {
+            case SCOUT -> 1;
+            case BRIG -> 2;
+            case CRUISER, DREADNOUGHT -> 3;
+        };
+    }
+
+    /** The span of x the engines cover: {min, max}. */
+    private static int[] engineSpan(Builder b) {
+        int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
+        for (BlockPos[] box : b.engineBoxes) { min = Math.min(min, box[0].getX()); max = Math.max(max, box[1].getX()); }
+        return new int[] {min, max};
     }
 
     private static Map<ResourceLocation, ShipPattern> indexById(List<ShipPattern> patterns) {
@@ -161,8 +271,8 @@ public final class ShipPatterns {
     private record CutterPlan(int width, int length, int height, int deckY, int envelopeWidth, int envelopeHeight,
                               boolean holdAndForecastle, int cabinHalf, int cabinWalls) {}
 
-    private static ShipPattern cutter(Palette palette, String id, String name, String description, DockTier tier, CutterPlan plan) {
-        Builder b = new Builder(tier, palette);
+    private static ShipPattern cutter(Palette palette, String id, DockTier tier, CutterPlan plan, boolean steamTwin) {
+        Builder b = builder(palette, tier, id, steamTwin);
         int width = plan.width(), length = plan.length(), height = plan.height(), deckY = plan.deckY(), ch = plan.cabinHalf();
         boolean big = plan.holdAndForecastle();
         int x0 = centeredX(tier, width), z0 = FRONT_MARGIN, cx = x0 + width / 2, full = width / 2;
@@ -176,6 +286,19 @@ public final class ShipPatterns {
         for (int z = 0; z <= transom; z++) halves[z] = cutterHalf(z, full, bowRun, sternRun, transom);
         BlockState plank = Blocks.SPRUCE_PLANKS.defaultBlockState(), dark = Blocks.DARK_OAK_PLANKS.defaultBlockState();
         BlockState log = Blocks.SPRUCE_LOG.defaultBlockState();
+
+        // The engine stands on the quarterdeck, its outlets one row fore of the transom and its controls facing the bow; a chest, a
+        // furnace and the fuel stores stand beside it. Everything after it builds around it.
+        List<Mount> mounts = mounts(tier, steamTwin);
+        Era era = mounts.getFirst().design().era();
+        int zc = z0 + transom - mounts.getFirst().design().length();
+        List<List<BlockPos>> outlets = new ArrayList<>();
+        for (Mount mount : mounts) outlets.add(b.engine(mount.design(), cx + mount.dx(), top + 1, zc, Direction.NORTH));
+        int[] span = engineSpan(b);
+        b.block(span[0] - 1, top + 1, z0 + transom - 2, Blocks.CHEST.defaultBlockState());
+        b.block(span[1] + 1, top + 1, z0 + transom - 2, Blocks.FURNACE.defaultBlockState());
+        b.store(era, span[0] - 1, top + 1, z0 + transom - 3, Direction.NORTH);
+        if (steamTwin) b.store(era, span[1] + 1, top + 1, z0 + transom - 3, Direction.NORTH);
 
         // Hull. The deck edge is a log wale; below it each layer narrows by one and ends in an inward-facing
         // upside-down stair. Large hulls are hollow under the waist, leaving a two-high cargo hold.
@@ -224,8 +347,7 @@ public final class ShipPatterns {
         for (int[] cell : stern) b.coreIfEmpty(cx + cell[0], top, z0 + cell[1], dark);
         for (int z = 1; z <= transom; z++) if ((big && z <= fcEnd) || z >= qStart)
             for (int x = cx - halves[z]; x <= cx + halves[z]; x++) b.coreIfEmpty(x, top, z0 + z, plank);
-        int th = halves[transom], engineX = th - 1;
-        for (int sx = -1; sx <= 1; sx += 2) b.block(cx + sx * engineX, top + 1, z0 + transom, palette.engine(tier));
+        int th = halves[transom];
         List<int[]> sternRail = new ArrayList<>(stern);
         for (int dx = -th + 1; dx < th; dx++) sternRail.add(new int[] {dx, transom});
         for (int[] cell : fore) b.coreIfEmpty(cx + cell[0], top + 1, z0 + cell[1], dark);
@@ -234,54 +356,14 @@ public final class ShipPatterns {
         if (big) for (int sx = -1; sx <= 1; sx += 2) b.stair(cx + sx * stairX, top, z0 + fcEnd + 1, Direction.NORTH);
         b.fill(cx, 0, z0 + length - 1, cx, top + 1, z0 + length - 1, log);        // rudder post
 
-        // Helm on the quarterdeck with its wheel toward the pilot, crew seats, and a mooring clamp at the bow.
-        b.block(cx, top + 1, z0 + qStart + 1, palette.aftHelm());
-        for (int sx = -1; sx <= 1; sx += 2) b.block(cx + sx * 2, top + 1, z0 + qStart + 1, palette.seat());
+        // Helm on the quarterdeck with its wheel toward the pilot, clear of the engine's controls, crew seats, and a mooring clamp at the bow.
+        int helmZ = Math.min(z0 + qStart + 1, zc - 2);
+        b.block(cx, top + 1, helmZ, palette.aftHelm());
+        for (int sx = -1; sx <= 1; sx += 2) b.block(cx + sx * 2, top + 1, helmZ, palette.seat());
         b.block(cx, top + (big ? 1 : 0), z0 + 2, palette.clamp());
         if (!big && ch > 0)                               // mid-size hulls stow barrels on deck; large ones in the hold
             for (int z = qStart - 4; z <= qStart - 3; z++)
                 for (int sx = -1; sx <= 1; sx += 2) b.block(cx + sx * (full - 1), top, z0 + z, Blocks.BARREL.defaultBlockState());
-
-        // Stores: open on a small quarterdeck, otherwise in a stern cabin under a gabled roof or a poop deck.
-        int roof = -1;
-        if (ch == 0) {
-            b.block(cx - 2, top + 1, z0 + transom - 1, Blocks.CHEST.defaultBlockState());
-            b.block(cx + 2, top + 1, z0 + transom - 1, Blocks.FURNACE.defaultBlockState());
-        } else {
-            int wallTop = top + plan.cabinWalls(), back = transom - 1;
-            BlockState pane = Blocks.GLASS_PANE.defaultBlockState();
-            for (int y = top + 1; y <= wallTop; y++) {
-                for (int z = cabinFront; z <= back; z++)
-                    for (int sx = -1; sx <= 1; sx += 2) b.block(cx + sx * ch, y, z0 + z, y == top + 2 && z > cabinFront && z < back ? pane : log);
-                for (int x = cx - ch + 1; x < cx + ch; x++) {
-                    if (x != cx || y > top + 2) b.block(x, y, z0 + cabinFront, plank);            // doorway on the centerline
-                    b.block(x, y, z0 + back, y == top + 2 && Math.abs(x - cx) <= 1 ? pane : plank);
-                }
-            }
-            b.block(cx - ch + 1, top + 1, z0 + back - 1, Blocks.CHEST.defaultBlockState());
-            b.block(cx + ch - 1, top + 1, z0 + back - 1, Blocks.FURNACE.defaultBlockState());
-            if (big) {
-                b.block(cx - ch + 1, top + 1, z0 + cabinFront + 1, Blocks.BARREL.defaultBlockState());
-                b.block(cx + ch - 1, top + 1, z0 + cabinFront + 1, Blocks.CRAFTING_TABLE.defaultBlockState());
-            }
-            roof = wallTop + 1;
-            if (!big) {
-                // A shallow gable: two stair courses and a slab ridge, low enough to see the deck over from astern.
-                for (int z = cabinFront; z <= back; z++) {
-                    for (int step = 0; step < 2; step++) {
-                        int y = roof + step, edge = ch + 1 - step;
-                        for (int x = cx - edge + 1; x < cx + edge; x++) b.block(x, y, z0 + z, dark);
-                        b.block(cx - edge, y, z0 + z, roofStair(Direction.EAST)); b.block(cx + edge, y, z0 + z, roofStair(Direction.WEST));
-                    }
-                    for (int x = cx - ch + 2; x <= cx + ch - 2; x++) b.block(x, roof + 2, z0 + z, Blocks.DARK_OAK_SLAB.defaultBlockState());
-                }
-            } else {
-                for (int y = top + 1; y <= roof; y++)
-                    b.block(cx + ch - 1, y, z0 + cabinFront - 1, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH));
-                for (int z = cabinFront - 1; z <= back; z++)
-                    for (int x = cx - ch - 1; x <= cx + ch + 1; x++) b.coreIfEmpty(x, roof, z0 + z, dark);
-            }
-        }
 
         // Envelope: a hollow airship envelope with a blunt nose and a tapered tail; its top row is the height limit.
         int ew = plan.envelopeWidth(), eh = plan.envelopeHeight();
@@ -300,23 +382,20 @@ public final class ShipPatterns {
         // Decorations: railings along every bulwark course and deck lip, flags, and lanterns.
         for (int[] cell : waist) b.decorIfEmpty(cx + cell[0], top + 1, z0 + cell[1], palette.railing());
         for (int[] cell : fore) b.decorIfEmpty(cx + cell[0], top + 2, z0 + cell[1], palette.railing());
-        for (int[] cell : sternRail)
-            if (!(cell[1] == transom && Math.abs(cell[0]) == engineX)) b.decorIfEmpty(cx + cell[0], top + 2, z0 + cell[1], palette.railing());
+        for (int[] cell : sternRail) b.decorIfEmpty(cx + cell[0], top + 2, z0 + cell[1], palette.railing());
         for (int lip : big ? new int[] {qStart, fcEnd} : new int[] {qStart})
             for (int x = cx - halves[lip] + 1; x < cx + halves[lip]; x++)
-                if (Math.abs(x - cx) != stairX) b.decorIfEmpty(x, top + 1, z0 + lip, palette.railing());
+                // No railing between the helm and its seats where the helm stands on the quarterdeck's lip.
+                if (Math.abs(x - cx) != stairX && !(helmZ == z0 + lip && Math.abs(x - cx) <= 2)) b.decorIfEmpty(x, top + 1, z0 + lip, palette.railing());
         b.decorIfEmpty(cx, top + (big ? 2 : 1), z0, palette.flag());
         b.decorIfEmpty(cx, top + 2, z0 + length - 1, palette.lantern());
-        if (big && roof > 0) {
-            for (int z = cabinFront - 1; z < transom; z++)
-                for (int sx = -1; sx <= 1; sx += 2) b.decorIfEmpty(cx + sx * (ch + 1), roof + 1, z0 + z, palette.railing());
-            for (int x = cx - ch; x <= cx + ch; x++) {
-                b.decorIfEmpty(x, roof + 1, z0 + transom - 1, palette.railing());
-                if (x != cx + ch - 1) b.decorIfEmpty(x, roof + 1, z0 + cabinFront - 1, palette.railing());
-            }
-            b.decorIfEmpty(cx, roof + 1, z0 + transom - 2, palette.flag());
-        }
-        return b.pattern(id, name, description);
+
+        // The drive: a duct run along the transom rail joins the outlets to the aft jets on top of it and to a side jet at each corner.
+        transom(b, era, outlets, cx, z0 + transom, top + 1, cx - th + 1, cx + th - 1, aftJets(aftJetCount(tier, steamTwin), cx));
+        b.nozzle(era, cx - th, top + 1, z0 + transom, Direction.WEST);
+        b.nozzle(era, cx + th, top + 1, z0 + transom, Direction.EAST);
+        String key = "pattern.skydock." + idOf(id, steamTwin);
+        return b.pattern(idOf(id, steamTwin), key + ".name", key + ".description");
     }
 
     /** Hull half-width at row z: a sine-curved bow, a straight waist, and a gently drawn-in stern. */
@@ -377,16 +456,12 @@ public final class ShipPatterns {
                 .setValue(StairBlock.HALF, Half.TOP).setValue(StairBlock.SHAPE, StairsShape.STRAIGHT);
     }
 
-    private static BlockState roofStair(Direction upslope) {
-        return Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, upslope).setValue(StairBlock.SHAPE, StairsShape.STRAIGHT);
-    }
-
     /** Proportions for one twin-hull: two slender hulls joined by a bridge deck; everything else is derived. */
     private record TwinPlan(int width, int length, int height, int deckY, int envelopeWidth, int envelopeHeight,
                             boolean twinEnvelopes, int cabinHalf, int cabinWalls, int extraSpans) {}
 
-    private static ShipPattern twinHull(Palette palette, String id, String name, String description, DockTier tier, TwinPlan plan) {
-        Builder b = new Builder(tier, palette);
+    private static ShipPattern twinHull(Palette palette, String id, DockTier tier, TwinPlan plan, boolean steamTwin) {
+        Builder b = builder(palette, tier, id, steamTwin);
         int width = plan.width(), length = plan.length(), height = plan.height(), deckY = plan.deckY(), ch = plan.cabinHalf();
         int x0 = centeredX(tier, width), z0 = FRONT_MARGIN, cx = x0 + width / 2;
         int hullHalf = ((width / 4) | 1) / 2, top = deckY + 1;
@@ -400,6 +475,16 @@ public final class ShipPatterns {
         BlockState log = Blocks.SPRUCE_LOG.defaultBlockState(), wale = log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
         BlockState keel = Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
 
+        // The engine stands across the channel on the after end of the bridge deck, its outlets one row fore of the transoms.
+        List<Mount> mounts = mounts(tier, steamTwin);
+        Era era = mounts.getFirst().design().era();
+        int zc = z0 + transom - mounts.getFirst().design().length();
+        List<List<BlockPos>> outlets = new ArrayList<>();
+        for (Mount mount : mounts) outlets.add(b.engine(mount.design(), cx + mount.dx(), top, zc, Direction.NORTH));
+        int engineLeft = engineSpan(b)[0];
+        if (engineLeft - 1 >= innerLeft) b.store(era, engineLeft - 1, top, zc, Direction.NORTH);
+        else for (int sx : steamTwin ? new int[] {-1, 1} : new int[] {-1}) b.store(era, cx + sx * 2, top, zc - 1, Direction.NORTH);
+
         // Two hulls shaped like small cutters: a sine bow, a log wale, and a keel under a narrowing bilge.
         for (int hull : hulls) for (int z = 0; z <= transom; z++) {
             int h = halves[z], zz = z0 + z;
@@ -412,10 +497,9 @@ public final class ShipPatterns {
             }
         }
 
-        // The bridge deck, plus gangway spans on the larger ships, join the hulls; beams run under their edges.
+        // The bridge deck, running aft under the engine, plus a gangway span forward on the larger ships, join the hulls; beams run under their edges.
         List<int[]> decks = new ArrayList<>();
-        decks.add(new int[] {bStart, bEnd});
-        if (plan.extraSpans() >= 1) decks.add(new int[] {transom - 4, transom - 2});
+        decks.add(new int[] {bStart, transom - 1});
         if (plan.extraSpans() >= 2) decks.add(new int[] {bowRun + 1, bowRun + 3});
         BlockState beam = log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
         for (int[] deck : decks) for (int z = deck[0]; z <= deck[1]; z++) {
@@ -434,9 +518,8 @@ public final class ShipPatterns {
                 if (!inner && cell[1] == port && Math.abs(cell[0]) == hullHalf) continue;          // boarding port
                 rail.add(new int[] {hull + cell[0], cell[1]});
             }
-            for (int dx = -halves[transom] + 1; dx < halves[transom]; dx++) if (dx != 0) rail.add(new int[] {hull + dx, transom});
+            for (int dx = -halves[transom] + 1; dx < halves[transom]; dx++) rail.add(new int[] {hull + dx, transom});
             b.block(hull, top, z0, log);                                                            // stem post
-            b.block(hull, top, z0 + transom, palette.engine(tier));
             b.fill(hull, 0, z0 + length - 1, hull, top, z0 + length - 1, log);                      // rudder
         }
         for (int[] deck : decks) for (int x = innerLeft; x <= innerRight; x++) { rail.add(new int[] {x, deck[0]}); rail.add(new int[] {x, deck[1]}); }
@@ -458,7 +541,7 @@ public final class ShipPatterns {
             Set<BlockPos> envelope = envelope(cx, z0 + bStart - 1, z0 + bEnd, ew, eh, height - 1);
             for (BlockPos cell : skin(envelope)) b.block(cell.getX(), cell.getY(), cell.getZ(), palette.lift());
             fins(b, envelope, cx, height - eh + eh / 2, Math.max(1, ew / 5));
-            for (int fz : new int[] {z0 + bStart, z0 + bEnd}) frame(b, envelope, cx - ew / 2, cx + ew / 2, fz, top, top + 2);
+            for (int fz : new int[] {z0 + bStart, Math.min(z0 + bEnd, zc - 2)}) frame(b, envelope, cx - ew / 2, cx + ew / 2, fz, top, top + 2);
         } else for (int hull : hulls) {
             // Flush with the hull's outer side so the envelope overhangs the channel, never the ship's beam.
             int ex = hull == hulls[0] ? x0 + ew / 2 : x0 + width - 1 - ew / 2;
@@ -480,14 +563,24 @@ public final class ShipPatterns {
         }
         for (int[] cell : rail) if (!(cell[0] == cx && cell[1] == bStart)) b.decorIfEmpty(cell[0], top + 1, z0 + cell[1], palette.railing());
         if (roof > 0 && plan.cabinWalls() >= 3) roofDeck(b, palette, cx, ch, roof, z0 + cabinFront, z0 + back);
-        return b.pattern(id, name, description);
+
+        // The drive: a duct run along the transoms joins the outlets to the aft jets on top of it, at least one over each hull.
+        int count = tier == DockTier.SCOUT ? 2 : aftJetCount(tier, steamTwin), left = hulls[0], right = hulls[1];
+        int[] jets = switch (count) {
+            case 2 -> new int[] {left + 1, right - 1};
+            case 3 -> new int[] {left + 1, cx, right - 1};
+            default -> new int[] {left - 1, left + 1, right - 1, right + 1};
+        };
+        transom(b, era, outlets, cx, z0 + transom, top, left + 1, right - 1, jets);
+        String key = "pattern.skydock." + idOf(id, steamTwin);
+        return b.pattern(idOf(id, steamTwin), key + ".name", key + ".description");
     }
 
     /** Proportions for one hauler: a broad barge, a long deckhouse, and four envelope pods on pylons. */
     private record HaulerPlan(int width, int length, int height, int deckY, int podWidth, int podHeight, int podLength, boolean upperDeck) {}
 
-    private static ShipPattern hauler(Palette palette, String id, String name, String description, DockTier tier, HaulerPlan plan) {
-        Builder b = new Builder(tier, palette);
+    private static ShipPattern hauler(Palette palette, String id, DockTier tier, HaulerPlan plan, boolean steamTwin) {
+        Builder b = builder(palette, tier, id, steamTwin);
         int width = plan.width(), length = plan.length(), height = plan.height(), deckY = plan.deckY();
         boolean upper = plan.upperDeck();
         int x0 = centeredX(tier, width), z0 = FRONT_MARGIN, cx = x0 + width / 2, full = width / 2, top = deckY + 1;
@@ -502,6 +595,18 @@ public final class ShipPatterns {
         BlockState log = Blocks.SPRUCE_LOG.defaultBlockState(), pane = Blocks.GLASS_PANE.defaultBlockState();
         BlockState wale = log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
         BlockState keel = Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
+
+        // The engine stands on the stern deck behind the deckhouse, its outlets one row fore of the transom, its controls looking into
+        // the deckhouse's after door.
+        List<Mount> mounts = mounts(tier, steamTwin);
+        Era era = mounts.getFirst().design().era();
+        int he = transom - 1 - mounts.getFirst().design().length(), hs = bowRun + 2, dh = full - 2;
+        List<List<BlockPos>> outlets = new ArrayList<>();
+        Set<Integer> doors = new HashSet<>(Set.of(cx));
+        for (Mount mount : mounts) {
+            outlets.add(b.engine(mount.design(), cx + mount.dx(), top, z0 + he + 1, Direction.NORTH));
+            doors.add(cx + mount.dx());
+        }
 
         // A barge hull: a round bow, straight sides down to a chamfered bottom, and a squared stern.
         for (int z = 0; z <= transom; z++) {
@@ -518,11 +623,10 @@ public final class ShipPatterns {
 
         // Bulwark all round, with boarding ports on the bow deck and the engine set into the stern.
         List<int[]> rail = new ArrayList<>();
-        int hs = bowRun + 2, he = upper ? transom - 3 : transom - 4, dh = full - 2, port = hs - 2;
+        int port = hs - 2;
         for (int[] cell : course(halves, 0, transom)) if (!(cell[1] == port && Math.abs(cell[0]) == full)) rail.add(cell);
         for (int dx = -halves[0] + 1; dx < halves[0]; dx++) rail.add(new int[] {dx, 0});
-        for (int dx = -halves[transom] + 1; dx < halves[transom]; dx++) if (dx != 0) rail.add(new int[] {dx, transom});
-        b.block(cx, top, z0 + transom, palette.engine(tier));
+        for (int dx = -halves[transom] + 1; dx < halves[transom]; dx++) rail.add(new int[] {dx, transom});
         b.fill(cx, 0, z0 + length - 1, cx, top, z0 + length - 1, log);                                  // rudder
         b.block(cx + 2, top, z0 + 2, palette.clamp());
         for (int[] cell : rail) b.coreIfEmpty(cx + cell[0], top, z0 + cell[1], dark);
@@ -533,10 +637,10 @@ public final class ShipPatterns {
         for (int z = hs; z <= he; z++) for (int y = top; y <= top + 1; y++) {
             boolean post = z == hs || z == he || z == partition || (z - hs) % 3 == 0;
             for (int sx = -1; sx <= 1; sx += 2) if (upper || post) b.block(cx + sx * dh, y, z0 + z, post ? log : y == top ? plank : pane);
-            if (upper && (z == hs || z == he || z == partition))
-                for (int x = cx - dh + 1; x < cx + dh; x++) if (x != cx) b.block(x, y, z0 + z, plank);       // doorways on the centerline
+            if (upper && (z == hs || z == he || z == partition))                                          // doorways on the centerline,
+                for (int x = cx - dh + 1; x < cx + dh; x++) if (x != cx && !(z == he && doors.contains(x))) b.block(x, y, z0 + z, plank); // and aft to each engine
         }
-        int roofEnd = upper ? he + 1 : he;
+        int roofEnd = he;
         for (int z = hs; z <= roofEnd; z++) for (int x = cx - dh; x <= cx + dh; x++) b.block(x, top + 2, z0 + z, dark);
         if (upper) {
             for (int z = hs + 1; z < partition; z++) for (int sx = -1; sx <= 1; sx += 2)
@@ -545,6 +649,8 @@ public final class ShipPatterns {
             b.block(cx - dh + 1, top, z0 + he - 1, Blocks.CHEST.defaultBlockState());
             b.block(cx + dh - 1, top, z0 + he - 1, Blocks.FURNACE.defaultBlockState());
             b.block(cx + dh - 1, top, z0 + partition + 1, Blocks.CRAFTING_TABLE.defaultBlockState());
+            b.store(era, cx - dh + 1, top, z0 + partition + 1, Direction.EAST);
+            if (steamTwin) b.store(era, cx - dh + 1, top, z0 + partition + 2, Direction.EAST);
             // Stairs up to the upper deck beside the forward door; the helm stands at its aft end.
             b.stair(cx - 2, top, z0 + hs - 3, Direction.SOUTH);
             b.block(cx - 2, top, z0 + hs - 2, log); b.stair(cx - 2, top + 1, z0 + hs - 2, Direction.SOUTH);
@@ -556,8 +662,9 @@ public final class ShipPatterns {
             b.block(cx + 2, top, z0 + he - 1, Blocks.FURNACE.defaultBlockState());
             b.block(cx - 2, top, z0 + hs + 1, Blocks.CRAFTING_TABLE.defaultBlockState());
             b.block(cx + 2, top, z0 + hs + 1, Blocks.BARREL.defaultBlockState());
-            b.block(cx, top, z0 + transom - 2, palette.aftHelm());
-            b.block(cx - 2, top, z0 + transom - 2, palette.seat());
+            b.block(cx, top, z0 + he - 1, palette.aftHelm());
+            b.block(cx - 2, top, z0 + he - 2, palette.seat());
+            b.store(era, cx + 2, top, z0 + he - 2, Direction.WEST);
         }
 
         // Four envelope pods riding low over the side decks, each on a pair of struts from the bulwark, and a signal
@@ -591,7 +698,28 @@ public final class ShipPatterns {
                 b.decorIfEmpty(x, top + 3, z0 + roofEnd, palette.railing());
             }
         }
-        return b.pattern(id, name, description);
+
+        // The drive: a duct run along the transom joins the outlets to the aft jets on top of it, and a run down the stern and along the
+        // keel feeds the lift jets in the bottom, two or four of them, blowing down.
+        transom(b, era, outlets, cx, z0 + transom, top, cx, cx, aftJets(aftJetCount(tier, steamTwin), cx));
+        int[] lift = tier == DockTier.SCOUT ? new int[] {z0 + transom - 2} : new int[] {z0 + transom - 1, z0 + transom - 3};
+        liftJets(b, era, cx, z0 + transom, top, deckY >= 2 ? 1 : 0, lift, tier.ordinal() >= DockTier.CRUISER.ordinal() ? 3 : 2);
+        String key = "pattern.skydock." + idOf(id, steamTwin);
+        return b.pattern(idOf(id, steamTwin), key + ".name", key + ".description");
+    }
+
+    /**
+     * Lift jets fed from the transom run at {@code (cx, y, z)}: a riser down the stern to {@code feedY}, a run forward along the keel,
+     * and a cross run at each of {@code rows} ending {@code reach} either side in a jet in the bottom (y 0), blowing down.
+     */
+    private static void liftJets(Builder b, Era era, int cx, int z, int y, int feedY, int[] rows, int reach) {
+        for (int yy = feedY; yy < y; yy++) b.duct(era, cx, yy, z);
+        int front = java.util.Arrays.stream(rows).min().orElseThrow();
+        for (int zz = front; zz < z; zz++) b.duct(era, cx, feedY, zz);
+        for (int row : rows) {
+            for (int x = cx - reach; x <= cx + reach; x++) if (feedY > 0 || Math.abs(x - cx) < reach) b.duct(era, x, feedY, row);
+            for (int sx = -1; sx <= 1; sx += 2) b.nozzle(era, cx + sx * reach, 0, row, Direction.DOWN);
+        }
     }
 
     /** A cabin with log walls, windows, a centerline doorway, and a flat roof one block wider, optionally reached by a ladder; returns the roof's y. */
@@ -678,43 +806,177 @@ public final class ShipPatterns {
     }
 
     private static int centeredX(DockTier tier, int width) { return (tier.width - width) / 2; }
-    private record Palette(BlockState helm, BlockState seat, BlockState ballast, BlockState lift,
-                           BlockState brassEngine, BlockState reinforcedEngine, BlockState turbineEngine, BlockState aetherEngine,
+    /** The blocks a palette builds engines, ducts, jets and fuel stores from: the game's own, or vanilla stand-ins for tests. */
+    private interface Machinery {
+        /** The formed body state of {@code design}'s cell {@code cell} for a controller facing {@code facing}. */
+        BlockState body(EngineDesign design, int cell, Direction facing);
+        /** The formed, unlit controller of {@code design} facing {@code facing}. */
+        BlockState controller(EngineDesign design, Direction facing);
+        BlockState duct(Era era);
+        BlockState jet(Era era, Direction blows);
+        /** The era's fuel store: a Fuel Bunker for steam, an Oil Tank for turbines, a Crystal Rack for aether. */
+        BlockState store(Era era, Direction facing);
+    }
+
+    private record Palette(BlockState helm, BlockState seat, BlockState ballast, BlockState lift, Machinery machinery,
                            BlockState lantern, BlockState awning, BlockState railing, BlockState flag, BlockState clamp) {
         /** The helm model's wheel faces north; turn it toward a pilot standing aft and looking at the bow. */
         private BlockState aftHelm() { return helm.trySetValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH); }
-        private BlockState engine(DockTier tier) {
-            return switch (tier) {
-                case SCOUT -> brassEngine;
-                case BRIG -> reinforcedEngine;
-                case CRUISER -> turbineEngine;
-                case DREADNOUGHT -> aetherEngine;
-            };
-        }
         private static Palette production() {
             return new Palette(SkydockBlocks.HELM.get().defaultBlockState(), SkydockBlocks.SEAT.get().defaultBlockState(),
-                    SkydockBlocks.BALLAST.get().defaultBlockState(), SkydockBlocks.LIFT_CELL.get().defaultBlockState(),
-                    SkydockBlocks.ENGINE.get().defaultBlockState(), SkydockBlocks.ENGINE_REINFORCED.get().defaultBlockState(),
-                    SkydockBlocks.ENGINE_TURBINE.get().defaultBlockState(), SkydockBlocks.ENGINE_AETHER.get().defaultBlockState(),
+                    SkydockBlocks.BALLAST.get().defaultBlockState(), SkydockBlocks.LIFT_CELL.get().defaultBlockState(), PRODUCTION,
                     SkydockBlocks.BRASS_LANTERN.get().defaultBlockState(), SkydockBlocks.CANVAS_AWNING.get().defaultBlockState(),
                     SkydockBlocks.TIMBER_RAILING.get().defaultBlockState(), SkydockBlocks.SIGNAL_FLAG.get().defaultBlockState(),
                     SkydockBlocks.CLAMP.get().defaultBlockState());
         }
         private static Palette vanillaTestPalette() {
             return new Palette(Blocks.LECTERN.defaultBlockState(), Blocks.OAK_STAIRS.defaultBlockState(), Blocks.IRON_BLOCK.defaultBlockState(),
-                    Blocks.WHITE_WOOL.defaultBlockState(), Blocks.PISTON.defaultBlockState(), Blocks.STICKY_PISTON.defaultBlockState(),
-                    Blocks.BLAST_FURNACE.defaultBlockState(), Blocks.SMOKER.defaultBlockState(), Blocks.LANTERN.defaultBlockState(),
+                    Blocks.WHITE_WOOL.defaultBlockState(), STAND_INS, Blocks.LANTERN.defaultBlockState(),
                     Blocks.CYAN_WOOL.defaultBlockState(), Blocks.OAK_FENCE.defaultBlockState(), Blocks.CYAN_BANNER.defaultBlockState(),
                     Blocks.LODESTONE.defaultBlockState());
         }
     }
 
+    private static final Machinery PRODUCTION = new Machinery() {
+        public BlockState body(EngineDesign design, int cell, Direction facing) {
+            return BuiltInRegistries.BLOCK.get(Skydock.id(design.id())).defaultBlockState()
+                    .setValue(EngineBodyBlock.cellProperty(design), cell).setValue(EngineBodyBlock.FACING, facing);
+        }
+        public BlockState controller(EngineDesign design, Direction facing) {
+            Block controls = switch (design.era()) {
+                case STEAM -> SkydockBlocks.STEAM_ENGINE_CONTROLS.get();
+                case TURBINE -> SkydockBlocks.TURBINE_ENGINE_CONTROLS.get();
+                case AETHER -> SkydockBlocks.AETHER_ENGINE_BREECH.get();
+            };
+            return controls.defaultBlockState().setValue(EngineControllerBlock.FORMED, design.formed())
+                    .setValue(BlockStateProperties.HORIZONTAL_FACING, facing).setValue(EngineControllerBlock.LIT, false);
+        }
+        public BlockState duct(Era era) {
+            return (switch (era) {
+                case STEAM -> SkydockBlocks.STEAM_PIPE;
+                case TURBINE -> SkydockBlocks.EXHAUST_TRUNK;
+                case AETHER -> SkydockBlocks.AETHER_CONDUIT;
+            }).get().defaultBlockState();
+        }
+        public BlockState jet(Era era, Direction blows) {
+            return (switch (era) {
+                case STEAM -> SkydockBlocks.STEAM_JET;
+                case TURBINE -> SkydockBlocks.EXHAUST_JET;
+                case AETHER -> SkydockBlocks.AETHER_JET;
+            }).get().defaultBlockState().setValue(NozzleBlock.FACING, blows);
+        }
+        public BlockState store(Era era, Direction facing) {
+            Block store = switch (era) {
+                case STEAM -> SkydockBlocks.FUEL_BUNKER.get();
+                case TURBINE -> SkydockBlocks.OIL_TANK.get();
+                case AETHER -> SkydockBlocks.CRYSTAL_RACK.get();
+            };
+            return store.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+        }
+    };
+
+    /**
+     * Vanilla stand-ins that no hull furnishing uses: a controller block per design (loom, stonecutter, beehive, carved pumpkin,
+     * jack o'lantern), per-era body blocks by role, and per-era duct, jet and store blocks.
+     */
+    private static final Machinery STAND_INS = new Machinery() {
+        public BlockState body(EngineDesign design, int cell, Direction facing) {
+            EngineShape.Role role = EngineShape.of(design).cells().get(cell).role();
+            Block[] roles = switch (design.era()) {
+                case STEAM -> new Block[] {Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.CHISELED_STONE_BRICKS};
+                case TURBINE -> new Block[] {Blocks.DEEPSLATE_BRICKS, Blocks.DEEPSLATE_TILES, Blocks.CHISELED_DEEPSLATE};
+                case AETHER -> new Block[] {Blocks.QUARTZ_BRICKS, Blocks.SMOOTH_QUARTZ, Blocks.CHISELED_QUARTZ_BLOCK};
+            };
+            return roles[role.ordinal()].defaultBlockState();
+        }
+        public BlockState controller(EngineDesign design, Direction facing) {
+            Block controls = switch (design.id()) {
+                case "steam_engine_small" -> Blocks.LOOM;
+                case "steam_engine_medium" -> Blocks.STONECUTTER;
+                case "turbine_engine_medium" -> Blocks.BEEHIVE;
+                case "turbine_engine_large" -> Blocks.CARVED_PUMPKIN;
+                default -> Blocks.JACK_O_LANTERN;
+            };
+            return controls.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+        }
+        public BlockState duct(Era era) {
+            return (switch (era) { case STEAM -> Blocks.CHAIN; case TURBINE -> Blocks.IRON_BARS; case AETHER -> Blocks.LIGHTNING_ROD; }).defaultBlockState();
+        }
+        public BlockState jet(Era era, Direction blows) {
+            return (switch (era) { case STEAM -> Blocks.DISPENSER; case TURBINE -> Blocks.DROPPER; case AETHER -> Blocks.OBSERVER; })
+                    .defaultBlockState().setValue(BlockStateProperties.FACING, blows);
+        }
+        public BlockState store(Era era, Direction facing) {
+            return (switch (era) { case STEAM -> Blocks.SMITHING_TABLE; case TURBINE -> Blocks.CAULDRON; case AETHER -> Blocks.CHISELED_BOOKSHELF; })
+                    .defaultBlockState().trySetValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+        }
+    };
+
     private static final class Builder {
         private final DockTier tier;
         private final Palette palette;
         private final LinkedHashMap<BlockPos, ShipPattern.Block> cells = new LinkedHashMap<>();
+        /** Every cell of every engine placed, and each engine's box (min corner, max corner), which hull lighting keeps out of. */
+        private final Set<BlockPos> engineCells = new HashSet<>();
+        private final List<BlockPos[]> engineBoxes = new ArrayList<>();
+        private final Map<BlockPos, Direction> jets = new LinkedHashMap<>();
+        private final ResourceLocation steamTwinOf;
 
-        private Builder(DockTier tier, Palette palette) { this.tier = tier; this.palette = palette; }
+        private Builder(DockTier tier, Palette palette, ResourceLocation steamTwinOf) { this.tier = tier; this.palette = palette; this.steamTwinOf = steamTwinOf; }
+
+        /**
+         * Places a formed engine whole, controller {@code (x, y, z)} facing {@code facing}, and returns its outlet cells. It goes in
+         * first: any later placement on one of its cells throws, unless it only fills empty cells.
+         */
+        private List<BlockPos> engine(EngineDesign design, int x, int y, int z, Direction facing) {
+            BlockPos controller = new BlockPos(x, y, z);
+            Map<BlockPos, BlockState> body = Forming.formStates(controller, facing, design, i -> palette.machinery().body(design, i, facing));
+            Map<BlockPos, BlockState> all = new LinkedHashMap<>();
+            all.put(controller, palette.machinery().controller(design, facing));
+            all.putAll(body);
+            BlockPos min = controller, max = controller;
+            for (Map.Entry<BlockPos, BlockState> cell : all.entrySet()) {
+                BlockPos pos = cell.getKey();
+                put(pos.getX(), pos.getY(), pos.getZ(), cell.getValue(), false, false);
+                engineCells.add(pos);
+                min = new BlockPos(Math.min(min.getX(), pos.getX()), Math.min(min.getY(), pos.getY()), Math.min(min.getZ(), pos.getZ()));
+                max = new BlockPos(Math.max(max.getX(), pos.getX()), Math.max(max.getY(), pos.getY()), Math.max(max.getZ(), pos.getZ()));
+            }
+            engineBoxes.add(new BlockPos[] {min, max});
+            EngineShape shape = EngineShape.of(design);
+            List<BlockPos> outlets = new ArrayList<>();
+            for (EngineShape.Cell cell : shape.cells()) if (cell.role() == EngineShape.Role.OUTLET) outlets.add(shape.world(controller, facing, cell));
+            return outlets;
+        }
+        /** A duct of {@code era}, set into whatever hull block stands there (never into an engine). */
+        private void duct(Era era, int x, int y, int z) { fit(new BlockPos(x, y, z), palette.machinery().duct(era)); }
+        /** A jet of {@code era} blowing {@code blows}, set into whatever hull block stands there; what it blows into must stay clear. */
+        private void nozzle(Era era, int x, int y, int z, Direction blows) {
+            BlockPos pos = new BlockPos(x, y, z);
+            fit(pos, palette.machinery().jet(era, blows));
+            jets.put(pos, blows);
+        }
+        private void store(Era era, int x, int y, int z, Direction facing) { block(x, y, z, palette.machinery().store(era, facing)); }
+        private void fit(BlockPos pos, BlockState state) {
+            if (engineCells.contains(pos)) throw new IllegalStateException("A duct or jet at " + pos + " would cut into an engine");
+            cells.put(pos, new ShipPattern.Block(pos, state, false));
+        }
+        private boolean inEngineBox(BlockPos pos) {
+            for (BlockPos[] box : engineBoxes)
+                if (pos.getX() >= box[0].getX() && pos.getX() <= box[1].getX() && pos.getY() >= box[0].getY() && pos.getY() <= box[1].getY()
+                        && pos.getZ() >= box[0].getZ() && pos.getZ() <= box[1].getZ()) return true;
+            return false;
+        }
+        /** A decoration in front of a jet comes off, so the jet blows clear whether decorations are built or not; a hull block there is a mistake. */
+        private void clearJetMouths() {
+            for (Map.Entry<BlockPos, Direction> jet : jets.entrySet()) {
+                BlockPos mouth = jet.getKey().relative(jet.getValue());
+                ShipPattern.Block there = cells.get(mouth);
+                if (there == null) continue;
+                if (!there.decoration()) throw new IllegalStateException("The jet at " + jet.getKey() + " blows into " + there.state().getBlock() + " at " + mouth);
+                cells.remove(mouth);
+            }
+        }
 
         private void block(int x, int y, int z, BlockState state) { put(x, y, z, state, false, false); }
         private void decorIfEmpty(int x, int y, int z, BlockState state) { put(x, y, z, state, true, true); }
@@ -729,6 +991,8 @@ public final class ShipPatterns {
         private void put(int x, int y, int z, BlockState state, boolean decoration, boolean onlyIfEmpty) {
             BlockPos pos = new BlockPos(x, y, z);
             ShipPattern.Block previous = cells.get(pos);
+            if (!onlyIfEmpty && previous != null && engineCells.contains(pos))
+                throw new IllegalStateException("A " + state.getBlock() + " at " + pos + " would cut into an engine");
             if (previous == null) cells.put(pos, new ShipPattern.Block(pos, state, decoration));
             else if (!onlyIfEmpty && (previous.state().getBlock() != state.getBlock() || previous.decoration() != decoration))
                 throw new IllegalStateException("Conflicting authored blocks at " + pos + ": " + previous.state().getBlock() + " and " + state.getBlock());
@@ -745,8 +1009,9 @@ public final class ShipPatterns {
         }
         private ShipPattern pattern(String id, String name, String description) {
             lightDarkFloors();
+            clearJetMouths();
             resolveNeighborStates();
-            return new ShipPattern(Skydock.id(id), name, description, tier, List.copyOf(cells.values()));
+            return new ShipPattern(Skydock.id(id), name, description, tier, List.copyOf(cells.values()), false, steamTwinOf);
         }
         /** Structural lanterns light every covered floor, so the decoration toggle never leaves a dark hold for mobs. */
         private void lightDarkFloors() {
@@ -755,7 +1020,7 @@ public final class ShipPatterns {
             HullLighting.light(structure, palette.lantern(), (pos, state) -> {
                 structure.put(pos, state);
                 cells.put(pos, new ShipPattern.Block(pos, state, false));      // over a decoration, if one stood there
-            });
+            }, pos -> !inEngineBox(pos));
         }
         private void resolveNeighborStates() {
             for (Map.Entry<BlockPos, ShipPattern.Block> entry : cells.entrySet()) {
