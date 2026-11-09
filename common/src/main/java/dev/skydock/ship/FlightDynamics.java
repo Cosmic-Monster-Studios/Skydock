@@ -5,6 +5,10 @@ public final class FlightDynamics {
     public static final double MAX_SPEED = .42;
     public static final double MAX_TIER_SPEED = .624;
     public static final double ACCELERATION = .012;
+    /** The share of its horizontal speed a ship keeps each tick. */
+    public static final double DRAG = .97;
+    /** How far the applied throttle moves toward the requested one each tick. */
+    public static final double THROTTLE_RAMP = .1;
     private FlightDynamics() {}
     public static double approach(double current, double target, double step) {
         return current + Math.clamp(target - current, -step, step);

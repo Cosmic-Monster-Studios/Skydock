@@ -97,7 +97,7 @@ public final class ShipPhysics {
         // Re-read with the trimmed cruise speed, so cruise keeps its exact controller.
         double requested = Telegraph.demand(ship.cruise,
                 ship.cruise ? FlightDynamics.cruiseThrottle(ship.velocity.dot(forward), ship.cruiseSpeed) * inertia : 0, ship.throttle, ship.telegraph);
-        ship.appliedThrottle = FlightDynamics.approach(ship.appliedThrottle, Math.clamp(requested, -1, 1), .1);
+        ship.appliedThrottle = FlightDynamics.approach(ship.appliedThrottle, Math.clamp(requested, -1, 1), FlightDynamics.THROTTLE_RAMP);
         ship.appliedClimb = FlightDynamics.approach(ship.appliedClimb, climbInput, .12);
         // The gate let a landed heavy ship burn to hover off; if its live lift jets cannot hover it this tick, it still may not move.
         boolean stayPut = landedHold(ship.landed, buoyancy, ship.nozzles.lift(), powered);
@@ -105,7 +105,7 @@ public final class ShipPhysics {
         Vec3 lateral = new Vec3(ship.velocity.x, 0, ship.velocity.z).subtract(forward.scale(ship.velocity.dot(forward)));
         double push = stayPut ? 0 : Handling.slidePush(powered, ship.nozzles.slideSide(), ship.slide, inertia);
         Vec3 right = ShipPose.rotate(new Vec3(1, 0, 0), ship.pose.yaw());
-        Vec3 velocity = ship.velocity.multiply(.97, .9, .97).subtract(lateral.scale(Handling.slideDamping(handling.authority(), push != 0)))
+        Vec3 velocity = ship.velocity.multiply(FlightDynamics.DRAG, .9, FlightDynamics.DRAG).subtract(lateral.scale(Handling.slideDamping(handling.authority(), push != 0)))
                 .add(forward.scale(thrust)).add(right.scale(push));
         double vertical = Vectoring.vertical(buoyancy, ship.appliedClimb, ship.nozzles, powered);
         velocity = new Vec3(velocity.x, velocity.y * .75 + vertical * .25, velocity.z);

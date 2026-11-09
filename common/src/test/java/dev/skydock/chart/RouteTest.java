@@ -5,6 +5,7 @@ import dev.skydock.ship.Telegraph;
 import dev.skydock.ship.TerrainProbe;
 import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
+import java.util.ArrayList;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -49,15 +50,107 @@ class RouteTest {
         assertEquals(RouteController.MAX_OBSTACLES, kept.size()); assertEquals(5, java.util.Arrays.stream(RouteController.heights(kept)).min().getAsInt());
     }
     @Test void speedReturnsOnlyOnceTheGroundAheadIsCleared() {
-        assertEquals(Telegraph.SLOW, RouteController.speedStep(Telegraph.HALF, Telegraph.HALF, true, false));   // one step a second
-        assertEquals(Telegraph.STOP, RouteController.speedStep(Telegraph.SLOW, Telegraph.HALF, true, false));
-        assertEquals(Telegraph.STOP, RouteController.speedStep(Telegraph.STOP, Telegraph.HALF, true, false));
-        assertEquals(Telegraph.STOP, RouteController.speedStep(Telegraph.STOP, Telegraph.HALF, false, false));   // stopped and still too low: keep climbing
-        assertEquals(Telegraph.HALF, RouteController.speedStep(Telegraph.STOP, Telegraph.HALF, false, true));
-        assertEquals(Telegraph.SLOW, RouteController.speedStep(Telegraph.SLOW, Telegraph.HALF, false, false));
+        assertEquals(Telegraph.HALF, RouteController.speedStep(Telegraph.HALF, Telegraph.STOP, true));    // cleared: the route speed at once
+        assertEquals(Telegraph.STOP, RouteController.speedStep(Telegraph.HALF, Telegraph.STOP, false));   // stopped and still too low: keep climbing
+        assertEquals(Telegraph.SLOW, RouteController.speedStep(Telegraph.HALF, Telegraph.SLOW, false));
         var ridge = List.of(new RouteController.Obstacle(0, -30, 120));
         assertTrue(RouteController.clear(ridge, 129.6)); assertFalse(RouteController.clear(ridge, 129.4));   // altitude hold closes on 130 from below and never reaches it
         assertTrue(RouteController.clear(List.of(), 0));
+    }
+
+    private static final double FREIGHTER_RATE = TerrainProbe.climbRate(BUOYANCY_FREIGHTER(), 4, true);
+    private static double BUOYANCY_FREIGHTER() { return (124 - 20.3) / 20.3; }
+
+    @Test void aShipThatCannotClimbInTimeDropsStraightToTheFastestSafeStep() {
+        double v = .624;
+        // Nothing to climb, or a climb made long before the ground is reached: the step it flies.
+        assertEquals(Telegraph.FULL, RouteController.safeStep(Telegraph.FULL, v, v, 1, .624, FREIGHTER_RATE, List.of()));
+        assertEquals(Telegraph.FULL, RouteController.safeStep(Telegraph.FULL, v, v, 1, .624, FREIGHTER_RATE, List.of(new RouteController.Ahead(70, -5), new RouteController.Ahead(80, 6))));
+        // A 35-block wall 64 blocks off: at its engine's speed limit every step flies 12.5 b/s, so only STOP makes it, and at once.
+        assertEquals(Telegraph.STOP, RouteController.safeStep(Telegraph.FULL, v, v, 1, .624, FREIGHTER_RATE, List.of(new RouteController.Ahead(64, 27))));
+        // Below its limit a lower step flies slower: a scout at FULL .42 of .48 can make a climb at HALF it cannot make at FULL.
+        double scoutRate = TerrainProbe.climbRate(17.8, 0, true);
+        var hill = List.of(new RouteController.Ahead(60, 20));
+        assertEquals(Telegraph.HALF, RouteController.safeStep(Telegraph.FULL, .42, .42, 1, .48, scoutRate, hill));
+        assertEquals(Telegraph.HALF, RouteController.safeStep(Telegraph.HALF, .21, .21, .5, .48, scoutRate, hill));   // never faster than it flies
+        assertEquals(Telegraph.STOP, RouteController.safeStep(Telegraph.STOP, 0, 0, 0, .48, scoutRate, hill));       // stopped: climb in place until clear
+        // Speeding up toward the ground: the next second's speed must still leave room to stop.
+        var wall = List.of(new RouteController.Ahead(20, 20));
+        assertEquals(Telegraph.STOP, RouteController.safeStep(Telegraph.FULL, .05, .4, .3, .48, scoutRate, wall));
+    }
+
+    /** What a flight toward rising ground came to. */
+    private record Flight(boolean struck, List<Integer> steps, double lowestSpeed) {}
+
+    /**
+     * Flies a ship straight along -Z at {@code routeSpeed} over ground whose first free Y at {@code a} blocks along the track is
+     * {@code ground.applyAsInt(a)}, its bow starting at 0 and its keel (the pivot, here) at {@code keel}, for {@code ticks} ticks.
+     * Each tick takes ShipPhysics' horizontal and vertical steps (throttle ramp, drag, engine speed limit, altitude hold, the
+     * vertical blend); every {@link TerrainProbe#INTERVAL} ticks the route controller looks ahead and sets the telegraph.
+     */
+    private static Flight fly(double limit, double unclampedTop, double buoyancy, int liftJets, int routeSpeed, double keel,
+                              java.util.function.IntUnaryOperator ground, int ticks) {
+        double rate = TerrainProbe.climbRate(buoyancy, liftJets, true);
+        double x = 0, v = Math.min(limit, unclampedTop * Telegraph.power(routeSpeed)), applied = Telegraph.power(routeSpeed), y = keel, vy = 0, appliedClimb = 0, last = v;
+        int current = routeSpeed;
+        List<RouteController.Obstacle> held = List.of();
+        List<Integer> steps = new ArrayList<>(List.of(current));
+        double lowest = v;
+        for (int t = 0; t < ticks; t++) {
+            if (t % TerrainProbe.INTERVAL == 0) {
+                double guard = RouteController.guardSpeed(v, last, limit);
+                last = v;
+                var probes = TerrainProbe.probe(0, -x, 0, 0, TerrainProbe.reach(guard, applied, rate), (bx, bz) -> ground.applyAsInt(-bz - 1));
+                List<RouteController.Obstacle> seen = new ArrayList<>();
+                List<RouteController.Ahead> ahead = new ArrayList<>();
+                for (var p : probes) { seen.add(new RouteController.Obstacle(p.x(), p.z(), p.height())); ahead.add(RouteController.ahead(p, y)); }
+                held = RouteController.remember(held, seen, 0, -x, 0, 50);
+                current = RouteController.speedStep(routeSpeed, RouteController.safeStep(current, v, guard, applied, limit, rate, ahead), RouteController.clear(held, y));
+                if (current != steps.getLast()) steps.add(current);
+            }
+            double target = TerrainProbe.target(keel, 0, RouteController.heights(held));
+            applied = dev.skydock.ship.FlightDynamics.approach(applied, Telegraph.power(current), dev.skydock.ship.FlightDynamics.THROTTLE_RAMP);
+            v = Math.min(limit, v * dev.skydock.ship.FlightDynamics.DRAG + applied * (1 - dev.skydock.ship.FlightDynamics.DRAG) * unclampedTop);
+            double hold = dev.skydock.ship.FlightDynamics.moveHoldTarget(target, y, 0);
+            appliedClimb = dev.skydock.ship.FlightDynamics.approach(appliedClimb, dev.skydock.ship.FlightDynamics.holdClimb(hold, y, vy), .12);
+            vy = vy * .9 * .75 + .25 * dev.skydock.engine.Vectoring.vertical(buoyancy, appliedClimb, new dev.skydock.engine.NozzleState(0, 0, 0, 0, liftJets, 0), true);
+            y += vy; x += v;
+            lowest = Math.min(lowest, v);
+            if (ground.applyAsInt((int) Math.floor(x)) > y) return new Flight(true, steps, lowest);
+        }
+        return new Flight(false, steps, lowest);
+    }
+
+    /** Flat ground at Y 0 and a sheer 35-block hill from 80 blocks ahead to 140. */
+    private static int steepHill(int a) { return a >= 80 && a < 140 ? 35 : 0; }
+
+    @Test void aFastHeavyFreighterStopsForAHillItCannotClimbInTime() {
+        // The Dreadnought freighter of the in-game check: 20.3 t, 124 t of lift, four lift jets, 11 thrust on its large aether engine
+        // (unclamped top .4 × 11 / inertia) held to the engine's .624 blocks a tick, ten blocks over flat ground at FULL.
+        double top = .4 * 11 / dev.skydock.ship.FlightDynamics.inertia(20300);
+        Flight f = fly(.624, top, BUOYANCY_FREIGHTER(), 4, Telegraph.FULL, 10, RouteTest::steepHill, 1200);
+        assertFalse(f.struck(), "struck the hill: " + f.steps());
+        assertEquals(List.of(Telegraph.FULL, Telegraph.STOP, Telegraph.FULL), f.steps());   // straight to STOP, and back up once over it
+        assertTrue(f.lowestSpeed() < .05);
+    }
+
+    @Test void aScoutStillStopsForTheSameHill() {
+        double top = .4 * 2 / dev.skydock.ship.FlightDynamics.inertia(5950);
+        Flight f = fly(.42, top, 112000.0 / 5950 - 1, 0, Telegraph.FULL, 10, RouteTest::steepHill, 1600);
+        assertFalse(f.struck(), "struck the hill: " + f.steps());
+        assertEquals(Telegraph.FULL, f.steps().getLast());
+    }
+
+    @Test void aGentleHillIsFlownAtSpeed() {
+        // A 20-block rise over 80 blocks: the freighter climbs it without touching the telegraph.
+        double top = .4 * 11 / dev.skydock.ship.FlightDynamics.inertia(20300);
+        Flight f = fly(.624, top, BUOYANCY_FREIGHTER(), 4, Telegraph.FULL, 10, a -> Math.clamp((a - 80) / 4, 0, 20), 800);
+        assertFalse(f.struck());
+        assertEquals(List.of(Telegraph.FULL), f.steps());
+        double scoutTop = .4 * 2 / dev.skydock.ship.FlightDynamics.inertia(5950);
+        Flight s = fly(.42, scoutTop, 112000.0 / 5950 - 1, 0, Telegraph.FULL, 10, a -> Math.clamp((a - 80) / 8, 0, 10), 800);
+        assertFalse(s.struck());
+        assertEquals(List.of(Telegraph.FULL), s.steps());
     }
     @Test void aStopTheRouteDidNotSetEndsTheRoute() {
         assertEquals(Telegraph.HALF, RouteController.adopt(Telegraph.HALF, Telegraph.HALF));
