@@ -31,9 +31,14 @@ import java.util.*;
 public final class SearchlightBeams {
     /** A world-space ray: where a beam leaves its lamp and its unit direction. */
     record Ray(Vec3 start, Vec3 direction) {}
-    /** A hit sample: game tick taken, distance along the ray, and the struck face's world normal (null when nothing lies within reach). */
-    private record Sample(long tick, double distance, Vec3 normal) {}
-    private record Offer(UUID ship, BlockPos cell, Ray sample, Vec3 start, Vec3 direction, float strength) {}
+    /**
+     * A hit sample: game tick taken, distance along the ray, and the struck face's normal (null when nothing lies within reach): in the
+     * world frame for terrain, in the struck hull's north frame when {@code hull} is not null, so it is turned as that hull is drawn.
+     */
+    private record Sample(long tick, double distance, Vec3 normal, Ship hull) {}
+    /** A lamp: its ship's id and local cell aboard, {@link Util#NIL_UUID} and its block position in the world. */
+    private record Lamp(UUID ship, BlockPos cell) {}
+    private record Offer(Lamp lamp, Ship ship, Vec3 localDirection, Vec3 start, Vec3 direction, float strength) {}
 
     private static final int COLOR = 0xFFF2D8, SIDES = 8, POOL_SEGMENTS = 12;
     private static final float BEAM_ALPHA = .35f, POOL_ALPHA = .5f;
@@ -55,11 +60,17 @@ public final class SearchlightBeams {
     /**
      * Offers a lit lamp's beam for this frame. {@code ship} is null in the world; {@code cell} is the local cell aboard, else the block
      * position; {@code localDirection} is the aim in the cell's frame; {@code start} and {@code direction} the world-space ray as drawn.
+     * A lamp offered again in the same frame (a shader's shadow pass draws world block entities twice) keeps only its last offer.
      */
     public static void offerBeam(Ship ship, BlockPos cell, Vec3 localDirection, Vec3 start, Vec3 direction, int skyLight, float night) {
         Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        OFFERS.offer(new Offer(ship == null ? Util.NIL_UUID : ship.id, cell.immutable(), sampleRay(ship, cell, localDirection, start, direction), start, direction,
-                strength(skyLight, night)), start.distanceToSqr(eye));
+        Lamp lamp = new Lamp(ship == null ? Util.NIL_UUID : ship.id, cell.immutable());
+        OFFERS.offer(lamp, new Offer(lamp, ship, localDirection, start, direction, strength(skyLight, night)), start.distanceToSqr(eye));
+    }
+
+    /** Where a world lamp's beam starts: just outside its block along {@code direction}, whatever pose the lamp was drawn with. */
+    public static Vec3 worldStart(BlockPos pos, Vec3 direction) {
+        return Vec3.atCenterOf(pos).add(direction.scale(SearchlightAim.exit(direction)));
     }
 
     /** The drawn beam's world direction: the cell-frame aim turned by the ship's interpolated yaw alone, never its tilt. */
@@ -104,7 +115,8 @@ public final class SearchlightBeams {
                 double farRadius = START_RADIUS + sample.distance() * Math.tan(Math.toRadians(SearchlightAim.BEAM / 2.0));
                 Vec3 end = beam.start().add(beam.direction().scale(sample.distance()));
                 cone(out, pose, eye, beam.start(), end, beam.direction(), farRadius, BEAM_ALPHA * beam.strength());
-                if (sample.normal() != null) pool(out, pose, eye, end.add(sample.normal().scale(POOL_LIFT)), sample.normal(), farRadius + POOL_MARGIN, POOL_ALPHA * beam.strength());
+                Vec3 normal = sample.normal() == null || sample.hull() == null ? sample.normal() : beamDirection(sample.hull(), sample.normal(), partialTick);
+                if (normal != null) pool(out, pose, eye, end.add(normal.scale(POOL_LIFT)), normal, farRadius + POOL_MARGIN, POOL_ALPHA * beam.strength());
             }
             poses.popPose();
             buffers.endBatch(RenderType.dragonRays());
@@ -125,12 +137,14 @@ public final class SearchlightBeams {
     }
 
     private static Sample sample(ClientLevel level, Offer beam, long now) {
-        Map<BlockPos, Sample> cells = samples.computeIfAbsent(beam.ship(), id -> new HashMap<>());
-        Sample sample = cells.get(beam.cell());
+        Map<BlockPos, Sample> cells = samples.computeIfAbsent(beam.lamp().ship(), id -> new HashMap<>());
+        Sample sample = cells.get(beam.lamp().cell());
         if (sample != null && !stale(sample.tick(), now)) return sample;
-        Vec3 start = beam.sample().start(), end = start.add(beam.sample().direction().scale(SearchlightAim.RANGE));
+        Ray ray = sampleRay(beam.ship(), beam.lamp().cell(), beam.localDirection(), beam.start(), beam.direction());
+        Vec3 start = ray.start(), end = start.add(ray.direction().scale(SearchlightAim.RANGE));
         double distance = SearchlightAim.RANGE;
         Vec3 normal = null;
+        Ship struck = null;
         BlockHitResult terrain = level.clip(new ClipContext(start, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, CollisionContext.empty()));
         if (terrain.getType() == HitResult.Type.BLOCK) {
             distance = terrain.getLocation().distanceTo(start);
@@ -139,10 +153,11 @@ public final class SearchlightBeams {
         Optional<ShipRaycast.Hit> hull = ShipRaycast.clip(level, start, end, s -> true);
         if (hull.isPresent() && hull.get().distance() < distance) {
             distance = hull.get().distance();
-            normal = ShipPose.rotate(Vec3.atLowerCornerOf(hull.get().face().getNormal()), hull.get().ship().pose.yaw());
+            normal = Vec3.atLowerCornerOf(hull.get().face().getNormal());
+            struck = hull.get().ship();
         }
-        sample = new Sample(now, distance, normal);
-        cells.put(beam.cell(), sample);
+        sample = new Sample(now, distance, normal, struck);
+        cells.put(beam.lamp().cell(), sample);
         return sample;
     }
 
@@ -190,25 +205,34 @@ public final class SearchlightBeams {
                 .setColor(COLOR >> 16 & 0xFF, COLOR >> 8 & 0xFF, COLOR & 0xFF, Math.round(Mth.clamp(alpha, 0, 1) * 255));
     }
 
-    /** The {@code capacity} items offered with the smallest distances this frame, nearest first. */
+    /** The {@code capacity} items offered with the smallest distances this frame, nearest first, one per key with the last offer winning. */
     static final class Nearest<T> {
-        private final Object[] items;
+        private final Object[] keys, items;
         private final double[] distances;
         private int size;
 
-        Nearest(int capacity) { items = new Object[capacity]; distances = new double[capacity]; }
+        Nearest(int capacity) { keys = new Object[capacity]; items = new Object[capacity]; distances = new double[capacity]; }
 
-        void offer(T item, double distanceSq) {
+        /** Offers {@code item} as its own key. */
+        void offer(T item, double distanceSq) { offer(item, item, distanceSq); }
+        void offer(Object key, T item, double distanceSq) {
+            for (int j = 0; j < size; j++) {
+                if (!keys[j].equals(key)) continue;
+                size--;
+                System.arraycopy(keys, j + 1, keys, j, size - j); System.arraycopy(items, j + 1, items, j, size - j); System.arraycopy(distances, j + 1, distances, j, size - j);
+                keys[size] = null; items[size] = null;
+                break;
+            }
             if (size == items.length && distanceSq >= distances[size - 1]) return;
             int i = size < items.length ? size++ : size - 1;
-            while (i > 0 && distances[i - 1] > distanceSq) { items[i] = items[i - 1]; distances[i] = distances[i - 1]; i--; }
-            items[i] = item; distances[i] = distanceSq;
+            while (i > 0 && distances[i - 1] > distanceSq) { keys[i] = keys[i - 1]; items[i] = items[i - 1]; distances[i] = distances[i - 1]; i--; }
+            keys[i] = key; items[i] = item; distances[i] = distanceSq;
         }
         @SuppressWarnings("unchecked") List<T> items() {
             List<T> list = new ArrayList<>(size);
             for (int i = 0; i < size; i++) list.add((T) items[i]);
             return list;
         }
-        void clear() { Arrays.fill(items, 0, size, null); size = 0; }
+        void clear() { Arrays.fill(keys, 0, size, null); Arrays.fill(items, 0, size, null); size = 0; }
     }
 }

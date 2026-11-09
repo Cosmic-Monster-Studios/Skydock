@@ -41,6 +41,22 @@ class SearchlightBeamsTest {
         assertEquals(IntStream.rangeClosed(1, 8).mapToObj(i -> "light" + i).toList(), nearest.items());
         nearest.clear(); assertTrue(nearest.items().isEmpty());
     }
+    @Test void aLampOfferedTwiceInAFrameKeepsOneEntryHoldingTheLastOffer() {
+        // A shader's shadow pass draws world block entities a second time before the main pass.
+        SearchlightBeams.Nearest<String> nearest = new SearchlightBeams.Nearest<>(3);
+        nearest.offer("lamp A", "A first", 4);
+        nearest.offer("lamp B", "B", 9);
+        nearest.offer("lamp A", "A again", 16);
+        assertEquals(java.util.List.of("B", "A again"), nearest.items(), "one entry for A, at its latest distance");
+        nearest.offer("lamp C", "C", 1); nearest.offer("lamp D", "D", 25);
+        assertEquals(java.util.List.of("C", "B", "A again"), nearest.items(), "a repeat takes no second slot");
+        nearest.offer("lamp B", "B nearer", 0);
+        assertEquals(java.util.List.of("B nearer", "C", "A again"), nearest.items());
+    }
+    @Test void aWorldLampsBeamLeavesItsBlockNotThePoseItWasDrawnWith() {
+        BlockPos pos = new BlockPos(1, 64, -4); Vec3 d = new Vec3(0, -.34, -.94).normalize();
+        assertEquals(Vec3.atCenterOf(pos).add(d.scale(SearchlightAim.exit(d))), SearchlightBeams.worldStart(pos, d));
+    }
     @Test void theSampleRayLeavesTheLampAtTheNewestPose() {
         Ship ship = new Ship(); ship.tier = DockTier.SCOUT; BlockPos lamp = new BlockPos(10, 4, 3);
         ship.blocks.put(lamp, Blocks.STONE.defaultBlockState());
@@ -79,7 +95,7 @@ class SearchlightBeamsTest {
         assertFalse(PartBlockEntityRenderer.offScreen(reaching(0), any));
         assertFalse(PartBlockEntityRenderer.offScreen(null, any), "a block with no part renderer");
     }
-    @Test void everyFormedEngineKeepsDrawingWhenItsControllersSectionIsHidden() {
+    @Test void aRendererReachingTheSmallestFormedEngineExtentDrawsOffScreen() {
         // A formed engine's renderer reaches the engine's extent from its controller; even the smallest is past the 2-block margin.
         int smallest = EngineDesign.ALL.stream().mapToInt(d -> EngineMotion.reach(EngineShape.of(d))).min().orElseThrow();
         assertTrue(smallest > 2);

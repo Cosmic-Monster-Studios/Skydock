@@ -61,11 +61,13 @@ public final class SearchlightRenderer implements ShipPartRenderer {
         if (lit) PieceQuads.draw(lens, poses, buffers, EngineRenderer.FULL_BRIGHT);
         else PieceBuffers.draw(context, lens, poses, buffers);
         // The drum pose carries the authored north (-Z) onto the aim, so the beam leaves the lens as drawn, just outside the cell.
-        Vector3f lensExit = lit ? poses.last().pose().transformPosition(new Vector3f(.5f, .5f, (float) (.5 - SearchlightAim.exit(d)))) : null;
+        Vector3f lensExit = lit && ship != null ? poses.last().pose().transformPosition(new Vector3f(.5f, .5f, (float) (.5 - SearchlightAim.exit(d)))) : null;
         poses.popPose();
         if (lit) {
-            // poses is relative to the camera, aboard and in the world; the direction never comes from poses, which carries this viewer's tilt.
-            Vec3 start = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().add(lensExit.x, lensExit.y, lensExit.z);
+            // Aboard, poses is relative to the camera and carries the hull's interpolated pose. A world lamp starts from its block, since
+            // a second pass (a shader's shadow pass) may hand it a rotated pose. The direction never comes from poses: it carries this viewer's tilt.
+            Vec3 start = ship == null ? SearchlightBeams.worldStart(context.cell(), d)
+                    : Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().add(lensExit.x, lensExit.y, lensExit.z);
             SearchlightBeams.offerBeam(ship, context.cell(), d, start, SearchlightBeams.beamDirection(ship, d, context.partialTick()),
                     ShipPartRenderers.skyLight(context), context.night());
         }
