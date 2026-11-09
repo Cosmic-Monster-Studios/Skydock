@@ -1,0 +1,88 @@
+package dev.skydock.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.skydock.client.part.EngineMotion;
+import dev.skydock.client.part.SearchlightRenderer;
+import dev.skydock.data.DockTier;
+import dev.skydock.engine.EngineDesign;
+import dev.skydock.engine.EngineShape;
+import dev.skydock.part.SearchlightAim;
+import dev.skydock.ship.Ship;
+import dev.skydock.ship.ShipPose;
+import net.minecraft.SharedConstants;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import java.util.stream.IntStream;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** The searchlight beam's strength, sampling clock, nearest-first cap, sample ray and drawn direction, and the off-screen rule for far-reaching parts. */
+class SearchlightBeamsTest {
+    @BeforeAll static void bootstrap() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
+
+    @Test void beamsAreFaintByDayAndFullAtNightOrInTheDark() {
+        assertEquals(.25f, SearchlightBeams.strength(15, 0f), 1e-6);
+        assertEquals(1f, SearchlightBeams.strength(15, 1f), 1e-6);
+        assertEquals(.625f, SearchlightBeams.strength(12, .5f), 1e-6);
+        assertEquals(1f, SearchlightBeams.strength(7, 0f), 1e-6);
+    }
+    @Test void hitPointsAreResampledTenTimesASecond() {
+        assertFalse(SearchlightBeams.stale(100, 101)); assertTrue(SearchlightBeams.stale(100, 102));
+        assertTrue(SearchlightBeams.stale(100, 99), "a clock that went back resamples");
+    }
+    @Test void onlyTheNearestLightsAreKept() {
+        SearchlightBeams.Nearest<String> nearest = new SearchlightBeams.Nearest<>(8);
+        for (int i = 20; i > 0; i--) nearest.offer("light" + i, i * i);
+        assertEquals(IntStream.rangeClosed(1, 8).mapToObj(i -> "light" + i).toList(), nearest.items());
+        nearest.clear(); assertTrue(nearest.items().isEmpty());
+    }
+    @Test void theSampleRayLeavesTheLampAtTheNewestPose() {
+        Ship ship = new Ship(); ship.tier = DockTier.SCOUT; BlockPos lamp = new BlockPos(10, 4, 3);
+        ship.blocks.put(lamp, Blocks.STONE.defaultBlockState());
+        ship.previousPose = new ShipPose(100, 70, 100, 30); ship.pose = new ShipPose(100.6, 70, 99.7, 31.5);   // 12 b/s and turning
+        Vec3 forward = new Vec3(0, -.2, -1).normalize();
+        SearchlightBeams.Ray ray = SearchlightBeams.sampleRay(ship, lamp, forward, Vec3.ZERO, Vec3.ZERO);
+        Vec3 local = ship.worldToBlock(ray.start()).subtract(Vec3.atCenterOf(lamp));
+        assertTrue(Math.max(Math.abs(local.x), Math.max(Math.abs(local.y), Math.abs(local.z))) > .5, "starts outside its own lamp");
+        Vec3 exit = Vec3.atCenterOf(lamp).add(forward.scale(SearchlightAim.exit(forward)));
+        assertEquals(0, ship.blockToWorld(exit).distanceTo(ray.start()), 1e-9, "starts at the newest pose");
+        assertTrue(ship.previousPose.toWorld(exit.subtract(ship.center())).distanceTo(ray.start()) > .5, "not at the drawn, older pose");
+        assertEquals(0, ShipPose.rotate(forward, 31.5).distanceTo(ray.direction()), 1e-9);
+    }
+    @Test void theDrawnBeamTurnsWithTheInterpolatedYawOnly() {
+        Ship ship = new Ship(); ship.tier = DockTier.SCOUT;
+        ship.previousPose = new ShipPose(0, 70, 0, 30); ship.pose = new ShipPose(1, 70, 0, 40);
+        Vec3 d = new Vec3(0, -.34, -.94).normalize();
+        assertEquals(0, ShipPose.rotate(d, 35).distanceTo(SearchlightBeams.beamDirection(ship, d, .5f)), 1e-9, "the interpolated yaw alone turns it");
+        assertEquals(d, SearchlightBeams.beamDirection(null, d, .5f));
+    }
+    @Test void aLampInTheWorldSamplesTheRayItDraws() {
+        Vec3 start = new Vec3(1.5, 64.2, -3.5), direction = new Vec3(0, -.34, -.94).normalize();
+        assertEquals(new SearchlightBeams.Ray(start, direction), SearchlightBeams.sampleRay(null, new BlockPos(1, 64, -4), direction, start, direction));
+    }
+    private static ShipPartRenderer reaching(double blocks) {
+        return new ShipPartRenderer() {
+            @Override public void render(PartContext context, PoseStack poses, MultiBufferSource buffers) {}
+            @Override public double reach(BlockState state) { return blocks; }
+        };
+    }
+    @Test void partsThatDrawFarFromTheirBlockStillDrawWhenItsSectionIsHidden() {
+        BlockState any = Blocks.STONE.defaultBlockState();
+        assertTrue(PartBlockEntityRenderer.offScreen(new SearchlightRenderer(), any), "a world searchlight's beam reaches 64 blocks");
+        assertTrue(PartBlockEntityRenderer.offScreen(reaching(96), any), "a harbour beacon");
+        assertFalse(PartBlockEntityRenderer.offScreen(reaching(2), any), "within the 2-block margin");
+        assertFalse(PartBlockEntityRenderer.offScreen(reaching(0), any));
+        assertFalse(PartBlockEntityRenderer.offScreen(null, any), "a block with no part renderer");
+    }
+    @Test void everyFormedEngineKeepsDrawingWhenItsControllersSectionIsHidden() {
+        // A formed engine's renderer reaches the engine's extent from its controller; even the smallest is past the 2-block margin.
+        int smallest = EngineDesign.ALL.stream().mapToInt(d -> EngineMotion.reach(EngineShape.of(d))).min().orElseThrow();
+        assertTrue(smallest > 2);
+        assertTrue(PartBlockEntityRenderer.offScreen(reaching(smallest), Blocks.STONE.defaultBlockState()));
+    }
+}

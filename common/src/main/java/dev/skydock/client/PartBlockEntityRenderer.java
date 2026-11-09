@@ -39,6 +39,12 @@ public final class PartBlockEntityRenderer<T extends BlockEntity> implements Blo
         return renderer != null && Vec3.atCenterOf(be.getBlockPos()).closerThan(camera, renderer.range());
     }
     /**
+     * A part that draws more than the hull pass's 2-block margin beyond its block (a searchlight's beam, a formed engine's rig, a
+     * deployed ramp) goes on the global block-entity list, so it keeps drawing while its own chunk section is hidden.
+     */
+    @Override public boolean shouldRenderOffScreen(T be) { return offScreen(ShipPartRenderers.get(be.getBlockState()), be.getBlockState()); }
+    static boolean offScreen(ShipPartRenderer renderer, BlockState state) { return renderer != null && renderer.reach(state) > 2; }
+    /**
      * NeoForge culls a block entity renderer by {@code IBlockEntityRendererExtension.getRenderBoundingBox(T)}, a one-block box by default.
      * {@code common} cannot see that interface, so this declares its erased signature and overrides it at runtime, widened by the part's reach.
      */

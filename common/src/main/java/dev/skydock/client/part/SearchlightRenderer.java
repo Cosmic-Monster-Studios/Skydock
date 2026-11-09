@@ -4,7 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.skydock.block.SkydockBlocks;
 import dev.skydock.client.PartContext;
+import dev.skydock.client.SearchlightBeams;
 import dev.skydock.client.ShipPartRenderer;
+import dev.skydock.client.ShipPartRenderers;
 import dev.skydock.part.SearchlightAim;
 import dev.skydock.part.SearchlightBlock;
 import dev.skydock.ship.Ship;
@@ -14,15 +16,20 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 /**
  * Turns a searchlight to its aim over the static base of its block model: the yoke in yaw about the cell's vertical axis, the drum
  * and lens in yaw and then in pitch about the trunnions through the cell centre. Aboard, the aim follows the pilot's look; with nobody
- * at the helm, and in the world, the lamp rests on its idle beam. The lens glows full-bright while the lamp is lit.
+ * at the helm, and in the world, the lamp rests on its idle beam. The lens glows full-bright while the lamp is lit, and a lit lamp offers
+ * its beam to {@link SearchlightBeams}: from the drawn lens, along the aim turned by the hull's interpolated yaw.
  */
 public final class SearchlightRenderer implements ShipPartRenderer {
     @Override public int range() { return RANGE_LIGHT; }
+    /** The beam reaches {@link SearchlightAim#RANGE} blocks, so the hull's frustum box and the world render box widen by that much. */
+    @Override public double reach(BlockState state) { return SearchlightAim.RANGE; }
 
     @Override public void render(PartContext context, PoseStack poses, MultiBufferSource buffers) {
         Direction facing = context.state().getValue(SearchlightBlock.FACING);
@@ -50,9 +57,18 @@ public final class SearchlightRenderer implements ShipPartRenderer {
         poses.translate(-.5, -.5, -.5);
         PieceBuffers.draw(context, SkydockBlocks.SEARCHLIGHT_HEAD.get().defaultBlockState(), poses, buffers);
         var lens = SkydockBlocks.SEARCHLIGHT_LENS.get().defaultBlockState();
-        if (context.state().getValue(SearchlightBlock.LIT)) PieceQuads.draw(lens, poses, buffers, EngineRenderer.FULL_BRIGHT);
+        boolean lit = context.state().getValue(SearchlightBlock.LIT);
+        if (lit) PieceQuads.draw(lens, poses, buffers, EngineRenderer.FULL_BRIGHT);
         else PieceBuffers.draw(context, lens, poses, buffers);
+        // The drum pose carries the authored north (-Z) onto the aim, so the beam leaves the lens as drawn, just outside the cell.
+        Vector3f lensExit = lit ? poses.last().pose().transformPosition(new Vector3f(.5f, .5f, (float) (.5 - SearchlightAim.exit(d)))) : null;
         poses.popPose();
+        if (lit) {
+            // poses is relative to the camera, aboard and in the world; the direction never comes from poses, which carries this viewer's tilt.
+            Vec3 start = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().add(lensExit.x, lensExit.y, lensExit.z);
+            SearchlightBeams.offerBeam(ship, context.cell(), d, start, SearchlightBeams.beamDirection(ship, d, context.partialTick()),
+                    ShipPartRenderers.skyLight(context), context.night());
+        }
     }
 
     /** The aim in the cell's frame: the pilot's world {@code look} (null with no pilot) turned back by the hull's {@code yaw} in degrees. */

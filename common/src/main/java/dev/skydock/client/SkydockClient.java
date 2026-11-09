@@ -71,6 +71,7 @@ public final class SkydockClient {
         HudStatus.registerDefaults();
         LandingHud.init();
         DockingGhosts.init();
+        SearchlightBeams.init();
         dev.skydock.engine.EngineControllerBlock.clientGhost = EngineGhost::use;
         TranslucentPass.register(EngineGhost::draw);
         ClientGuiEvent.RENDER_HUD.register(HudStatus::render);

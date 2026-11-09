@@ -15,12 +15,18 @@ import dev.skydock.client.part.RudderFinRenderer;
 import dev.skydock.client.part.SearchlightRenderer;
 import dev.skydock.client.part.SpeedPennantRenderer;
 import dev.skydock.client.part.StabiliserRenderer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.function.ToIntFunction;
 
 /** The part renderer of each animated block, filled from registry callbacks before any world loads; the hull mesher only reads it. */
 public final class ShipPartRenderers {
@@ -36,6 +42,19 @@ public final class ShipPartRenderers {
     }
     /** 0 by day, 1 by night. */
     public static float night(ClientLevel level, float partial) { return Math.clamp((1 - level.getSkyDarken(partial)) / .8f, 0, 1); }
+    /**
+     * The sky light at a part, 0..15. In the world it is the packed light's; aboard the packed light is the hull mesh's, whose sky is
+     * always 15, so it is the client level's sky light at the cell's world position (0 with no level).
+     */
+    public static int skyLight(PartContext context) {
+        ClientLevel level = Minecraft.getInstance().level;
+        return skyLight(context, p -> level == null ? 0 : level.getBrightness(LightLayer.SKY, p));
+    }
+    /** {@link #skyLight(PartContext)} with {@code worldSky} giving the world's sky light at a block position. */
+    static int skyLight(PartContext context, ToIntFunction<BlockPos> worldSky) {
+        if (context.ship() == null) return LightTexture.sky(context.light());
+        return worldSky.applyAsInt(BlockPos.containing(context.ship().blockToWorld(Vec3.atCenterOf(context.cell()))));
+    }
     public static void init() {
         SkydockBlocks.ENGINE_TELEGRAPH.listen(block -> register(block, new EngineTelegraphRenderer()));
         SkydockBlocks.INSTRUMENT_PANEL.listen(block -> register(block, new InstrumentPanelRenderer()));

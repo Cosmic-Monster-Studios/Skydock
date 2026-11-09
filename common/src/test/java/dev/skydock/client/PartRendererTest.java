@@ -39,6 +39,17 @@ class PartRendererTest {
         assertEquals(Telegraph.HALF, c.telegraph()); assertTrue(c.fuelled()); assertEquals(EngineKind.AETHER_DRIVE, c.bestKind()); assertEquals(10, c.speed(), 1e-9);
         assertEquals(0, c.airflow().x, 1e-9); assertEquals(-.5, c.airflow().z, 1e-9, "an east-facing ship flying east moves bow-first: -Z in the north frame");
     }
+    @Test void skyLightIsThePackedLightsInTheWorldAndTheWorldsAtTheCellAboard() {
+        var stone = Blocks.STONE.defaultBlockState();
+        PartContext world = PartContext.idle(new BlockPos(1, 64, -4), stone, 0, 0, 0, net.minecraft.client.renderer.LightTexture.pack(4, 9), 0);
+        assertEquals(9, ShipPartRenderers.skyLight(world, p -> fail("a world part reads its packed light")));
+        Ship s = new Ship(); s.tier = dev.skydock.data.DockTier.SCOUT; BlockPos cell = new BlockPos(10, 4, 3);
+        s.previousPose = new ShipPose(90, 70, 90, 0); s.pose = new ShipPose(100, 70, 100, 90);
+        BlockPos at = BlockPos.containing(s.blockToWorld(Vec3.atCenterOf(cell)));
+        // The mesh light aboard always carries sky 15; the world's sky light at the cell's world position is what counts.
+        PartContext aboard = PartContext.aboard(s, cell, stone, 0, 0, 0, 0, net.minecraft.client.renderer.LightTexture.pack(2, 15), 0);
+        assertEquals(3, ShipPartRenderers.skyLight(aboard, p -> p.equals(at) ? 3 : fail("asked at " + p + ", not " + at)));
+    }
     @Test void piecesAuthoredNorthTurnWithTheirFacing() {
         for (var c : new Object[][] {{Direction.NORTH, .5f, 0f}, {Direction.EAST, 1f, .5f}, {Direction.SOUTH, .5f, 1f}, {Direction.WEST, 0f, .5f}}) {
             PoseStack poses = new PoseStack(); ShipPartRenderers.faceNorthFrame(poses, (Direction) c[0]);
