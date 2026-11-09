@@ -24,9 +24,9 @@ public final class CargoNetwork {
     public static Consumer<Sync> clientReceiver = ignored -> {};
     private CargoNetwork() {}
 
-    /** Where an active contract's pods go: the destination terminal's dimension and pad. */
     /** The most destinations one sync may carry (a profile holds far fewer contracts); a larger count is refused before anything is allocated. */
     public static final int MAX_DESTINATIONS = 256;
+    /** Where an active contract's pods go: the destination terminal's dimension and pad. */
     public record Destination(long contract, ResourceKey<Level> dimension, BlockPos pad) {}
 
     /** The player's profile NBT (plus the rank ladder under {@code Ranks}) and each active contract's destination. */

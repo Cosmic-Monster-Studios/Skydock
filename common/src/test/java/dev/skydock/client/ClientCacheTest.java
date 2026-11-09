@@ -5,6 +5,8 @@ import dev.skydock.cargo.CargoProfile;
 import dev.skydock.cargo.CargoRanks;
 import dev.skydock.cargo.CrateRank;
 import dev.skydock.cargo.Rank;
+import dev.skydock.chart.ChartNetwork;
+import dev.skydock.chart.ChartTiles;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -65,6 +67,37 @@ class ClientCacheTest {
         ClientCargo.receive(new CargoNetwork.Sync(tag, List.of()));
         assertEquals(dev.skydock.cargo.CargoService.KNOWN_SITES, ClientCargo.sites().size());
         ClientCargo.clear();
+    }
+
+    @Test void chartTilesAndStateAreForgottenOnClear() {
+        UUID chart = new UUID(3, 4); byte[] colours = new byte[ChartTiles.TILE_BYTES]; colours[9] = 6;
+        ClientCharts.receiveTiles(new ChartNetwork.Tiles(chart, List.of(new ChartNetwork.Tile(1, -2, colours))));
+        CompoundTag state = new CompoundTag(); state.putInt("RouteSpeed", 1); ClientCharts.receiveState(new ChartNetwork.State(5, state));
+        assertEquals(6, ClientCharts.tile(chart, ChartTiles.key(1, -2))[9]); assertEquals(1, ClientCharts.state(5).getInt("RouteSpeed"));
+        ClientCharts.receiveTiles(new ChartNetwork.Tiles(new UUID(8, 8), List.of()));   // another chart opened
+        assertNull(ClientCharts.tile(chart, ChartTiles.key(1, -2)));
+        ClientCharts.clear(); assertNull(ClientCharts.state(5));
+    }
+
+    @Test void chartTilesStayAcrossReopensAndAChangedTileBumpsItsRevision() {
+        UUID chart = new UUID(5, 6);
+        ClientCharts.receiveTiles(new ChartNetwork.Tiles(chart, List.of(new ChartNetwork.Tile(0, 0, new byte[ChartTiles.TILE_BYTES]))));
+        int revision = ClientCharts.revision(chart, ChartTiles.key(0, 0)), version = ClientCharts.version();
+        ClientCharts.receiveState(new ChartNetwork.State(9, new CompoundTag()));   // a reopen: a new container, the same chart
+        assertNull(ClientCharts.state(5), "only the newest container's state is held");
+        assertEquals(Set.of(ChartTiles.key(0, 0)), ClientCharts.keys(chart));
+        ClientCharts.receiveTiles(new ChartNetwork.Tiles(chart, List.of(new ChartNetwork.Tile(0, 0, new byte[ChartTiles.TILE_BYTES]))));
+        assertNotEquals(revision, ClientCharts.revision(chart, ChartTiles.key(0, 0))); assertTrue(ClientCharts.version() > version);
+        ClientCharts.clear();
+    }
+
+    @Test void atMostSixteenChartTilesAreHeld() {
+        UUID chart = new UUID(7, 7);
+        for (int i = 0; i < 20; i++) ClientCharts.receiveTiles(new ChartNetwork.Tiles(chart, List.of(new ChartNetwork.Tile(i, 0, new byte[ChartTiles.TILE_BYTES]))));
+        assertEquals(ChartTiles.MAX_TILES, ClientCharts.keys(chart).size());
+        assertNull(ClientCharts.tile(chart, ChartTiles.key(0, 0)), "the oldest tile goes first");
+        assertNotNull(ClientCharts.tile(chart, ChartTiles.key(19, 0)));
+        ClientCharts.clear();
     }
 
     @Test void perShipClientStateIsPrunedAndCleared() {

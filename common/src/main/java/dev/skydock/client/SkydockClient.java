@@ -43,6 +43,8 @@ public final class SkydockClient {
         DockNetwork.clientReceiver = DockView::receive;
         PartNetwork.clientReceiver = ClientPartEvents::receive;
         dev.skydock.cargo.CargoNetwork.clientReceiver = ClientCargo::receive;
+        dev.skydock.chart.ChartNetwork.tilesReceiver = ClientCharts::receiveTiles;
+        dev.skydock.chart.ChartNetwork.stateReceiver = ClientCharts::receiveState;
         ShipManager.ClientShipAccess.provider = level -> {
             if (levelShips == null || levelShipsDimension != level.dimension()) {
                 levelShips = SHIPS.values().stream().filter(s -> s.dimension.equals(level.dimension())).toList();
@@ -57,6 +59,7 @@ public final class SkydockClient {
         SkydockBlocks.FUEL_BUNKER_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, FuelBunkerScreen::new));
         SkydockBlocks.CRYSTAL_RACK_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, CrystalRackScreen::new));
         SkydockBlocks.TERMINAL_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, TerminalScreen::new));
+        SkydockBlocks.CHART_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, ChartScreen::new));
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(SkydockBlocks.POD, PodEntityRenderer::new);
         SkydockBlocks.CRATE_ENTITY.listen(type -> dev.architectury.registry.client.rendering.BlockEntityRendererRegistry.register(type, CrateRenderer::new));
         ShipPartRenderers.init();
@@ -133,7 +136,7 @@ public final class SkydockClient {
     private static void tick(Minecraft mc) {
         if (mc.level == null || mc.player == null) {
             // Every per-world client cache goes on disconnect, so nothing from this world shows in the next.
-            if (inWorld) { SHIPS.clear(); levelShips = null; pending.clear(); pendingDeltas.clear(); stale.clear(); motions.clear(); ShipRenderer.clear(); ClientShipState.clear(); DockView.clear(); ClientCargo.clear(); ShipCamera.reset(); CollisionForecast.syncMinSpeed(Double.NaN); EngineGhost.hide(); }
+            if (inWorld) { SHIPS.clear(); levelShips = null; pending.clear(); pendingDeltas.clear(); stale.clear(); motions.clear(); ShipRenderer.clear(); ClientShipState.clear(); DockView.clear(); ClientCargo.clear(); ClientCharts.clear(); ChartScreen.releaseTextures(); ShipCamera.reset(); CollisionForecast.syncMinSpeed(Double.NaN); EngineGhost.hide(); }
             carriedYaw = 0;
             inWorld = false; return;
         }

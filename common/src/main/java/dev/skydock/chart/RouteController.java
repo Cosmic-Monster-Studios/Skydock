@@ -132,7 +132,7 @@ public final class RouteController implements Autopilot.Controller {
         Autopilot.engage(server, ship, new RouteController(table.immutable()));
         // Set in the same tick as the engage: the controller ends a route whose table is not the ship's.
         ship.routeTable = table.immutable(); ship.routeLeg = 0;
-        ShipManager.tell(player, "message.skydock.route_engaged", be.waypoints().size(),
+        ShipManager.tell(player, be.waypoints().size() == 1 ? "message.skydock.route_engaged_one" : "message.skydock.route_engaged", be.waypoints().size(),
                 Component.translatable(Route.SPEED_KEYS.get(Route.clampSpeed(be.routeSpeed()) - Telegraph.SLOW)));
     }
 
