@@ -26,6 +26,8 @@ public final class ChartMenu extends AbstractContainerMenu {
     /** Server only: the server tick of the last waypoint action taken through this menu. */
     long lastAction = Long.MIN_VALUE;
     private int lastPush;
+    /** Server only: {@link ChartNetwork#routeState} as the last state sent through this menu told it. */
+    int sentRoute = ChartNetwork.UNSENT;
 
     public ChartMenu(int id, Inventory inventory, FriendlyByteBuf data) { this(id, inventory, null, data.readUUID(), data.readBlockPos(), data.readUUID()); }
     public ChartMenu(int id, Inventory inventory, ServerPlayer player, UUID ship, BlockPos local, UUID chart) {
@@ -44,6 +46,8 @@ public final class ChartMenu extends AbstractContainerMenu {
     }
     @Override public void broadcastChanges() {
         super.broadcastChanges();
-        if (player != null && player.server.getTickCount() - lastPush >= ChartNetwork.PUSH_TICKS) { lastPush = player.server.getTickCount(); ChartNetwork.push(player, this); }
+        if (player == null) return;
+        if (player.server.getTickCount() - lastPush >= ChartNetwork.PUSH_TICKS) { lastPush = player.server.getTickCount(); ChartNetwork.push(player, this); }
+        else ChartNetwork.watch(player, this);
     }
 }

@@ -223,6 +223,24 @@ public final class ChartNetwork {
         state.putBoolean("Engaged", flying && local.equals(ship.routeTable));
     }
 
+    /** What a menu's route flags were when its last state was sent, before any was. */
+    static final int UNSENT = -1;
+
+    /** The route flags as one number: 0 with no route, 1 when a route flies the ship, 2 more when this table flies it. */
+    static int routeState(Ship ship, BlockPos local) {
+        if (!RouteController.flying(ship)) return 0;
+        return local.equals(ship.routeTable) ? 3 : 1;
+    }
+
+    /** Whether the route started or ended since the menu's last state ({@code sent}) went out, so the chart must hear of it now. */
+    static boolean routeChanged(int sent, int now) { return sent != UNSENT && sent != now; }
+
+    /** Sends the chart's state at once when its ship's route started or ended since the last, so its button never shows the old route. */
+    static void watch(ServerPlayer player, ChartMenu menu) {
+        Ship ship = ship(player.server, menu);
+        if (routeChanged(menu.sentRoute, routeState(ship, menu.local))) sendState(player, menu, ship);
+    }
+
     private static void sendState(ServerPlayer player, ChartMenu menu, Ship ship) {
         ChartTableBlockEntity table = table(player, menu, ship);
         if (table == null) return;
@@ -234,6 +252,7 @@ public final class ChartNetwork {
         state.put("Waypoints", waypoints);
         state.putInt("RouteSpeed", table.routeSpeed());
         routeFlags(state, ship, menu.local);
+        menu.sentRoute = routeState(ship, menu.local);
         if (ship != null) {
             state.putDouble("ShipX", ship.pose.x()); state.putDouble("ShipZ", ship.pose.z()); state.putDouble("ShipYaw", ship.pose.yaw());
             if (ship.dock != null) { ShipPose berth = ship.homePose(); state.putDouble("BerthX", berth.x()); state.putDouble("BerthZ", berth.z()); }

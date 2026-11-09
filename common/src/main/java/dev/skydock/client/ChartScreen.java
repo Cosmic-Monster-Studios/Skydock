@@ -178,7 +178,7 @@ public final class ChartScreen extends AbstractContainerScreen<ChartMenu> {
         graphics.fill(mapX0, mapY0, mapX1, mapY1, CANVAS_DARK);
         graphics.enableScissor(mapX0, mapY0, mapX1, mapY1);
         boolean overworld = minecraft.level.dimension().equals(Level.OVERWORLD);
-        if (view != null) { if (overworld) renderTiles(graphics); renderMarkers(graphics); }
+        if (view != null) { if (overworld) renderTiles(graphics); renderMarkers(graphics, overworld); }
         graphics.disableScissor();
         if (!overworld) {
             String line = font.plainSubstrByWidth(I18n.get("gui.skydock.chart_overworld_only"), mapX1 - mapX0 - 8);
@@ -203,7 +203,8 @@ public final class ChartScreen extends AbstractContainerScreen<ChartMenu> {
         }
     }
 
-    private void renderMarkers(GuiGraphics graphics) {
+    /** Terminals, the berth, the route and, on an Overworld chart, the ship; elsewhere its arrow would sit on the Overworld-only notice. */
+    private void renderMarkers(GuiGraphics graphics, boolean overworld) {
         Level level = minecraft.level;
         for (ClientCargo.Site site : ClientCargo.sites()) {
             if (!site.pos().dimension().equals(level.dimension())) continue;
@@ -229,7 +230,7 @@ public final class ChartScreen extends AbstractContainerScreen<ChartMenu> {
             graphics.fill(x + 4, y - 9, x + 6 + font.width(number), y, PALE);
             graphics.drawString(font, number, x + 5, y - 8, INK, false);
         }
-        if (ship != null) arrow(graphics, screenX(ship[0]), screenY(ship[1]), (float) ship[2]);
+        if (ship != null && overworld) arrow(graphics, screenX(ship[0]), screenY(ship[1]), (float) ship[2]);
     }
 
     private static void diamond(GuiGraphics graphics, int x, int y, int colour) {

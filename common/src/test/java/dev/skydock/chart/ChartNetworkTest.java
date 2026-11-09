@@ -75,4 +75,15 @@ class ChartNetworkTest {
         assertFalse(t.getBoolean("RouteFlying")); assertFalse(t.getBoolean("Engaged"));
         assertFalse(RouteController.flying(new dev.skydock.ship.Ship()));
     }
+    @Test void anOpenChartIsToldAtOnceWhenTheRouteStartsOrEnds() {
+        var flying = new net.minecraft.core.BlockPos(1, 2, 3); var other = new net.minecraft.core.BlockPos(5, 2, 3);
+        int engaged = ChartNetwork.routeState(flyingShip(true, flying), flying), elsewhere = ChartNetwork.routeState(flyingShip(true, flying), other);
+        int none = ChartNetwork.routeState(flyingShip(false, null), flying);
+        assertEquals(none, ChartNetwork.routeState(null, flying));   // a world table, or a ship gone: no route
+        assertNotEquals(engaged, none); assertNotEquals(elsewhere, none); assertNotEquals(engaged, elsewhere);
+        // A route that ended (or started) since the last state sent is due now; an unchanged one waits for the regular push.
+        assertTrue(ChartNetwork.routeChanged(engaged, none)); assertTrue(ChartNetwork.routeChanged(none, elsewhere));
+        assertFalse(ChartNetwork.routeChanged(engaged, engaged));
+        assertFalse(ChartNetwork.routeChanged(ChartNetwork.UNSENT, none));   // nothing sent yet: the opening push carries it
+    }
 }
