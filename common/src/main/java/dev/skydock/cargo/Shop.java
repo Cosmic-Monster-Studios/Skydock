@@ -123,18 +123,28 @@ public final class Shop {
     }
 
     /**
-     * Built-ins and free datapack patterns are visible to everyone, shop-only ones to players who unlocked them (a twin unlocks with
-     * its original); either way, the fuel-oil gate ({@link #fuelVisible}) must show it.
+     * The fuel-oil gate ({@link #fuelVisible}) comes first: a design with turbine controls is hidden while the pack has no fuel oil, and a steam twin
+     * while it has. Then the unlock kind decides: {@code NONE} is visible to everyone, {@code SHOP} and {@code PRIZE} to players who unlocked the
+     * pattern (a twin unlocks with its original), and {@code NPC} to nobody.
      */
     public static boolean visible(Set<ResourceLocation> unlocked, ShipPattern pattern) {
         return visible(unlocked, pattern, TURBINE, FuelOils.available());
     }
     /** {@link #visible(Set, ShipPattern)} with the turbine test and the fuel-oil answer given: the seam tests use with stand-in blocks. */
     public static boolean visible(Set<ResourceLocation> unlocked, ShipPattern pattern, Predicate<BlockState> turbine, boolean oilAvailable) {
-        return fuelVisible(hasTurbine(pattern, turbine), isTwin(pattern), oilAvailable) && (!pattern.shopOnly() || unlocked.contains(pattern.unlockId()));
+        if (!fuelVisible(hasTurbine(pattern, turbine), isTwin(pattern), oilAvailable)) return false;
+        return switch (pattern.unlock()) {
+            case NONE -> true;
+            case SHOP, PRIZE -> unlocked.contains(pattern.unlockId());
+            case NPC -> false;
+        };
     }
     public static boolean visible(ServerPlayer player, ShipPattern pattern) {
-        if (!pattern.shopOnly()) return fuelVisible(hasTurbine(pattern), isTwin(pattern), FuelOils.available());
+        switch (pattern.unlock()) {
+            case NONE: return visible(Set.of(), pattern);
+            case NPC: return false;
+            default: break;
+        }
         // Read without creating a profile, so looking at a dock never dirties the saved data.
         CargoProfile profile = CargoSavedData.get(player.getServer()).profiles.get(player.getUUID());
         return profile != null && visible(profile.unlocked, pattern);

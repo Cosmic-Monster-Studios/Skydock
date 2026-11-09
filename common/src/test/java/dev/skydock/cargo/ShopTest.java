@@ -10,6 +10,12 @@ import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import java.util.List;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import dev.skydock.data.DockTier;
+import dev.skydock.data.ShipPattern;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShopTest {
@@ -101,5 +107,18 @@ class ShopTest {
         assertTrue(Shop.cratePrize(fresh, CrateRank.AETHER, List.of(), RandomSource.create(1)).refunded(), "no shop patterns loaded, so an Aether crate refunds");
         assertEquals(Shop.PRIZE_REFUND, fresh.reputation);
         assertFalse(Shop.cratePrize(fresh, CrateRank.TIN, List.of(), RandomSource.create(1)).refunded(), "a Tin crate never tries for a pattern");
+    }
+
+    private static ShipPattern hull(ShipPattern.Unlock unlock) {
+        return new ShipPattern(BRIG, "n", "", DockTier.SCOUT, List.of(new ShipPattern.Block(BlockPos.ZERO, Blocks.LECTERN.defaultBlockState(), false)), unlock);
+    }
+    @Test void visibilityFollowsTheUnlockKind() {
+        Set<ResourceLocation> none = Set.of(), owned = Set.of(BRIG);
+        java.util.function.Predicate<BlockState> noTurbine = s -> false;
+        assertTrue(Shop.visible(none, hull(ShipPattern.Unlock.NONE), noTurbine, true));
+        assertFalse(Shop.visible(none, hull(ShipPattern.Unlock.SHOP), noTurbine, true)); assertTrue(Shop.visible(owned, hull(ShipPattern.Unlock.SHOP), noTurbine, true));
+        assertFalse(Shop.visible(none, hull(ShipPattern.Unlock.PRIZE), noTurbine, true)); assertTrue(Shop.visible(owned, hull(ShipPattern.Unlock.PRIZE), noTurbine, true));
+        assertFalse(Shop.visible(owned, hull(ShipPattern.Unlock.NPC), noTurbine, true), "an npc hull is never shown, even when its id is in the unlocked set");
+        assertFalse(Shop.visible(none, hull(ShipPattern.Unlock.NONE), s -> true, false), "a free turbine hull is still hidden without fuel oil");
     }
 }

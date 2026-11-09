@@ -46,12 +46,12 @@ class DataParsingFuzzTest {
         }
         Collections.shuffle(cells, r);
         String name = Fuzz.pick(r, "ship.skydock.fuzz", "Plain Name", "Ünïcødé \"quoted\" \\ name", "x".repeat(1 + r.nextInt(200)));
-        return new ShipPattern(ID, name, Fuzz.pick(r, "", "desc", "multi\nline"), tier, cells, r.nextBoolean());
+        return new ShipPattern(ID, name, Fuzz.pick(r, "", "desc", "multi\nline"), tier, cells, Fuzz.pick(r, ShipPattern.Unlock.values()));
     }
 
     static void assertSamePattern(ShipPattern a, ShipPattern b) {
         assertEquals(a.id(), b.id()); assertEquals(a.name(), b.name()); assertEquals(a.description(), b.description());
-        assertEquals(a.tier(), b.tier()); assertEquals(a.shopOnly(), b.shopOnly());
+        assertEquals(a.tier(), b.tier()); assertEquals(a.unlock(), b.unlock());
         assertEquals(new HashSet<>(a.blocks()), new HashSet<>(b.blocks()), "same cells, states and decoration flags");
         assertEquals(a.blocks().size(), b.blocks().size());
     }

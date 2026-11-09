@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -109,9 +110,35 @@ class PatternJsonTest {
     }
 
     @Test void unknownUnlockValueIsRejected() {
-        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+        for (String value : List.of("\"quest\"", "\"none\"", "\"Shop\"", "\"\"", "3", "{}")) {
+            IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                    () -> parse(VALID.replace("\"tier\": \"scout\",", "\"tier\": \"scout\", \"unlock\": " + value + ",")), value);
+            assertTrue(error.getMessage().contains("unlock"), error.getMessage());
+        }
+        IllegalArgumentException quest = assertThrows(IllegalArgumentException.class,
                 () -> parse(VALID.replace("\"tier\": \"scout\",", "\"tier\": \"scout\", \"unlock\": \"quest\",")));
-        assertTrue(error.getMessage().contains("quest"), error.getMessage());
+        assertTrue(quest.getMessage().contains("quest"), quest.getMessage());
+    }
+
+    @Test void everyUnlockKindRoundTrips() {
+        for (ShipPattern.Unlock kind : List.of(ShipPattern.Unlock.SHOP, ShipPattern.Unlock.PRIZE, ShipPattern.Unlock.NPC)) {
+            ShipPattern locked = parse(VALID.replace("\"tier\": \"scout\",", "\"tier\": \"scout\", \"unlock\": \"" + kind.key() + "\","));
+            assertEquals(kind, locked.unlock());
+            assertTrue(locked.shopOnly(), kind + " is hidden from players who have not unlocked it");
+            JsonObject written = PatternJson.write(locked, BlockStateParser::serialize);
+            assertEquals(kind.key(), written.get("unlock").getAsString());
+            assertEquals(locked, PatternJson.parse(ID, written, STATES, HELM));
+        }
+        assertEquals(ShipPattern.Unlock.NONE, parse(VALID).unlock());
+        assertFalse(PatternJson.write(parse(VALID), BlockStateParser::serialize).has("unlock"));
+    }
+
+    @Test void unlockKeysAreExactAndTheBooleanConstructorStillMeansShop() {
+        for (ShipPattern.Unlock kind : ShipPattern.Unlock.values()) assertEquals(kind, ShipPattern.Unlock.parse(kind.key()));
+        assertThrows(IllegalArgumentException.class, () -> ShipPattern.Unlock.parse("NPC"));
+        ShipPattern free = parse(VALID);
+        assertEquals(ShipPattern.Unlock.SHOP, new ShipPattern(free.id(), free.name(), free.description(), free.tier(), free.blocks(), true).unlock());
+        assertEquals(ShipPattern.Unlock.NONE, new ShipPattern(free.id(), free.name(), free.description(), free.tier(), free.blocks(), false).unlock());
     }
 
     @Test void hullsWithManyDistinctStatesRoundTrip() {

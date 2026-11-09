@@ -34,17 +34,41 @@ import java.util.Set;
 import java.util.function.Function;
 
 /** An immutable ship recipe in north-frame dock-local coordinates, built in or loaded from a datapack. {@code name} and {@code description} are translation keys or plain text;
- * a {@code shopOnly} pattern is hidden from players who have not unlocked it in the cargo shop. A {@code steamTwinOf} pattern (null for
+ * the {@code unlock} kind says who may see and build it: {@code NONE} is free for everyone, {@code SHOP} is hidden until the player bought it in the cargo shop,
+ * {@code PRIZE} until the player won or was awarded it, and {@code NPC} is never shown or built, because it describes a hull the server spawns. A {@code steamTwinOf} pattern (null for
  * any other) is the steam-engined twin of that pattern, shown in its place when the pack has no fuel oil and unlocked with it.
  * A formed engine is stored formed: its controller with its {@code formed} value and every other cell as the engine's body state,
  * each body cell charged as the part of its role. Controllers are kept unlit, whatever state they were captured in.
  */
-public record ShipPattern(ResourceLocation id, String name, String description, DockTier tier, List<Block> blocks, boolean shopOnly,
+public record ShipPattern(ResourceLocation id, String name, String description, DockTier tier, List<Block> blocks, Unlock unlock,
                           ResourceLocation steamTwinOf) {
-    public ShipPattern(ResourceLocation id, String name, String description, DockTier tier, List<Block> blocks) { this(id, name, description, tier, blocks, false); }
-    public ShipPattern(ResourceLocation id, String name, String description, DockTier tier, List<Block> blocks, boolean shopOnly) {
-        this(id, name, description, tier, blocks, shopOnly, null);
+    /** Who may see and build a pattern. */
+    public enum Unlock {
+        NONE, SHOP, PRIZE, NPC;
+
+        /** The file value: the lower-case name. */
+        public String key() { return name().toLowerCase(java.util.Locale.ROOT); }
+
+        /** The kind whose {@link #key()} is exactly {@code value}. */
+        public static Unlock parse(String value) {
+            for (Unlock kind : values()) if (kind.key().equals(value)) return kind;
+            throw new IllegalArgumentException("Unknown unlock '" + value + "'; the values are 'none', 'shop', 'prize' and 'npc'");
+        }
     }
+
+    public ShipPattern(ResourceLocation id, String name, String description, DockTier tier, List<Block> blocks) { this(id, name, description, tier, blocks, Unlock.NONE); }
+    public ShipPattern(ResourceLocation id, String name, String description, DockTier tier, List<Block> blocks, boolean shopOnly) {
+        this(id, name, description, tier, blocks, shopOnly ? Unlock.SHOP : Unlock.NONE);
+    }
+    public ShipPattern(ResourceLocation id, String name, String description, DockTier tier, List<Block> blocks, Unlock unlock) {
+        this(id, name, description, tier, blocks, unlock, null);
+    }
+    public ShipPattern(ResourceLocation id, String name, String description, DockTier tier, List<Block> blocks, boolean shopOnly, ResourceLocation steamTwinOf) {
+        this(id, name, description, tier, blocks, shopOnly ? Unlock.SHOP : Unlock.NONE, steamTwinOf);
+    }
+
+    /** Whether the pattern is hidden from players until they unlock it (any kind but {@code NONE}). */
+    public boolean shopOnly() { return unlock != Unlock.NONE; }
 
     public ShipPattern {
         Objects.requireNonNull(id, "id");
@@ -52,6 +76,7 @@ public record ShipPattern(ResourceLocation id, String name, String description, 
         Objects.requireNonNull(description, "description");
         Objects.requireNonNull(tier, "tier");
         Objects.requireNonNull(blocks, "blocks");
+        Objects.requireNonNull(unlock, "unlock");
         if (name.isBlank()) throw new IllegalArgumentException("Pattern name cannot be blank");
         Set<BlockPos> occupied = new LinkedHashSet<>();
         List<Block> checked = new ArrayList<>(blocks.size());
