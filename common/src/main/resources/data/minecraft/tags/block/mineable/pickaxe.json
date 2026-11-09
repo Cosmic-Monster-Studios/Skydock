@@ -49,6 +49,10 @@
     "skydock:exhaust_jet",
     "skydock:aether_jet",
     "skydock:aether_crystal_cluster",
-    "skydock:budding_aether"
+    "skydock:budding_aether",
+    "skydock:brass_porthole",
+    "skydock:canopy_glass",
+    "skydock:canopy_glass_slab",
+    "skydock:canopy_glass_stairs"
   ]
 }

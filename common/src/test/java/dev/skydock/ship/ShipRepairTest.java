@@ -1,7 +1,14 @@
 package dev.skydock.ship;
 
+import dev.skydock.data.ShipPattern;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
@@ -9,6 +16,23 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShipRepairTest {
+    @BeforeAll static void bootstrap() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
+
+    @Test void aDoubleSlabCostsTwo() {
+        assertEquals(2, ShipPattern.itemCount(Blocks.OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.DOUBLE)));
+        assertEquals(1, ShipPattern.itemCount(Blocks.OAK_SLAB.defaultBlockState()));
+        assertEquals(1, ShipPattern.itemCount(Blocks.STONE.defaultBlockState()));
+    }
+
+    @Test void aCellIsPaidForInFullOrNotAtAll() {
+        int[] stock = {1}, given = {0};
+        assertFalse(ShipRepair.takeAll(2, () -> stock[0]-- > 0, () -> given[0]++), "one of two is not enough");
+        assertEquals(1, given[0], "the one already taken goes back");
+        stock[0] = 2; given[0] = 0;
+        assertTrue(ShipRepair.takeAll(2, () -> stock[0]-- > 0, () -> given[0]++));
+        assertEquals(0, given[0]);
+        assertEquals(0, stock[0]);
+    }
     private static Map<BlockPos, Object> row(int n) {
         Map<BlockPos, Object> map = new LinkedHashMap<>();
         for (int x = 0; x < n; x++) map.put(new BlockPos(x, 0, 0), "planks");

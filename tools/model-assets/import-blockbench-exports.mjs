@@ -38,7 +38,8 @@ const ids = [
   'oil_tank',
   'aether_frame', 'aether_resonator', 'aether_outlet', 'aether_engine_breech',
   'crystal_rack', 'budding_aether',
-  'aether_crystal_cluster_0', 'aether_crystal_cluster_1', 'aether_crystal_cluster_2'
+  'aether_crystal_cluster_0', 'aether_crystal_cluster_1', 'aether_crystal_cluster_2',
+  'brass_porthole'
 ];
 const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker', 'speed_pennant', 'boarding_ramp', 'steam_engine_controls', 'turbine_engine_controls', 'aether_engine_breech', 'oil_tank', 'crystal_rack']);
 // Blocks laid along a horizontal axis: the runners of a landing skid.
@@ -88,7 +89,10 @@ function validateElement(element, modelPath, index) {
       fail(`${modelPath}: element ${index} has an invalid ${key}; Minecraft 1.21.1 permits coordinates only within -16..32.`);
     }
   }
-  if (element.from.some((value, axis) => value >= element.to[axis])) fail(`${modelPath}: element ${index} has an empty or inverted bounds.`);
+  // A flat plane (no thickness along one axis, such as a pane of glass) is a valid Minecraft element; a line or point is not.
+  if (element.from.some((value, axis) => value > element.to[axis]) || element.from.filter((value, axis) => value === element.to[axis]).length > 1) {
+    fail(`${modelPath}: element ${index} has an empty or inverted bounds.`);
+  }
   if (element.rotation) {
     const rotation = element.rotation;
     if (!['x', 'y', 'z'].includes(rotation.axis) || ![-45, -22.5, 0, 22.5, 45].includes(rotation.angle) ||

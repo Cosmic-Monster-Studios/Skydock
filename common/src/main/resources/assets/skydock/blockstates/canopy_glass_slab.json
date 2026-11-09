@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "skydock:block/canopy_glass_slab"
+    },
+    "type=double": {
+      "model": "skydock:block/canopy_glass"
+    },
+    "type=top": {
+      "model": "skydock:block/canopy_glass_slab_top"
+    }
+  }
+}

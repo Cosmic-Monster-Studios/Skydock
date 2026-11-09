@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "skydock:canopy_glass"
+    }
+  },
+  "result": {
+    "id": "skydock:canopy_glass_slab",
+    "count": 6
+  }
+}

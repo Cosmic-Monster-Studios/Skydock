@@ -28,6 +28,7 @@ import dev.skydock.menu.DeviceMenu;
 import dev.skydock.menu.EngineMenu;
 import dev.skydock.part.BoardingRampBlock;
 import dev.skydock.part.BrassConduitBlock;
+import dev.skydock.part.CanopyGlass;
 import dev.skydock.part.FuelBunkerBlock;
 import dev.skydock.part.FuelBunkerBlockEntity;
 import dev.skydock.part.LandingSkidBlock;
@@ -133,6 +134,11 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<Block> STEAM_JET_GLOW = piece("steam_jet_glow");
     public static final RegistrySupplier<Block> EXHAUST_JET_GLOW = piece("exhaust_jet_glow");
     public static final RegistrySupplier<Block> AETHER_JET_GLOW = piece("aether_jet_glow");
+    /** A full hull block with a round window on every side. */
+    public static final RegistrySupplier<TransparentBlock> BRASS_PORTHOLE = register("brass_porthole", () -> new TransparentBlock(glass(3, SoundType.METAL)));
+    public static final RegistrySupplier<CanopyGlass.Full> CANOPY_GLASS = register("canopy_glass", () -> new CanopyGlass.Full(glass(1.5f, SoundType.GLASS)));
+    public static final RegistrySupplier<CanopyGlass.Slab> CANOPY_GLASS_SLAB = register("canopy_glass_slab", () -> new CanopyGlass.Slab(glass(1.5f, SoundType.GLASS)));
+    public static final RegistrySupplier<CanopyGlass.Stairs> CANOPY_GLASS_STAIRS = register("canopy_glass_stairs", () -> new CanopyGlass.Stairs(CANOPY_GLASS.get().defaultBlockState(), glass(1.5f, SoundType.GLASS)));
     /** An aether crystal: the aether drive's fuel, 24,000 furnace ticks each; not furnace fuel. */
     public static final RegistrySupplier<Item> AETHER_CRYSTAL = ITEMS.register("aether_crystal", () -> new Item(new Item.Properties()));
     /** A cluster growing on budding aether: no item, never crafted; only a large one drops crystals. */
@@ -207,6 +213,11 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<CreativeModeTab> TAB = TABS.register("skydock", () -> CreativeTabRegistry.create(
             Component.translatable("itemGroup.skydock"), () -> new ItemStack(HELM.get())));
     public static BlockBehaviour.Properties props() { return BlockBehaviour.Properties.of().strength(4).sound(SoundType.METAL).noOcclusion(); }
+    /** Glass as vanilla's: no occlusion (a slab or stair would otherwise cull the face behind its pane), no spawns, never suffocating or view-blocking. */
+    private static BlockBehaviour.Properties glass(float strength, SoundType sound) {
+        return BlockBehaviour.Properties.of().strength(strength).sound(sound).noOcclusion().isValidSpawn((s, l, p, e) -> false)
+                .isRedstoneConductor((s, l, p) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false);
+    }
     private static <T extends Block> RegistrySupplier<T> register(String id, Supplier<T> factory) {
         RegistrySupplier<T> block = BLOCKS.register(id, factory);
         ALL_ITEMS.add(ITEMS.register(id, () -> new BlockItem(block.get(), new Item.Properties())));

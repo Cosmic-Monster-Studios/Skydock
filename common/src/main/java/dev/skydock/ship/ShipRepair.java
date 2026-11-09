@@ -55,11 +55,12 @@ public final class ShipRepair {
         List<Item> lacking = new ArrayList<>(); Map<BlockPos, BlockState> done = new LinkedHashMap<>();
         restore(cells, p -> ShipPattern.itemFor(ship.blueprint.get(p)), (p, item) -> {
             if (hammer.isEmpty()) return false;
-            if (!take(stores, player, item)) { lacking.add(item); return false; }
+            int n = ShipPattern.itemCount(ship.blueprint.get(p));
+            if (!takeAll(n, () -> take(stores, player, item), () -> give(player, item))) { lacking.add(item); return false; }
             BlockPos at = ship.yard.offset(p);
             BlockState state = EngineControllerBlockEntity.repairState(ship.blueprint.get(p), at, yard::getBlockState);
             // Same flags as ShipTransfer: no drops land in the shipyard, neighbours are updated once the batch is in.
-            if (!yard.setBlock(at, state, FLAGS)) { give(player, item); return false; }
+            if (!yard.setBlock(at, state, FLAGS)) { for (int i = 0; i < n; i++) give(player, item); return false; }
             hammer.hurtAndBreak(1, player, EquipmentSlot.MAINHAND); done.put(p, state); return true;
         }, PER_USE);
         done.forEach((p, state) -> yard.updateNeighborsAt(ship.yard.offset(p), state.getBlock()));
@@ -97,6 +98,11 @@ public final class ShipRepair {
             if (attempt.test(cell, k)) restored++; else failed.add(k);
         }
         return restored;
+    }
+    /** Takes {@code n} of one item, all or nothing: when a {@code take} fails, {@code give} hands back each one already taken. */
+    static boolean takeAll(int n, java.util.function.BooleanSupplier take, Runnable give) {
+        for (int i = 0; i < n; i++) if (!take.getAsBoolean()) { for (int j = 0; j < i; j++) give.run(); return false; }
+        return true;
     }
     private static void give(ServerPlayer player, Item item) { if (!player.getInventory().add(new ItemStack(item))) player.drop(new ItemStack(item), false); }
     /** Chests, barrels and the like; engine fuel slots, fuel bunkers and furnaces are machines, not stores. */

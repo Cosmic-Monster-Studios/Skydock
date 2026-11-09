@@ -43,7 +43,10 @@
     "skydock:aether_conduit": 15,
     "skydock:steam_jet": 60,
     "skydock:exhaust_jet": 80,
-    "skydock:aether_jet": 60
+    "skydock:aether_jet": 60,
+    "skydock:canopy_glass": 8,
+    "skydock:canopy_glass_slab": 4,
+    "skydock:canopy_glass_stairs": 6
   },
   "lift": {
     "skydock:aether_envelope": 1500

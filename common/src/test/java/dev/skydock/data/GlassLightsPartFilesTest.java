@@ -1,0 +1,83 @@
+package dev.skydock.data;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import org.junit.jupiter.api.Test;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
+
+import static dev.skydock.data.PartFiles.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** The glass-and-lights blocks ship every resource they need; the glass textures are cutout-clean. */
+class GlassLightsPartFilesTest {
+    /** Vanilla's 40 stair variants: four facings, two halves, five shapes. */
+    static Set<String> stairVariants() {
+        Set<String> keys = new HashSet<>();
+        for (String facing : List.of("north", "south", "west", "east")) for (String half : List.of("bottom", "top"))
+            for (String shape : List.of("straight", "inner_left", "inner_right", "outer_left", "outer_right"))
+                keys.add("facing=" + facing + ",half=" + half + ",shape=" + shape);
+        return keys;
+    }
+
+    @Test void thePortholeIsAPlainHullBlock() throws IOException { assertWorldBlock("brass_porthole", "pickaxe", 4); }
+    @Test void canopyGlassComesAsABlockASlabAndStairs() throws IOException {
+        assertVariantBlock("canopy_glass", Set.of(""), "pickaxe", 4, 8.0);
+        assertVariantBlock("canopy_glass_slab", Set.of("type=bottom", "type=top", "type=double"), "pickaxe", 6, 4.0);
+        assertEquals(40, stairVariants().size());
+        assertVariantBlock("canopy_glass_stairs", stairVariants(), "pickaxe", 4, 6.0);
+    }
+    @Test void aDoubleCanopySlabDropsTwo() throws IOException {
+        JsonObject pool = json("data/skydock/loot_table/blocks/canopy_glass_slab.json").getAsJsonArray("pools").get(0).getAsJsonObject();
+        assertEquals("minecraft:survives_explosion", pool.getAsJsonArray("conditions").get(0).getAsJsonObject().get("condition").getAsString());
+        JsonObject setCount = pool.getAsJsonArray("entries").get(0).getAsJsonObject().getAsJsonArray("functions").get(0).getAsJsonObject();
+        assertEquals("minecraft:set_count", setCount.get("function").getAsString());
+        assertEquals(2.0, setCount.get("count").getAsDouble());
+        assertFalse(setCount.get("add").getAsBoolean());
+        JsonObject when = setCount.getAsJsonArray("conditions").get(0).getAsJsonObject();
+        assertEquals("minecraft:block_state_property", when.get("condition").getAsString());
+        assertEquals("skydock:canopy_glass_slab", when.get("block").getAsString());
+        assertEquals("double", when.getAsJsonObject("properties").get("type").getAsString());
+    }
+    @Test void portholeFacesOnTheCellBoundaryCull() throws IOException {
+        for (JsonElement e : json("assets/skydock/models/block/brass_porthole.json").getAsJsonArray("elements")) {
+            JsonObject element = e.getAsJsonObject();
+            if (element.has("rotation") && element.getAsJsonObject("rotation").get("angle").getAsDouble() != 0) continue;
+            var from = element.getAsJsonArray("from");
+            var to = element.getAsJsonArray("to");
+            for (var face : element.getAsJsonObject("faces").entrySet()) {
+                boolean boundary = switch (face.getKey()) {
+                    case "west" -> from.get(0).getAsDouble() == 0; case "east" -> to.get(0).getAsDouble() == 16;
+                    case "down" -> from.get(1).getAsDouble() == 0; case "up" -> to.get(1).getAsDouble() == 16;
+                    case "north" -> from.get(2).getAsDouble() == 0; default -> to.get(2).getAsDouble() == 16;
+                };
+                if (boundary) assertEquals(face.getKey(), face.getValue().getAsJsonObject().get("cullface").getAsString(), element.get("name") + " " + face.getKey());
+            }
+        }
+    }
+    /** Cutout drops texels under alpha 0.1 and draws the rest opaque, so a part-alpha texel would show as a solid speck. */
+    @Test void everyGlassTexelIsClearOrOpaque() throws IOException {
+        Path glass = RESOURCES.resolve("assets/skydock/textures/block/glass");
+        assertTrue(exists("assets/skydock/textures/block/glass/canopy.png"), "canopy texture");
+        assertTrue(exists("assets/skydock/textures/block/glass/porthole.png"), "porthole texture");
+        try (Stream<Path> files = Files.list(glass)) {
+            for (Path png : files.filter(p -> p.toString().endsWith(".png")).toList()) {
+                BufferedImage image = ImageIO.read(png.toFile());
+                assertEquals(16, image.getWidth(), png + " width");
+                assertEquals(16, image.getHeight(), png + " height");
+                for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+                    int alpha = image.getRGB(x, y) >>> 24;
+                    assertTrue(alpha == 0 || alpha == 255, png.getFileName() + " (" + x + ", " + y + ") alpha " + alpha);
+                }
+            }
+        }
+    }
+}

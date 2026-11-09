@@ -16,7 +16,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
@@ -134,9 +136,14 @@ public record ShipPattern(ResourceLocation id, String name, String description, 
     /** {@link #cost} keyed by whatever {@code item} names each cell's item with: the seam that lets tests charge stand-in cells. */
     static Map<String, Integer> costIds(List<Block> cells, Function<BlockState, String> item) { return tally(cells, item); }
 
+    /** How many of its item a cell costs: two for a double slab, which drops two, else one. The dock and the hammer both charge this. */
+    public static int itemCount(BlockState state) {
+        return state.hasProperty(SlabBlock.TYPE) && state.getValue(SlabBlock.TYPE) == SlabType.DOUBLE ? 2 : 1;
+    }
+
     private static <K> Map<K, Integer> tally(List<Block> cells, Function<BlockState, K> item) {
         Map<K, Integer> cost = new LinkedHashMap<>();
-        for (Block cell : cells) cost.merge(item.apply(cell.state()), 1, Integer::sum);
+        for (Block cell : cells) cost.merge(item.apply(cell.state()), itemCount(cell.state()), Integer::sum);
         return Collections.unmodifiableMap(cost);
     }
 

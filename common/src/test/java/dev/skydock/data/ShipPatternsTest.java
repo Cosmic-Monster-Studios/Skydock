@@ -15,8 +15,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -200,6 +202,13 @@ class ShipPatternsTest {
                 "skydock:steam_outlet", counts.get(dev.skydock.engine.EngineShape.Role.OUTLET),
                 "skydock:steam_engine_controls", 1), cost);
         assertEquals(small.cells(), cost.values().stream().mapToInt(Integer::intValue).sum(), "every cell is charged once");
+    }
+
+    @Test void aDoubleSlabCellCostsTwoOfItsItem() {
+        BlockState slab = Blocks.OAK_SLAB.defaultBlockState();
+        List<ShipPattern.Block> cells = List.of(new ShipPattern.Block(new BlockPos(0, 0, 0), slab.setValue(SlabBlock.TYPE, SlabType.DOUBLE), false),
+                new ShipPattern.Block(new BlockPos(1, 0, 0), slab, false));
+        assertEquals(Map.of("minecraft:oak_slab", 3), ShipPattern.costIds(cells, state -> "minecraft:oak_slab"));
     }
 
     @Test void itemlessBlocksOtherThanEngineBodiesAreStillRejected() {
