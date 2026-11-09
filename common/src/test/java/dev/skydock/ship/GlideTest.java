@@ -176,7 +176,7 @@ class GlideTest {
 
         void step(Glide.Command command) {
             Vec3 forward = ShipPose.rotate(new Vec3(0, 0, -1), pose.yaw()), right = ShipPose.rotate(new Vec3(1, 0, 0), pose.yaw());
-            double turnFactor = Handling.turnFactor(craft.fins(), Handling.airflow(velocity.horizontalDistance()), 0);
+            double turnFactor = Handling.turnFactor(craft.fins(), Handling.airflow(velocity.horizontalDistance()), craft.turnSide());
             // As ShipPhysics' gate: a pure sideways command opens it.
             boolean powered = ShipPhysics.burnGate(false, command.throttle(), appliedThrottle, command.steering(), command.throttle(), command.slide());
             appliedThrottle = FlightDynamics.approach(appliedThrottle, Math.clamp(command.throttle(), -1, 1), .1);

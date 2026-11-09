@@ -1,5 +1,6 @@
 package dev.skydock.ship;
 
+import dev.skydock.engine.DriveNetworks;
 import dev.skydock.engine.EngineControllerBlock;
 import dev.skydock.engine.NozzleState;
 import net.minecraft.core.BlockPos;
@@ -18,6 +19,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.TreeSet;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Pure glide maths: the three targets a docking glide can fly to (the ship's own berth, a mooring post, the ground under the skids),
@@ -85,15 +87,26 @@ public final class Glide {
      */
     public record Craft(double inertia, double thrust, double turnRate, int fins, int sideNozzles, int turnSide, int liftNozzles, double buoyancy, boolean powered) {
         public static Craft of(Ship ship) {
-            // Old engines push directly; a multiblock engine through the aft jets its network reaches. Server and client build the same networks.
-            double direct = 0;
-            for (BlockPos p : ship.enginePositions()) if (EngineControllerBlock.design(ship.state(p)) == null) direct += HullStats.Classifier.TAGS.thrust(ship.state(p));
-            double thrust = direct + ship.driveNetworks().forwardThrust(p -> HullStats.Classifier.TAGS.thrust(ship.state(p)));
+            HullStats.Classifier tags = HullStats.Classifier.TAGS;
+            return of(ship, ship.driveNetworks(), ship.fittedNozzles(), ship.handling().fins(),
+                    p -> EngineControllerBlock.design(ship.state(p)) == null, p -> tags.thrust(ship.state(p)));
+        }
+        /**
+         * As {@link #of(Ship)}, over the given networks and the jets they reach; {@code direct} picks the old engines, which push directly,
+         * and {@code engineThrust} gives every engine's thrust. The jets the engines reach, not the live ones, are used: a ship at rest
+         * burned nothing last tick, yet a landing glide must plan its slide. Server and client build the same networks.
+         */
+        static Craft of(Ship ship, DriveNetworks nets, NozzleState reach, int fins, Predicate<BlockPos> direct, ToDoubleFunction<BlockPos> engineThrust) {
             double length = Math.max(ship.hullBounds().getXsize(), ship.hullBounds().getZsize());
-            // The jets the engines reach, not the live ones: a ship at rest burned nothing last tick, yet a landing glide must plan its slide.
-            NozzleState reach = ship.fittedNozzles();
-            return new Craft(FlightDynamics.inertia(ship.mass), Math.max(1, thrust), FlightDynamics.turnRate(ship.mass, length), ship.handling().fins(),
-                    reach.slideSide(), reach.turnSide(), reach.lift(), ship.mass <= 0 ? 0 : (ship.lift - ship.mass) / ship.mass, ship.powered);
+            return new Craft(FlightDynamics.inertia(ship.mass), Math.max(1, thrust(ship.enginePositions(), direct, engineThrust, nets)),
+                    FlightDynamics.turnRate(ship.mass, length), fins, reach.slideSide(), reach.turnSide(), reach.lift(),
+                    ship.mass <= 0 ? 0 : (ship.lift - ship.mass) / ship.mass, ship.powered);
+        }
+        /** Full-ahead thrust as physics drives it with every engine burning: old engines directly, the rest capped by their network's aft jets. */
+        static double thrust(List<BlockPos> engines, Predicate<BlockPos> direct, ToDoubleFunction<BlockPos> engineThrust, DriveNetworks nets) {
+            double sum = 0;
+            for (BlockPos p : engines) if (direct.test(p)) sum += engineThrust.applyAsDouble(p);
+            return sum + nets.forwardThrust(engineThrust);
         }
     }
     /** The pilot inputs a glide sets for one tick. */

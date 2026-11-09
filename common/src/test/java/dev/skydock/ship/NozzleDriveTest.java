@@ -7,6 +7,9 @@ import dev.skydock.engine.DriveNetworks.Nozzle;
 import dev.skydock.engine.NozzleState;
 import dev.skydock.engine.Vectoring;
 import net.minecraft.core.BlockPos;
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -18,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Physics drives through the jets: per-network loads and thrust, the widened burn gate, and a landed heavy ship hovering off. */
 class NozzleDriveTest {
     private static final BlockPos A = new BlockPos(0, 64, 0), B = new BlockPos(20, 64, 0), C = new BlockPos(40, 64, 0);
+
+    @BeforeAll static void boot() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
 
     private static Nozzle jet(int x, NozzleJob job) { return new Nozzle(new BlockPos(x, 64, 5), job, 2.0, false, job == NozzleJob.SIDE); }
 
@@ -102,5 +107,48 @@ class NozzleDriveTest {
         Ship ship = new Ship(); ship.nozzles = new NozzleState(2, 0, 1, 1, 4, 0);
         ShipPhysics.idle(ship);
         assertEquals(NozzleState.NONE, ship.nozzles);
+    }
+
+    @Test void aLandedHeavyShipWhoseLiftJetsCannotHoverItThisTickStaysPut() {
+        // Four reachable lift jets on two networks: the gate opens to hover off, but one engine is dry, so only two jets are live.
+        Network fore = new Network(Era.STEAM, List.of(A), List.of(jet(2, NozzleJob.LIFT), jet(3, NozzleJob.LIFT), jet(6, NozzleJob.MAIN)));
+        Network aft = new Network(Era.STEAM, List.of(B), List.of(jet(4, NozzleJob.LIFT), jet(5, NozzleJob.LIFT), jet(7, NozzleJob.MAIN)));
+        DriveNetworks nets = new DriveNetworks(List.of(fore, aft));
+        List<NozzleState> each = List.of(NozzleState.of(fore), NozzleState.of(aft));
+        NozzleState fitted = each.get(0).plus(each.get(1));
+        boolean wanted = Vectoring.hoverWanted(-.1, fitted.lift(), true);
+        assertTrue(ShipPhysics.gate(true, fitted, ShipPhysics.nozzleClimb(wanted, 0), 0, true, -.1, wanted), "the gate lets it try");
+        NozzleState live = NozzleState.NONE;
+        for (NozzleState jets : ShipPhysics.liveNetworks(nets, each, Map.of(A, 2.0))) live = live.plus(jets);
+        assertEquals(2, live.lift());
+        assertTrue(ShipPhysics.landedHold(true, -.1, live.lift(), true), "no horizontal thrust or slide");
+        assertTrue(Vectoring.vertical(-.1, 0, live, true) < 0, "and it does not hover");
+        assertFalse(ShipPhysics.landedHold(true, -.1, fitted.lift(), true), "with all four live it hovers off");
+        assertFalse(ShipPhysics.landedHold(false, -.1, 0, true), "in the air the hold never applies");
+        assertFalse(ShipPhysics.landedHold(true, .2, 0, true), "a buoyant landed ship drives");
+    }
+
+    @Test void theGlideReadsTheReachableJetsAndTheThrustPhysicsDrives() {
+        BlockPos old = new BlockPos(3, 1, 3);
+        Ship ship = new Ship(); ship.tier = dev.skydock.data.DockTier.SCOUT; ship.mass = 4000; ship.lift = 5000;
+        ship.blocks.put(old, StandIns.ENGINE); ship.blocks.put(A, StandIns.PLANKS); ship.blocks.put(B, StandIns.PLANKS); ship.blocks.put(C, StandIns.PLANKS);
+        DriveNetworks nets = nets();
+        NozzleState reach = NozzleState.fitted(nets);
+        Map<BlockPos, Double> thrusts = Map.of(old, 1.0, A, 2.0, B, 4.5, C, 4.5);
+        java.util.List<BlockPos> engines = List.of(old, A, B, C);
+        // Network one: 2.0 through 4.0 of aft jets; network two: 9.0 through one 2.0 jet. Plus the old engine's 1.0 directly.
+        double expected = 1.0 + 2.0 + 2.0;
+        assertEquals(expected, Glide.Craft.thrust(engines, old::equals, thrusts::get, nets), 1e-12);
+        List<NozzleState> each = List.of(NozzleState.of(nets.networks().get(0)), NozzleState.of(nets.networks().get(1)));
+        Map<BlockPos, Double> burned = Map.of(A, 2.0, B, 4.5, C, 4.5);
+        assertEquals(Vectoring.drive(1.0, ShipPhysics.networkThrust(nets, burned), ShipPhysics.liveNetworks(nets, each, burned), false),
+                Glide.Craft.thrust(engines, old::equals, thrusts::get, nets), 1e-12, "the glide's thrust is physics' full-ahead drive");
+        assertEquals(1.0, Glide.Craft.thrust(List.of(old, A), old::equals, thrusts::get, DriveNetworks.NONE), 1e-12, "an engine on no network pushes nothing");
+        Glide.Craft craft = Glide.Craft.of(ship, nets, reach, 3, old::equals, thrusts::get);
+        assertEquals(List.of(3, 2, 2, 4), List.of(craft.fins(), craft.sideNozzles(), craft.turnSide(), craft.liftNozzles()));
+        Glide.Craft offCentre = Glide.Craft.of(ship, nets, new NozzleState(0, 0, 1, 2, 0, 0), 0, old::equals, thrusts::get);
+        assertEquals(List.of(2, 1, 0), List.of(offCentre.sideNozzles(), offCentre.turnSide(), offCentre.liftNozzles()), "slides on every side jet, turns on the off-centre ones");
+        assertEquals(1, Glide.Craft.of(ship, DriveNetworks.NONE, NozzleState.NONE, 0, p -> false, thrusts::get).thrust(), 0, "at least 1");
+        assertEquals(.25, craft.buoyancy(), 1e-12);
     }
 }

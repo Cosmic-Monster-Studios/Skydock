@@ -93,9 +93,11 @@ public final class ShipPhysics {
                 ship.cruise ? FlightDynamics.cruiseThrottle(ship.velocity.dot(forward), ship.cruiseSpeed) * inertia : 0, ship.throttle, ship.telegraph);
         ship.appliedThrottle = FlightDynamics.approach(ship.appliedThrottle, Math.clamp(requested, -1, 1), .1);
         ship.appliedClimb = FlightDynamics.approach(ship.appliedClimb, climbInput, .12);
-        double thrust = powered ? ship.appliedThrottle * FlightDynamics.ACCELERATION * poweredThrust * (flank ? Telegraph.FLANK_THRUST : 1) / inertia : 0;
+        // The gate let a landed heavy ship burn to hover off; if its live lift jets cannot hover it this tick, it still may not move.
+        boolean stayPut = landedHold(ship.landed, buoyancy, ship.nozzles.lift(), powered);
+        double thrust = powered && !stayPut ? ship.appliedThrottle * FlightDynamics.ACCELERATION * poweredThrust * (flank ? Telegraph.FLANK_THRUST : 1) / inertia : 0;
         Vec3 lateral = new Vec3(ship.velocity.x, 0, ship.velocity.z).subtract(forward.scale(ship.velocity.dot(forward)));
-        double push = Handling.slidePush(powered, ship.nozzles.slideSide(), ship.slide, inertia);
+        double push = stayPut ? 0 : Handling.slidePush(powered, ship.nozzles.slideSide(), ship.slide, inertia);
         Vec3 right = ShipPose.rotate(new Vec3(1, 0, 0), ship.pose.yaw());
         Vec3 velocity = ship.velocity.multiply(.97, .9, .97).subtract(lateral.scale(Handling.slideDamping(handling.authority(), push != 0)))
                 .add(forward.scale(thrust)).add(right.scale(push));
@@ -239,6 +241,10 @@ public final class ShipPhysics {
      */
     static boolean gate(boolean asked, NozzleState fitted, double nozzleClimb, double slide, boolean landed, double buoyancy, boolean hoverWanted) {
         return (asked || Vectoring.burns(fitted, nozzleClimb, slide)) && (Touchdown.thrustAllowed(landed, buoyancy) || hoverWanted);
+    }
+    /** Whether a landed ship stays put this tick: it has no lift to spare and its live lift jets ({@code liveLift}) cannot hover it. */
+    static boolean landedHold(boolean landed, double buoyancy, int liveLift, boolean powered) {
+        return !Touchdown.thrustAllowed(landed, buoyancy) && !Handling.hovers(buoyancy, liveLift, powered);
     }
     /** The climb the jets answer to: full while the ship hovers, so its lift jets burn and open the gate, else the climb input. */
     static double nozzleClimb(boolean hoverWanted, double climbInput) { return hoverWanted ? 1 : climbInput; }
