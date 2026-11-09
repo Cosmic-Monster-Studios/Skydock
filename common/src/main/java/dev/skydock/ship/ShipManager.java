@@ -383,6 +383,7 @@ public final class ShipManager {
         BlockPos origin = frame.origin();
         ship.blocks.putAll(result.blocks()); result.blocks().forEach((p, state) -> { if (!state.isAir()) ship.blueprint.put(p, state); });
         ship.mass = result.mass(); ship.lift = result.lift(); ship.cells = result.cells(); ship.engines = result.engines();
+        ship.name = dock.shipName();
         ship.initializePivot();
         ship.pose = Ship.berthPose(frame, BlockPos.ZERO, ship.center());
         ship.previousPose = ship.pose;

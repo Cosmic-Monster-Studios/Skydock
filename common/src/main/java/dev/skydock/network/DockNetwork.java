@@ -14,6 +14,7 @@ import dev.skydock.data.ShipPattern;
 import dev.skydock.data.ShipPatterns;
 import dev.skydock.menu.DockMenu;
 import dev.skydock.ship.ShipManager;
+import dev.skydock.ship.ShipNames;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -43,6 +44,8 @@ public final class DockNetwork {
     public static final int INSPECT = 4;
     public static final int LAUNCH = 5;
     public static final int REDOCK = 6;
+    /** Names the dock's ship; the name rides in the pattern id field. */
+    public static final int NAME = 7;
     /** Menu buttons {@code PATTERN_BUTTON..MAX_PATTERN_BUTTON} select a pattern by its index in the tier's list as this player sees it. */
     public static final int PATTERN_BUTTON = 10, MAX_PATTERN_BUTTON = 99;
 
@@ -107,13 +110,20 @@ public final class DockNetwork {
         send(new Command(containerId, pos, revision, action, "", false));
     }
 
+    public static void rename(int containerId, BlockPos pos, int revision, String name) {
+        send(new Command(containerId, pos, revision, NAME, name, false));
+    }
+
+    /** Whether a command is dropped when the dock moved on since the client's snapshot. A request and a rename never are. */
+    public static boolean revisionGuarded(int action) { return action != REQUEST && action != NAME; }
+
     private static void send(Command command) { NetworkManager.sendToServer(command); }
 
     private static void handle(ServerPlayer player, Command command) {
         if (!(player.containerMenu instanceof DockMenu menu) || menu.containerId != command.containerId
                 || !menu.pos.equals(command.dockPos) || !menu.stillValid(player)
                 || !(player.level().getBlockEntity(command.dockPos) instanceof DockBlockEntity dock)) return;
-        if (command.action != REQUEST && command.expectedRevision != dock.revision()) { sendSnapshot(player, menu, dock); return; }
+        if (revisionGuarded(command.action) && command.expectedRevision != dock.revision()) { sendSnapshot(player, menu, dock); return; }
         switch (command.action) {
             case REQUEST -> {}
             case SELECT -> {
@@ -128,6 +138,7 @@ public final class DockNetwork {
                 else ShipManager.tell(player, "message.skydock.wait_assembly");
             }
             case REDOCK -> ShipManager.redockNearest(player, dock.getBlockPos());
+            case NAME -> ShipNames.requestRename(player, dock, command.patternId);
             default -> { return; }
         }
         sendSnapshot(player, menu, dock);
@@ -185,6 +196,7 @@ public final class DockNetwork {
         root.putLong("Dock", dock.getBlockPos().asLong());
         root.putInt("Revision", dock.revision());
         root.putString("Tier", dock.tier().key());
+        root.putString("ShipName", dock.shipName());
         root.putString("Selected", pattern.id().toString());
         root.putBoolean("Decorations", decorations);
         AssemblyJob job = dock.assemblyJob();

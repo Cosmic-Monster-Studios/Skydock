@@ -118,7 +118,7 @@ public final class HudStatus {
     public static void registerDefaults() {
         if (defaultsRegistered) return;
         defaultsRegistered = true;
-        register(Slot.TITLE, 0, false, v -> List.of(I18n.get("hud.skydock.title")));
+        register(Slot.TITLE, 0, false, v -> List.of(v.ship().name.isEmpty() ? I18n.get("hud.skydock.title") : I18n.get("hud.skydock.title_named", v.ship().name)));
         register(Slot.BERTH, 0, false, v -> {
             if (!crew(v)) return List.of();
             // The client knows the ship's reserved berth from its header; show the line only to those flying or seated aboard.

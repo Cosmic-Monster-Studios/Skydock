@@ -25,7 +25,7 @@ public final class DockView {
                            boolean decorations, boolean active, boolean complete, boolean manualHull,
                            int progress, int total, String status,
                            boolean canAssemble, boolean spaceClear, List<Pattern> patterns,
-                           List<PreviewBlock> preview, List<Cost> costs, Stats stats) {}
+                           List<PreviewBlock> preview, List<Cost> costs, Stats stats, String shipName) {}
 
     private record Key(int containerId, BlockPos dock) {}
     private static final Map<Key, Snapshot> SNAPSHOTS = new HashMap<>();
@@ -99,7 +99,7 @@ public final class DockView {
                 decorations, data.getBoolean("Active"), data.getBoolean("Complete"), data.getBoolean("ManualHull"),
                 data.getInt("Progress"), data.getInt("Total"),
                 data.getString("Status"), data.getBoolean("CanAssemble"), assemblySpaceClear,
-                patterns, preview, List.copyOf(costs), parsedStats);
+                patterns, preview, List.copyOf(costs), parsedStats, data.getString("ShipName"));
         SNAPSHOTS.put(key, snapshot);
     }
 }

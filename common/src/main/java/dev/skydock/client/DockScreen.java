@@ -2,9 +2,11 @@ package dev.skydock.client;
 
 import dev.skydock.menu.DockMenu;
 import dev.skydock.network.DockNetwork;
+import dev.skydock.ship.ShipNames;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.language.I18n;
@@ -35,7 +37,11 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
     private final DockPreviewRenderer preview = new DockPreviewRenderer();
     private final List<ShipwrightButton> patternButtons = new ArrayList<>();
     private Page page = Page.DESIGNS;
-    private ShipwrightButton designsTab, manualTab, decorations, assemble, cancel, inspect, launch, redock, previousPage, nextPage;
+    private ShipwrightButton designsTab, manualTab, decorations, assemble, cancel, inspect, launch, redock, previousPage, nextPage, nameShip;
+    /** The Manual page's name field. {@link #init} reruns on every resize and builds a new one, so typed text not yet sent lives in {@link #draft}. */
+    private EditBox shipName;
+    /** Typed but not sent; while it is set the field keeps it instead of following the dock's name. */
+    private String draft;
     /** Patterns show three to a page; the page opens on the selected pattern once, then follows the arrows. */
     private static final int PER_PAGE = 3;
     private int patternPage;
@@ -81,6 +87,13 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
         inspect = addShipButton(0, 0, 10, 10, "gui.skydock.inspect", () -> menuButton(0));
         launch = addShipButton(0, 0, 10, 10, "gui.skydock.launch", () -> menuButton(1));
         redock = addShipButton(0, 0, 10, 10, "gui.skydock.redock", () -> menuButton(2));
+        shipName = addRenderableWidget(new EditBox(font, 0, 0, 10, 18, Component.translatable("gui.skydock.ship_name")));
+        shipName.setMaxLength(ShipNames.MAX_LENGTH);
+        shipName.setHint(Component.translatable("gui.skydock.ship_name_hint"));
+        if (draft != null) shipName.setValue(draft);
+        else if (snapshot != null) shipName.setValue(snapshot.shipName());
+        shipName.setResponder(text -> { if (shipName.isFocused()) draft = text; });
+        nameShip = addShipButton(0, 0, 10, 10, "gui.skydock.ship_name_set", this::sendName);
         layoutButtons();
         DockNetwork.request(menu.containerId, menu.pos, -1);
         requestTicks = 0;
@@ -88,6 +101,13 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
 
     private ShipwrightButton addShipButton(int x, int y, int w, int h, String label, Runnable action) {
         return addRenderableWidget(new ShipwrightButton(x, y, w, h, Component.translatable(label), action));
+    }
+
+    private void sendName() {
+        if (snapshot == null || waiting) return;
+        waiting = true;
+        DockNetwork.rename(menu.containerId, menu.pos, snapshot.revision(), shipName.getValue());
+        draft = null;
     }
 
     private void menuButton(int id) {
@@ -124,6 +144,10 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
         inspect.setBounds(leftPos + 9, footerY + 3, manualW, 20);
         launch.setBounds(leftPos + 13 + manualW, footerY + 3, manualW, 20);
         redock.setBounds(leftPos + 17 + manualW * 2, footerY + 3, imageWidth - 26 - manualW * 2, 20);
+        int nameButtonW = Math.min(102, Math.max(74, (imageWidth - 28) / 4));
+        nameShip.setBounds(leftPos + imageWidth - 16 - nameButtonW, topPos + 54, nameButtonW, 20);
+        shipName.setX(leftPos + 16); shipName.setY(topPos + 55);
+        shipName.setWidth(nameShip.getX() - 6 - shipName.getX()); shipName.setHeight(18);
     }
 
     @Override
@@ -189,6 +213,10 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
         if (designs && complete) launch.setBounds(assemble.getX(), assemble.getY(), assemble.getWidth(), assemble.getHeight());
         inspect.active = redock.active = snapshot != null && !waiting && !snapshot.active();
         launch.active = snapshot != null && !waiting && !snapshot.active();
+        shipName.visible = nameShip.visible = !designs;
+        nameShip.active = snapshot != null && !waiting;
+        if (snapshot != null && draft == null && !shipName.isFocused() && !shipName.getValue().equals(snapshot.shipName()))
+            shipName.setValue(snapshot.shipName());
     }
 
     private int pages() {
@@ -369,7 +397,8 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
     }
 
     private void renderManual(GuiGraphics graphics) {
-        int x = leftPos + 16, y = topPos + 58;
+        // The name row sits above the text.
+        int x = leftPos + 16, y = topPos + 58 + 26;
         graphics.enableScissor(leftPos + 7, topPos + 49, leftPos + imageWidth - 7, topPos + imageHeight - 32);
         graphics.drawString(font, I18n.get("gui.skydock.manual_title"), x, y, INK, false);
         y += 18;
@@ -455,6 +484,12 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        // Only a field shown on the Manual page takes keys, so a box hidden on the Designs page never swallows one.
+        if (NameEntry.captures(shipName.visible && shipName.isFocused(), keyCode)) {
+            if (NameEntry.sends(keyCode)) sendName();
+            else shipName.keyPressed(keyCode, scanCode, modifiers);
+            return true;
+        }
         if (page == Page.DESIGNS && keyCode == 82) {
             preview.reset();
             return true;

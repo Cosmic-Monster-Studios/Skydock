@@ -27,6 +27,15 @@ class ShipNamesTest {
         };
     }
 
+    static TextFilter failing() {
+        return new TextFilter() {
+            @Override public void join() {}
+            @Override public void leave() {}
+            @Override public CompletableFuture<FilteredText> processStreamMessage(String s) { return CompletableFuture.failedFuture(new IllegalStateException("filter service down")); }
+            @Override public CompletableFuture<List<FilteredText>> processMessageBundle(List<String> l) { return CompletableFuture.failedFuture(new IllegalStateException("filter service down")); }
+        };
+    }
+
     @Test void cleanTrimsStripsCodesAndCutsToThirtyTwo() {
         assertEquals("Red Baron", ShipNames.clean("  §cRed §lBaron\u0007  "));
         assertEquals("x".repeat(32), ShipNames.clean("x".repeat(40)));
@@ -68,6 +77,22 @@ class ShipNamesTest {
         tag.remove("Name"); assertEquals("", Ship.load(tag, registries).name);
         tag.putString("Name", "§kX\u0001"); assertEquals("X", Ship.load(tag, registries).name);
         tag.putInt("Name", 7); assertEquals("", Ship.load(tag, registries).name, "a wrong type never throws");
+    }
+    @Test void aNameTheFilterHidesIsRefusedNotCleared() {
+        assertEquals(ShipNames.Outcome.REFUSED, ShipNames.outcome("Rude", ""), "the old name stays");
+        assertEquals(ShipNames.Outcome.CLEARED, ShipNames.outcome("", ""), "an empty field clears the name");
+        assertEquals(ShipNames.Outcome.SET, ShipNames.outcome("Kestrel", "Kestrel"));
+    }
+    @Test void aFailedFilterRefusesTheNameRatherThanDroppingIt() {
+        List<String> got = new ArrayList<>();
+        ShipNames.filter(failing(), Runnable::run, "Kestrel", got::add);
+        assertEquals(1, got.size(), "the answer still reaches the server thread");
+        assertEquals(ShipNames.Outcome.REFUSED, ShipNames.outcome(ShipNames.clean("Kestrel"), got.get(0)), "an unchecked name is never stored");
+    }
+    @Test void anEmptyNameSkipsTheFilter() {
+        List<String> got = new ArrayList<>();
+        ShipNames.filter(failing(), Runnable::run, "  §r ", got::add);
+        assertEquals(List.of(""), got, "clearing a name needs no filter, so a broken filter cannot block it");
     }
     @Test void renamesArePacedPerPlayer() {
         assertFalse(ShipNames.accepts(100, 90)); assertTrue(ShipNames.accepts(110, 90));
