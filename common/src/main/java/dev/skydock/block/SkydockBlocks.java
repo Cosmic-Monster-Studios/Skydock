@@ -233,6 +233,7 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<net.minecraft.world.level.levelgen.feature.Feature<?>> AETHER_OUTCROP = FEATURES.register("aether_outcrop", () ->
             new AetherOutcropFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
     public static final RegistrySupplier<MenuType<dev.skydock.cargo.TerminalMenu>> TERMINAL_MENU = MENUS.register("terminal", () -> MenuRegistry.ofExtended(dev.skydock.cargo.TerminalMenu::new));
+    public static final RegistrySupplier<MenuType<dev.skydock.chart.ChartMenu>> CHART_MENU = MENUS.register("chart_table", () -> MenuRegistry.ofExtended(dev.skydock.chart.ChartMenu::new));
     public static final RegistrySupplier<Item> SHIPWRIGHT_HAMMER = ITEMS.register("shipwright_hammer", () -> new dev.skydock.item.ShipwrightHammerItem(new Item.Properties().durability(250).stacksTo(1)));
     public static final RegistrySupplier<Item> WARP_ANCHOR = ITEMS.register("warp_anchor", () -> new dev.skydock.item.WarpAnchorItem(new Item.Properties().durability(64)));
     /** The Warp Anchor's old id: hidden, it turns every old stack into an anchor. */

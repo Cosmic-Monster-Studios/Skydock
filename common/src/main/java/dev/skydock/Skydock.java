@@ -35,6 +35,7 @@ public final class Skydock {
         DockNetwork.init();
         PartNetwork.init();
         dev.skydock.cargo.CargoNetwork.init();
+        dev.skydock.chart.ChartNetwork.init();
         dev.architectury.event.events.common.PlayerEvent.PLAYER_JOIN.register(dev.skydock.cargo.CargoService::sync);
         dev.architectury.event.events.common.PlayerEvent.PLAYER_QUIT.register(dev.skydock.ship.ShipManager::playerLeft);
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new MassTable(), id("mass"));
