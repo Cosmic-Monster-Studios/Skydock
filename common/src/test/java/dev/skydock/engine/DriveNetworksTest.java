@@ -259,6 +259,25 @@ class DriveNetworksTest {
         assertEquals(NozzleJob.REVERSE, nozzleAt(n, fore).job());
     }
 
+    @Test void theWorldScreenReadsJobsInTheFrameOfAnEastFacingDock() {
+        // An engine standing in an east-facing berth: its bow points east, so a jet blowing west is aft and one blowing east is fore.
+        DockFrame east = new DockFrame(new BlockPos(5, 60, 0), Direction.EAST, dev.skydock.data.DockTier.SCOUT);
+        DockFrame elsewhere = new DockFrame(new BlockPos(200, 60, 0), Direction.NORTH, dev.skydock.data.DockTier.SCOUT);
+        assertEquals(Direction.EAST, EngineControlsMenu.dockFacing(List.of(elsewhere, east), C));
+        assertEquals(null, EngineControlsMenu.dockFacing(List.of(elsewhere), C), "outside every berth");
+        Hull world = new Hull().engine(C, Era.STEAM, 2.0, O).put(O.west(), dispenser(Direction.WEST)).put(O.east(), dispenser(Direction.EAST));
+        DriveNetworks docked = DriveNetworks.around(C, world.at(), 32, kinds(world.engines), EngineControlsMenu.toShip(Direction.EAST));
+        assertArrayEquals(new int[] {1, 1, 0, 0, 0, 0}, EngineControlsMenu.nozzleSlots(docked.networks().get(docked.networkOf(C))), "one main, one reverse");
+        assertEquals(NozzleJob.MAIN, nozzleAt(docked, O.west()).job());
+        assertEquals(NozzleJob.REVERSE, nozzleAt(docked, O.east()).job());
+        // Read in the world frame both would be side jets.
+        DriveNetworks raw = DriveNetworks.around(C, world.at(), 32, kinds(world.engines));
+        assertArrayEquals(new int[] {0, 0, 2, 0, 0, 0}, EngineControlsMenu.nozzleSlots(raw.networks().get(raw.networkOf(C))));
+        // A north dock, or none, keeps the world frame.
+        assertEquals(net.minecraft.world.level.block.Rotation.NONE, EngineControlsMenu.toShip(Direction.NORTH));
+        assertEquals(net.minecraft.world.level.block.Rotation.NONE, EngineControlsMenu.toShip(null));
+    }
+
     @Test void aroundFloodsTheWorldAndAnyBlockBlocks() {
         Map<BlockPos, Kinds.Engine> engines = Map.of(C, new Kinds.Engine(Era.STEAM, 2.0, List.of(O)));
         Map<BlockPos, BlockState> world = new HashMap<>();

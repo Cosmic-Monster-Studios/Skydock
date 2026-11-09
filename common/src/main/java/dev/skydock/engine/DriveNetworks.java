@@ -5,6 +5,7 @@ import dev.skydock.ship.NozzleJob;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
@@ -140,7 +141,7 @@ public record DriveNetworks(List<Network> networks) {
             if (engine != null) engines.put(e.getKey(), engine);
         }
         if (engines.isEmpty()) return NONE;
-        return flood(engines, blocks::get, at, hullBounds, kinds);
+        return flood(engines, blocks::get, at, hullBounds, kinds, Rotation.NONE);
     }
 
     /**
@@ -154,6 +155,15 @@ public record DriveNetworks(List<Network> networks) {
     }
 
     public static DriveNetworks around(BlockPos controller, Function<BlockPos, BlockState> at, int reach, Kinds kinds) {
+        return around(controller, at, reach, kinds, Rotation.NONE);
+    }
+
+    /**
+     * As {@link #around}, with each jet's job read in a berth's frame: {@code toShip} turns a world direction into the hull's north frame
+     * (the inverse of the dock's rotation), so a jet blowing out of the stern of an east-facing berth counts as aft. Joins and the
+     * blocked check stay in the world.
+     */
+    public static DriveNetworks around(BlockPos controller, Function<BlockPos, BlockState> at, int reach, Kinds kinds, Rotation toShip) {
         BlockState air = Blocks.AIR.defaultBlockState();
         Map<BlockPos, BlockState> seen = new HashMap<>();
         Function<BlockPos, BlockState> read = p -> {
@@ -171,7 +181,7 @@ public record DriveNetworks(List<Network> networks) {
         TreeMap<BlockPos, Kinds.Engine> engines = new TreeMap<>(ORDER);
         engines.put(controller.immutable(), engine);
         joinReached(engines, engine, read, kinds);
-        return flood(engines, read, read, null, kinds);
+        return flood(engines, read, read, null, kinds, toShip);
     }
 
     /**
@@ -230,10 +240,11 @@ public record DriveNetworks(List<Network> networks) {
 
     /**
      * Breadth-first from each engine's outlets through joined ducts and outlets; jets end a branch. Every cell is claimed by the
-     * first engine to reach it, and a later engine reaching a claimed cell merges with its claimant.
+     * first engine to reach it, and a later engine reaching a claimed cell merges with its claimant. Each jet's job is read after
+     * {@code toShip} turns its blowing direction into the hull's north frame.
      */
     private static DriveNetworks flood(TreeMap<BlockPos, Kinds.Engine> engineMap, Function<BlockPos, BlockState> read,
-                                       Function<BlockPos, BlockState> at, AABB hull, Kinds kinds) {
+                                       Function<BlockPos, BlockState> at, AABB hull, Kinds kinds, Rotation toShip) {
         List<BlockPos> positions = new ArrayList<>(engineMap.keySet());
         List<Kinds.Engine> engines = new ArrayList<>(engineMap.values());
         int[] parent = new int[engines.size()];
@@ -273,7 +284,7 @@ public record DriveNetworks(List<Network> networks) {
             if (blows == null) continue;
             boolean blocked = !at.apply(cell.relative(blows)).isAir();
             nozzles.computeIfAbsent(find(parent, owner.get(cell)), r -> new ArrayList<>())
-                    .add(new Nozzle(cell, NozzleJob.of(blows), kinds.capacity(s), blocked, offCentre(cell, hull)));
+                    .add(new Nozzle(cell, NozzleJob.of(toShip.rotate(blows)), kinds.capacity(s), blocked, offCentre(cell, hull)));
         }
 
         // A root is its set's smallest engine index and engines are in (y, x, z) order, so root order is first-engine order.

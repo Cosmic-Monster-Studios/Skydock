@@ -1,13 +1,16 @@
 package dev.skydock.engine;
 
+import dev.skydock.block.DockBlockEntity;
 import dev.skydock.block.Era;
 import dev.skydock.block.FuelBurner;
 import dev.skydock.block.FuelSlots;
 import dev.skydock.block.SkydockBlocks;
+import dev.skydock.data.DockFrame;
 import dev.skydock.engine.EngineShape.Role;
 import dev.skydock.ship.Ship;
 import dev.skydock.ship.ShipManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
@@ -18,8 +21,14 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -51,6 +60,8 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
     public static final int COUNT = ENGINES + 1;
     /** How far from the controller, on any axis, a world engine's duct network is looked for. */
     static final int WORLD_REACH = 32;
+    /** How many chunks around a world engine are searched for the dock whose berth it stands in: the widest berth spans six. */
+    private static final int DOCK_CHUNKS = 7;
     /** Furnace ticks in the reference steam fuel, coal, which sets a steam engine's full store. */
     static final double COAL_TICKS = 1600;
     private static final int REFRESH_TICKS = 20;
@@ -238,7 +249,10 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
         data.set(MISSING_OUTLET, nearest == null ? 0 : nearest.missing().counts().get(Role.OUTLET));
     }
 
-    /** The formed engine's duct network: aboard, from the ship's own per-revision networks in the ship frame; in the world, a capped flood. */
+    /**
+     * The formed engine's duct network: aboard, from the ship's own per-revision networks over its north-frame hull; in the world, a
+     * capped flood whose jobs are read in the frame of the dock whose berth the engine stands in.
+     */
     private @Nullable DriveNetworks.Network network(EngineControllerBlockEntity engine) {
         BlockPos at = engine.getBlockPos();
         DriveNetworks nets;
@@ -246,10 +260,33 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
             at = at.subtract(ship.yard);
             nets = ship.driveNetworks();
         } else if (engine.getLevel() != null) {
-            nets = DriveNetworks.around(at, engine.getLevel()::getBlockState, WORLD_REACH);
+            nets = DriveNetworks.around(at, engine.getLevel()::getBlockState, WORLD_REACH, DriveNetworks.Kinds.TAGS,
+                    toShip(dockFacing(docksNear(engine.getLevel(), at), at)));
         } else return null;
         int i = nets.networkOf(at);
         return i < 0 ? null : nets.networks().get(i);
+    }
+
+    /** The frames of the docks whose chunks lie within {@link #DOCK_CHUNKS} chunks of {@code at}, among the loaded ones. */
+    private static List<DockFrame> docksNear(Level level, BlockPos at) {
+        List<DockFrame> frames = new ArrayList<>();
+        ChunkPos center = new ChunkPos(at);
+        for (int x = center.x - DOCK_CHUNKS; x <= center.x + DOCK_CHUNKS; x++) for (int z = center.z - DOCK_CHUNKS; z <= center.z + DOCK_CHUNKS; z++) {
+            LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
+            if (chunk != null) for (var entity : chunk.getBlockEntities().values()) if (entity instanceof DockBlockEntity dock) frames.add(dock.frame());
+        }
+        return frames;
+    }
+
+    /** The facing of the first dock whose berth holds {@code at}, or null when it stands in none. */
+    static @Nullable Direction dockFacing(List<DockFrame> docks, BlockPos at) {
+        for (DockFrame dock : docks) if (dock.envelope().contains(Vec3.atCenterOf(at))) return dock.facing();
+        return null;
+    }
+
+    /** The turn from the world into the hull's north frame: the inverse of the berth's rotation, none outside a dock. */
+    static Rotation toShip(@Nullable Direction dockFacing) {
+        return dockFacing == null ? Rotation.NONE : DockFrame.inverse(DockFrame.rotation(dockFacing));
     }
 
     /** The screen's nozzle slots for {@code n}: the unblocked main, reverse, side, lift and trim counts, then the blocked; all 0 for none. */
