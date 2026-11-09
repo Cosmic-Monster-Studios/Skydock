@@ -64,6 +64,16 @@ public record Handling(int fins, int stabilisers, int sideNozzles, int liftNozzl
         return powered && sideNozzles > 0 && Math.abs(slide) > .01 ? slide * slideAcceleration(sideNozzles, inertia) : 0;
     }
 
+    /** Fuel load with jets in use: at least .35 × the larger of the climb and slide inputs, as the roadmap set for thrusters; unchanged when not vectored. */
+    public static double nozzleLoad(double effectiveLoad, boolean vectored, double climb, double slide) {
+        return vectored ? Math.max(effectiveLoad, .35 * Math.max(Math.abs(climb), Math.abs(slide))) : effectiveLoad;
+    }
+
+    /** Hover row: a powered ship with at least four live lift jets and buoyancy in (-.25, 0) flies as if neutral. */
+    public static boolean hovers(double buoyancy, int liveLiftNozzles, boolean powered) {
+        return powered && liveLiftNozzles >= 4 && buoyancy > -.25 && buoyancy < 0;
+    }
+
     /** Lateral damping, halved while a slide is pushing so the push can build up speed. */
     static double slideDamping(double k, boolean sliding) { return lateralDamping(k) / (sliding ? 2 : 1); }
 }
