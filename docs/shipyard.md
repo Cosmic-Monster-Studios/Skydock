@@ -74,7 +74,11 @@ A Rudder Fin weighs 15 kg and a Stabiliser 40 kg. Rudder Fins are mined with an 
 
 ## Patterns and resources
 
-Each dock offers three patterns appropriate to its tier: a cutter, twin-hull ship, and hauler. Across the four dock tiers, the shipyard offers twelve built-in patterns, fitted with multiblock engines, ducts and jets. Packs without fuel oil also get a steam twin of each turbine ship: Meridian Clipper (Steam), Cloudsplitter (Steam) and Grand Caravan (Steam). The mod also ships free designs, each listed after the three built-ins of its tier. Every design flies on one of the multiblock engines, with its ducts, jets and fuel store aboard: Gull Courier (Scout): a one-pod runner that lands and moors on its skids. Datapacks can add patterns or replace built-ins; the dock interface shows three at a time, and the ◀ ▶ buttons page through the rest.
+Each dock offers three patterns appropriate to its tier: a cutter, twin-hull ship, and hauler. Across the four dock tiers, the shipyard offers twelve built-in patterns, fitted with multiblock engines, ducts and jets. Packs without fuel oil also get a steam twin of each turbine ship: Meridian Clipper (Steam), Cloudsplitter (Steam) and Grand Caravan (Steam). The mod also ships free designs, each listed after the three built-ins of its tier. Every design flies on one of the multiblock engines, with its ducts, jets and fuel store aboard. The shipped designs are:
+
+- **Gull Courier** (Scout): a one-pod runner that lands and moors on its skids.
+
+Datapacks can add patterns or replace built-ins; the dock interface shows three at a time, and the ◀ ▶ buttons page through the rest.
 
 Choose a pattern in the dock interface. Put its resources in one or more vanilla chests adjacent to the controller; touching double chests also work. The dock removes the full cost only when it can supply every requirement. A player in Creative mode assembles for free, with nothing taken from the chests. Monsters do not spawn inside an assembling ship, and wild monsters and bats in the footprint are removed so the build keeps going. Built-in patterns light their covered floors with brass lanterns that are part of the hull, not decorations.
 

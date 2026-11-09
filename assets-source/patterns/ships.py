@@ -209,6 +209,11 @@ def engine(ship, design, x, y, z, facing="north"):
     return outlets
 
 
+def keel_outlet(outlets, cx):
+    """The outlet a builder pipes from: the one nearest the centre line x == cx, then the lowest, then the furthest aft, then to port."""
+    return min(outlets, key=lambda o: (abs(o[0] - cx), o[1], -o[2], o[0]))
+
+
 def duct(ship, era, cells, replace=False):
     """Writes the era's duct along cells; resolve_neighbours sets its arms."""
     for cell in cells:
@@ -515,9 +520,9 @@ def rails(ship, y):
 
 
 def gull_courier():
-    """A one-pod runner, 9 x 8 x 17: a stepped hull on four skids, a white wheelhouse forward with the helm and its clamp, a railed pod
-    pen behind it, the small steam engine aft with its bunker beside it, and a stern ramp. The keel pipe feeds an aft jet through the
-    transom and a port-and-starboard pair at the bow."""
+    """A one-pod runner, 9 x 8 x 17: a stepped hull on four skids, a white wheelhouse forward with the helm, its clamp and a searchlight,
+    a railed pod pen behind it, the small steam engine aft with its bunker beside it, and a stern ramp. The keel pipe feeds an aft jet
+    through the transom and a port-and-starboard pair at the bow."""
     ship = Ship("gull_courier", "scout", (9, 8, 17))
     length, cx = 17, 4
     halves = hull_curve(length, 4, 5, 4)
@@ -542,7 +547,8 @@ def gull_courier():
         for x in (cx - 1, cx + 1):
             ship.put(x, bottom, z, "lift", replace=True)
 
-    # The wheelhouse, x 2-6 and z 2-6: white walls with a band of canopy glass at eye height, doors either side, a teal roof.
+    # The wheelhouse, x 2-6 and z 2-6: white walls with a band of canopy glass at eye height, doors either side, a teal roof, and a
+    # searchlight set in the front wall over the windows, switched from the pilot's place behind the helm and shining out over the bow.
     x0, x1, z0, z1 = 2, 6, 2, 6
     for y in range(walk, walk + 3):
         for x in range(x0, x1 + 1):
@@ -563,12 +569,12 @@ def gull_courier():
         for z in range(z0 + 1, z1):
             if (x, walk, z) not in ship.cells:
                 ship.put(x, walk, z, "carpet")
+    ship.put(cx, walk + 2, z0, "searchlight", replace=True)
     ship.put(x0, walk + 4, z0, "red_light")
     ship.put(x1, walk + 4, z0, "green_light")
     ship.put(cx, walk + 4, z1, "pennant")
 
-    # The foredeck: a searchlight before the wheelhouse and the figurehead at the stem.
-    ship.put(cx, walk, 1, "searchlight")
+    # The foredeck: the figurehead at the stem.
     ship.put(cx, walk, 0, "figurehead")
 
     # The pod pen behind the wheelhouse: one open deck cell, walled by the wheelhouse and railed on three sides.
@@ -578,7 +584,7 @@ def gull_courier():
     # The drive: a small steam engine on the after deck, controls to the bow with a clear cell in front, the bunker to port of it.
     outlets = engine(ship, "steam_engine_small", cx, walk, 10, facing="north")
     store(ship, "steam", cx - 2, walk, 11, facing="west")
-    ox, oy, oz = max(outlets)
+    ox, oy, oz = keel_outlet(outlets, cx)
     keel = [(ox, y, oz) for y in range(bottom, oy)] + [(cx, bottom, z) for z in range(3, length - 1)]
     duct(ship, "steam", keel + [(cx - 1, bottom, 3), (cx + 1, bottom, 3)], replace=True)
     jet(ship, "steam", cx, bottom, length - 1, "south", replace=True)

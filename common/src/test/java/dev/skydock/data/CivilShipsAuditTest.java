@@ -4,6 +4,7 @@ import dev.skydock.ship.HullStats;
 import dev.skydock.ship.NozzleJob;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -154,6 +155,52 @@ class CivilShipsAuditTest {
         assertEquals(List.of(side / 2, side / 2), List.of(east, west), id + " side jets east / west");
     }
 
+    /** Every searchlight can be switched on: a crew member standing aboard sees one of its faces, open to the air, within reach. */
+    static void assertSearchlightsReachable(String id) {
+        Map<BlockPos, String> cells = PatternAudit.cells(id);
+        for (BlockPos light : PatternAudit.find(id, "skydock:searchlight"))
+            assertTrue(reachable(cells, light), id + ": nobody aboard can reach the searchlight at " + light + " to switch it on");
+    }
+
+    private static final double REACH = 4.5;
+
+    /** Air, or a carpet a player stands in. */
+    private static boolean open(Map<BlockPos, String> cells, BlockPos p) {
+        String text = cells.get(p);
+        return text == null || text.startsWith("minecraft:") && text.contains("_carpet");
+    }
+
+    /** A full block a player can stand on. */
+    private static boolean floor(String text) {
+        if (text == null) return false;
+        String id = text.contains("[") ? text.substring(0, text.indexOf('[')) : text;
+        return id.endsWith("_planks") || id.endsWith("_log") || Set.of("skydock:riveted_plating", "skydock:canopy_glass", "skydock:brass_porthole",
+                "skydock:lift_cell").contains(id);
+    }
+
+    private static boolean reachable(Map<BlockPos, String> cells, BlockPos light) {
+        Vec3 centre = Vec3.atCenterOf(light);
+        for (Direction d : Direction.values()) {
+            if (!open(cells, light.relative(d))) continue;
+            Vec3 face = centre.add(Vec3.atLowerCornerOf(d.getNormal()).scale(.5));
+            for (BlockPos s : BlockPos.betweenClosed(light.offset(-5, -6, -5), light.offset(5, 5, 5))) {
+                if (!open(cells, s) || !open(cells, s.above()) || !floor(cells.get(s.below()))) continue;
+                Vec3 eye = new Vec3(s.getX() + .5, s.getY() + 1.62, s.getZ() + .5);
+                if (eye.distanceTo(face) <= REACH && clear(cells, eye, face, light)) return true;
+            }
+        }
+        return false;
+    }
+
+    /** Nothing but air and carpets between the eye and the face. */
+    private static boolean clear(Map<BlockPos, String> cells, Vec3 eye, Vec3 face, BlockPos light) {
+        for (int i = 1; i < 64; i++) {
+            BlockPos q = BlockPos.containing(eye.lerp(face, i / 64.0));
+            if (!q.equals(light) && !open(cells, q)) return false;
+        }
+        return true;
+    }
+
     // ---- The designs ----
 
     @Test void gullCourierLandsOnItsSkidsAndCarriesOnePod() {
@@ -173,5 +220,6 @@ class CivilShipsAuditTest {
                 && Direction.Plane.HORIZONTAL.stream().filter(d -> cells.get(p.relative(d)).startsWith("skydock:timber_railing")).count() >= 2),
                 "an open railed deck cell for the pod");   // air on a hull cell, nothing above it, walled on four sides, at least two of them railings
         assertLivery(id, "white", "teal");
+        assertSearchlightsReachable(id);
     }
 }
