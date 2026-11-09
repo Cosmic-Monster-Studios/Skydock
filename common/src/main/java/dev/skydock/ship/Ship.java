@@ -4,6 +4,7 @@ import dev.skydock.data.DockFrame;
 import dev.skydock.data.DockTier;
 import dev.skydock.block.FenceConnections;
 import dev.skydock.block.SkydockBlocks;
+import dev.skydock.engine.DriveNetworks;
 import dev.skydock.part.BoardingRampBlock;
 import dev.skydock.part.RampGeometry;
 import net.minecraft.core.*;
@@ -73,6 +74,8 @@ public final class Ship {
     private final TagCells engineCells = new TagCells(HullStats.Classifier.TAGS::engine), envelopeCells = new TagCells(SkydockBlocks.ENVELOPES),
             bunkerCells = new TagCells(SkydockBlocks.FUEL_BUNKERS), oilTankCells = new TagCells(SkydockBlocks.OIL_TANKS),
             crystalRackCells = new TagCells(SkydockBlocks.CRYSTAL_RACKS);
+    private DriveNetworks cachedDriveNetworks;
+    private int driveNetworksRevision = -1;
     private List<Surface> cachedSurface;
     private int surfaceRevision = -1;
     private List<Surface> cachedSkids;
@@ -196,6 +199,14 @@ public final class Ship {
     }
     /** Cells holding an engine: an old engine block or a formed engine's controller, recomputed only when the hull changes. */
     public List<BlockPos> enginePositions() { return engineCells.of(blocks, revision); }
+    /** The duct networks joining the formed engines to their jets, in the block frame, rebuilt only when the hull changes. */
+    public DriveNetworks driveNetworks() {
+        if (cachedDriveNetworks == null || driveNetworksRevision != revision) {
+            cachedDriveNetworks = DriveNetworks.build(blocks, this::state, hullBounds().move(center()));
+            driveNetworksRevision = revision;
+        }
+        return cachedDriveNetworks;
+    }
     /** Cells holding an aether envelope, recomputed only when the hull changes. */
     public List<BlockPos> envelopePositions() { return envelopeCells.of(blocks, revision); }
     /** Cells holding a fuel bunker, recomputed only when the hull changes. */

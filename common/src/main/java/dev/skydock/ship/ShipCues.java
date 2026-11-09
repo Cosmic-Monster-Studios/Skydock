@@ -21,4 +21,8 @@ public final class ShipCues {
     public static void envelopePop(ServerLevel world, Vec3 at) {
         world.playSound(null, at.x, at.y, at.z, SkydockSounds.ENVELOPE_POP.get(), SoundSource.BLOCKS, 1, 1);
     }
+    /** The hiss of a duct bursting under a collision, heard within 16 blocks. */
+    public static void ductLeak(ServerLevel world, Vec3 at) {
+        world.playSound(null, at.x, at.y, at.z, SkydockSounds.ENGINE_DUCT_LEAK.get(), SoundSource.BLOCKS, 1, 1);
+    }
 }

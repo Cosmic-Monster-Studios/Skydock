@@ -11,6 +11,7 @@ import dev.skydock.engine.BuddingAetherBlock;
 import dev.skydock.engine.CrystalRackBlock;
 import dev.skydock.engine.CrystalRackBlockEntity;
 import dev.skydock.engine.CrystalRackMenu;
+import dev.skydock.engine.DuctBlock;
 import dev.skydock.engine.EngineBodyBlock;
 import dev.skydock.engine.EngineControllerBlock;
 import dev.skydock.engine.EngineControllerBlockEntity;
@@ -19,6 +20,7 @@ import dev.skydock.engine.EnginePartBlock;
 import dev.skydock.engine.EnginePieces;
 import dev.skydock.engine.EngineShape;
 import dev.skydock.engine.FuelOilCondition;
+import dev.skydock.engine.NozzleBlock;
 import dev.skydock.engine.OilTankBlock;
 import dev.skydock.engine.OilTankBlockEntity;
 import dev.skydock.menu.DockMenu;
@@ -120,6 +122,17 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<Block> AETHER_ENGINE_LARGE = engineBody("aether_engine_large");
     public static final RegistrySupplier<OilTankBlock> OIL_TANK = register("oil_tank", () -> new OilTankBlock(props().strength(4)));
     public static final RegistrySupplier<CrystalRackBlock> CRYSTAL_RACK = register("crystal_rack", () -> new CrystalRackBlock(props()));
+    public static final RegistrySupplier<Block> STEAM_PIPE = register("steam_pipe", () -> new DuctBlock(Era.STEAM));
+    public static final RegistrySupplier<Block> EXHAUST_TRUNK = register("exhaust_trunk", () -> new DuctBlock(Era.TURBINE));
+    public static final RegistrySupplier<Block> AETHER_CONDUIT = register("aether_conduit", () -> new DuctBlock(Era.AETHER));
+    /** The aether conduit's lit sleeve, drawn while its network runs. */
+    public static final RegistrySupplier<Block> AETHER_CONDUIT_GLOW = piece("aether_conduit_glow");
+    public static final RegistrySupplier<Block> STEAM_JET = part("steam_jet", () -> new NozzleBlock(Era.STEAM));
+    public static final RegistrySupplier<Block> EXHAUST_JET = part("exhaust_jet", () -> new NozzleBlock(Era.TURBINE));
+    public static final RegistrySupplier<Block> AETHER_JET = part("aether_jet", () -> new NozzleBlock(Era.AETHER));
+    public static final RegistrySupplier<Block> STEAM_JET_GLOW = piece("steam_jet_glow");
+    public static final RegistrySupplier<Block> EXHAUST_JET_GLOW = piece("exhaust_jet_glow");
+    public static final RegistrySupplier<Block> AETHER_JET_GLOW = piece("aether_jet_glow");
     /** An aether crystal: the aether drive's fuel, 24,000 furnace ticks each; not furnace fuel. */
     public static final RegistrySupplier<Item> AETHER_CRYSTAL = ITEMS.register("aether_crystal", () -> new Item(new Item.Properties()));
     /** A cluster growing on budding aether: no item, never crafted; only a large one drops crystals. */

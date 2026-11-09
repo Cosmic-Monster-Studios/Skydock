@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=north": { "model": "skydock:block/aether_jet" },
+    "facing=east": { "model": "skydock:block/aether_jet", "y": 90 },
+    "facing=south": { "model": "skydock:block/aether_jet", "y": 180 },
+    "facing=west": { "model": "skydock:block/aether_jet", "y": 270 },
+    "facing=up": { "model": "skydock:block/aether_jet", "x": 270 },
+    "facing=down": { "model": "skydock:block/aether_jet", "x": 90 }
+  }
+}

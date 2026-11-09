@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "skydock:fuel_oil_available"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "ITI",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "T": {
+      "item": "skydock:exhaust_trunk"
+    }
+  },
+  "result": {
+    "id": "skydock:exhaust_jet",
+    "count": 1
+  }
+}

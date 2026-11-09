@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "IPI",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "P": {
+      "item": "skydock:steam_pipe"
+    }
+  },
+  "result": {
+    "id": "skydock:steam_jet",
+    "count": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "CAC",
+    "CXC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "A": {
+      "item": "skydock:aether_conduit"
+    },
+    "X": {
+      "item": "skydock:aether_crystal"
+    }
+  },
+  "result": {
+    "id": "skydock:aether_jet",
+    "count": 1
+  }
+}

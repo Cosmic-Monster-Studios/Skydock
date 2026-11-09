@@ -84,6 +84,11 @@ public record DriveNetworks(List<Network> networks) {
         Era outlet(BlockState s);
         /** The engine a formed controller at {@code pos} heads, else null. */
         Engine engine(BlockPos pos, BlockState s);
+        /**
+         * Where the controller of the engine whose outlet cell {@code s} stands at {@code pos} should be, else null; {@link #around} checks
+         * that a formed engine stands there and owns the cell before it joins that engine in.
+         */
+        default BlockPos controllerOf(BlockPos pos, BlockState s) { return null; }
 
         /** A formed engine: its era, its thrust and the positions of its outlet cells. */
         record Engine(Era era, double thrust, List<BlockPos> outlets) {
@@ -92,14 +97,32 @@ public record DriveNetworks(List<Network> networks) {
             }
         }
 
-        /** The Skydock blocks. */
+        /**
+         * The Skydock blocks: {@link DuctBlock}s, {@link NozzleBlock}s, the OUTLET cells of formed engine bodies and formed controllers.
+         * {@link #engine} turns away any other block before it does any work, as a hull build asks it of every block.
+         */
         Kinds TAGS = new Kinds() {
-            public Era duct(BlockState s) { return null; }
-            public Era nozzle(BlockState s) { return null; }
-            public Direction blows(BlockState s) { return null; }
-            public double capacity(BlockState s) { return 0; }
-            public Era outlet(BlockState s) { return null; }
-            public Engine engine(BlockPos pos, BlockState s) { return null; }
+            public Era duct(BlockState s) { return s.getBlock() instanceof DuctBlock duct ? duct.era : null; }
+            public Era nozzle(BlockState s) { return s.getBlock() instanceof NozzleBlock nozzle ? nozzle.era : null; }
+            public Direction blows(BlockState s) { return s.getBlock() instanceof NozzleBlock ? s.getValue(NozzleBlock.FACING) : null; }
+            public double capacity(BlockState s) { return s.getBlock() instanceof NozzleBlock nozzle ? NozzleBlock.capacity(nozzle.era) : 0; }
+            public Era outlet(BlockState s) {
+                return s.getBlock() instanceof EngineBodyBlock body && body.cellOf(s).role() == EngineShape.Role.OUTLET ? body.design().era() : null;
+            }
+            public BlockPos controllerOf(BlockPos pos, BlockState s) {
+                if (!(s.getBlock() instanceof EngineBodyBlock body)) return null;
+                return pos.subtract(body.cellOf(s).offset().rotate(EngineShape.rotation(s.getValue(EngineBodyBlock.FACING))));
+            }
+            public Engine engine(BlockPos pos, BlockState s) {
+                if (!(s.getBlock() instanceof EngineControllerBlock)) return null;
+                EngineDesign design = EngineControllerBlock.design(s);
+                if (design == null) return null;
+                EngineShape shape = EngineShape.of(design);
+                Direction facing = s.getValue(EngineControllerBlock.FACING);
+                List<BlockPos> outlets = new ArrayList<>();
+                for (EngineShape.Cell cell : shape.cells()) if (cell.role() == EngineShape.Role.OUTLET) outlets.add(shape.world(pos, facing, cell));
+                return new Engine(design.era(), design.thrust(), outlets);
+            }
         };
     }
 
@@ -121,8 +144,8 @@ public record DriveNetworks(List<Network> networks) {
     /**
      * The network of the formed controller at {@code controller}, flooded through the world: it reads at most {@link #MAX_CELLS}
      * cells, none farther than {@code reach} from the controller on any axis, and any block in front of a jet blocks it. Off-centre
-     * is never set, as the world has no hull. Only this controller's outlets are seeded; another engine joins through the cells its
-     * ducts reach.
+     * is never set, as the world has no hull. Any other formed engine whose outlet the flood reaches ({@link Kinds#controllerOf}) is
+     * seeded too, so its other outlets and the jets only they feed are counted.
      */
     public static DriveNetworks around(BlockPos controller, Function<BlockPos, BlockState> at, int reach) {
         return around(controller, at, reach, Kinds.TAGS);
@@ -145,7 +168,39 @@ public record DriveNetworks(List<Network> networks) {
         if (engine == null) return NONE;
         TreeMap<BlockPos, Kinds.Engine> engines = new TreeMap<>(ORDER);
         engines.put(controller.immutable(), engine);
+        joinReached(engines, engine, read, kinds);
         return flood(engines, read, read, null, kinds);
+    }
+
+    /**
+     * Walks the same links the flood does from {@code first}'s outlets and adds every formed engine owning an outlet it reaches, walking
+     * on from that engine's outlets in turn. It reads through the flood's own memoised reader, so it adds no cells to the cap.
+     */
+    private static void joinReached(TreeMap<BlockPos, Kinds.Engine> engines, Kinds.Engine first, Function<BlockPos, BlockState> read, Kinds kinds) {
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>(first.outlets());
+        java.util.Set<BlockPos> visited = new java.util.HashSet<>(first.outlets());
+        while (!queue.isEmpty()) {
+            BlockPos p = queue.poll();
+            BlockState s = read.apply(p);
+            if (kinds.nozzle(s) != null) continue;
+            if (kinds.outlet(s) != null) {
+                BlockPos c = kinds.controllerOf(p, s);
+                if (c != null && !engines.containsKey(c)) {
+                    Kinds.Engine other = kinds.engine(c, read.apply(c));
+                    if (other != null && other.outlets().contains(p)) {
+                        engines.put(c.immutable(), other);
+                        for (BlockPos o : other.outlets()) if (visited.add(o)) queue.add(o);
+                    }
+                }
+            }
+            for (Direction d : Direction.values()) {
+                BlockPos n = p.relative(d);
+                if (!visited.contains(n) && joins(s, d, read.apply(n), kinds)) {
+                    visited.add(n.immutable());
+                    queue.add(n);
+                }
+            }
+        }
     }
 
     /**

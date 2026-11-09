@@ -163,6 +163,8 @@ public final class ShipDamage {
     private static void shatter(ServerLevel world, ServerLevel yard, Ship ship, ShipPose pose, BlockPos cell, BlockState state) {
         BlockPos at = ship.yard.offset(cell);
         Vec3 center = pose.toWorld(Vec3.atCenterOf(cell).subtract(ship.center()));
+        // A burst duct hisses where it stood.
+        if (state.is(SkydockBlocks.DUCTS)) ShipCues.ductLeak(world, center);
         yard.destroyBlock(at, true);
         for (ItemEntity item : yard.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(1.5))) {
             ItemEntity moved = new ItemEntity(world, center.x, center.y, center.z, item.getItem().copy());

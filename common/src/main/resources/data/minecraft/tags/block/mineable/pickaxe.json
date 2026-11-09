@@ -42,6 +42,12 @@
     "skydock:turbine_engine_large",
     "skydock:aether_engine_large",
     "skydock:crystal_rack",
+    "skydock:steam_pipe",
+    "skydock:exhaust_trunk",
+    "skydock:aether_conduit",
+    "skydock:steam_jet",
+    "skydock:exhaust_jet",
+    "skydock:aether_jet",
     "skydock:aether_crystal_cluster",
     "skydock:budding_aether"
   ]

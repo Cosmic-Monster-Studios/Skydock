@@ -103,7 +103,7 @@ final class PartFiles {
     }
 
     /** A self-drop that survives explosions, a recipe making {@code count}, and the one mining tool. */
-    private static void assertDrops(String id, String tool, int count) throws IOException {
+    static void assertDrops(String id, String tool, int count) throws IOException {
         JsonArray pools = json("data/skydock/loot_table/blocks/" + id + ".json").getAsJsonArray("pools");
         assertEquals(1, pools.size(), id + " pools");
         JsonObject pool = pools.get(0).getAsJsonObject();

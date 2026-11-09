@@ -37,7 +37,13 @@
     "skydock:turbine_engine_controls": 50,
     "skydock:aether_engine_breech": 50,
     "skydock:oil_tank": 600,
-    "skydock:crystal_rack": 80
+    "skydock:crystal_rack": 80,
+    "skydock:steam_pipe": 20,
+    "skydock:exhaust_trunk": 30,
+    "skydock:aether_conduit": 15,
+    "skydock:steam_jet": 60,
+    "skydock:exhaust_jet": 80,
+    "skydock:aether_jet": 60
   },
   "lift": {
     "skydock:aether_envelope": 1500

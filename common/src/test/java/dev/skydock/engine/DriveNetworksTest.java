@@ -56,6 +56,11 @@ class DriveNetworksTest {
                 return s.is(Blocks.CHISELED_STONE_BRICKS) ? Era.STEAM : s.is(Blocks.CHISELED_DEEPSLATE) ? Era.TURBINE : null;
             }
             public Engine engine(BlockPos pos, BlockState s) { return s.is(Blocks.FURNACE) ? engines.get(pos) : null; }
+            public BlockPos controllerOf(BlockPos pos, BlockState s) {
+                if (outlet(s) == null) return null;
+                for (Map.Entry<BlockPos, Engine> e : engines.entrySet()) if (e.getValue().outlets().contains(pos)) return e.getKey();
+                return null;
+            }
         };
     }
 
@@ -289,6 +294,45 @@ class DriveNetworksTest {
 
         // A controller that is no formed engine gives nothing.
         assertEquals(DriveNetworks.NONE, DriveNetworks.around(C.above(), p -> world.getOrDefault(p, air()), 32, kinds(engines)));
+    }
+
+    /** A second engine whose outlet the flood reaches joins in whole: its other outlets and the jets only they feed are counted too. */
+    @Test void aroundSeedsEveryEngineWhoseOutletItReaches() {
+        BlockPos c2 = new BlockPos(6, 64, 0), joined = c2.south(), other = c2.south().east();
+        Map<BlockPos, Kinds.Engine> engines = Map.of(C, new Kinds.Engine(Era.STEAM, 2.0, List.of(O)),
+                c2, new Kinds.Engine(Era.STEAM, 3.5, List.of(joined, other)));
+        Map<BlockPos, BlockState> world = new HashMap<>();
+        world.put(C, Blocks.FURNACE.defaultBlockState());
+        world.put(c2, Blocks.FURNACE.defaultBlockState());
+        world.put(O, outlet(Era.STEAM));
+        world.put(joined, outlet(Era.STEAM));
+        world.put(other, outlet(Era.STEAM));
+        for (int x = 1; x < 6; x++) world.put(new BlockPos(x, 64, 1), chain());
+        BlockPos near = O.below(), far = other.below();
+        world.put(near, dispenser(Direction.DOWN));
+        world.put(far, dispenser(Direction.DOWN));
+        Function<BlockPos, BlockState> at = p -> world.getOrDefault(p, air());
+
+        for (BlockPos from : List.of(C, c2)) {
+            DriveNetworks n = DriveNetworks.around(from, at, 32, kinds(engines));
+            assertEquals(1, n.networks().size(), "from " + from);
+            assertEquals(List.of(C, c2), n.networks().get(0).engines(), "from " + from);
+            assertEquals(List.of(near, far), n.networks().get(0).nozzles().stream().map(Nozzle::cell).toList(), "from " + from);
+            assertEquals(4.0, n.networks().get(0).capacity(NozzleJob.LIFT), "from " + from);
+        }
+
+        // With the duct broken, each engine sees only its own jets.
+        world.remove(new BlockPos(3, 64, 1));
+        DriveNetworks alone = DriveNetworks.around(C, at, 32, kinds(engines));
+        assertEquals(List.of(C), alone.networks().get(0).engines());
+        assertEquals(List.of(near), alone.networks().get(0).nozzles().stream().map(Nozzle::cell).toList());
+
+        // An outlet whose lookup names a block that is no formed engine adds nothing.
+        world.put(new BlockPos(3, 64, 1), chain());
+        world.put(c2, Blocks.STONE.defaultBlockState());
+        DriveNetworks stale = DriveNetworks.around(C, at, 32, kinds(engines));
+        assertEquals(List.of(C), stale.networks().get(0).engines());
+        assertEquals(List.of(near), stale.networks().get(0).nozzles().stream().map(Nozzle::cell).toList());
     }
 
     @Test void joinsMatchesTheFlood() {
