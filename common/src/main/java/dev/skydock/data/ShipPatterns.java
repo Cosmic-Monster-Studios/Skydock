@@ -122,12 +122,12 @@ public final class ShipPatterns {
     public static ShipPattern defaultFor(DockTier tier) {
         List<ShipPattern> patterns = forTier(tier);
         if (patterns.isEmpty()) throw new IllegalArgumentException("No pattern for " + tier);
-        return defaultFor(patterns, s -> s.is(SkydockBlocks.TURBINE_ENGINE_CONTROLS.get()), FuelOils.available());
+        return defaultFor(patterns, Shop::hasTurbine, FuelOils.available());
     }
 
-    static ShipPattern defaultFor(List<ShipPattern> patterns, java.util.function.Predicate<BlockState> turbine, boolean oilAvailable) {
+    static ShipPattern defaultFor(List<ShipPattern> patterns, java.util.function.Predicate<ShipPattern> turbine, boolean oilAvailable) {
         for (ShipPattern pattern : patterns)
-            if (!pattern.shopOnly() && Shop.fuelVisible(Shop.hasTurbine(pattern, turbine), Shop.isTwin(pattern), oilAvailable)) return pattern;
+            if (!pattern.shopOnly() && Shop.fuelVisible(turbine.test(pattern), Shop.isTwin(pattern), oilAvailable)) return pattern;
         return patterns.getFirst();
     }
 
@@ -145,17 +145,17 @@ public final class ShipPatterns {
 
     private static List<ShipPattern> createCatalog(Palette palette) {
         List<ShipPattern> patterns = new ArrayList<>(15);
-        patterns.add(cutter(palette, "scout_cutter", DockTier.SCOUT, new CutterPlan(11, 19, 9, 1, 5, 4, false, 0, 0), false));
-        patterns.add(twinHull(palette, "scout_twinhull", DockTier.SCOUT, new TwinPlan(11, 19, 9, 1, 5, 4, false, 0, 0, 0), false));
+        patterns.add(cutter(palette, "scout_cutter", DockTier.SCOUT, new CutterPlan(11, 19, 9, 1, 5, 4, false, 0), false));
+        patterns.add(twinHull(palette, "scout_twinhull", DockTier.SCOUT, new TwinPlan(11, 19, 9, 1, 5, 4, false, 0, 0, false), false));
         patterns.add(hauler(palette, "scout_hauler", DockTier.SCOUT, new HaulerPlan(11, 19, 9, 1, 3, 3, 4, false), false));
 
-        patterns.add(cutter(palette, "brig_cutter", DockTier.BRIG, new CutterPlan(17, 27, 12, 2, 9, 5, false, 3, 2), false));
-        patterns.add(twinHull(palette, "brig_twinhull", DockTier.BRIG, new TwinPlan(17, 27, 12, 2, 5, 4, true, 2, 2, 0), false));
+        patterns.add(cutter(palette, "brig_cutter", DockTier.BRIG, new CutterPlan(17, 27, 12, 2, 9, 5, false, 3), false));
+        patterns.add(twinHull(palette, "brig_twinhull", DockTier.BRIG, new TwinPlan(17, 27, 12, 2, 5, 4, true, 2, 2, false), false));
         patterns.add(hauler(palette, "brig_hauler", DockTier.BRIG, new HaulerPlan(17, 27, 12, 2, 5, 4, 7, true), false));
 
         // Each turbine design is followed by its steam twin, which a pack without fuel oil shows in its place.
-        CutterPlan cruiserCutter = new CutterPlan(23, 35, 15, 3, 13, 7, true, 5, 3);
-        TwinPlan cruiserTwin = new TwinPlan(23, 35, 15, 2, 7, 5, true, 3, 3, 2);
+        CutterPlan cruiserCutter = new CutterPlan(23, 35, 15, 3, 13, 7, true, 5);
+        TwinPlan cruiserTwin = new TwinPlan(23, 35, 15, 2, 7, 5, true, 3, 3, true);
         HaulerPlan cruiserHauler = new HaulerPlan(23, 35, 15, 2, 5, 5, 8, true);
         patterns.add(cutter(palette, "cruiser_cutter", DockTier.CRUISER, cruiserCutter, false));
         patterns.add(cutter(palette, "cruiser_cutter", DockTier.CRUISER, cruiserCutter, true));
@@ -164,8 +164,8 @@ public final class ShipPatterns {
         patterns.add(hauler(palette, "cruiser_hauler", DockTier.CRUISER, cruiserHauler, false));
         patterns.add(hauler(palette, "cruiser_hauler", DockTier.CRUISER, cruiserHauler, true));
 
-        patterns.add(cutter(palette, "dreadnought_cutter", DockTier.DREADNOUGHT, new CutterPlan(29, 43, 18, 3, 17, 10, true, 6, 3), false));
-        patterns.add(twinHull(palette, "dreadnought_twinhull", DockTier.DREADNOUGHT, new TwinPlan(29, 43, 18, 3, 9, 7, true, 5, 3, 2), false));
+        patterns.add(cutter(palette, "dreadnought_cutter", DockTier.DREADNOUGHT, new CutterPlan(29, 43, 18, 3, 17, 10, true, 6), false));
+        patterns.add(twinHull(palette, "dreadnought_twinhull", DockTier.DREADNOUGHT, new TwinPlan(29, 43, 18, 3, 9, 7, true, 5, 3, true), false));
         patterns.add(hauler(palette, "dreadnought_hauler", DockTier.DREADNOUGHT, new HaulerPlan(29, 43, 18, 3, 7, 6, 10, true), false));
         return List.copyOf(patterns);
     }
@@ -269,7 +269,7 @@ public final class ShipPatterns {
 
     /** Hull and envelope proportions for one cutter; every other dimension is derived from them. */
     private record CutterPlan(int width, int length, int height, int deckY, int envelopeWidth, int envelopeHeight,
-                              boolean holdAndForecastle, int cabinHalf, int cabinWalls) {}
+                              boolean holdAndForecastle, int cabinHalf) {}
 
     private static ShipPattern cutter(Palette palette, String id, DockTier tier, CutterPlan plan, boolean steamTwin) {
         Builder b = builder(palette, tier, id, steamTwin);
@@ -458,7 +458,7 @@ public final class ShipPatterns {
 
     /** Proportions for one twin-hull: two slender hulls joined by a bridge deck; everything else is derived. */
     private record TwinPlan(int width, int length, int height, int deckY, int envelopeWidth, int envelopeHeight,
-                            boolean twinEnvelopes, int cabinHalf, int cabinWalls, int extraSpans) {}
+                            boolean twinEnvelopes, int cabinHalf, int cabinWalls, boolean bowSpan) {}
 
     private static ShipPattern twinHull(Palette palette, String id, DockTier tier, TwinPlan plan, boolean steamTwin) {
         Builder b = builder(palette, tier, id, steamTwin);
@@ -500,7 +500,7 @@ public final class ShipPatterns {
         // The bridge deck, running aft under the engine, plus a gangway span forward on the larger ships, join the hulls; beams run under their edges.
         List<int[]> decks = new ArrayList<>();
         decks.add(new int[] {bStart, transom - 1});
-        if (plan.extraSpans() >= 2) decks.add(new int[] {bowRun + 1, bowRun + 3});
+        if (plan.bowSpan()) decks.add(new int[] {bowRun + 1, bowRun + 3});
         BlockState beam = log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
         for (int[] deck : decks) for (int z = deck[0]; z <= deck[1]; z++) {
             for (int x = innerLeft; x <= innerRight; x++) b.block(x, deckY, z0 + z, plank);
@@ -957,9 +957,19 @@ public final class ShipPatterns {
             jets.put(pos, blows);
         }
         private void store(Era era, int x, int y, int z, Direction facing) { block(x, y, z, palette.machinery().store(era, facing)); }
+        /** Sets a duct or jet into a cell, replacing only hull timber or a decoration: never an engine, a fitting or a fuel store. */
         private void fit(BlockPos pos, BlockState state) {
             if (engineCells.contains(pos)) throw new IllegalStateException("A duct or jet at " + pos + " would cut into an engine");
+            ShipPattern.Block previous = cells.get(pos);
+            if (previous != null && !previous.decoration() && previous.state().getBlock() != state.getBlock() && !hull(previous.state()))
+                throw new IllegalStateException("A duct or jet at " + pos + " would replace " + previous.state().getBlock());
             cells.put(pos, new ShipPattern.Block(pos, state, false));
+        }
+        /** Plain hull timber, which a duct or jet may be set into: the built-ins' planks, logs, stairs and slabs (read without tags, which tests never bind). */
+        private static boolean hull(BlockState state) {
+            Block block = state.getBlock();
+            return block == Blocks.SPRUCE_PLANKS || block == Blocks.DARK_OAK_PLANKS || block instanceof RotatedPillarBlock
+                    || block instanceof StairBlock || block instanceof net.minecraft.world.level.block.SlabBlock;
         }
         private boolean inEngineBox(BlockPos pos) {
             for (BlockPos[] box : engineBoxes)

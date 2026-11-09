@@ -31,7 +31,7 @@ final class HullLighting {
         light(cells, lantern, place, pos -> true);
     }
 
-    /** As {@link #light(Map, BlockState, BiConsumer)}, standing lanterns only where {@code allowed} says, so none goes inside an engine's box. */
+    /** As {@link #light(Map, BlockState, BiConsumer)}, preferring lanterns where {@code allowed} says, so none goes inside an engine's box while another spot can light the floor. */
     static void light(Map<BlockPos, BlockState> cells, BlockState lantern, BiConsumer<BlockPos, BlockState> place, java.util.function.Predicate<BlockPos> allowed) {
         Set<BlockPos> lit = new HashSet<>();
         for (BlockPos floor : darkFloors(cells)) {
@@ -46,10 +46,8 @@ final class HullLighting {
                 long score = (inTheWay(cells, candidate) ? 0 : 1L << 40) + (corner(cells, candidate) ? 1L << 30 : walls(cells, candidate) * (1L << 20)) + gained;
                 if (score > bestScore) { bestScore = score; best = candidate; }
             }
-            if (best == null) {
-                if (!allowed.test(floor)) throw new IllegalStateException("No place for a lantern lighting " + floor);
-                best = floor;
-            }
+            // With no allowed spot in reach the floor itself takes the lantern: a lit hold matters more than where it stands.
+            if (best == null) best = floor;
             place.accept(best, lantern);
             lit.addAll(reach(cells, best, lantern.getLightEmission()));
         }

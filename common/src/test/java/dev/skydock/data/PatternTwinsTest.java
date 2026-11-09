@@ -55,28 +55,15 @@ class PatternTwinsTest {
         return entries;
     }
 
-    /** A shipped pattern parsed with vanilla stand-ins for Skydock's unregistered blocks: a lectern for the helm, stone for the rest. */
-    static ShipPattern parseShipped(String name) {
-        JsonObject json = JsonParser.parseString(text(name)).getAsJsonObject();
-        JsonObject palette = json.getAsJsonObject("palette");
-        for (String key : palette.keySet()) {
-            String state = palette.get(key).getAsString();
-            palette.addProperty(key, state.startsWith("skydock:helm") ? state.replace("skydock:helm", "minecraft:lectern")
-                    : state.startsWith("skydock:turbine_engine_controls") ? "minecraft:carved_pumpkin"
-                    : state.startsWith("skydock:") ? "minecraft:stone" : state);
-        }
-        return PatternJson.parse(ResourceLocation.parse("skydock:" + name), json, PatternJson::state, state -> state.is(Blocks.LECTERN));
-    }
-
     @Test void aTwinUnlocksWithItsOriginal() {
-        ShipPattern twin = parseShipped("cruiser_freighter_steam");
+        ShipPattern twin = BuiltInStandIns.parseShipped("cruiser_freighter_steam");
         Predicate<BlockState> turbine = s -> s.is(Blocks.CARVED_PUMPKIN);
         assertTrue(twin.shopOnly());
         assertEquals(ResourceLocation.parse("skydock:cruiser_freighter"), twin.steamTwinOf());
         assertTrue(Shop.visible(Set.of(ResourceLocation.parse("skydock:cruiser_freighter")), twin, turbine, false), "unlocked with its original");
         assertFalse(Shop.visible(Set.of(), twin, turbine, false), "locked until its original is bought");
         assertFalse(Shop.visible(Set.of(ResourceLocation.parse("skydock:cruiser_freighter")), twin, turbine, true), "hidden where fuel oil exists");
-        ShipPattern original = parseShipped("cruiser_freighter");
+        ShipPattern original = BuiltInStandIns.parseShipped("cruiser_freighter");
         assertTrue(Shop.visible(Set.of(ResourceLocation.parse("skydock:cruiser_freighter")), original, turbine, true));
         assertFalse(Shop.visible(Set.of(ResourceLocation.parse("skydock:cruiser_freighter")), original, turbine, false));
     }
@@ -100,6 +87,16 @@ class PatternTwinsTest {
             assertTrue(entries.stream().anyMatch(o -> o.id().equals(e.steamTwinOf()) && o.turbine()), e.id() + " is a twin of no turbine design");
     }
 
+    /** A twin is its original by name, marked as the steam build: "Meridian Clipper (Steam)". */
+    @Test void aTwinCarriesItsShipsOwnName() throws IOException {
+        JsonObject lang = JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/skydock/lang/en_us.json"))).getAsJsonObject();
+        for (Entry e : entries()) {
+            if (e.steamTwinOf() == null) continue;
+            String original = lang.get("pattern.skydock." + e.steamTwinOf().substring("skydock:".length()) + ".name").getAsString();
+            assertEquals(original + " (Steam)", lang.get("pattern.skydock." + e.id().substring("skydock:".length()) + ".name").getAsString(), e.id());
+        }
+    }
+
     @Test void twinsShowOnlyWithoutFuelOil() {
         for (Entry e : entries()) {
             if (e.steamTwinOf() == null) continue;
@@ -115,7 +112,7 @@ class PatternTwinsTest {
         Predicate<BlockState> turbine = s -> s.is(Blocks.CARVED_PUMPKIN);
         for (DockTier tier : DockTier.values()) for (boolean oil : new boolean[] {false, true}) {
             List<ShipPattern> tierPatterns = ShipPatterns.createTestCatalog().stream().filter(p -> p.tier() == tier).toList();
-            ShipPattern chosen = ShipPatterns.defaultFor(tierPatterns, turbine, oil);
+            ShipPattern chosen = ShipPatterns.defaultFor(tierPatterns, p -> Shop.hasTurbine(p, turbine), oil);
             assertFalse(chosen.shopOnly(), tier.key());
             assertTrue(Shop.fuelVisible(BuiltInStandIns.hasTurbine(chosen), Shop.isTwin(chosen), oil), tier.key() + (oil ? " with" : " without") + " fuel oil: " + chosen.id());
         }

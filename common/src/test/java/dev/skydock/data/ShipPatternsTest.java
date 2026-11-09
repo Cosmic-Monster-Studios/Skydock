@@ -421,7 +421,7 @@ class ShipPatternsTest {
             String text = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/data/skydock/skydock_patterns/" + freighter.getKey() + ".json"));
             com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
             // Skydock's blocks are not registered in unit tests, so vanilla stand-ins take their place for the parse.
-            ShipPattern pattern = PatternTwinsTest.parseShipped(freighter.getKey());
+            ShipPattern pattern = BuiltInStandIns.parseShipped(freighter.getKey());
             assertTrue(pattern.shopOnly(), freighter.getKey());
             assertEquals(freighter.getValue(), pattern.tier(), freighter.getKey());
             assertConnected(pattern, false);
