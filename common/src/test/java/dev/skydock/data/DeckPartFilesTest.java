@@ -101,6 +101,30 @@ class DeckPartFilesTest {
     @Test void theFigureheadIsAmongTheDecorations() throws IOException {
         assertTrue(json("data/skydock/tags/block/decorations.json").getAsJsonArray("values").toString().contains("skydock:figurehead"));
     }
+    @Test void rivetedPlatingIsStructuralInEightColoursOnPlainCubes() throws IOException {
+        List<String> colours = List.of("brass", "white", "black", "red", "blue", "green", "yellow", "teal");
+        Set<String> keys = new java.util.TreeSet<>();
+        for (String c : colours) keys.add("color=" + c);
+        assertVariantBlock("riveted_plating", keys, "pickaxe", 8, 15.0);
+        JsonObject variants = json("assets/skydock/blockstates/riveted_plating.json").getAsJsonObject("variants");
+        for (String c : colours) {
+            assertEquals("skydock:block/riveted_plating_" + c, variants.getAsJsonObject("color=" + c).get("model").getAsString());
+            JsonObject model = json("assets/skydock/models/block/riveted_plating_" + c + ".json");
+            assertEquals("minecraft:block/cube_all", model.get("parent").getAsString());
+            assertEquals("skydock:block/deck/plating_" + c, model.getAsJsonObject("textures").get("all").getAsString());
+            assertTexturesExist("riveted_plating_" + c);
+        }
+        assertEquals("skydock:block/riveted_plating_brass", json("assets/skydock/models/item/riveted_plating.json").get("parent").getAsString());
+        assertFalse(exists("assets/skydock/models/block/riveted_plating.json"), "the plating has no single block model");
+    }
+    @Test void rivetedPlatingIsCraftedFromIronAndCopperInARingWithAHole() throws IOException {
+        JsonObject recipe = json("data/skydock/recipe/riveted_plating.json");
+        assertEquals("building", recipe.get("category").getAsString());
+        assertEquals(List.of("ICI", "I I", "ICI"), recipe.getAsJsonArray("pattern").asList().stream().map(e -> e.getAsString()).toList());
+        assertEquals("minecraft:iron_ingot", recipe.getAsJsonObject("key").getAsJsonObject("I").get("item").getAsString());
+        assertEquals("minecraft:copper_ingot", recipe.getAsJsonObject("key").getAsJsonObject("C").get("item").getAsString());
+        assertEquals(8, recipe.getAsJsonObject("result").get("count").getAsInt());
+    }
     /** Two shaped recipes with one grid would shadow each other. */
     @Test void noTwoShapedRecipesShareAGrid() throws IOException {
         Map<String, String> grids = new HashMap<>();

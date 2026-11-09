@@ -3,6 +3,7 @@ package dev.skydock.ship;
 import dev.skydock.block.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.*;
 import net.minecraft.world.entity.player.Player;
@@ -125,6 +126,18 @@ public final class ShipInteractions {
         // On a device a pod or the anchor stays out of the way, so the helm and seats still work with it in hand.
         if (kind == null && held.is(SkydockBlocks.CARGO_POD_ITEM.get())) { dev.skydock.cargo.PodLoading.place(player, ship, hit); return; }
         if (kind == null && held.is(SkydockBlocks.WARP_ANCHOR.get())) { dev.skydock.item.WarpAnchorItem.bind(player, held, ship.dimension, ship.dock, ship.name); return; }
+        if (state.getBlock() instanceof dev.skydock.part.RivetedPlatingBlock) {
+            Optional<dev.skydock.part.PlatingColor> paint = dev.skydock.part.PlatingColor.paint(held, state.getValue(dev.skydock.part.RivetedPlatingBlock.COLOR));
+            if (paint.isPresent()) {
+                // A refused edit (a cell that is not a key, a hull that is not editable) spends nothing.
+                if (ShipEdits.setState(player.getServer(), ship, local, state.setValue(dev.skydock.part.RivetedPlatingBlock.COLOR, paint.get()))) {
+                    if (dev.skydock.part.PlatingColor.spends(held, player.getAbilities().instabuild)) held.shrink(1);
+                    Vec3 at = ship.blockToWorld(Vec3.atCenterOf(local));
+                    player.level().playSound(null, at.x, at.y, at.z, dev.skydock.part.RivetedPlatingBlock.paintSound(held), SoundSource.BLOCKS, 1f, 1f);
+                }
+                return;
+            }
+        }
         if (player.isShiftKeyDown() && kind != null) {
             AbstractContainerMenu before = player.containerMenu;
             dev.skydock.menu.DeviceMenu.openShip(player, ship, local, kind);

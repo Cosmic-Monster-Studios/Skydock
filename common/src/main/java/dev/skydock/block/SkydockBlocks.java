@@ -36,6 +36,7 @@ import dev.skydock.part.LandingSkidBlock;
 import dev.skydock.part.MooringPostBlock;
 import dev.skydock.part.MooringPostBlockEntity;
 import dev.skydock.part.NameplateBlock;
+import dev.skydock.part.RivetedPlatingBlock;
 import dev.skydock.part.NameplateBlockEntity;
 import dev.skydock.part.FuelBunkerMenu;
 import dev.skydock.part.RudderFinBlock;
@@ -163,6 +164,8 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<Block> SHIPS_BELL_SWING = piece("ships_bell_swing");
     /** A carved brass figure on the bow, an eagle, a dragon or an automaton; a use changes the design. */
     public static final RegistrySupplier<FigureheadBlock> FIGUREHEAD = register("figurehead", () -> new FigureheadBlock(props().strength(2)));
+    /** Structural hull plate in brass or one of six enamels; dye paints it and a sponge strips it, aboard too. */
+    public static final RegistrySupplier<RivetedPlatingBlock> RIVETED_PLATING = register("riveted_plating", () -> new RivetedPlatingBlock());
     /** An aether crystal: the aether drive's fuel, 24,000 furnace ticks each; not furnace fuel. */
     public static final RegistrySupplier<Item> AETHER_CRYSTAL = ITEMS.register("aether_crystal", () -> new Item(new Item.Properties()));
     /** A cluster growing on budding aether: no item, never crafted; only a large one drops crystals. */

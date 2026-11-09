@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "color=brass": {
+      "model": "skydock:block/riveted_plating_brass"
+    },
+    "color=white": {
+      "model": "skydock:block/riveted_plating_white"
+    },
+    "color=black": {
+      "model": "skydock:block/riveted_plating_black"
+    },
+    "color=red": {
+      "model": "skydock:block/riveted_plating_red"
+    },
+    "color=blue": {
+      "model": "skydock:block/riveted_plating_blue"
+    },
+    "color=green": {
+      "model": "skydock:block/riveted_plating_green"
+    },
+    "color=yellow": {
+      "model": "skydock:block/riveted_plating_yellow"
+    },
+    "color=teal": {
+      "model": "skydock:block/riveted_plating_teal"
+    }
+  }
+}

@@ -15,6 +15,7 @@ Ramp-indexed like the engine tiles: light from the top-left, grain borrowed from
   fig_rivet       the automaton's riveted plate: bevel, a seam across the middle, four rivets
   fig_teal        the enamel inlay: teal plate framed in brass
   fig_amber       the automaton's eyes: a glowing amber radial
+  plating_<colour>  riveted plating in brass and seven muted enamels: bevel, one diagonal seam, a rim of eight round rivets
 The plate's bevel and corner screws are model geometry, not paint.
 """
 import math, os, random, struct, zlib
@@ -79,6 +80,16 @@ BRASS = ramp("4b2e1b", "6c4929", "8d6638", "ae8547", "be9c66", "cbb289", "d9c8ab
 IRON = ramp("1d2022", "363c3e", "4f585a", "687576", "829191", "9fa9a8", "b9c1bf")
 TEAL = ramp("0e2224", "163837", "1d4a47", "245552", "2e6a64", "3e8378", "5fb3aa")
 CORD = ramp("4a3e2c", "6b5b42", "8e7c5c", "b0a07c", "c9bb98", "d8cba9", "ece2c8")
+PLATING = {
+    "brass": BRASS,
+    "white": ramp("5e5a50", "857f71", "a8a191", "c9c1ae", "d8d1bf", "e5dfcf", "f2eee3"),
+    "black": ramp("0d0f11", "16191c", "1f2427", "2a3034", "384045", "4b555a", "657073"),
+    "red": ramp("2b0e0c", "461712", "612219", "7c2e21", "93402c", "aa5a40", "c27b5f"),
+    "blue": ramp("0f1828", "182740", "223656", "2d466c", "3c5a83", "557399", "7891ae"),
+    "green": ramp("111e13", "1b301d", "26442a", "325836", "416d44", "5a8658", "7c9f73"),
+    "yellow": ramp("3a2a0c", "5a4214", "7c5d1d", "9c7828", "b49234", "c8ab55", "dcc583"),
+    "teal": ramp("0e2224", "163837", "1d4a47", "245552", "2e6a64", "3e8378", "5a9e8f"),
+}
 AMBER = ramp("6a3a08", "9a5a10", "c87d1a", "e8a63a", "f4c260", "ffdc8e", "fff4d6")
 
 
@@ -213,8 +224,23 @@ def fig_amber():
     return paint([[min(6, max(2, 6.4 - math.hypot(x - 6.5, y - 6.5) * .55)) for x in R16] for y in R16], AMBER)
 
 
+def plating(colour):
+    idx = base("iron_plate", 3, 1.1, 2, 4)
+    bevel(idx)
+    for x in range(4, 12):
+        y = 15 - x
+        idx[y][x] = 1
+        if y + 1 < 15: idx[y + 1][x] = 5
+        if y - 1 > 0: idx[y - 1][x] = min(idx[y - 1][x], 2.5)
+    for v in (2, 7, 12):
+        rivet(idx, v, 2); rivet(idx, v, 12)
+    rivet(idx, 2, 7); rivet(idx, 12, 7)
+    return paint([[round(v) for v in row] for row in idx], PLATING[colour])
+
+
 TILES = {"nameplate": nameplate, "nameplate_edge": nameplate_edge, "bell_brass": bell_brass, "wrought_iron": wrought_iron, "lanyard": lanyard,
-         "fig_brass": fig_brass, "fig_polish": fig_polish, "fig_rivet": fig_rivet, "fig_teal": fig_teal, "fig_amber": fig_amber}
+         "fig_brass": fig_brass, "fig_polish": fig_polish, "fig_rivet": fig_rivet, "fig_teal": fig_teal, "fig_amber": fig_amber,
+         **{"plating_" + c: (lambda c=c: plating(c)) for c in PLATING}}
 
 if __name__ == "__main__":
     os.makedirs(os.path.dirname(TEXTURES), exist_ok=True)
