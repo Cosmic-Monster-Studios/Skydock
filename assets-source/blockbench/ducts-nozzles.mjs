@@ -134,7 +134,7 @@ build('aether_jet', () => {
 });
 build('aether_jet_glow', () => c('Lit core', 'violet_crystal', [5.5, 5.5, 0], [10.5, 10.5, 8], GLOW));
 
-// Duct part sets for the importer (F5: partSets, as brass_conduit), jets imported without a blockstate, glow pieces as pieces.
+// Ducts go to the importer as part sets, as brass_conduit does; jets are imported without a blockstate, glow pieces as pieces.
 const ducts = ['steam_pipe', 'exhaust_trunk', 'aether_conduit'];
 const jets = ['steam_jet', 'exhaust_jet', 'aether_jet'];
 const pieces = ['aether_conduit_glow', ...jets.map(j => j + '_glow')];

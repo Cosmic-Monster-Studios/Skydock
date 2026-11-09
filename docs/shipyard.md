@@ -59,7 +59,7 @@ What a jet does depends on the way its nozzle points:
 - **Down** jets lift the ship. Four of them let a ship that is a little too heavy to float hover while it is held, and their plumes show while they do.
 - **Up** jets speed the descent under **Shift**.
 
-Jets glow and plume with the engine's output. The helm's dial draws a small hull with a mark for each job its jets do, and the engine screen's nozzle line gives the thrust its jets can pass as main, reverse, side, lift and trim, warns of jets blowing into the hull and says when the engine reaches none.
+Jets glow and plume with the engine's output. The helm's dial draws a small hull with a mark for each job its jets do, and the engine screen's nozzle line counts the jets it reaches as main, reverse, side, lift and trim, warns of jets blowing into the hull and says when the engine reaches none.
 
 ## Handling parts
 

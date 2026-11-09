@@ -4,7 +4,7 @@ import dev.skydock.ship.FlightDynamics;
 import dev.skydock.ship.Handling;
 
 /**
- * How jets turn engine thrust into motion (design §4.3): aft jets cap the drive of the engines they reach, fore jets (or, without
+ * How jets turn engine thrust into motion: aft jets cap the drive of the engines they reach, fore jets (or, without
  * them, half the aft ones) drive astern, side, lift and trim jets open the burn gate when used, and four lift jets hover a ship
  * a little too heavy to float. With no jets every rule gives today's figure.
  */

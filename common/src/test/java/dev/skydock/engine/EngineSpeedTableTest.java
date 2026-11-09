@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The design's ship speeds (design §7): each ship reaches its listed speed up to a mass ceiling, and heavier ships fall short of it. */
+/** The listed ship speeds: each ship reaches its listed speed up to a mass ceiling, and heavier ships fall short of it. */
 class EngineSpeedTableTest {
     private record Row(String ship, double thrust, double aftCapacity, double cap, double listed, double ceiling) {}
 

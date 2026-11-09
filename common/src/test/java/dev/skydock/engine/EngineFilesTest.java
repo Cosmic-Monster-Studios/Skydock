@@ -332,7 +332,7 @@ class EngineFilesTest {
         Set<String> pickaxe = values("data/minecraft/tags/block/mineable/pickaxe.json");
         for (String block : List.of("crystal_rack", "aether_crystal_cluster", "budding_aether")) assertTrue(pickaxe.contains("skydock:" + block), block + " pickaxe");
 
-        // World generation (registry §6.11).
+        // World generation: the aether outcrop's configured and placed features.
         assertEquals("skydock:aether_outcrop", json("data/skydock/worldgen/configured_feature/aether_outcrop.json").get("type").getAsString());
         JsonObject placed = json("data/skydock/worldgen/placed_feature/aether_outcrop.json");
         assertEquals("skydock:aether_outcrop", placed.get("feature").getAsString());

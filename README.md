@@ -72,7 +72,7 @@ Each era has three part blocks: **casing** (Boiler Plating, Turbine Casing, Aeth
 
 **Building.** Place the controller, then right-click it: the engine screen opens and, behind it, a translucent ghost of the engine's parts still to place appears. Right-click again to hide the ghost. Sneak and right-click (with both hands empty) to cycle through the era's sizes without opening the screen; the first cycle starts from the size that is not the nearest to what you have built. Holding an item, a right-click still opens the controller and toggles the ghost, as a chest opens, so place blocks against the controller while sneaking. Placing the last missing part forms the engine at once: the parts turn into one engine body, which a ship carries as one block. Where two sizes fit, the larger one forms. Use the **Shipwright's Hammer** on the controller to check the shape: chat says whether it formed or how many casing, working parts and outlets it still lacks. Breaking any block of a formed engine unforms it back into its parts, and the hammer re-forms an engine aboard a ship.
 
-**The engine screen.** Right-click a controller to open it. For a formed engine it shows the engine's name, the ship's output aboard, fuel time at full throttle, a nozzle line (main, reverse, side, lift and trim: the thrust the jets it reaches can pass, with a warning when a jet blows into the hull or when it reaches none), a fuel bar, and the fuel slots or, for a turbine, its oil level. For an unformed controller it names the nearest engine and the casing, working parts and outlets it still lacks. Opening it sounds the furnace door, valve wheel or breech lock of its era. Formed engines turn over with their output, glow, chuff and smoke from their own vents.
+**The engine screen.** Right-click a controller to open it. For a formed engine it shows the engine's name, the ship's output aboard, fuel time at full throttle, a nozzle line (how many jets it reaches for each job: main, reverse, side, lift and trim, with a warning when a jet blows into the hull or when it reaches none), a fuel bar, and the fuel slots or, for a turbine, its oil level. For an unformed controller it names the nearest engine and the casing, working parts and outlets it still lacks. Opening it sounds the furnace door, valve wheel or breech lock of its era. Formed engines turn over with their output, glow, chuff and smoke from their own vents.
 
 **Fuels.**
 
@@ -97,7 +97,7 @@ Where a jet points decides what it does:
 - **Down** jets lift the ship, and four of them let a ship that is a little too heavy to float hover while held; their plumes show while they hold it up.
 - **Up** jets speed the descent under **Shift**.
 
-Jets glow and plume with the engine's output. The helm's dial draws a small hull with a mark for each job its jets do, and the engine screen's nozzle line counts the thrust of the jets it reaches by direction. Steam Pipes and Steam Jets are made from iron, wool and copper; Exhaust Trunks and Exhaust Jets from iron and iron bars (only in packs with fuel oil); Aether Conduits and Aether Jets from copper, glass panes and aether crystals.
+Jets glow and plume with the engine's output. The helm's dial draws a small hull with a mark for each job its jets do, and the engine screen's nozzle line counts the jets it reaches by job. Steam Pipes and Steam Jets are made from iron, wool and copper; Exhaust Trunks and Exhaust Jets from iron and iron bars (only in packs with fuel oil); Aether Conduits and Aether Jets from copper, glass panes and aether crystals.
 
 ### Cargo contracts
 
@@ -236,7 +236,7 @@ A ship pattern with `"unlock": "shop"` is hidden and cannot be assembled until t
 
 ### Portability
 
-This portable JSON reload system replaces the plan's direct NeoForge data-map dependency, keeping the mass interface usable by a future Fabric adapter. The block tags `skydock:not_ship` and `skydock:forbidden` control exclusion and immovable content; the five cargo crates and both Mooring Posts are forbidden, and a launch refused for a forbidden block names it. Blocks in `skydock:skids` are landing skids. Waterlogged blocks and fluids must be drained before launch.
+This portable JSON reload system stands in for a direct NeoForge data-map dependency, keeping the mass interface usable by a future Fabric adapter. The block tags `skydock:not_ship` and `skydock:forbidden` control exclusion and immovable content; the five cargo crates and both Mooring Posts are forbidden, and a launch refused for a forbidden block names it. Blocks in `skydock:skids` are landing skids. Waterlogged blocks and fluids must be drained before launch.
 
 ## Architecture and compatibility
 

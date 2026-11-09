@@ -1,7 +1,7 @@
 package dev.skydock.ship;
 
 /**
- * What rudder fins, stabilisers and side and lift nozzles do to a ship's handling (design §4.3). Every formula gives today's
+ * What rudder fins, stabilisers and side and lift nozzles do to a ship's handling. Every formula gives today's
  * literal when no part is fitted.
  */
 public record Handling(int fins, int stabilisers, int sideNozzles, int liftNozzles, double authority) {
@@ -69,7 +69,7 @@ public record Handling(int fins, int stabilisers, int sideNozzles, int liftNozzl
         return powered && sideNozzles > 0 && Math.abs(slide) > .01 ? slide * slideAcceleration(sideNozzles, inertia) : 0;
     }
 
-    /** Fuel load with jets in use: at least .35 × the larger of the climb and slide inputs, as the roadmap set for thrusters; unchanged when not vectored. */
+    /** Fuel load with jets in use: at least .35 × the larger of the climb and slide inputs, so jets in use always cost fuel; unchanged when not vectored. */
     public static double nozzleLoad(double effectiveLoad, boolean vectored, double climb, double slide) {
         return vectored ? Math.max(effectiveLoad, .35 * Math.max(Math.abs(climb), Math.abs(slide))) : effectiveLoad;
     }
