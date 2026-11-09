@@ -366,7 +366,7 @@ public final class Ship {
         if (!Double.isNaN(holdAltitude)) tag.putDouble("HoldAltitude", holdAltitude);
         if (!Double.isNaN(headingLock)) tag.putDouble("HeadingLock", headingLock);
         tag.putDouble("Mass", mass); tag.putDouble("Lift", lift); tag.putBoolean("Moored", moored);
-        tag.putBoolean("Blocked", blocked); tag.putInt("Revision", revision); tag.putInt("Relocations", relocations); tag.putInt("Cells", cells); tag.putInt("Engines", engines);
+        tag.putBoolean("Blocked", blocked); tag.putInt("Revision", revision); if (relocations != 0) tag.putInt("Relocations", relocations); tag.putInt("Cells", cells); tag.putInt("Engines", engines);
         tag.putString("Phase", phase);
         if (transferOrigin != null) {
             tag.putLong("TransferOrigin", transferOrigin.asLong()); tag.putLong("TransferDock", transferDock.asLong());
