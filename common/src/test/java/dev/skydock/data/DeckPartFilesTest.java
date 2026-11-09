@@ -3,6 +3,9 @@ package dev.skydock.data;
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -124,6 +127,61 @@ class DeckPartFilesTest {
         assertEquals("minecraft:iron_ingot", recipe.getAsJsonObject("key").getAsJsonObject("I").get("item").getAsString());
         assertEquals("minecraft:copper_ingot", recipe.getAsJsonObject("key").getAsJsonObject("C").get("item").getAsString());
         assertEquals(8, recipe.getAsJsonObject("result").get("count").getAsInt());
+    }
+    @Test void ropeNetsAndLaddersAreStructuralRiggingThatFacesItsWall() throws IOException {
+        List<String> facings = List.of("north", "east", "south", "west");
+        for (String id : List.of("rope_net", "rope_ladder")) {
+            assertVariantBlock(id, FACINGS, "axe", id.equals("rope_net") ? 4 : 3, 3.0);
+            JsonObject variants = json("assets/skydock/blockstates/" + id + ".json").getAsJsonObject("variants");
+            for (int i = 0; i < 4; i++) {
+                JsonObject v = variants.getAsJsonObject("facing=" + facings.get(i));
+                assertEquals("skydock:block/" + id, v.get("model").getAsString());
+                assertEquals(90 * i, v.has("y") ? v.get("y").getAsInt() : 0, id + " " + facings.get(i));
+            }
+            assertEquals("skydock:block/" + id, json("assets/skydock/models/item/" + id + ".json").get("parent").getAsString());
+            assertTexturesExist(id);
+            assertEquals("skydock:block/deck/cable", json("assets/skydock/models/block/" + id + ".json").getAsJsonObject("textures").get("particle").getAsString(), id + " particle");
+        }
+    }
+    @Test void ropeRiggingIsClimbableAndOnlyNetsHoldPods() throws IOException {
+        JsonObject climbable = json("data/minecraft/tags/block/climbable.json");
+        assertFalse(climbable.get("replace").getAsBoolean(), "climbable adds to vanilla's tag");
+        assertEquals(Set.of("skydock:rope_net", "skydock:rope_ladder"), values("data/minecraft/tags/block/climbable.json"));
+        assertEquals(Set.of("skydock:rope_net"), values("data/skydock/tags/block/pod_nets.json"));
+    }
+    @Test void ropeRiggingIsCraftedFromStringCopperAndSticks() throws IOException {
+        JsonObject net = json("data/skydock/recipe/rope_net.json");
+        assertEquals("misc", net.get("category").getAsString());
+        assertEquals(List.of(" S ", "SCS", " S "), net.getAsJsonArray("pattern").asList().stream().map(e -> e.getAsString()).toList());
+        assertEquals("minecraft:string", net.getAsJsonObject("key").getAsJsonObject("S").get("item").getAsString());
+        assertEquals("minecraft:copper_ingot", net.getAsJsonObject("key").getAsJsonObject("C").get("item").getAsString());
+        JsonObject ladder = json("data/skydock/recipe/rope_ladder.json");
+        assertEquals("misc", ladder.get("category").getAsString());
+        assertEquals(List.of("T T", "SCS", "T T"), ladder.getAsJsonArray("pattern").asList().stream().map(e -> e.getAsString()).toList());
+        assertEquals("minecraft:stick", ladder.getAsJsonObject("key").getAsJsonObject("T").get("item").getAsString());
+        assertEquals("minecraft:string", ladder.getAsJsonObject("key").getAsJsonObject("S").get("item").getAsString());
+        assertEquals("minecraft:copper_ingot", ladder.getAsJsonObject("key").getAsJsonObject("C").get("item").getAsString());
+    }
+    /** Cutout drops texels under alpha 0.1 and draws the rest opaque, so the net is clear or opaque and every other deck tile is opaque. */
+    @Test void theNetIsClearOrOpaqueAndEveryOtherDeckTileIsOpaque() throws IOException {
+        Set<String> cutout = Set.of("rope_net.png");
+        boolean netHasHoles = false;
+        try (Stream<Path> files = Files.list(RESOURCES.resolve("assets/skydock/textures/block/deck"))) {
+            for (Path png : files.filter(p -> p.toString().endsWith(".png")).sorted().toList()) {
+                BufferedImage image = ImageIO.read(png.toFile());
+                assertEquals(16, image.getWidth(), png + " width");
+                assertEquals(16, image.getHeight(), png + " height");
+                boolean clear = cutout.contains(png.getFileName().toString());
+                for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+                    int alpha = image.getRGB(x, y) >>> 24;
+                    if (clear) assertTrue(alpha == 0 || alpha == 255, png.getFileName() + " (" + x + ", " + y + ") alpha " + alpha);
+                    else assertEquals(255, alpha, png.getFileName() + " (" + x + ", " + y + ")");
+                    if (clear && alpha == 0) netHasHoles = true;
+                }
+            }
+        }
+        assertTrue(exists("assets/skydock/textures/block/deck/rope_net.png"), "net texture");
+        assertTrue(netHasHoles, "the net is a mesh with holes");
     }
     /** Two shaped recipes with one grid would shadow each other. */
     @Test void noTwoShapedRecipesShareAGrid() throws IOException {

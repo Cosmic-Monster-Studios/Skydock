@@ -37,6 +37,8 @@ import dev.skydock.part.MooringPostBlock;
 import dev.skydock.part.MooringPostBlockEntity;
 import dev.skydock.part.NameplateBlock;
 import dev.skydock.part.RivetedPlatingBlock;
+import dev.skydock.part.RopeLadderBlock;
+import dev.skydock.part.RopeNetBlock;
 import dev.skydock.part.NameplateBlockEntity;
 import dev.skydock.part.FuelBunkerMenu;
 import dev.skydock.part.RudderFinBlock;
@@ -85,6 +87,8 @@ public final class SkydockBlocks {
     public static final TagKey<Block> ENGINE_PARTS = TagKey.create(Registries.BLOCK, Skydock.id("engine_parts"));
     public static final TagKey<Block> ENGINE_CONTROLLERS = TagKey.create(Registries.BLOCK, Skydock.id("engine_controllers"));
     public static final TagKey<Block> ENGINE_BODIES = TagKey.create(Registries.BLOCK, Skydock.id("engine_bodies"));
+    /** Rigging that holds a cargo pod caught in it to the hull. */
+    public static final TagKey<Block> POD_NETS = TagKey.create(Registries.BLOCK, Skydock.id("pod_nets"));
     public static final Map<DockTier, RegistrySupplier<DockControllerBlock>> DOCKS = new EnumMap<>(DockTier.class);
     public static final List<RegistrySupplier<Item>> ALL_ITEMS = new ArrayList<>();
     /** The old engines: they still place, load, fly and drop themselves, but are no longer crafted or listed in the creative tab. */
@@ -166,6 +170,10 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<FigureheadBlock> FIGUREHEAD = register("figurehead", () -> new FigureheadBlock(props().strength(2)));
     /** Structural hull plate in brass or one of six enamels; dye paints it and a sponge strips it, aboard too. */
     public static final RegistrySupplier<RivetedPlatingBlock> RIVETED_PLATING = register("riveted_plating", () -> new RivetedPlatingBlock());
+    /** A climbable brass-wire net hung like a ladder; structural, and a pod caught in it rides with the hull. */
+    public static final RegistrySupplier<RopeNetBlock> ROPE_NET = register("rope_net", () -> new RopeNetBlock(rigging()));
+    /** A climbable brass-wire ladder that hangs from the ladder or block above it, or against a wall. */
+    public static final RegistrySupplier<RopeLadderBlock> ROPE_LADDER = register("rope_ladder", () -> new RopeLadderBlock(rigging()));
     /** An aether crystal: the aether drive's fuel, 24,000 furnace ticks each; not furnace fuel. */
     public static final RegistrySupplier<Item> AETHER_CRYSTAL = ITEMS.register("aether_crystal", () -> new Item(new Item.Properties()));
     /** A cluster growing on budding aether: no item, never crafted; only a large one drops crystals. */
@@ -239,6 +247,7 @@ public final class SkydockBlocks {
                     .sized(.9f, .9f).fireImmune().clientTrackingRange(16).updateInterval(2).build("pod"));
     public static final RegistrySupplier<CreativeModeTab> TAB = TABS.register("skydock", () -> CreativeTabRegistry.create(
             Component.translatable("itemGroup.skydock"), () -> new ItemStack(HELM.get())));
+    private static BlockBehaviour.Properties rigging() { return BlockBehaviour.Properties.of().strength(.8f).sound(SoundType.CHAIN).noOcclusion(); }
     public static BlockBehaviour.Properties props() { return BlockBehaviour.Properties.of().strength(4).sound(SoundType.METAL).noOcclusion(); }
     /** Glass as vanilla's: no occlusion (a slab or stair would otherwise cull the face behind its pane), no spawns, never suffocating or view-blocking. */
     private static BlockBehaviour.Properties glass(float strength, SoundType sound) {

@@ -2,7 +2,8 @@
 """Regenerates the deck-fittings tiles (16x16 RGBA under textures/block/deck/); standard library only.
 Run from the repository root: python3 assets-source/blocks/deck.py
 
-Ramp-indexed like the engine tiles: light from the top-left, grain borrowed from the engine tiles' luminance. Every tile is opaque.
+Ramp-indexed like the engine tiles: light from the top-left, grain borrowed from the engine tiles' luminance. Every tile is opaque
+except rope_net, which is drawn in the cutout layer and so has only clear (alpha 0) and opaque (alpha 255) texels.
   nameplate       the plate's recessed field, brushed horizontally, with a shadow row under the top rim and a lit row above the bottom
                   rim (the field box is x 1.75-14.25, y 4.75-11.25, so rows 5 and 10 sit just inside the rim); the name is drawn on it
   nameplate_edge  the rim and backing plate, finer brushing
@@ -10,6 +11,10 @@ Ramp-indexed like the engine tiles: light from the top-left, grain borrowed from
                   fits each side face to the whole tile, top to bottom, so the highlight runs down every face)
   wrought_iron    hammered black iron for the bell's bracket: seeded dimples, lit top and left edges
   lanyard         the braided canvas bell rope with a teal tracer
+  cable           braided brass-wire cable: the rope ladder's sides and seizings and the net's thimbles
+  rung            a spruce ladder rung, long grain, lit top edge and shadowed bottom edge
+  rope_net        cutout: a brass-wire diamond mesh (8 px diagonals) with lit knots where the cords cross and a quarter thimble ring
+                  at each corner, so four nets that meet close a full ring
   fig_brass       the automaton's riveted-bust brass: diagonal sheen bands over the brass grain, lit top and left lip
   fig_polish      smooth polished brass for the eagle and dragon: faint grain, one broad soft diagonal highlight, lit and shadow lip
   fig_rivet       the automaton's riveted plate: bevel, a seam across the middle, four rivets
@@ -79,6 +84,8 @@ def ramp(*hs):
 BRASS = ramp("4b2e1b", "6c4929", "8d6638", "ae8547", "be9c66", "cbb289", "d9c8ab")
 IRON = ramp("1d2022", "363c3e", "4f585a", "687576", "829191", "9fa9a8", "b9c1bf")
 TEAL = ramp("0e2224", "163837", "1d4a47", "245552", "2e6a64", "3e8378", "5fb3aa")
+SPRUCE = ramp("2b1912", "3f2a1c", "533824", "63452d", "7a5636", "986f48", "b08657")
+CLEAR = (0, 0, 0, 0)
 CORD = ramp("4a3e2c", "6b5b42", "8e7c5c", "b0a07c", "c9bb98", "d8cba9", "ece2c8")
 PLATING = {
     "brass": BRASS,
@@ -179,6 +186,43 @@ def lanyard():
     return out
 
 
+def cable():
+    g = lum("brass")
+    idx = [[3 + (2 if (x + 2 * y) % 5 < 2 else 0) - (2 if (x + 2 * y) % 5 == 4 else 0) + round(g[y][x] - .5) for x in R16] for y in R16]
+    return paint(idx, BRASS)
+
+
+def rung():
+    g = lum("spruce_planks")
+    idx = [[4 + round((g[y][x] - .5) * 1.4) for x in R16] for y in R16]
+    for x in R16:
+        idx[0][x] += 1; idx[15][x] -= 1
+        if x % 5 == 2: idx[7][x] -= 1
+    return paint(idx, SPRUCE)
+
+
+def rope_net():
+    a = [[CLEAR] * 16 for _ in R16]
+    for y in R16:
+        for x in R16:
+            if (x + y) % 8 == 0 or (x - y) % 8 == 0: a[y][x] = BRASS[5] if y % 2 == 0 else BRASS[2]
+    for y in R16:
+        for x in R16:
+            if (x + y) % 8 == 0 and (x - y) % 8 == 0:
+                a[y][x] = BRASS[6]
+                for dx, dy in ((1, 0), (0, 1)):
+                    if x + dx < 16 and y + dy < 16: a[y + dy][x + dx] = BRASS[1]
+    for cx, cy in ((0, 0), (16, 0), (0, 16), (16, 16)):
+        for y in R16:
+            for x in R16:
+                r = math.hypot(x + .5 - cx, y + .5 - cy)
+                if 1.0 <= r < 2.6:
+                    a[y][x] = BRASS[6] if (x + y) % 3 == 0 else (BRASS[5] if r < 1.8 else BRASS[3])
+                elif r < 1.0:
+                    a[y][x] = BRASS[1]
+    return a
+
+
 def fig_brass():
     idx = base("brass", 3, 1.4)
     for y in R16:
@@ -239,13 +283,17 @@ def plating(colour):
 
 
 TILES = {"nameplate": nameplate, "nameplate_edge": nameplate_edge, "bell_brass": bell_brass, "wrought_iron": wrought_iron, "lanyard": lanyard,
+         "cable": cable, "rung": rung, "rope_net": rope_net,
          "fig_brass": fig_brass, "fig_polish": fig_polish, "fig_rivet": fig_rivet, "fig_teal": fig_teal, "fig_amber": fig_amber,
          **{"plating_" + c: (lambda c=c: plating(c)) for c in PLATING}}
+
+CUTOUT = {"rope_net"}
 
 if __name__ == "__main__":
     os.makedirs(os.path.dirname(TEXTURES), exist_ok=True)
     for name, draw in TILES.items():
         a = draw()
         assert len(a) == 16 and all(len(row) == 16 for row in a), name
-        assert all(px[3] == 255 for row in a for px in row), name + " is opaque"
+        alphas = {px[3] for row in a for px in row}
+        assert alphas <= ({0, 255} if name in CUTOUT else {255}), (name, alphas)
         open(TEXTURES.format(name), "wb").write(png(a))

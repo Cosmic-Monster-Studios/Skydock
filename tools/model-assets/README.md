@@ -56,6 +56,8 @@ The ship's bell is a part set like the searchlight: `base` and `inventory` under
 
 The figurehead is a part set of three designs: `eagle`, `dragon` and `automaton` under `figurehead.parts`, exported as `figurehead_eagle`, `figurehead_dragon` and `figurehead_automaton`, with the item model's parent `skydock:block/figurehead_eagle`. Its 12-variant blockstate (every design and facing) is hand-written and never written by the importer. These entries carry no `palette` either: they mix `palette_v2` with the `deck` set, and the overhanging faces carry no `cullface`.
 
+The rope net and rope ladder are plain horizontal ids, imported with the four-facing blockstate and their own item models. They carry no `palette` either: their textures resolve by folder (`deck/rope_net`, `deck/cable`, `deck/rung`, and the ladder's `palette_v2/edge` seizings), and each names `deck/cable` as its particle.
+
 The running light is a part set with one part: `white` under `running_light.parts`, exported as `running_light_white`, which is also the item model's parent. Its 18-variant blockstate (every colour and facing) and the `running_light_red` and `running_light_green` child models are hand-written, and the importer never writes them. Its `running_light_glow` piece is a plain id marked `"piece": true`; the red and green glow pieces are hand-written child models with one-variant blockstates. Like the searchlight, these entries carry no `palette`.
 
 ## Pieces

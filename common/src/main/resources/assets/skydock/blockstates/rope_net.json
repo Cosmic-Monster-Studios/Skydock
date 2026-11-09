@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "skydock:block/rope_net"
+    },
+    "facing=east": {
+      "model": "skydock:block/rope_net",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "skydock:block/rope_net",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "skydock:block/rope_net",
+      "y": 270
+    }
+  }
+}

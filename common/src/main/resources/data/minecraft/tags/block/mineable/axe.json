@@ -14,6 +14,8 @@
     "skydock:rudder_fin",
     "skydock:aether_envelope",
     "skydock:speed_pennant",
-    "skydock:boarding_ramp"
+    "skydock:boarding_ramp",
+    "skydock:rope_net",
+    "skydock:rope_ladder"
   ]
 }

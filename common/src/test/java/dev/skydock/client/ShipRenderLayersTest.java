@@ -13,7 +13,7 @@ class ShipRenderLayersTest {
             "steam_engine_small", "steam_engine_medium", "turbine_engine_medium", "turbine_engine_large", "aether_engine_large",
             "steam_engine_controls", "turbine_engine_controls", "aether_engine_breech", "aether_crystal_cluster",
             "brass_porthole", "canopy_glass", "canopy_glass_slab", "canopy_glass_stairs",
-            "searchlight", "searchlight_lens", "running_light");
+            "searchlight", "searchlight_lens", "running_light", "rope_net", "rope_ladder");
 
     @Test void theRenderLayerMapCoversEveryCutoutPart() {
         for (String id : CUTOUT_PARTS) assertEquals(ShipRenderLayers.Layer.CUTOUT, ShipRenderLayers.table().get(id), id);

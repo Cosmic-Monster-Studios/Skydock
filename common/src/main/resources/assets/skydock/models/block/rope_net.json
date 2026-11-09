@@ -1,0 +1,782 @@
+{
+  "credit": "Made with Blockbench",
+  "textures": {
+    "0": "skydock:block/deck/rope_net",
+    "1": "skydock:block/deck/cable",
+    "particle": "skydock:block/deck/cable"
+  },
+  "elements": [
+    {
+      "name": "net",
+      "from": [
+        0,
+        0,
+        14.5
+      ],
+      "to": [
+        16,
+        16,
+        14.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          14.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "thimble bottom west a",
+      "from": [
+        0.75,
+        0,
+        14
+      ],
+      "to": [
+        1.75,
+        1.75,
+        15
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1.25,
+          0.875,
+          14.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14.25,
+            14.25,
+            15.25,
+            16
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            1,
+            14.25,
+            2,
+            16
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            0.75,
+            14.25,
+            1.75,
+            16
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            14,
+            14.25,
+            15,
+            16
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            0.75,
+            14,
+            1.75,
+            15
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            0.75,
+            1,
+            1.75,
+            2
+          ],
+          "texture": "#1",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "thimble bottom west b",
+      "from": [
+        0,
+        0.75,
+        14
+      ],
+      "to": [
+        0.75,
+        1.75,
+        15
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.375,
+          1.25,
+          14.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15.25,
+            14.25,
+            16,
+            15.25
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            1,
+            14.25,
+            2,
+            15.25
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            0,
+            14.25,
+            0.75,
+            15.25
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            14,
+            14.25,
+            15,
+            15.25
+          ],
+          "texture": "#1",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            14,
+            0.75,
+            15
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            0,
+            1,
+            0.75,
+            2
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "thimble bottom east a",
+      "from": [
+        14.25,
+        0,
+        14
+      ],
+      "to": [
+        15.25,
+        1.75,
+        15
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.75,
+          0.875,
+          14.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.75,
+            14.25,
+            1.75,
+            16
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            1,
+            14.25,
+            2,
+            16
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            14.25,
+            14.25,
+            15.25,
+            16
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            14,
+            14.25,
+            15,
+            16
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            14.25,
+            14,
+            15.25,
+            15
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            14.25,
+            1,
+            15.25,
+            2
+          ],
+          "texture": "#1",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "thimble bottom east b",
+      "from": [
+        15.25,
+        0.75,
+        14
+      ],
+      "to": [
+        16,
+        1.75,
+        15
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15.625,
+          1.25,
+          14.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            14.25,
+            0.75,
+            15.25
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            1,
+            14.25,
+            2,
+            15.25
+          ],
+          "texture": "#1",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            15.25,
+            14.25,
+            16,
+            15.25
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            14,
+            14.25,
+            15,
+            15.25
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            15.25,
+            14,
+            16,
+            15
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            15.25,
+            1,
+            16,
+            2
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "thimble top west a",
+      "from": [
+        0.75,
+        14.25,
+        14
+      ],
+      "to": [
+        1.75,
+        16,
+        15
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1.25,
+          15.125,
+          14.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14.25,
+            0,
+            15.25,
+            1.75
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            1,
+            0,
+            2,
+            1.75
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            0.75,
+            0,
+            1.75,
+            1.75
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            14,
+            0,
+            15,
+            1.75
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            0.75,
+            14,
+            1.75,
+            15
+          ],
+          "texture": "#1",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            0.75,
+            1,
+            1.75,
+            2
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "thimble top west b",
+      "from": [
+        0,
+        14.25,
+        14
+      ],
+      "to": [
+        0.75,
+        15.25,
+        15
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0.375,
+          14.75,
+          14.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15.25,
+            0.75,
+            16,
+            1.75
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            1,
+            0.75,
+            2,
+            1.75
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            0,
+            0.75,
+            0.75,
+            1.75
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            14,
+            0.75,
+            15,
+            1.75
+          ],
+          "texture": "#1",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            14,
+            0.75,
+            15
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            0,
+            1,
+            0.75,
+            2
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "thimble top east a",
+      "from": [
+        14.25,
+        14.25,
+        14
+      ],
+      "to": [
+        15.25,
+        16,
+        15
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14.75,
+          15.125,
+          14.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.75,
+            0,
+            1.75,
+            1.75
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            1,
+            0,
+            2,
+            1.75
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            14.25,
+            0,
+            15.25,
+            1.75
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            14,
+            0,
+            15,
+            1.75
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            14.25,
+            14,
+            15.25,
+            15
+          ],
+          "texture": "#1",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            14.25,
+            1,
+            15.25,
+            2
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "thimble top east b",
+      "from": [
+        15.25,
+        14.25,
+        14
+      ],
+      "to": [
+        16,
+        15.25,
+        15
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15.625,
+          14.75,
+          14.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0.75,
+            0.75,
+            1.75
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            1,
+            0.75,
+            2,
+            1.75
+          ],
+          "texture": "#1",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            15.25,
+            0.75,
+            16,
+            1.75
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            14,
+            0.75,
+            15,
+            1.75
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            15.25,
+            14,
+            16,
+            15
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            15.25,
+            1,
+            16,
+            2
+          ],
+          "texture": "#1"
+        }
+      }
+    }
+  ],
+  "parent": "block/block",
+  "gui_light": "front",
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}
