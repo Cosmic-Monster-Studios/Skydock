@@ -124,7 +124,7 @@ public final class ShipInteractions {
         DeviceBlock.Kind kind = deviceKind(state);
         // On a device a pod or the anchor stays out of the way, so the helm and seats still work with it in hand.
         if (kind == null && held.is(SkydockBlocks.CARGO_POD_ITEM.get())) { dev.skydock.cargo.PodLoading.place(player, ship, hit); return; }
-        if (kind == null && held.is(SkydockBlocks.WARP_ANCHOR.get())) { dev.skydock.item.WarpAnchorItem.bind(player, held, ship.dimension, ship.dock); return; }
+        if (kind == null && held.is(SkydockBlocks.WARP_ANCHOR.get())) { dev.skydock.item.WarpAnchorItem.bind(player, held, ship.dimension, ship.dock, ship.name); return; }
         if (player.isShiftKeyDown() && kind != null) {
             AbstractContainerMenu before = player.containerMenu;
             dev.skydock.menu.DeviceMenu.openShip(player, ship, local, kind);

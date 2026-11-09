@@ -467,6 +467,7 @@
   "item.skydock.warp_anchor": "Warp Anchor",
   "item.skydock.summoning_horn": "Summoning Horn (old)",
   "item.skydock.warp_anchor.bound": "Bound to the dock at %s (%s)",
+  "item.skydock.warp_anchor.ship": "Calls %s",
   "item.skydock.warp_anchor.unbound": "Use on your dock controller or ship to bind",
   "message.skydock.anchor_bound": "Warp Anchor bound to the dock at %s.",
   "message.skydock.anchor_unbound": "Bind the anchor first: use it on your dock controller or your ship.",

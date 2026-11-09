@@ -2,6 +2,7 @@ package dev.skydock.item;
 
 import dev.skydock.block.DockBlockEntity;
 import dev.skydock.ship.ShipManager;
+import dev.skydock.ship.ShipNames;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -47,16 +48,24 @@ public final class WarpAnchorItem extends Item {
         }
     }
     public static Optional<Binding> binding(ItemStack stack) { return Binding.load(stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag()); }
-    public static void bind(Player player, ItemStack stack, ResourceKey<Level> dimension, BlockPos dock) {
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(new Binding(dimension, dock.immutable()).save()));
+    public static void bind(Player player, ItemStack stack, ResourceKey<Level> dimension, BlockPos dock) { bind(player, stack, dimension, dock, ""); }
+    public static void bind(Player player, ItemStack stack, ResourceKey<Level> dimension, BlockPos dock, String shipName) {
+        write(stack, new Binding(dimension, dock.immutable()), shipName);
         ShipManager.tell(player, "message.skydock.anchor_bound", dock.toShortString());
     }
+    /** Replaces the stack's whole custom data with the binding and, when there is one, the ship's name. */
+    static void write(ItemStack stack, Binding binding, String shipName) {
+        CompoundTag tag = binding.save(); ShipNames.write(tag, "ShipName", shipName);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+    }
+    /** The name of the ship as it was when the anchor was bound; empty for an unnamed ship or an anchor bound before names. */
+    public static String shipName(ItemStack stack) { return ShipNames.read(stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag(), "ShipName"); }
 
     @Override public InteractionResult useOn(UseOnContext context) {
         if (!(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof DockBlockEntity dock)) return InteractionResult.PASS;
         Player player = context.getPlayer();
         if (player != null && !context.getLevel().isClientSide) {
-            if (dock.canManage(player)) bind(player, context.getItemInHand(), context.getLevel().dimension(), dock.getBlockPos());
+            if (dock.canManage(player)) bind(player, context.getItemInHand(), context.getLevel().dimension(), dock.getBlockPos(), dock.shipName());
             else ShipManager.tell(player, "message.skydock.dock_not_owner");
         }
         return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
@@ -74,5 +83,7 @@ public final class WarpAnchorItem extends Item {
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(binding(stack).map(b -> Component.translatable("item.skydock.warp_anchor.bound", b.dock().toShortString(), b.dimension().location().toString()))
                 .orElseGet(() -> Component.translatable("item.skydock.warp_anchor.unbound")).withStyle(ChatFormatting.GRAY));
+        String name = shipName(stack);
+        if (!name.isEmpty() && binding(stack).isPresent()) lines.add(Component.translatable("item.skydock.warp_anchor.ship", name).withStyle(ChatFormatting.GRAY));
     }
 }
