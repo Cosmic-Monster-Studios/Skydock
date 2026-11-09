@@ -45,6 +45,7 @@ class ShipPersistenceFuzzTest {
 
     static Ship ship(Random r, boolean finite) {
         Ship s = new Ship(); s.id = uuid(r); s.owner = r.nextBoolean() ? uuid(r) : null; s.team = Fuzz.pick(r, "", "red", "Ünïcødé team \"q\"");
+        s.name = Fuzz.pick(r, "", "Kestrel", "Ünïcødé \"q\"", "x".repeat(ShipNames.MAX_LENGTH));
         s.tier = Fuzz.pick(r, DockTier.values()); s.dimension = dimension(r);
         s.dock = BlockPos.of(Fuzz.edgyLong(r)); s.yard = BlockPos.of(Fuzz.edgyLong(r)); s.dockFacing = Fuzz.pick(r, Direction.Plane.HORIZONTAL.stream().toList());
         java.util.function.DoubleSupplier d = finite ? () -> Fuzz.worldDouble(r) : () -> Fuzz.edgyDouble(r);
@@ -71,7 +72,7 @@ class ShipPersistenceFuzzTest {
     static void same(ShipPose a, ShipPose b, String what) { same(a.x(), b.x(), what); same(a.y(), b.y(), what); same(a.z(), b.z(), what); same(a.yaw(), b.yaw(), what); }
 
     static void assertSameShip(Ship a, Ship b) {
-        assertEquals(a.id, b.id); assertEquals(a.owner, b.owner); assertEquals(a.team, b.team); assertEquals(a.tier, b.tier); assertEquals(a.dimension, b.dimension);
+        assertEquals(a.id, b.id); assertEquals(a.owner, b.owner); assertEquals(a.team, b.team); assertEquals(a.name, b.name, "name"); assertEquals(a.tier, b.tier); assertEquals(a.dimension, b.dimension);
         assertEquals(a.dock, b.dock); assertEquals(a.yard, b.yard); assertEquals(a.dockFacing, b.dockFacing);
         same(a.pose, b.pose, "pose"); same(b.pose, b.previousPose, "previous pose starts at the pose"); same(a.center(), b.center(), "pivot");
         same(a.velocity, b.velocity, "velocity"); same(a.yawVelocity, b.yawVelocity, "yaw velocity"); assertEquals(a.cruise, b.cruise);

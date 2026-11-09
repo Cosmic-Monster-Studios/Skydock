@@ -24,6 +24,8 @@ import java.util.function.Predicate;
 public final class Ship {
     public UUID id = UUID.randomUUID(), owner;
     public String team = "";
+    /** The ship's name; empty when unnamed. */
+    public String name = "";
     public DockTier tier;
     public ResourceKey<Level> dimension = Level.OVERWORLD;
     public BlockPos dock, yard;
@@ -356,6 +358,7 @@ public final class Ship {
         tag.putDouble("Vx", velocity.x); tag.putDouble("Vy", velocity.y); tag.putDouble("Vz", velocity.z);
         tag.putDouble("YawVelocity", yawVelocity); tag.putBoolean("Cruise", cruise); tag.putDouble("CruiseSpeed", cruiseSpeed);
         if (telegraph != Telegraph.STOP) tag.putInt("Telegraph", telegraph);
+        ShipNames.write(tag, "Name", name);
         if (!Double.isNaN(holdAltitude)) tag.putDouble("HoldAltitude", holdAltitude);
         if (!Double.isNaN(headingLock)) tag.putDouble("HeadingLock", headingLock);
         tag.putDouble("Mass", mass); tag.putDouble("Lift", lift); tag.putBoolean("Moored", moored);
@@ -440,6 +443,7 @@ public final class Ship {
         ship.yawVelocity = tag.getDouble("YawVelocity"); ship.cruise = tag.getBoolean("Cruise");
         ship.cruiseSpeed = Math.clamp(tag.getDouble("CruiseSpeed"), -FlightDynamics.MAX_TIER_SPEED, FlightDynamics.MAX_TIER_SPEED);
         ship.telegraph = Telegraph.clamp(tag.getInt("Telegraph"));
+        ship.name = ShipNames.read(tag, "Name");
         ship.holdAltitude = tag.contains("HoldAltitude") ? tag.getDouble("HoldAltitude") : Double.NaN;
         ship.headingLock = tag.contains("HeadingLock") ? tag.getDouble("HeadingLock") : Double.NaN;
         ship.mass = tag.getDouble("Mass"); ship.lift = tag.getDouble("Lift"); ship.moored = tag.getBoolean("Moored"); ship.landed = tag.getBoolean("Landed");

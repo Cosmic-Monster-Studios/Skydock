@@ -17,6 +17,7 @@ import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import dev.skydock.ship.ShipNames;
 import java.util.UUID;
 
 public final class DockBlockEntity extends BlockEntity implements MenuProvider {
@@ -29,6 +30,7 @@ public final class DockBlockEntity extends BlockEntity implements MenuProvider {
     private AssemblyJob assemblyJob;
     private String hullMarker = "";
     private int hullBlocks;
+    private String shipName = "";
     public DockBlockEntity(BlockPos pos, BlockState state) { super(SkydockBlocks.DOCK_ENTITY.get(), pos, state); }
     public DockTier tier() { return ((DockControllerBlock) getBlockState().getBlock()).tier; }
     public DockFrame frame() { return new DockFrame(worldPosition, getBlockState().getOptionalValue(DockControllerBlock.FACING).orElse(Direction.NORTH), tier()); }
@@ -80,6 +82,10 @@ public final class DockBlockEntity extends BlockEntity implements MenuProvider {
     public static void serverTick(ServerLevel level, BlockPos pos, BlockState state, DockBlockEntity dock) {
         AssemblyManager.tick(level, dock);
     }
+    public String shipName() { return shipName; }
+    public void setShipName(String name) { shipName = ShipNames.sanitize(name); revision++; setChanged(); }
+    static void writeName(CompoundTag tag, String name) { ShipNames.write(tag, "ShipName", name); }
+    static String readName(CompoundTag tag) { return ShipNames.read(tag, "ShipName"); }
     @Override public Component getDisplayName() { return Component.translatable("block.skydock." + tier().key() + "_dock_controller"); }
     @Override public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) { return new DockMenu(id, inventory, worldPosition); }
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -92,6 +98,7 @@ public final class DockBlockEntity extends BlockEntity implements MenuProvider {
         tag.putString("Status", status);
         tag.putString("HullMarker", hullMarker);
         tag.putInt("HullBlocks", hullBlocks);
+        writeName(tag, shipName);
         if (assemblyJob != null) tag.put("Assembly", assemblyJob.save(registries));
     }
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -105,6 +112,7 @@ public final class DockBlockEntity extends BlockEntity implements MenuProvider {
         hullMarker = tag.getString("HullMarker");
         if (!hullMarker.equals("assembly") && !hullMarker.equals("manual")) hullMarker = "";
         hullBlocks = Math.max(0, tag.getInt("HullBlocks"));
+        shipName = readName(tag);
         assemblyJob = null;
         if (tag.contains("Assembly")) try { assemblyJob = AssemblyJob.load(tag.getCompound("Assembly"), registries); }
         catch (RuntimeException exception) { Skydock.LOGGER.error("Could not restore assembly job at {}", worldPosition, exception); }
