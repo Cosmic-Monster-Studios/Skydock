@@ -1,5 +1,6 @@
 package dev.skydock.engine;
 
+import dev.skydock.ship.FlightDynamics;
 import dev.skydock.ship.Handling;
 
 /**
@@ -35,6 +36,15 @@ public final class Vectoring {
         for (int i = 0; i < networkThrust.length; i++)
             sum += astern ? astern(networkThrust[i], networkNozzles[i]) : forward(networkThrust[i], networkNozzles[i].mainCapacity());
         return sum;
+    }
+
+    /**
+     * Top forward speed in blocks per tick: the terminal speed under the .97 per-tick drag, {@code ACCELERATION × thrust ÷ inertia
+     * ÷ .03} = .4 × thrust ÷ inertia, limited by the best engine's speed. {@code multiblockForwardThrust} is already capped by each
+     * network's aft jets.
+     */
+    public static double topSpeed(double directThrust, double multiblockForwardThrust, double bestMaxSpeed, double mass) {
+        return Math.min(bestMaxSpeed, FlightDynamics.ACCELERATION / .03 * (directThrust + multiblockForwardThrust) / FlightDynamics.inertia(mass));
     }
 
     /** Extra descent per tick from live trim jets at full Shift: .02 each, at most .08. */
