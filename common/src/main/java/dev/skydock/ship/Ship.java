@@ -40,6 +40,8 @@ public final class Ship {
     public final Map<BlockPos, CompoundTag> blockEntities = new HashMap<>();
     public double mass, lift;
     public int cells, engines, revision;
+    /** Times the hull was moved other than by flying (a summon or a redock): a pod netted before such a move lets go. Saved. */
+    public int relocations;
     public UUID pilot;
     public BlockPos pilotHelm;
     public float throttle, steering, climb, slide;
@@ -160,6 +162,8 @@ public final class Ship {
         DockFrame frame = berthFrame();
         return berthPose(frame, new BlockPos((frame.tier().width - tier.width) / 2, 0, (frame.tier().length - tier.length) / 2), center());
     }
+    /** Moves the hull to {@code to} without flying there, as a summon does; pods netted before the move let go where they hang. */
+    public void relocate(ShipPose to) { pose = to; previousPose = to; relocations++; }
     public Vec3 center() { return pivot == null ? legacyCenter() : pivot; }
     private Vec3 legacyCenter() { return new Vec3(tier.width / 2.0, 0, tier.length / 2.0); }
     void initializePivot() {
@@ -362,7 +366,7 @@ public final class Ship {
         if (!Double.isNaN(holdAltitude)) tag.putDouble("HoldAltitude", holdAltitude);
         if (!Double.isNaN(headingLock)) tag.putDouble("HeadingLock", headingLock);
         tag.putDouble("Mass", mass); tag.putDouble("Lift", lift); tag.putBoolean("Moored", moored);
-        tag.putBoolean("Blocked", blocked); tag.putInt("Revision", revision); tag.putInt("Cells", cells); tag.putInt("Engines", engines);
+        tag.putBoolean("Blocked", blocked); tag.putInt("Revision", revision); tag.putInt("Relocations", relocations); tag.putInt("Cells", cells); tag.putInt("Engines", engines);
         tag.putString("Phase", phase);
         if (transferOrigin != null) {
             tag.putLong("TransferOrigin", transferOrigin.asLong()); tag.putLong("TransferDock", transferDock.asLong());
@@ -447,7 +451,7 @@ public final class Ship {
         ship.holdAltitude = tag.contains("HoldAltitude") ? tag.getDouble("HoldAltitude") : Double.NaN;
         ship.headingLock = tag.contains("HeadingLock") ? tag.getDouble("HeadingLock") : Double.NaN;
         ship.mass = tag.getDouble("Mass"); ship.lift = tag.getDouble("Lift"); ship.moored = tag.getBoolean("Moored"); ship.landed = tag.getBoolean("Landed");
-        ship.blocked = tag.getBoolean("Blocked"); ship.revision = tag.getInt("Revision"); ship.cells = tag.getInt("Cells"); ship.engines = tag.getInt("Engines");
+        ship.blocked = tag.getBoolean("Blocked"); ship.revision = tag.getInt("Revision"); ship.relocations = tag.getInt("Relocations"); ship.cells = tag.getInt("Cells"); ship.engines = tag.getInt("Engines");
         ship.phase = tag.getString("Phase");
         if (tag.contains("TransferOrigin")) {
             ship.transferOrigin = BlockPos.of(tag.getLong("TransferOrigin")); ship.transferDock = BlockPos.of(tag.getLong("TransferDock"));

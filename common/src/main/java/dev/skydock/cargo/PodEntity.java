@@ -40,9 +40,15 @@ public final class PodEntity extends Entity {
     private static final EntityDataAccessor<Boolean> OPEN = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Optional<UUID>> NET_SHIP = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<BlockPos> NET_CELL = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.BLOCK_POS);
+    /** Ticks after ejection during which the ejecting ship's own nets do not catch the pod. */
+    static final int EJECT_GRACE = 40;
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
     private PodCargo cargo;
     private int age;
+    /** The relocation count of the netted ship when this pod was caught; see {@link Ship#relocations}. */
+    private int netGeneration;
+    /** The ship that ejected this pod, whose own nets leave it alone for {@link #EJECT_GRACE} ticks. */
+    private UUID ejectedFrom;
     private boolean landed;
 
     public PodEntity(EntityType<? extends PodEntity> type, Level level) { super(type, level); }
@@ -59,6 +65,7 @@ public final class PodEntity extends Entity {
         if (stored == null) return;
         PodEntity entity = new PodEntity(SkydockBlocks.POD.get(), world);
         PodTag tag = stored.tag();
+        entity.ejectedFrom = ship.id;
         entity.cargo = new PodCargo(new PodTag(tag.contract(), tag.index(), true), stored.cargoKey(), stored.destination());
         entity.setPos(center.x, center.y - entity.getBbHeight() / 2, center.z);
         entity.setDeltaMovement(ship.velocity.add(0, .4, 0).add(away(impactDirection)));
@@ -76,23 +83,35 @@ public final class PodEntity extends Entity {
     public PodCargo cargo() { return cargo; }
     public boolean open() { return entityData.get(OPEN); }
 
-    /** The ship and hull cell a pod hangs from. */
-    public record Net(UUID ship, BlockPos cell) {
-        void write(CompoundTag tag) { tag.putUUID("NetShip", ship); tag.putLong("NetCell", cell.asLong()); }
+    /** The ship and hull cell a pod hangs from, and the ship's relocation count when it was caught. */
+    public record Net(UUID ship, BlockPos cell, int generation) {
+        public Net(UUID ship, BlockPos cell) { this(ship, cell, 0); }
+        static Net caught(Ship ship, BlockPos cell) { return new Net(ship.id, cell, ship.relocations); }
+        void write(CompoundTag tag) { tag.putUUID("NetShip", ship); tag.putLong("NetCell", cell.asLong()); tag.putInt("NetGeneration", generation); }
         /** Present only when both the ship id and the cell were saved. */
         static Optional<Net> read(CompoundTag tag) {
             if (!tag.hasUUID("NetShip") || !tag.contains("NetCell", net.minecraft.nbt.Tag.TAG_LONG)) return Optional.empty();
-            return Optional.of(new Net(tag.getUUID("NetShip"), BlockPos.of(tag.getLong("NetCell"))));
+            return Optional.of(new Net(tag.getUUID("NetShip"), BlockPos.of(tag.getLong("NetCell")), tag.getInt("NetGeneration")));
         }
     }
     /** The ship whose net holds this pod, or null when it is free. */
     public UUID netShip() { return entityData.get(NET_SHIP).orElse(null); }
     /** The hull cell of the net holding this pod; meaningful only while {@link #netShip()} is set. */
     public BlockPos netCell() { return entityData.get(NET_CELL); }
-    private void net(Net net) { entityData.set(NET_SHIP, Optional.of(net.ship())); entityData.set(NET_CELL, net.cell()); }
+    private void net(Net net) { entityData.set(NET_SHIP, Optional.of(net.ship())); entityData.set(NET_CELL, net.cell()); netGeneration = net.generation(); }
+    /**
+     * Where a pod of {@code height} netted by {@code net} hangs this tick, or empty when it lets go: its ship is gone, its net
+     * broke, or the ship was moved other than by flying since it was caught. A pod that lets go stays where it is.
+     */
+    static Optional<Vec3> hold(Ship ship, Net net, double height, java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> isNet) {
+        if (ship == null || ship.relocations != net.generation() || !PodNets.stillNetted(ship, net.cell(), isNet)) return Optional.empty();
+        return Optional.of(hangPoint(ship, ship.pose, net.cell(), height));
+    }
+    /** A ship's net may catch a pod unless that ship ejected it fewer than {@link #EJECT_GRACE} ticks ago. */
+    static boolean mayCatch(UUID ship, UUID ejectedFrom, int age) { return !ship.equals(ejectedFrom) || age >= EJECT_GRACE; }
     /** Lets go of the net: the pod drifts again under its balloon from where it hung. */
     public void release() {
-        entityData.set(NET_SHIP, Optional.empty()); entityData.set(NET_CELL, BlockPos.ZERO);
+        entityData.set(NET_SHIP, Optional.empty()); entityData.set(NET_CELL, BlockPos.ZERO); netGeneration = 0;
         landed = false; setDeltaMovement(Vec3.ZERO);
     }
     /** Frees every pod netted to {@code ship}, before the hull leaves its pose. */
@@ -115,14 +134,14 @@ public final class PodEntity extends Entity {
         if (getY() < world.getMinBuildHeight()) { lose(world); return; }
         UUID netted = netShip();
         if (netted != null) {
-            Ship ship = ship(world, netted);
-            if (!PodNets.stillNetted(ship, netCell(), PodEntity::isNet)) release();
-            else { setPos(hangPoint(ship, ship.pose, netCell(), getBbHeight())); setDeltaMovement(Vec3.ZERO); return; }
+            Optional<Vec3> hang = hold(ship(world, netted), new Net(netted, netCell(), netGeneration), getBbHeight(), PodEntity::isNet);
+            if (hang.isEmpty()) release();
+            else { setPos(hang.get()); setDeltaMovement(Vec3.ZERO); return; }
         }
         if (!landed) for (Ship ship : ShipManager.ships(world)) {
-            if (!ship.hullWorldBounds().intersects(getBoundingBox())) continue;
+            if (!mayCatch(ship.id, ejectedFrom, age) || !ship.hullWorldBounds().intersects(getBoundingBox())) continue;
             Optional<BlockPos> cell = PodNets.find(ship, getBoundingBox(), PodEntity::isNet);
-            if (cell.isPresent()) { net(new Net(ship.id, cell.get())); setDeltaMovement(Vec3.ZERO); return; }
+            if (cell.isPresent()) { net(Net.caught(ship, cell.get())); setDeltaMovement(Vec3.ZERO); return; }
         }
         if (landed) {
             setDeltaMovement(Vec3.ZERO);
@@ -174,12 +193,14 @@ public final class PodEntity extends Entity {
         if (cargo != null) tag.put("Cargo", cargo.save());
         tag.putInt("Age", age); tag.putBoolean("Landed", landed);
         UUID netted = netShip();
-        if (netted != null) new Net(netted, netCell()).write(tag);
+        if (netted != null) new Net(netted, netCell(), netGeneration).write(tag);
+        if (ejectedFrom != null) tag.putUUID("EjectedFrom", ejectedFrom);
     }
     @Override protected void readAdditionalSaveData(CompoundTag tag) {
         cargo = PodCargo.load(tag.getCompound("Cargo")).orElse(null);
         age = tag.getInt("Age"); landed = tag.getBoolean("Landed");
         entityData.set(OPEN, age >= PodDrift.TUMBLE);
-        Net.read(tag).ifPresentOrElse(this::net, () -> { entityData.set(NET_SHIP, Optional.empty()); entityData.set(NET_CELL, BlockPos.ZERO); });
+        Net.read(tag).ifPresentOrElse(this::net, () -> { entityData.set(NET_SHIP, Optional.empty()); entityData.set(NET_CELL, BlockPos.ZERO); netGeneration = 0; });
+        ejectedFrom = tag.hasUUID("EjectedFrom") ? tag.getUUID("EjectedFrom") : null;
     }
 }

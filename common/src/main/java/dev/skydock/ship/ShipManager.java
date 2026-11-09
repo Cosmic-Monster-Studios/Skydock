@@ -452,7 +452,7 @@ public final class ShipManager {
         Autopilot.end(player.getServer(), ship, null);
         refresh(player.getServer(), ship); ShipTransfer.snapshot(ship, player.getServer().getLevel(SHIPYARD), ship.yard, net.minecraft.world.level.block.Rotation.NONE);
         dev.skydock.cargo.PodEntity.freeNetted(world, ship);
-        ShipPose old = ship.pose; ship.pose = berth;
+        ShipPose old = ship.pose; ship.pose = berth; ship.relocations++;
         carry(world, ship, old);
         ship.velocity = Vec3.ZERO; ship.pilot = null; ship.seated.clear();
         ship.phase = "redocking"; ship.transferStep = Ship.Step.STARTED; ship.transferOrigin = origin; ship.transferFacing = frame.facing(); ship.transferDock = pos; ship.transferDimension = world.dimension();
@@ -509,7 +509,7 @@ public final class ShipManager {
         ShipPose old = ship.pose;
         List<Entity> cargo = level.getEntities((Entity) null, old.toWorld(ship.hullBounds()).inflate(ShipCollision.ATTACHMENT_HEIGHT + 1), e -> carriedWith(ship, e));
         dev.skydock.cargo.PodEntity.freeNetted(level, ship);
-        ship.pose = spot; ship.previousPose = spot;
+        ship.relocate(spot);
         float turn = (float) Mth.wrapDegrees(spot.yaw() - old.yaw());
         for (Entity e : cargo) { e.setPos(spot.toWorld(old.toLocal(e.position()))); e.setYRot(e.getYRot() + turn); e.setDeltaMovement(Vec3.ZERO); e.fallDistance = 0; attachment(e).attach(ship.id); }
         ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.appliedThrottle = ship.appliedClimb = 0;
