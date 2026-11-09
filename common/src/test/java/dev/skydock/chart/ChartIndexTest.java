@@ -43,4 +43,18 @@ class ChartIndexTest {
         assertEquals(Set.of(ids.get(1)), index.forgotten());
         assertFalse(new ChartIndex().save(new CompoundTag(), RegistryAccess.EMPTY).contains("Forgotten"));
     }
+    @Test void chartsPastTheCapAtLoadAreForgottenAndSwept() throws java.io.IOException {
+        ListTag many = new ListTag();
+        for (UUID id : ids(130)) { CompoundTag e = new CompoundTag(); e.putUUID("Id", id); e.putLong("Used", id.getLeastSignificantBits()); many.add(e); }
+        CompoundTag tag = new CompoundTag(); tag.put("Charts", many);
+        ChartIndex back = ChartIndex.load(tag, RegistryAccess.EMPTY);
+        assertEquals(Set.of(ids(2).get(0), ids(2).get(1)), back.forgotten());
+        java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("charts");
+        for (UUID id : ids(3)) java.nio.file.Files.writeString(dir.resolve(ChartData.PREFIX + id + ".dat"), "x");
+        back.sweepFiles(dir);
+        assertTrue(back.forgotten().isEmpty());
+        assertFalse(java.nio.file.Files.exists(dir.resolve(ChartData.PREFIX + ids(3).get(0) + ".dat")));
+        assertFalse(java.nio.file.Files.exists(dir.resolve(ChartData.PREFIX + ids(3).get(1) + ".dat")));
+        assertTrue(java.nio.file.Files.exists(dir.resolve(ChartData.PREFIX + ids(3).get(2) + ".dat")));
+    }
 }

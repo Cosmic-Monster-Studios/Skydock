@@ -45,15 +45,17 @@ public final class ChartIndex extends SavedData {
 
     /** Deletes the files of forgotten charts; one that cannot be deleted stays listed for the next start. */
     public static void sweep(MinecraftServer server) {
-        ChartIndex index = get(server);
+        get(server).sweepFiles(server.getWorldPath(LevelResource.ROOT).resolve("data"));
+    }
+    void sweepFiles(java.nio.file.Path dataDir) {
         boolean removed = false;
-        for (UUID id : new ArrayList<>(index.forgotten)) {
+        for (UUID id : new ArrayList<>(forgotten)) {
             try {
-                Files.deleteIfExists(server.getWorldPath(LevelResource.ROOT).resolve("data").resolve(ChartData.PREFIX + id + ".dat"));
-                index.forgotten.remove(id); removed = true;
+                Files.deleteIfExists(dataDir.resolve(ChartData.PREFIX + id + ".dat"));
+                forgotten.remove(id); removed = true;
             } catch (IOException ex) { dev.skydock.Skydock.LOGGER.warn("Could not delete the file of forgotten chart {}", id, ex); }
         }
-        if (removed) index.setDirty();
+        if (removed) setDirty();
     }
 
     static ChartIndex load(CompoundTag tag, HolderLookup.Provider registries) {
@@ -65,9 +67,12 @@ public final class ChartIndex extends SavedData {
             entries.add(Map.entry(saved.getUUID("Id"), saved.getLong("Used")));
         }
         entries.sort(Map.Entry.comparingByValue());   // stable: ties keep their saved order
-        for (Map.Entry<UUID, Long> e : entries.subList(Math.max(0, entries.size() - ChartTiles.MAX_CHARTS), entries.size())) {
+        int cut = Math.max(0, entries.size() - ChartTiles.MAX_CHARTS);
+        for (Map.Entry<UUID, Long> e : entries.subList(cut, entries.size())) {
             index.used.remove(e.getKey()); index.used.put(e.getKey(), e.getValue());
         }
+        // Charts past the cap are forgotten too, so the sweep deletes their files.
+        for (Map.Entry<UUID, Long> e : entries.subList(0, cut)) if (!index.used.containsKey(e.getKey())) index.forgotten.add(e.getKey());
         for (Tag t : tag.getList("Forgotten", Tag.TAG_COMPOUND)) {
             CompoundTag saved = (CompoundTag) t;
             if (saved.hasUUID("Id") && !index.used.containsKey(saved.getUUID("Id"))) index.forgotten.add(saved.getUUID("Id"));
