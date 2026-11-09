@@ -49,14 +49,24 @@ public final class ChartNetwork {
     /** One tile's packed map colours, {@link ChartTiles#TILE_BYTES} of them. */
     public record Tile(int x, int z, byte[] colors) {}
 
-    /** Up to {@link ChartTiles#MAX_TILES} tiles of one chart. */
-    public record Tiles(UUID chart, List<Tile> tiles) implements CustomPacketPayload {
+    /**
+     * Up to {@link ChartTiles#MAX_TILES} tiles of one chart, and every tile key the chart holds now. The server is the only judge of
+     * which tiles exist: the client keeps exactly the held tiles it was sent and drops the rest.
+     */
+    public record Tiles(UUID chart, List<Long> held, List<Tile> tiles) implements CustomPacketPayload {
         public static final Type<Tiles> TYPE = new Type<>(Skydock.id("chart_tiles"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Tiles> CODEC = StreamCodec.of((buffer, packet) -> {
-            buffer.writeUUID(packet.chart); buffer.writeVarInt(packet.tiles.size());
+            buffer.writeUUID(packet.chart);
+            buffer.writeVarInt(packet.held.size()); for (long key : packet.held) buffer.writeLong(key);
+            buffer.writeVarInt(packet.tiles.size());
             for (Tile t : packet.tiles) { buffer.writeVarInt(t.x); buffer.writeVarInt(t.z); buffer.writeByteArray(t.colors); }
         }, buffer -> {
-            UUID chart = buffer.readUUID(); int count = buffer.readVarInt();
+            UUID chart = buffer.readUUID();
+            int heldCount = buffer.readVarInt();
+            if (heldCount < 0 || heldCount > ChartTiles.MAX_TILES) throw new IllegalArgumentException("a chart holds " + heldCount + " tiles");
+            List<Long> held = new ArrayList<>(heldCount);
+            for (int i = 0; i < heldCount; i++) held.add(buffer.readLong());
+            int count = buffer.readVarInt();
             if (count < 0 || count > ChartTiles.MAX_TILES) throw new IllegalArgumentException("a chart packet holds " + count + " tiles");
             List<Tile> tiles = new ArrayList<>(count);
             for (int i = 0; i < count; i++) {
@@ -65,7 +75,7 @@ public final class ChartNetwork {
                 if (colors.length != ChartTiles.TILE_BYTES) throw new IllegalArgumentException("a chart tile holds " + colors.length + " bytes");
                 tiles.add(new Tile(x, z, colors));
             }
-            return new Tiles(chart, List.copyOf(tiles));
+            return new Tiles(chart, List.copyOf(held), List.copyOf(tiles));
         });
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
@@ -113,17 +123,31 @@ public final class ChartNetwork {
             double x = ship != null ? ship.pose.x() : menu.local.getX() + .5, z = ship != null ? ship.pose.z() : menu.local.getZ() + .5;
             ChartData data = ChartData.get(server, menu.chart);
             ChartStream stream = STREAMS.computeIfAbsent(player.getUUID(), id -> new ChartStream());
-            List<Tile> batch = new ArrayList<>(PER_PACKET);
-            for (long key : stream.take(menu.chart, data, data.keys(), data::revision, x, z, server.getTickCount())) {
-                byte[] colors = data.tile(key);
-                if (colors == null) continue;
-                // A copy: an integrated server hands the payload over without encoding it.
-                batch.add(new Tile(ChartTiles.tileX(key), ChartTiles.tileZ(key), colors.clone()));
-                if (batch.size() == PER_PACKET) { NetworkManager.sendToPlayer(player, new Tiles(menu.chart, List.copyOf(batch))); batch.clear(); }
-            }
-            if (!batch.isEmpty()) NetworkManager.sendToPlayer(player, new Tiles(menu.chart, List.copyOf(batch)));
+            for (Tiles packet : packets(stream, menu.chart, data, x, z, server.getTickCount())) NetworkManager.sendToPlayer(player, packet);
         }
         sendState(player, menu, ship);
+    }
+
+    /**
+     * One push's packets: the tiles the player lacks near {@code (x, z)}, {@link #PER_PACKET} to a packet, each naming every tile the
+     * chart holds. When no tile is due but the chart's tiles changed since the player was last told, one packet carries the list alone.
+     */
+    static List<Tiles> packets(ChartStream stream, UUID chart, ChartData data, double x, double z, long now) {
+        List<Long> keys = data.keys();
+        List<Long> due = stream.take(chart, data, keys, data::revision, x, z, now);
+        boolean changed = stream.tell(keys);
+        List<Long> held = List.copyOf(keys);
+        List<Tiles> out = new ArrayList<>();
+        List<Tile> batch = new ArrayList<>(PER_PACKET);
+        for (long key : due) {
+            byte[] colors = data.tile(key);
+            if (colors == null) continue;
+            // A copy: an integrated server hands the payload over without encoding it.
+            batch.add(new Tile(ChartTiles.tileX(key), ChartTiles.tileZ(key), colors.clone()));
+            if (batch.size() == PER_PACKET) { out.add(new Tiles(chart, held, List.copyOf(batch))); batch.clear(); }
+        }
+        if (!batch.isEmpty() || (out.isEmpty() && changed)) out.add(new Tiles(chart, held, List.copyOf(batch)));
+        return out;
     }
 
     /** The keys within one tile of {@code (x, z)} whose revision differs from what was sent; a tile never sent always differs. */

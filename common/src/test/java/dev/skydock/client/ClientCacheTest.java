@@ -71,33 +71,45 @@ class ClientCacheTest {
 
     @Test void chartTilesAndStateAreForgottenOnClear() {
         UUID chart = new UUID(3, 4); byte[] colours = new byte[ChartTiles.TILE_BYTES]; colours[9] = 6;
-        ClientCharts.receiveTiles(new ChartNetwork.Tiles(chart, List.of(new ChartNetwork.Tile(1, -2, colours))));
+        ClientCharts.receiveTiles(new ChartNetwork.Tiles(chart, List.of(ChartTiles.key(1, -2)), List.of(new ChartNetwork.Tile(1, -2, colours))));
         CompoundTag state = new CompoundTag(); state.putInt("RouteSpeed", 1); ClientCharts.receiveState(new ChartNetwork.State(5, state));
         assertEquals(6, ClientCharts.tile(chart, ChartTiles.key(1, -2))[9]); assertEquals(1, ClientCharts.state(5).getInt("RouteSpeed"));
-        ClientCharts.receiveTiles(new ChartNetwork.Tiles(new UUID(8, 8), List.of()));   // another chart opened
+        ClientCharts.receiveTiles(new ChartNetwork.Tiles(new UUID(8, 8), List.of(), List.of()));   // another chart opened
         assertNull(ClientCharts.tile(chart, ChartTiles.key(1, -2)));
         ClientCharts.clear(); assertNull(ClientCharts.state(5));
     }
 
     @Test void chartTilesStayAcrossReopensAndAChangedTileBumpsItsRevision() {
         UUID chart = new UUID(5, 6);
-        ClientCharts.receiveTiles(new ChartNetwork.Tiles(chart, List.of(new ChartNetwork.Tile(0, 0, new byte[ChartTiles.TILE_BYTES]))));
+        ClientCharts.receiveTiles(new ChartNetwork.Tiles(chart, List.of(ChartTiles.key(0, 0)), List.of(new ChartNetwork.Tile(0, 0, new byte[ChartTiles.TILE_BYTES]))));
         int revision = ClientCharts.revision(chart, ChartTiles.key(0, 0)), version = ClientCharts.version();
         ClientCharts.receiveState(new ChartNetwork.State(9, new CompoundTag()));   // a reopen: a new container, the same chart
         assertNull(ClientCharts.state(5), "only the newest container's state is held");
         assertEquals(Set.of(ChartTiles.key(0, 0)), ClientCharts.keys(chart));
-        ClientCharts.receiveTiles(new ChartNetwork.Tiles(chart, List.of(new ChartNetwork.Tile(0, 0, new byte[ChartTiles.TILE_BYTES]))));
+        ClientCharts.receiveTiles(new ChartNetwork.Tiles(chart, List.of(ChartTiles.key(0, 0)), List.of(new ChartNetwork.Tile(0, 0, new byte[ChartTiles.TILE_BYTES]))));
         assertNotEquals(revision, ClientCharts.revision(chart, ChartTiles.key(0, 0))); assertTrue(ClientCharts.version() > version);
         ClientCharts.clear();
     }
 
-    @Test void atMostSixteenChartTilesAreHeld() {
-        UUID chart = new UUID(7, 7);
-        for (int i = 0; i < 20; i++) ClientCharts.receiveTiles(new ChartNetwork.Tiles(chart, List.of(new ChartNetwork.Tile(i, 0, new byte[ChartTiles.TILE_BYTES]))));
-        assertEquals(ChartTiles.MAX_TILES, ClientCharts.keys(chart).size());
-        assertNull(ClientCharts.tile(chart, ChartTiles.key(0, 0)), "the oldest tile goes first");
-        assertNotNull(ClientCharts.tile(chart, ChartTiles.key(19, 0)));
+    @Test void theClientHoldsExactlyTheTilesTheServerSaysItHolds() {
+        UUID chart = new UUID(7, 7); long a = ChartTiles.key(0, 0), b = ChartTiles.key(1, 0), c = ChartTiles.key(2, 0);
+        ClientCharts.receiveTiles(new ChartNetwork.Tiles(chart, List.of(a, b), List.of(new ChartNetwork.Tile(0, 0, new byte[ChartTiles.TILE_BYTES]), new ChartNetwork.Tile(1, 0, new byte[ChartTiles.TILE_BYTES]))));
+        assertEquals(Set.of(a, b), ClientCharts.keys(chart));
+        ClientCharts.receiveTiles(new ChartNetwork.Tiles(chart, List.of(b, c), List.of()));   // the server dropped a; c is held there but not yet sent
+        assertEquals(Set.of(b), ClientCharts.keys(chart));
+        ClientCharts.receiveTiles(new ChartNetwork.Tiles(chart, List.of(b), List.of(new ChartNetwork.Tile(2, 0, new byte[ChartTiles.TILE_BYTES]))));
+        assertEquals(Set.of(b), ClientCharts.keys(chart), "a tile the server no longer names is not kept");
+        assertNull(ClientCharts.tile(null, a)); assertEquals(Set.of(), ClientCharts.keys(null)); assertEquals(0, ClientCharts.revision(null, a));
         ClientCharts.clear();
+    }
+
+    @Test void chartProjectionMapsScreenAndWorldBothWays() {
+        ChartProjection view = new ChartProjection(1000.5, -300.25, 4, 200, 120);
+        assertEquals(200, view.screenX(1000.5), 1e-9); assertEquals(120, view.screenY(-300.25), 1e-9);
+        assertEquals(1000 + 4 * 10, view.worldX(210)); assertEquals(-301 - 4 * 10, view.worldZ(110));
+        for (int x : new int[] {-5000, 0, 999, 1001}) assertEquals(x, view.worldX(view.screenX(x + .5)));
+        // tile (1, 0) starts at block 1024: 23.5 blocks east of the centre, so 5.875 px right of it
+        assertEquals(200 + (1024 - 1000.5) / 4, view.screenX(ChartTiles.TILE_BLOCKS), 1e-9);
     }
 
     @Test void perShipClientStateIsPrunedAndCleared() {

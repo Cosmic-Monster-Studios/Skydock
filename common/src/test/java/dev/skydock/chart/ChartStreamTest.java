@@ -63,4 +63,36 @@ class ChartStreamTest {
         revisions.put(ChartTiles.key(1, 1), 1);   // recharted with the same revision number it had
         assertEquals(List.of(ChartTiles.key(1, 1)), take(stream, A, source, revisions, 200));
     }
+
+    /** Runs one server push for a real chart into the client's cache, as {@link ChartNetwork#push} does. */
+    static void push(ChartStream stream, ChartData data, double x, double z, long now) {
+        for (ChartNetwork.Tiles packet : ChartNetwork.packets(stream, A, data, x, z, now)) dev.skydock.client.ClientCharts.receiveTiles(packet);
+    }
+    static void chart(ChartData data, int tileX, int tileZ, byte colour) { data.set(tileX * ChartTiles.TILE_BLOCKS + 5, tileZ * ChartTiles.TILE_BLOCKS + 5, colour); }
+    static double centre(int tile) { return tile * ChartTiles.TILE_BLOCKS + 512; }
+
+    @Test void revisitingAnAreaKeepsAllOfTheChartsTilesOnTheClient() {
+        dev.skydock.client.ClientCharts.clear();
+        ChartStream stream = new ChartStream(); ChartData data = new ChartData(); long now = 0;
+        chart(data, 0, 0, (byte) 4); push(stream, data, centre(0), centre(0), now);   // home H
+        for (int i = 1; i <= 15; i++) { chart(data, i * 3, 0, (byte) 4); now += 200; push(stream, data, centre(i * 3), centre(0), now); }
+        chart(data, 0, 0, (byte) 4); now += 200; push(stream, data, centre(0), centre(0), now);   // back over H, unchanged: fresh again on the server
+        chart(data, 99, 0, (byte) 4); now += 200; push(stream, data, centre(99), centre(0), now);   // a new area: the server drops its least recent
+        assertEquals(Set.copyOf(data.keys()), dev.skydock.client.ClientCharts.keys(A));
+        assertNotNull(dev.skydock.client.ClientCharts.tile(A, ChartTiles.key(0, 0)), "home is still drawn");
+        dev.skydock.client.ClientCharts.clear();
+    }
+
+    @Test void aServerSideEvictionRemovesTheTileFromTheClient() {
+        dev.skydock.client.ClientCharts.clear();
+        ChartStream stream = new ChartStream(); ChartData data = new ChartData(); long now = 0;
+        chart(data, 0, 0, (byte) 4); push(stream, data, centre(0), centre(0), now);
+        assertEquals(Set.of(ChartTiles.key(0, 0)), dev.skydock.client.ClientCharts.keys(A));
+        for (int i = 1; i <= 16; i++) chart(data, i * 3, 0, (byte) 4);   // charted far from where the next push looks
+        assertFalse(data.keys().contains(ChartTiles.key(0, 0)));
+        now += 200; push(stream, data, centre(500), centre(0), now);   // nothing near to send: the key list alone goes
+        assertEquals(Set.of(), dev.skydock.client.ClientCharts.keys(A));
+        assertTrue(ChartNetwork.packets(stream, A, data, centre(500), centre(0), now + 200).isEmpty(), "an unchanged list is not resent");
+        dev.skydock.client.ClientCharts.clear();
+    }
 }

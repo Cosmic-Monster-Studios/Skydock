@@ -14,6 +14,8 @@ final class ChartStream {
     /** The chart instance {@link #sent} refers to; a replaced instance restarts its revisions. */
     private Object source;
     private final Map<Long, Integer> sent = new HashMap<>();
+    /** The tile keys the player was last told the chart holds; null until told, and again after a chart change. */
+    private Set<Long> told;
     /** {tick, bytes} of each tile sent inside the window, oldest first. */
     private final ArrayDeque<long[]> spent = new ArrayDeque<>();
     private long spentBytes;
@@ -23,7 +25,7 @@ final class ChartStream {
     /** Picks the tiles to send now, nearest the ship's tile first, and records them as sent. */
     List<Long> take(UUID chart, Object source, Collection<Long> keys, ToIntFunction<Long> revision, double x, double z, long now) {
         if (!chart.equals(this.chart)) opening = true;
-        if (!chart.equals(this.chart) || source != this.source) { sent.clear(); this.chart = chart; this.source = source; }
+        if (!chart.equals(this.chart) || source != this.source) { sent.clear(); told = null; this.chart = chart; this.source = source; }
         sent.keySet().retainAll(new HashSet<>(keys));
         while (!spent.isEmpty() && now - spent.peekFirst()[0] >= WINDOW_TICKS) spentBytes -= spent.removeFirst()[1];
         long budget = (opening ? FIRST_OPEN_BYTES : WINDOW_BYTES) - spentBytes;
@@ -38,5 +40,12 @@ final class ChartStream {
         }
         if (out.size() == wanted.size()) opening = false;
         return out;
+    }
+
+    /** Whether the chart's tile keys differ from those the player was last told; records {@code keys} as told. Call after {@link #take}. */
+    boolean tell(Collection<Long> keys) {
+        Set<Long> now = new HashSet<>(keys);
+        if (now.equals(told)) return false;
+        told = now; return true;
     }
 }

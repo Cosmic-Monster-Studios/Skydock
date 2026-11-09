@@ -42,6 +42,8 @@ public final class ChartScreen extends AbstractContainerScreen<ChartMenu> {
     private static final int AMBER = 0xFFE0A030;
     private static final int PICK = 5, CLICK_SLOP = 3;
     private int zoomIndex = 1;
+    /** This frame's projection; null while nothing can be placed on the map. */
+    private ChartProjection view;
     /** How far the view is panned from the ship, in blocks. */
     private double panX, panZ;
     private int mapX0, mapY0, mapX1, mapY1, columnX, columnW;
@@ -110,12 +112,17 @@ public final class ChartScreen extends AbstractContainerScreen<ChartMenu> {
         CompoundTag s = state();
         return s != null && s.contains("BerthX") ? new double[] {s.getDouble("BerthX"), s.getDouble("BerthZ")} : null;
     }
-    private double centreX() { double[] p = shipPose(); return (p != null ? p[0] : menu.local.getX() + .5) + panX; }
-    private double centreZ() { double[] p = shipPose(); return (p != null ? p[1] : menu.local.getZ() + .5) + panZ; }
-    private double screenX(double worldX) { return (mapX0 + mapX1) / 2.0 + (worldX - centreX()) / zoom(); }
-    private double screenY(double worldZ) { return (mapY0 + mapY1) / 2.0 + (worldZ - centreZ()) / zoom(); }
-    private int worldX(double mouseX) { return (int) Math.floor(centreX() + (mouseX - (mapX0 + mapX1) / 2.0) * zoom()); }
-    private int worldZ(double mouseY) { return (int) Math.floor(centreZ() + (mouseY - (mapY0 + mapY1) / 2.0) * zoom()); }
+    /** The view centred on the ship (a world table: on the table) plus the pan; null aboard a ship whose pose is not known yet. */
+    private ChartProjection view() {
+        double[] p = shipPose();
+        if (p == null && menu.ship != null) return null;
+        double x = p != null ? p[0] : menu.local.getX() + .5, z = p != null ? p[1] : menu.local.getZ() + .5;
+        return new ChartProjection(x + panX, z + panZ, zoom(), (mapX0 + mapX1) / 2.0, (mapY0 + mapY1) / 2.0);
+    }
+    private double screenX(double worldX) { return view.screenX(worldX); }
+    private double screenY(double worldZ) { return view.screenY(worldZ); }
+    private int worldX(double mouseX) { return view.worldX(mouseX); }
+    private int worldZ(double mouseY) { return view.worldZ(mouseY); }
     private boolean onMap(double x, double y) { return x >= mapX0 && x < mapX1 && y >= mapY0 && y < mapY1; }
 
     /** Places the side column's widgets and shows only those that apply to the current state. */
@@ -124,6 +131,7 @@ public final class ChartScreen extends AbstractContainerScreen<ChartMenu> {
         columnW = Math.max(112, Math.min(150, imageWidth / 3));
         columnX = right - 6 - columnW;
         mapX0 = leftPos + 6; mapY0 = topPos + 30; mapX1 = columnX - 6; mapY1 = bottom - 17;
+        view = view();
         List<int[]> points = waypoints();
         boolean known = state() != null;
         int rowH = rowHeight();
@@ -168,8 +176,7 @@ public final class ChartScreen extends AbstractContainerScreen<ChartMenu> {
         graphics.fill(mapX0, mapY0, mapX1, mapY1, CANVAS_DARK);
         graphics.enableScissor(mapX0, mapY0, mapX1, mapY1);
         boolean overworld = minecraft.level.dimension().equals(Level.OVERWORLD);
-        if (overworld) renderTiles(graphics);
-        renderMarkers(graphics);
+        if (view != null) { if (overworld) renderTiles(graphics); renderMarkers(graphics); }
         graphics.disableScissor();
         if (!overworld) {
             String line = font.plainSubstrByWidth(I18n.get("gui.skydock.chart_overworld_only"), mapX1 - mapX0 - 8);
@@ -286,7 +293,8 @@ public final class ChartScreen extends AbstractContainerScreen<ChartMenu> {
     }
 
     @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (onMap(mouseX, mouseY) && state() != null) {
+        view = view();
+        if (onMap(mouseX, mouseY) && state() != null && view != null) {
             int hit = waypointAt(mouseX, mouseY);
             if (button == 0) { dragging = hit; pressedOnMap = true; panning = false; pressX = mouseX; pressY = mouseY; return true; }
             if (button == 1) { if (hit >= 0) send(ChartNetwork.REMOVE, hit, 0, 0, 0); return true; }
@@ -295,7 +303,8 @@ public final class ChartScreen extends AbstractContainerScreen<ChartMenu> {
     }
 
     @Override public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (button == 0 && pressedOnMap) {
+        view = view();
+        if (button == 0 && pressedOnMap && view != null) {
             if (dragging < 0 && (panning || Math.abs(mouseX - pressX) >= CLICK_SLOP || Math.abs(mouseY - pressY) >= CLICK_SLOP)) {
                 panning = true; panX -= dragX * zoom(); panZ -= dragY * zoom();
             }
@@ -305,7 +314,9 @@ public final class ChartScreen extends AbstractContainerScreen<ChartMenu> {
     }
 
     @Override public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        view = view();
         if (button == 0 && pressedOnMap) {
+            if (view == null) { dragging = -1; pressedOnMap = false; panning = false; return true; }
             boolean moved = Math.abs(mouseX - pressX) >= CLICK_SLOP || Math.abs(mouseY - pressY) >= CLICK_SLOP;
             if (dragging >= 0) { if (moved && onMap(mouseX, mouseY)) send(ChartNetwork.MOVE, dragging, worldX(mouseX), 0, worldZ(mouseY)); }
             else if (!panning && !moved && waypoints().size() < Route.MAX_WAYPOINTS) send(ChartNetwork.ADD, 0, worldX(mouseX), 0, worldZ(mouseY));
@@ -316,7 +327,7 @@ public final class ChartScreen extends AbstractContainerScreen<ChartMenu> {
     }
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (scrollY != 0) { zoom(scrollY > 0 ? -1 : 1); return true; }
+        if (scrollY != 0 && onMap(mouseX, mouseY)) { zoom(scrollY > 0 ? -1 : 1); return true; }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 

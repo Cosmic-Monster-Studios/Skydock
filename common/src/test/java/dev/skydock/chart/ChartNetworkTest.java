@@ -19,21 +19,28 @@ class ChartNetworkTest {
     @Test void actionsRoundTrip() { var a = new ChartNetwork.Action(7, ChartNetwork.MOVE, 3, -30_000_000, -64, 29_999_999); assertEquals(a, roundTrip(ChartNetwork.Action.CODEC, a)); }
     @Test void tilesRoundTripByteForByte() {
         byte[] a = new byte[ChartTiles.TILE_BYTES], b = new byte[ChartTiles.TILE_BYTES]; a[0] = 5; b[16383] = -7;
-        var back = roundTrip(ChartNetwork.Tiles.CODEC, new ChartNetwork.Tiles(new UUID(1, 2), List.of(new ChartNetwork.Tile(-3, 4, a), new ChartNetwork.Tile(0, 0, b))));
-        assertEquals(new UUID(1, 2), back.chart()); assertEquals(-3, back.tiles().get(0).x()); assertEquals(4, back.tiles().get(0).z());
+        var back = roundTrip(ChartNetwork.Tiles.CODEC, new ChartNetwork.Tiles(new UUID(1, 2), List.of(ChartTiles.key(-3, 4), ChartTiles.key(0, 0), ChartTiles.key(9, -9)), List.of(new ChartNetwork.Tile(-3, 4, a), new ChartNetwork.Tile(0, 0, b))));
+        assertEquals(new UUID(1, 2), back.chart()); assertEquals(List.of(ChartTiles.key(-3, 4), ChartTiles.key(0, 0), ChartTiles.key(9, -9)), back.held()); assertEquals(-3, back.tiles().get(0).x()); assertEquals(4, back.tiles().get(0).z());
         assertArrayEquals(a, back.tiles().get(0).colors()); assertArrayEquals(b, back.tiles().get(1).colors());
     }
     static RegistryFriendlyByteBuf tiles(int count) {
-        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY); buf.writeUUID(new UUID(5, 6)); buf.writeVarInt(count);
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY); buf.writeUUID(new UUID(5, 6)); buf.writeVarInt(0); buf.writeVarInt(count);
         for (int i = 0; i < count; i++) { buf.writeVarInt(i); buf.writeVarInt(0); buf.writeByteArray(new byte[ChartTiles.TILE_BYTES]); }
         return buf;
     }
     @Test void aTileOfAnyOtherSizeAndTooManyTilesAreRejected() {
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
-        buf.writeUUID(UUID.randomUUID()); buf.writeVarInt(1); buf.writeVarInt(0); buf.writeVarInt(0); buf.writeByteArray(new byte[100]);
+        buf.writeUUID(UUID.randomUUID()); buf.writeVarInt(0); buf.writeVarInt(1); buf.writeVarInt(0); buf.writeVarInt(0); buf.writeByteArray(new byte[100]);
         assertThrows(RuntimeException.class, () -> ChartNetwork.Tiles.CODEC.decode(buf));
         assertThrows(RuntimeException.class, () -> ChartNetwork.Tiles.CODEC.decode(tiles(17)));   // 17 well-formed tiles: only the count rejects them
         assertEquals(16, ChartNetwork.Tiles.CODEC.decode(tiles(16)).tiles().size());
+    }
+    @Test void aHeldListLongerThanAChartIsRejectedBeforeAnythingIsRead() {
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        buf.writeUUID(UUID.randomUUID()); buf.writeVarInt(ChartTiles.MAX_TILES + 1);
+        for (int i = 0; i <= ChartTiles.MAX_TILES; i++) buf.writeLong(i);
+        buf.writeVarInt(0);
+        assertThrows(RuntimeException.class, () -> ChartNetwork.Tiles.CODEC.decode(buf));
     }
     @Test void stateRoundTrips() {
         CompoundTag t = new CompoundTag(); t.putBoolean("Engaged", true); t.putInt("RouteSpeed", 3);
