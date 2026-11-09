@@ -1,5 +1,6 @@
 package dev.skydock.ship;
 
+import dev.skydock.chart.RouteController;
 import dev.skydock.data.DockTier;
 import dev.skydock.network.ShipState;
 import io.netty.buffer.Unpooled;
@@ -81,5 +82,17 @@ class AutopilotTest {
         Autopilot.attach(ship, new Stub(Autopilot.Mode.GLIDE));
         Ship loaded = Ship.loadPersisted(ship.save(registries, true), registries);
         assertNull(loaded.autopilot); assertEquals(0, loaded.autopilotMode); assertFalse(loaded.cruise);
+    }
+    @Test void endingARouteForgetsItsTable() {
+        Ship s = new Ship(); s.autopilot = new RouteController(new BlockPos(1, 2, 3)); s.autopilotMode = Autopilot.Mode.ROUTE.ordinal();
+        s.routeTable = new BlockPos(1, 2, 3); s.routeLeg = 4;
+        Autopilot.drop(s);
+        assertNull(s.autopilot); assertEquals(0, s.autopilotMode); assertNull(s.routeTable); assertEquals(0, s.routeLeg);
+    }
+    @Test void endingAGlideLeavesAnyRouteFieldsAlone() {
+        Ship s = new Ship(); s.autopilot = new Stub(Autopilot.Mode.GLIDE); s.autopilotMode = Autopilot.Mode.GLIDE.ordinal();
+        s.routeTable = new BlockPos(1, 2, 3); s.routeLeg = 4;
+        Autopilot.end(null, s, null);
+        assertNull(s.autopilot); assertEquals(0, s.autopilotMode); assertEquals(new BlockPos(1, 2, 3), s.routeTable); assertEquals(4, s.routeLeg);
     }
 }

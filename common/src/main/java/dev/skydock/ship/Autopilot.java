@@ -67,7 +67,7 @@ public final class Autopilot {
     public static void end(MinecraftServer server, Ship ship, String messageKey) {
         if (ship.autopilot == null) return;
         Mode mode = ship.autopilot.mode();
-        ship.autopilot = null; ship.autopilotPausedUntil = 0; ship.autopilotMode = 0;
+        drop(ship); ship.autopilotPausedUntil = 0;
         if (mode == Mode.GLIDE) ship.throttle = ship.steering = ship.climb = ship.slide = 0;
         if (server == null) return;
         if (messageKey != null) {
@@ -75,6 +75,11 @@ public final class Autopilot {
             if (flyer != null) ShipManager.tell(flyer, messageKey);
         }
         ShipNetwork.syncPose(server, ship);
+    }
+    /** Lets go of the ship's controller; a route also forgets its table and leg, so it does not resume after a restart. */
+    public static void drop(Ship ship) {
+        if (ship.autopilot != null && ship.autopilot.mode() == Mode.ROUTE) { ship.routeTable = null; ship.routeLeg = 0; }
+        ship.autopilot = null; ship.autopilotMode = 0;
     }
     /** Whether the end rules (pilot gone, crew gone, unattended) apply: a glide and a route, never an NPC. */
     static boolean lapses(Mode mode) { return mode == Mode.GLIDE || mode == Mode.ROUTE; }

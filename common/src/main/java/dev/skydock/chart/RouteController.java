@@ -1,0 +1,186 @@
+package dev.skydock.chart;
+
+import dev.skydock.block.SkydockBlocks;
+import dev.skydock.ship.Autopilot;
+import dev.skydock.ship.FlightDynamics;
+import dev.skydock.ship.Navigation;
+import dev.skydock.ship.Ship;
+import dev.skydock.ship.ShipManager;
+import dev.skydock.ship.ShipPose;
+import dev.skydock.ship.Telegraph;
+import dev.skydock.ship.TerrainProbe;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Stream;
+
+/**
+ * Flies a chart table's route: it steers to each waypoint in turn through the heading lock, holds the waypoint's altitude or
+ * {@link TerrainProbe#CLEARANCE} blocks over the highest ground seen ahead, and steps the telegraph down when the ship cannot climb
+ * in time, back up once that ground is cleared. It flies through the ordinary holds and the telegraph, so the engines burn as usual.
+ */
+public final class RouteController implements Autopilot.Controller {
+    /** What {@link #adopt} answers for a telegraph step the route must end on. */
+    static final int END = Integer.MIN_VALUE, MAX_OBSTACLES = 16;
+    /** How far under the clearance a keel may sit and still count as clear: the altitude hold closes on its target and never reaches it. */
+    static final double CLEAR_SLACK = .5;
+    private static final int PROBE_TICKS = 20;
+    private static final int UNSET = Integer.MIN_VALUE;
+
+    /** A known ground height, at the column a probe read. */
+    record Obstacle(double x, double z, int height) {}
+
+    private final BlockPos table;
+    private int routeSpeed = UNSET, current = UNSET, written = UNSET;
+    private List<Obstacle> held = List.of();
+    private double trim;
+    private boolean approached;
+    private BlockPos target;
+    private long ticks;
+
+    /** {@code table} is the chart table's cell in the hull; the route speed is read from it on the first loaded tick. */
+    public RouteController(BlockPos table) { this.table = table.immutable(); }
+
+    @Override public Autopilot.Mode mode() { return Autopilot.Mode.ROUTE; }
+
+    /** The radius of the circle a ship turning at {@code turnRateDegPerTick} flies at {@code speedBpt}. */
+    static double turnRadius(double speedBpt, double turnRateDegPerTick) { return speedBpt / Math.toRadians(turnRateDegPerTick); }
+
+    /**
+     * Whether a waypoint the ship cannot reach inside its turning circle counts as passed: it was approached on this leg, it is now
+     * abeam or behind, and it lies within two turning radii and the arrival distance. {@code dx, dz} run from the pivot to its centre.
+     */
+    static boolean passed(double dx, double dz, double yaw, double turnRadius, boolean approached) {
+        if (!approached) return false;
+        Vec3 forward = ShipPose.rotate(new Vec3(0, 0, -1), yaw);
+        return dx * forward.x + dz * forward.z <= 0 && Math.hypot(dx, dz) <= 2 * turnRadius + Route.ARRIVAL;
+    }
+
+    /** The held and newly seen obstacles not yet behind the stern's clearance, the {@link #MAX_OBSTACLES} highest. */
+    static List<Obstacle> remember(List<Obstacle> held, List<Obstacle> seen, double x, double z, double yaw, double sternDistance) {
+        Vec3 forward = ShipPose.rotate(new Vec3(0, 0, -1), yaw);
+        double limit = -(sternDistance + TerrainProbe.CLEARANCE);
+        return Stream.concat(held.stream(), seen.stream())
+                .filter(o -> (o.x - x) * forward.x + (o.z - z) * forward.z >= limit)
+                .distinct()
+                .sorted(Comparator.comparingInt(Obstacle::height).reversed())
+                .limit(MAX_OBSTACLES)
+                .toList();
+    }
+
+    static int[] heights(List<Obstacle> held) { return held.stream().mapToInt(Obstacle::height).toArray(); }
+
+    /** Whether the keel clears every held obstacle by {@link TerrainProbe#CLEARANCE}, give or take {@link #CLEAR_SLACK}. */
+    static boolean clear(List<Obstacle> held, double keelY) {
+        for (Obstacle o : held) if (o.height + TerrainProbe.CLEARANCE - keelY > CLEAR_SLACK) return false;
+        return true;
+    }
+
+    /** The step to fly for the next second: the route speed once clear, one step slower when the climb cannot be made in time. */
+    static int speedStep(int current, int routeSpeed, boolean mustSlow, boolean clear) {
+        if (clear) return routeSpeed;
+        return mustSlow ? Math.max(Telegraph.STOP, current - 1) : current;
+    }
+
+    /** The step to fly once the table's speed changes: the new speed at once when at speed, else no faster than it. */
+    static int follow(int current, int routeSpeed, int tableSpeed) { return current == routeSpeed ? tableSpeed : Math.min(current, tableSpeed); }
+
+    /** The route speed a telegraph changed under the route becomes, or {@link #END} when it was stopped or put astern. */
+    static int adopt(int written, int observed) {
+        if (observed == written) return written;
+        return observed <= Telegraph.STOP ? END : Route.clampSpeed(observed);
+    }
+
+    /** Why a route the telegraph ended stopped: the engines ran dry, or someone stopped it. */
+    static String endKey(int written, int observed, boolean powered) {
+        return written > Telegraph.STOP && observed == Telegraph.STOP && !powered ? "message.skydock.route_no_fuel" : "message.skydock.route_stopped";
+    }
+
+    /** The altitude a finished route holds: the hold it flew (physics keeps it within 8 blocks of the ship), or the ship's own. */
+    static double finalHold(double hold, double y) { return Double.isNaN(hold) ? Math.round(y) : hold; }
+
+    @Override public void tick(MinecraftServer server, ServerLevel level, Ship ship) {
+        // The table must still be the one the ship flies, and still a chart table in the hull.
+        BlockState cell = ship.blocks.get(table);
+        if (!table.equals(ship.routeTable) || cell == null || !cell.is(SkydockBlocks.CHART_TABLE.get())) {
+            Autopilot.end(server, ship, "message.skydock.route_lost"); return;
+        }
+        ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
+        if (yard == null || ship.yard == null) return;
+        BlockPos pos = ship.yard.offset(table);
+        if (!yard.isLoaded(pos)) return;
+        if (!(yard.getBlockEntity(pos) instanceof ChartTableBlockEntity be)) { Autopilot.end(server, ship, "message.skydock.route_lost"); return; }
+
+        // 1. The table's speed: taken on the first loaded tick, followed whenever a SPEED press changes it.
+        if (routeSpeed == UNSET) routeSpeed = current = be.routeSpeed();
+        else if (be.routeSpeed() != routeSpeed) { current = follow(current, routeSpeed, be.routeSpeed()); routeSpeed = be.routeSpeed(); }
+
+        // 2. A telegraph moved under the route: a new speed is adopted, a stop ends the route.
+        if (written != UNSET && ship.telegraph != written) {
+            int adopted = adopt(written, ship.telegraph);
+            if (adopted == END) { Autopilot.end(server, ship, endKey(written, ship.telegraph, ship.powered)); return; }
+            routeSpeed = current = adopted; be.routeSpeed(adopted);
+        }
+
+        // 3. The leg.
+        List<BlockPos> waypoints = be.waypoints();
+        double x = ship.pose.x(), z = ship.pose.z(), yaw = ship.pose.yaw();
+        AABB hull = ship.hullBounds();
+        int leg = Route.nextLeg(waypoints, Math.clamp(ship.routeLeg, 0, waypoints.size()), x, z);
+        if (leg < waypoints.size()) {
+            BlockPos w = waypoints.get(leg);
+            double speed = ship.velocity.horizontalDistance();
+            double radius = turnRadius(speed, FlightDynamics.turnRate(ship.mass, Math.max(hull.getXsize(), hull.getZsize())));
+            if (passed(w.getX() + .5 - x, w.getZ() + .5 - z, yaw, radius, approached && w.equals(target))) leg++;
+        }
+        if (leg != ship.routeLeg) ship.routeLeg = leg;
+        if (leg >= waypoints.size()) {
+            ship.telegraph = Telegraph.STOP;
+            ship.holdAltitude = finalHold(ship.holdAltitude, ship.pose.y());
+            Autopilot.end(server, ship, "message.skydock.route_complete");
+            return;
+        }
+        BlockPos w = waypoints.get(leg);
+        if (!w.equals(target)) { target = w; trim = 0; approached = false; }
+
+        // 4. Steer for the waypoint.
+        double dx = w.getX() + .5 - x, dz = w.getZ() + .5 - z;
+        Vec3 forward = ShipPose.rotate(new Vec3(0, 0, -1), yaw);
+        if (dx * forward.x + dz * forward.z > 0) approached = true;
+        ship.headingLock = Navigation.berth(ship.pose, new Vec3(w.getX() + .5, ship.pose.y(), w.getZ() + .5), 0).bearing();
+        ship.cruise = false;
+
+        // 5. The leg's altitude and the pilot's trim on it.
+        int minBuild = level.getMinBuildHeight(), maxBuild = level.getMaxBuildHeight(), hullHeight = (int) Math.ceil(hull.getYsize());
+        int legY = Route.clampAltitude(w.getY(), minBuild, maxBuild, hullHeight);
+        int lo = Route.clampAltitude(Integer.MIN_VALUE, minBuild, maxBuild, hullHeight), hi = Route.clampAltitude(Integer.MAX_VALUE, minBuild, maxBuild, hullHeight);
+        trim = Math.clamp(legY + trim + ship.climb * .15, lo, hi) - legY;
+
+        // 6. Once a second, look ahead and set the speed.
+        if (ticks++ % PROBE_TICKS == 0 && !level.dimensionType().hasCeiling()) {
+            List<TerrainProbe.Probe> probes = TerrainProbe.probe(level, ship);
+            List<Obstacle> seen = new ArrayList<>(probes.size());
+            for (TerrainProbe.Probe p : probes) if (p.height() != TerrainProbe.UNKNOWN) seen.add(new Obstacle(p.x(), p.z(), p.height()));
+            held = remember(held, seen, x, z, yaw, hull.maxZ);
+            double bottom = ship.pose.y() + hull.minY;
+            double buoyancy = ship.mass <= 0 ? 0 : (ship.lift - ship.mass) / ship.mass;
+            double rate = TerrainProbe.climbRate(buoyancy, ship.nozzles.lift(), ship.powered);
+            double speed = ship.velocity.horizontalDistance();
+            boolean mustSlow = false;
+            for (TerrainProbe.Probe p : probes)
+                if (p.height() != TerrainProbe.UNKNOWN && TerrainProbe.mustSlow(p.height() + TerrainProbe.CLEARANCE - bottom, rate, p.distance(), speed)) mustSlow = true;
+            current = speedStep(current, routeSpeed, mustSlow, clear(held, bottom));
+        }
+
+        // 7. Write the hold and the telegraph.
+        ship.holdAltitude = Route.clampAltitude((int) Math.ceil(TerrainProbe.target(legY + trim, hull.minY, heights(held))), minBuild, maxBuild, hullHeight);
+        ship.telegraph = written = current;
+    }
+}
