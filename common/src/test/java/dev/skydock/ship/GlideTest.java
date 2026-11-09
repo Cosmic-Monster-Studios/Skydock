@@ -1,6 +1,8 @@
 package dev.skydock.ship;
 
 import dev.skydock.data.DockTier;
+import dev.skydock.engine.NozzleState;
+import dev.skydock.engine.Vectoring;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.Bootstrap;
@@ -177,15 +179,18 @@ class GlideTest {
         void step(Glide.Command command) {
             Vec3 forward = ShipPose.rotate(new Vec3(0, 0, -1), pose.yaw()), right = ShipPose.rotate(new Vec3(1, 0, 0), pose.yaw());
             double turnFactor = Handling.turnFactor(craft.fins(), Handling.airflow(velocity.horizontalDistance()), craft.turnSide());
-            // As ShipPhysics' gate: a pure sideways command opens it.
-            boolean powered = ShipPhysics.burnGate(false, command.throttle(), appliedThrottle, command.steering(), command.throttle(), command.slide());
+            // As ShipPhysics' gate: a pure sideways command opens it, and a glide holds the ship, so lift jets that can hover it burn.
+            NozzleState reach = new NozzleState(0, 0, craft.turnSide(), craft.sideNozzles(), craft.liftNozzles(), 0);
+            boolean hoverWanted = Vectoring.hoverWanted(craft.buoyancy(), craft.liftNozzles(), true);
+            boolean powered = ShipPhysics.burnGate(false, command.throttle(), appliedThrottle, command.steering(), command.throttle(), command.slide())
+                    || Vectoring.burns(reach, ShipPhysics.nozzleClimb(hoverWanted, command.climb()), command.slide());
             appliedThrottle = FlightDynamics.approach(appliedThrottle, Math.clamp(command.throttle(), -1, 1), .1);
             appliedClimb = FlightDynamics.approach(appliedClimb, command.climb(), .12);
             double thrust = powered ? appliedThrottle * FlightDynamics.ACCELERATION * craft.thrust() / craft.inertia() : 0;
             Vec3 lateral = new Vec3(velocity.x, 0, velocity.z).subtract(forward.scale(velocity.dot(forward)));
             double push = Handling.slidePush(powered, craft.sideNozzles(), command.slide(), craft.inertia());
             Vec3 next = velocity.multiply(.97, .9, .97).subtract(lateral.scale(Handling.slideDamping(0, push != 0))).add(forward.scale(thrust)).add(right.scale(push));
-            double vertical = craft.buoyancy() < 0 ? Handling.sink(craft.buoyancy(), 0, powered) : appliedClimb * Handling.climbAuthority(craft.buoyancy(), 0, powered);
+            double vertical = Vectoring.vertical(craft.buoyancy(), appliedClimb, powered ? reach : NozzleState.NONE, powered);
             next = new Vec3(next.x, next.y * .75 + vertical * .25, next.z);
             if (next.horizontalDistance() > FlightDynamics.MAX_SPEED) {
                 double scale = FlightDynamics.MAX_SPEED / next.horizontalDistance(); next = new Vec3(next.x * scale, next.y, next.z * scale);
@@ -295,5 +300,17 @@ class GlideTest {
             Descent d = descend(new Glide.Craft(SCOUT.inertia(), SCOUT.thrust(), SCOUT.turnRate(), 0, 0, 0, 0, -.5, true), height, 3.9);
             assertTrue(d.groundTick() >= 0 && d.groundVerticalBps() <= Touchdown.MAX_VERTICAL_BPS, "an overweight hull still sinks softly: " + height);
         }
+    }
+    @Test void anOverweightShipHoveringOnItsLiftJetsLandsWithinTheTimeout() {
+        for (double height : new double[]{.5, 6, 24}) for (double bps : new double[]{0, 3.9}) {
+            Descent d = descend(new Glide.Craft(SCOUT.inertia(), SCOUT.thrust(), SCOUT.turnRate(), 0, 0, 0, 4, -.1, true), height, bps);
+            String at = "height=" + height + " bps=" + bps;
+            assertTrue(d.groundTick() >= 0 && d.groundTick() < Glide.TIMEOUT, "reaches the ground before the glide times out: " + at);
+            assertTrue(d.minVerticalBps() >= -1.01, "descends at up to 1 b/s, as a buoyant ship does: " + at);
+            assertTrue(d.groundHorizontalBps() <= Touchdown.MAX_HORIZONTAL_BPS && d.groundVerticalBps() <= Touchdown.MAX_VERTICAL_BPS, "a skid touchdown: " + at);
+        }
+        Glide.Craft hovering = new Glide.Craft(SCOUT.inertia(), SCOUT.thrust(), SCOUT.turnRate(), 0, 0, 0, 4, -.1, true);
+        assertEquals(0, Glide.landingClimb(hovering, true), "on the ground the glide sends no climb");
+        assertTrue(Glide.landingClimb(hovering, false) < 0, "in the air it asks to sink");
     }
 }

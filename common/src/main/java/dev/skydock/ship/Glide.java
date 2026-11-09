@@ -3,6 +3,7 @@ package dev.skydock.ship;
 import dev.skydock.engine.DriveNetworks;
 import dev.skydock.engine.EngineControllerBlock;
 import dev.skydock.engine.NozzleState;
+import dev.skydock.engine.Vectoring;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -122,7 +123,7 @@ public final class Glide {
     /**
      * The inputs that fly the ship toward {@code target} this tick. A berth or post glide runs along the target's axis at
      * {@link #speedFor} (capped at {@link #FINAL_SPEED} once {@code holding}), slowed while the heading is off, and steers onto the axis
-     * (side nozzles slide onto it instead); a landing stops, then sinks at {@link #DESCENT}.
+     * (side nozzles slide onto it instead); a landing stops, then sinks at {@link #DESCENT} ({@link #landingClimb}).
      */
     public static Command command(Target target, ShipPose pose, Vec3 velocity, double yawVelocity, Craft craft, boolean holding) {
         ShipPose to = target.pose();
@@ -134,8 +135,7 @@ public final class Glide {
             u = 0;
             heading = to.yaw();
             if (craft.sideNozzles() > 0) slide = Math.clamp(-20 * lateralSpeed, -1, 1);
-            climb = horizontalSpeed * 20 >= 1 ? FlightDynamics.holdClimb(pose.y(), pose.y(), velocity.y)
-                    : craft.buoyancy() < 0 ? 0 : Math.clamp(-DESCENT / (STEADY * Handling.climbAuthority(craft.buoyancy(), craft.liftNozzles(), craft.powered())), -1, 0);
+            climb = horizontalSpeed * 20 >= 1 ? FlightDynamics.holdClimb(pose.y(), pose.y(), velocity.y) : landingClimb(craft, pose.y() <= to.y());
         } else {
             double s = along(to, pose), c = cross(to, pose), dir = s >= 0 ? 1 : -1;
             double speed = holding ? Math.min(speedFor(Math.abs(s)), FINAL_SPEED) : speedFor(Math.abs(s));
@@ -153,6 +153,19 @@ public final class Glide {
         double turn = Math.clamp(.1 * Mth.wrapDegrees(heading - pose.yaw()) - .5 * yawVelocity, -TURN, TURN);
         double steering = Math.clamp(turn / (craft.turnRate() * Handling.turnFactor(craft.fins(), Handling.airflow(horizontalSpeed), craft.turnSide())), -1, 1);
         return new Command((float) throttle, towardZero(steering), (float) climb, (float) slide);
+    }
+    /**
+     * The climb a landing sends once stopped: a ship that holds itself up (buoyant, or hovering on its lift jets, which fly it as
+     * neutral) sinks at {@link #DESCENT}; a heavy one that cannot hover sinks on its own, and nothing is sent once {@code down} on the
+     * ground, so no trim jet burns at touchdown.
+     */
+    static double landingClimb(Craft craft, boolean down) {
+        if (down) return 0;
+        // The glide holds the ship, so its fitted lift jets hover it whenever they could.
+        boolean hovers = Vectoring.hoverWanted(craft.buoyancy(), craft.liftNozzles(), true);
+        double buoyancy = hovers ? 0 : craft.buoyancy();
+        if (buoyancy < 0) return 0;
+        return Math.clamp(-DESCENT / (STEADY * Handling.climbAuthority(buoyancy, craft.liftNozzles(), hovers || craft.powered())), -1, 0);
     }
     /** The float nearest {@code v} that is no larger in size, so a steering input never turns faster than the {@link #TURN} it was sized for. */
     private static float towardZero(double v) {
