@@ -1,11 +1,14 @@
 package dev.skydock.engine;
 
 import dev.skydock.block.Era;
+import dev.skydock.ship.NozzleJob;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -27,7 +30,8 @@ class EngineControlsMenuTest {
         assertEquals(7, EngineControlsMenu.NOZZLES);
         assertEquals(12, EngineControlsMenu.BLOCKED);
         assertEquals(EngineControlsMenu.BLOCKED + 1, EngineControlsMenu.FUEL_TENTHS, "slots added after the planned ones keep 6b's indices");
-        assertEquals(16, EngineControlsMenu.COUNT);
+        assertEquals(EngineControlsMenu.TARGET + 1, EngineControlsMenu.ENGINES, "6b's engine count follows 6a's slots");
+        assertEquals(17, EngineControlsMenu.COUNT);
     }
 
     @Test void theFuelBarIsTheShareOfAFullStore() {
@@ -117,5 +121,22 @@ class EngineControlsMenuTest {
         assertEquals(5, EngineControllerBlockEntity.slots(Era.STEAM));
         assertEquals(0, EngineControllerBlockEntity.slots(Era.TURBINE));
         assertEquals(6, EngineControllerBlockEntity.slots(Era.AETHER));
+    }
+    @Test void screenCountsBlockedNozzles() {
+        BlockPos c = new BlockPos(0, 64, 0);
+        java.util.List<DriveNetworks.Nozzle> jets = java.util.List.of(
+                new DriveNetworks.Nozzle(c.south(2), NozzleJob.MAIN, 2.0, false, false),
+                new DriveNetworks.Nozzle(c.south(2).east(), NozzleJob.MAIN, 2.0, true, false),
+                new DriveNetworks.Nozzle(c.south(2).west(), NozzleJob.MAIN, 2.0, false, false));
+        DriveNetworks.Network n = new DriveNetworks.Network(Era.STEAM, java.util.List.of(c), jets);
+        assertArrayEquals(new int[] {2, 0, 0, 0, 0, 1}, EngineControlsMenu.nozzleSlots(n));
+        assertArrayEquals(new int[6], EngineControlsMenu.nozzleSlots(null), "an engine on no network reaches nothing");
+    }
+
+    @Test void theEngineSlotCountsTheNetworksEnginesAndZeroForNone() {
+        BlockPos c = new BlockPos(0, 64, 0);
+        assertEquals(0, EngineControlsMenu.engineSlot(null));
+        assertEquals(1, EngineControlsMenu.engineSlot(new DriveNetworks.Network(Era.STEAM, java.util.List.of(c), java.util.List.of())));
+        assertEquals(3, EngineControlsMenu.engineSlot(new DriveNetworks.Network(Era.STEAM, java.util.List.of(c, c.east(5), c.west(5)), java.util.List.of())));
     }
 }

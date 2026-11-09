@@ -23,6 +23,8 @@ public final class EngineControlsScreen extends AbstractContainerScreen<EngineCo
     private static final int DARK = 0xFF132C31, TEAL = 0xFF4FA89C, CANVAS = 0xFFE7D6AA, BRASS = 0xFFC69852, GOOD = 0xFF8BE2C8, LOW = 0xFFE7B98E,
             WHITE = 0xFFFFFFFF, WELL = 0xFF203C40;
     private static final String ELLIPSIS = "...";
+    /** The fuel bar sits on the fuel line's right, from {@code BAR_LEFT}; the room it left holds the nozzle lines. */
+    private static final int BAR_LEFT = 150, BAR_TOP = 35;
     private static final int LINE_X = 14, BAR_RIGHT = 268, LINE_WIDTH = BAR_RIGHT - LINE_X, MAX_WRAPPED = 3, GLASS_LEFT = 59, GLASS_RIGHT = 221, GLASS_TOP = 67, GLASS_BOTTOM = 85;
 
     public EngineControlsScreen(EngineControlsMenu menu, Inventory inventory, Component title) {
@@ -43,7 +45,7 @@ public final class EngineControlsScreen extends AbstractContainerScreen<EngineCo
             g.fill(x + 1, topPos + 68, x + 17, topPos + 84, WELL);
         }
         if (menu.design() != null) {
-            int top = topPos + 45, right = leftPos + BAR_RIGHT, x = leftPos + LINE_X;
+            int top = topPos + BAR_TOP, right = leftPos + BAR_RIGHT, x = leftPos + BAR_LEFT;
             g.fill(x, top, right, top + 6, BRASS);
             g.fill(x + 1, top + 1, right - 1, top + 5, WELL);
             int fill = (int) Math.round((right - x - 2) * menu.fuelBar());
@@ -70,8 +72,9 @@ public final class EngineControlsScreen extends AbstractContainerScreen<EngineCo
         if (design != null) {
             line(g, I18n.get("gui.skydock.engine_output", menu.outputPercent()), 23, WHITE);
             double minutes = menu.fuelMinutes();
-            line(g, I18n.get("gui.skydock.engine_controls_fuel", String.format(Locale.ROOT, "%.1f", minutes)), 34, minutes > 0 ? GOOD : LOW);
-            line(g, I18n.get("gui.skydock.engine_nozzles", menu.nozzles(0), menu.nozzles(1), menu.nozzles(2), menu.nozzles(3), menu.nozzles(4)), 55, BRASS);
+            String fuel = fit(I18n.get("gui.skydock.engine_controls_fuel", String.format(Locale.ROOT, "%.1f", minutes)), BAR_LEFT - LINE_X - 4);
+            g.drawString(font, fuel, LINE_X, 34, minutes > 0 ? GOOD : LOW, false);
+            nozzles(g);
         } else {
             EngineDesign target = menu.target();
             if (target != null) {
@@ -90,6 +93,24 @@ public final class EngineControlsScreen extends AbstractContainerScreen<EngineCo
             g.drawString(font, glass, middle - font.width(glass) / 2, y, menu.oilAvailable() ? WHITE : HudStatus.RED, true);
         }
         g.drawString(font, I18n.get("gui.skydock.inventory"), 60, 94, CANVAS, false);
+    }
+
+    /**
+     * The engine's duct network: the engines it joins, on the output line's right; its nozzles by job, or why it pushes nothing; and the
+     * nozzles that blow into a block, in amber.
+     */
+    private void nozzles(GuiGraphics g) {
+        int engines = menu.engines();
+        if (engines > 1) {
+            String joined = fit(I18n.get("gui.skydock.engine_joined", engines - 1), BAR_RIGHT - BAR_LEFT + 40);
+            g.drawString(font, joined, BAR_RIGHT - font.width(joined), 23, CANVAS, false);
+        }
+        boolean any = menu.blocked() > 0;
+        for (int job = 0; job < EngineControlsMenu.JOBS; job++) any |= menu.nozzles(job) > 0;
+        if (engines == 0) line(g, I18n.get("gui.skydock.nozzle_no_network"), 45, HudStatus.AMBER);
+        else if (!any) line(g, I18n.get("gui.skydock.nozzle_none"), 45, HudStatus.AMBER);
+        else line(g, I18n.get("gui.skydock.engine_nozzles", menu.nozzles(0), menu.nozzles(1), menu.nozzles(2), menu.nozzles(3), menu.nozzles(4)), 45, BRASS);
+        if (engines > 0 && menu.blocked() > 0) line(g, I18n.get("gui.skydock.nozzle_blocked", menu.blocked()), 55, HudStatus.AMBER);
     }
 
     /** One line of text at {@code y}, cut to the panel's width. */

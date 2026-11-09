@@ -38,7 +38,7 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
     public static final int MISSING_CASING = 3, MISSING_WORKING = 4, MISSING_OUTLET = 5;
     /** 1 when the pack has fuel oil. */
     public static final int OIL_AVAILABLE = 6;
-    /** Five nozzle counts by job (main, reverse, side, lift, trim) and the blocked nozzles; plan 6b fills them, 0 until then. */
+    /** Five unblocked nozzle counts by job (main, reverse, side, lift, trim) and the blocked nozzles of the engine's duct network. */
     public static final int NOZZLES = 7, JOBS = 5, BLOCKED = NOZZLES + JOBS;
     /** Tenths of a minute of full-load burning held, rounded down. */
     public static final int FUEL_TENTHS = BLOCKED + 1;
@@ -46,7 +46,11 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
     public static final int OIL = FUEL_TENTHS + 1;
     /** The design the missing counts are for, as {@link #DESIGN}; 0 when formed. */
     public static final int TARGET = OIL + 1;
-    public static final int COUNT = TARGET + 1;
+    /** The engines on the formed engine's duct network, itself included; 0 when it is on none. */
+    public static final int ENGINES = TARGET + 1;
+    public static final int COUNT = ENGINES + 1;
+    /** How far from the controller, on any axis, a world engine's duct network is looked for. */
+    static final int WORLD_REACH = 32;
     /** Furnace ticks in the reference steam fuel, coal, which sets a steam engine's full store. */
     static final double COAL_TICKS = 1600;
     private static final int REFRESH_TICKS = 20;
@@ -216,16 +220,50 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
         data.set(OUTPUT, ship == null ? 0 : outputSlot(ship.output));
     }
 
-    /** The engine's ship (null in the world) and, while unformed, the nearest design's missing parts; at most {@link Forming#MAX_READS} block reads. */
+    /**
+     * The engine's ship (null in the world), its duct network's nozzles once formed and, while unformed, the nearest design's missing parts:
+     * at most {@link Forming#MAX_READS} block reads, or in the world at most {@link DriveNetworks#MAX_CELLS} for the network.
+     */
     private void slowRefresh(EngineControllerBlockEntity engine, @Nullable EngineDesign design) {
         ship = engine.getLevel() instanceof ServerLevel level && level.dimension().equals(ShipManager.SHIPYARD)
                 ? ShipManager.byYard(level.getServer(), engine.getBlockPos()) : null;
+        DriveNetworks.Network network = design == null ? null : network(engine);
+        int[] nozzles = nozzleSlots(network);
+        for (int i = 0; i < nozzles.length; i++) data.set(NOZZLES + i, nozzles[i]);
+        data.set(ENGINES, engineSlot(network));
         Forming.Nearest nearest = design == null ? engine.nearest() : null;
         data.set(TARGET, nearest == null ? 0 : designSlot(era, nearest.design()));
         data.set(MISSING_CASING, nearest == null ? 0 : nearest.missing().counts().get(Role.CASING));
         data.set(MISSING_WORKING, nearest == null ? 0 : nearest.missing().counts().get(Role.WORKING));
         data.set(MISSING_OUTLET, nearest == null ? 0 : nearest.missing().counts().get(Role.OUTLET));
     }
+
+    /** The formed engine's duct network: aboard, from the ship's own per-revision networks in the ship frame; in the world, a capped flood. */
+    private @Nullable DriveNetworks.Network network(EngineControllerBlockEntity engine) {
+        BlockPos at = engine.getBlockPos();
+        DriveNetworks nets;
+        if (ship != null) {
+            at = at.subtract(ship.yard);
+            nets = ship.driveNetworks();
+        } else if (engine.getLevel() != null) {
+            nets = DriveNetworks.around(at, engine.getLevel()::getBlockState, WORLD_REACH);
+        } else return null;
+        int i = nets.networkOf(at);
+        return i < 0 ? null : nets.networks().get(i);
+    }
+
+    /** The screen's nozzle slots for {@code n}: the unblocked main, reverse, side, lift and trim counts, then the blocked; all 0 for none. */
+    static int[] nozzleSlots(@Nullable DriveNetworks.Network n) {
+        int[] slots = new int[JOBS + 1];
+        if (n == null) return slots;
+        dev.skydock.ship.NozzleJob[] jobs = dev.skydock.ship.NozzleJob.values();
+        for (int i = 0; i < JOBS; i++) slots[i] = Math.min(Short.MAX_VALUE, n.count(jobs[i], false));
+        slots[JOBS] = Math.min(Short.MAX_VALUE, n.blocked());
+        return slots;
+    }
+
+    /** The engines on {@code n}, 0 for none. */
+    static int engineSlot(@Nullable DriveNetworks.Network n) { return n == null ? 0 : Math.min(Short.MAX_VALUE, n.engines().size()); }
 
     /** The fuel bar's fill, 0 to 1. */
     public double fuelBar() { return Math.clamp(data.get(FUEL), 0, 1000) / 1000.0; }
@@ -249,10 +287,12 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
     public boolean oilAvailable() { return data.get(OIL_AVAILABLE) != 0; }
     /** The turbine's oil, in mB. */
     public int oil() { return Math.max(0, data.get(OIL)); }
-    /** The nozzles of job {@code job} (0 main, 1 reverse, 2 side, 3 lift, 4 trim) the engine feeds; 0 until plan 6b. */
+    /** The unblocked nozzles of job {@code job} (0 main, 1 reverse, 2 side, 3 lift, 4 trim) the engine's network feeds. */
     public int nozzles(int job) { return job >= 0 && job < JOBS ? data.get(NOZZLES + job) : 0; }
-    /** The engine's nozzles that blow into the hull; 0 until plan 6b. */
+    /** The engine's network's nozzles that blow into a block. */
     public int blocked() { return data.get(BLOCKED); }
+    /** The engines on the formed engine's network, itself included; 0 when it is on none. */
+    public int engines() { return Math.max(0, data.get(ENGINES)); }
 
     @Override public boolean stillValid(Player player) { return controller == null || controller.stillValid(player); }
 

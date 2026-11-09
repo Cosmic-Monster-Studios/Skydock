@@ -306,6 +306,38 @@ public record DriveNetworks(List<Network> networks) {
         return -1;
     }
 
+    /** The duct cells these networks flood, read through {@code at}: what a renderer lights while the networks are live. */
+    public java.util.Set<BlockPos> ducts(Function<BlockPos, BlockState> at) { return ducts(at, Kinds.TAGS); }
+
+    /**
+     * The duct cells reached from every network engine's outlets through the same links the flood follows; jets end a branch. It reads at
+     * most {@link #MAX_CELLS} cells, so it is bounded on any hull; built once per hull revision, never per tick.
+     */
+    public java.util.Set<BlockPos> ducts(Function<BlockPos, BlockState> at, Kinds kinds) {
+        java.util.Set<BlockPos> ducts = new java.util.HashSet<>(), visited = new java.util.HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        for (Network n : networks) for (BlockPos e : n.engines) {
+            Kinds.Engine engine = kinds.engine(e, at.apply(e));
+            if (engine != null) for (BlockPos o : engine.outlets()) if (visited.add(o)) queue.add(o);
+        }
+        while (!queue.isEmpty() && visited.size() < MAX_CELLS) {
+            BlockPos p = queue.poll();
+            BlockState s = at.apply(p);
+            if (s == null || kinds.nozzle(s) != null) continue;
+            if (kinds.duct(s) != null) ducts.add(p);
+            for (Direction d : Direction.values()) {
+                BlockPos n = p.relative(d);
+                if (visited.contains(n)) continue;
+                BlockState ns = at.apply(n);
+                if (ns != null && kinds.nozzle(ns) == null && joins(s, d, ns, kinds)) {
+                    visited.add(n.immutable());
+                    queue.add(n);
+                }
+            }
+        }
+        return ducts;
+    }
+
     /** The summed capacity of every network's unblocked aft jets. */
     public double forwardCapacity() {
         double sum = 0;

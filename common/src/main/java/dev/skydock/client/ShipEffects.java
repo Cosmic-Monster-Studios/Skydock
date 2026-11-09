@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.*;
 
 /**
- * Smoke from old engines and smokestacks, spent from the shared {@link ParticleBudget}. Particles are made where the hull is now and
+ * Smoke from old engines and smokestacks, and plumes from live jets ({@link NozzlePlumes}), spent from the shared {@link ParticleBudget}. Particles are made where the hull is now and
  * never take the ship's velocity, so a moving ship leaves its smoke behind. Formed engines emit from their own renderer.
  * Also the engine loops of the six nearest burning engines, aether chimes, and the wind heard aboard.
  */
@@ -35,8 +35,9 @@ public final class ShipEffects {
         /** Every engine aboard, old or formed, and their cells for the loops' per-tick check. */
         List<HeardEngine> engines;
         Set<BlockPos> engineCells;
-        /** Engine smoke, FLANK large smoke, stack puffs and FLANK plumes. */
-        final ParticleBudget.Pace engine = new ParticleBudget.Pace(), large = new ParticleBudget.Pace(), stack = new ParticleBudget.Pace(), plume = new ParticleBudget.Pace();
+        /** Engine smoke, FLANK large smoke, stack puffs, FLANK plumes and jet plumes. */
+        final ParticleBudget.Pace engine = new ParticleBudget.Pace(), large = new ParticleBudget.Pace(), stack = new ParticleBudget.Pace(), plume = new ParticleBudget.Pace(),
+                jets = new ParticleBudget.Pace();
     }
     private static final Map<UUID, State> STATES = ClientShipState.map();
     /** Each ship's playing engine loops, by engine then layer; an engine stays here while its layers fade. */
@@ -88,6 +89,10 @@ public final class ShipEffects {
             n = state.plume.emit(clientTick, (flank && fuelled ? EffectMath.PLUME_RATE : 0) * stacks, d, setting, paused);
             ParticleOptions plume = state.stackSmoke == EffectMath.Smoke.SOOT ? ParticleTypes.CAMPFIRE_COSY_SMOKE : SkydockParticles.STEAM_PUFF.get();
             for (int i = 0; i < n; i++) rise(mc, ship, e.stackTops().get(random.nextInt(e.stackTops().size())), plume);
+            // Jet plumes: four a tick per live jet at full output, each from a random live jet; live is every reached jet while POWERED.
+            List<NozzlePlumes.Jet> live = ship.powered ? NozzlePlumes.jets(ship).live() : List.of();
+            n = state.jets.emit(clientTick, NozzlePlumes.rate(ship.output, live.size()), d, setting, paused);
+            for (int i = 0; i < n; i++) NozzlePlumes.spawn(mc.particleEngine, ship, live.get(random.nextInt(live.size())), ship.output, random);
         }
         // Paused, the sound engine holds its channels; anything started now would play through the pause.
         if (!paused) { engineSounds(mc, eye, random); wind(mc); }

@@ -77,6 +77,8 @@ public final class GaugeCluster {
             return;
         }
         dial(g, mc, ship, alert, x, y);
+        // In the dial's top-left corner, clear of its ticks (radius 26 about y + 38) and its centred label.
+        NozzleDiagram.render(g, x + 4, y + 4, ship);
         reading(g, mc, x, y + 62, "hud.skydock.gauge_speed_label", speedText, speed / MAX_SPEED, false);
         altitude(g, mc, ship, x, y + 76, climb);
         reading(g, mc, x, y + 86, "hud.skydock.gauge_climb_label", I18n.get("hud.skydock.gauge_climb", String.format(Locale.ROOT, "%+.1f", climb)), climb / MAX_CLIMB, true);

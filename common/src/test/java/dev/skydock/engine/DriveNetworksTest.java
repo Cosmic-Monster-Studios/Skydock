@@ -383,4 +383,16 @@ class DriveNetworksTest {
         if (an != null) return (an == bd || an == bo) && side != k.blows(a);
         return false;
     }
+    @Test void ductsAreTheDuctCellsANetworkFloodsAndNoOthers() {
+        // Outlet O, chains east then south to a jet; a stray chain off on its own and a chain past the jet are not reached.
+        Hull hull = new Hull().engine(C, Era.STEAM, 2.0, O);
+        BlockPos a = O.east(), b = a.east(), c = b.south(), jet = c.south();
+        hull.put(a, chain()).put(b, chain()).put(c, chain()).put(jet, dispenser(Direction.SOUTH));
+        hull.put(jet.east(), chain()).put(new BlockPos(20, 64, 20), chain());
+        // A turbine duct touching the steam run is another era and is not reached either.
+        hull.put(a.north(), bars());
+        DriveNetworks n = hull.build();
+        assertEquals(Set.of(a, b, c), n.ducts(hull.at(), kinds(hull.engines)));
+        assertEquals(Set.of(), new Hull().build().ducts(hull.at(), kinds(hull.engines)), "no networks, no ducts");
+    }
 }
