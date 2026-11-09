@@ -12,6 +12,7 @@ import dev.skydock.client.part.FuelBunkerRenderer;
 import dev.skydock.client.part.InstrumentPanelRenderer;
 import dev.skydock.client.part.NozzleRenderer;
 import dev.skydock.client.part.RudderFinRenderer;
+import dev.skydock.client.part.SearchlightRenderer;
 import dev.skydock.client.part.SpeedPennantRenderer;
 import dev.skydock.client.part.StabiliserRenderer;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -53,6 +54,7 @@ public final class ShipPartRenderers {
         SkydockBlocks.EXHAUST_JET.listen(block -> register(block, jets));
         SkydockBlocks.AETHER_JET.listen(block -> register(block, jets));
         SkydockBlocks.AETHER_CONDUIT.listen(block -> register(block, NozzleRenderer.conduit()));
+        SkydockBlocks.SEARCHLIGHT.listen(block -> register(block, new SearchlightRenderer()));
         SkydockBlocks.PART_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.FUEL_BUNKER_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.ENGINE_CONTROLLER_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));

@@ -50,6 +50,8 @@ The brass conduit is the same kind of part set: configure `core`, `arm` and `inv
 
 The smokestack is a part set too: `segment` and `top` under `smokestack.parts`, exported as `smokestack_segment` and `smokestack_top`, with the item model's parent `skydock:block/smokestack_top`. Its blockstate is hand-written (`up=true` is the segment, `up=false` the capped top) and never written by the importer.
 
+The searchlight is a part set as well: `base` and `inventory` under `searchlight.parts`, exported as `searchlight_base` and `searchlight_inventory`, with the item model's parent `skydock:block/searchlight_inventory`. Its blockstate is hand-written (every facing, lit or not, on the base model) and never written by the importer. Its `searchlight_yoke`, `searchlight_head` and `searchlight_lens` pieces are plain ids marked `"piece": true`. These models mix `palette_v2` tiles with the `glass` set, so their entries carry no `palette`: each texture resolves by its own folder.
+
 ## Pieces
 
 A piece is a hidden block that a part renderer draws; it has a blockstate and a block model but no item. Mark its entry `"piece": true` (for example `"models": { "brass_conduit_glow": { "piece": true } }`) and the importer writes no `models/item/<id>.json` for it. Without the flag every plain id gets an item model. Put any new shared material textures below `textures/palette/`, for example `textures/palette/amber.png` or `textures/palette/edge.png`; they import as `skydock:block/palette/amber` and `skydock:block/palette/edge`.

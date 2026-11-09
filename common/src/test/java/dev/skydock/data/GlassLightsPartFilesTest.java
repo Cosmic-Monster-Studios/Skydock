@@ -35,6 +35,32 @@ class GlassLightsPartFilesTest {
         assertEquals(40, stairVariants().size());
         assertVariantBlock("canopy_glass_stairs", stairVariants(), "pickaxe", 4, 6.0);
     }
+    /** Four facings, each lit or not. */
+    static Set<String> searchlightVariants() {
+        Set<String> keys = new HashSet<>();
+        for (String facing : List.of("north", "east", "south", "west")) for (String lit : List.of("false", "true")) keys.add("facing=" + facing + ",lit=" + lit);
+        return keys;
+    }
+    @Test void aSearchlightIsAPartWithATurningYokeHeadAndLens() throws IOException {
+        assertVariantBlock("searchlight", searchlightVariants(), "pickaxe", 1, 30.0);
+        assertTrue(exists("assets/skydock/models/block/searchlight_inventory.json"), "searchlight inventory model");
+        assertEquals("skydock:block/searchlight_inventory", json("assets/skydock/models/item/searchlight.json").get("parent").getAsString());
+        assertPiece("searchlight_yoke");
+        assertPiece("searchlight_head");
+        assertPiece("searchlight_lens");
+    }
+    @Test void aSearchlightHasABaseForEveryFacingLitOrNot() throws IOException {
+        JsonObject variants = json("assets/skydock/blockstates/searchlight.json").getAsJsonObject("variants");
+        assertEquals(8, variants.size());
+        List<String> facings = List.of("north", "east", "south", "west");
+        for (int i = 0; i < 4; i++) for (String lit : List.of("false", "true")) {
+            String facing = facings.get(i);
+            JsonObject v = variants.getAsJsonObject("facing=" + facing + ",lit=" + lit);
+            assertNotNull(v, facing + " lit=" + lit);
+            assertEquals("skydock:block/searchlight_base", v.get("model").getAsString());
+            assertEquals(90 * i, v.has("y") ? v.get("y").getAsInt() : 0, facing + " turns its base");
+        }
+    }
     @Test void aDoubleCanopySlabDropsTwo() throws IOException {
         JsonObject pool = json("data/skydock/loot_table/blocks/canopy_glass_slab.json").getAsJsonArray("pools").get(0).getAsJsonObject();
         assertEquals("minecraft:survives_explosion", pool.getAsJsonArray("conditions").get(0).getAsJsonObject().get("condition").getAsString());
@@ -68,6 +94,7 @@ class GlassLightsPartFilesTest {
         Path glass = RESOURCES.resolve("assets/skydock/textures/block/glass");
         assertTrue(exists("assets/skydock/textures/block/glass/canopy.png"), "canopy texture");
         assertTrue(exists("assets/skydock/textures/block/glass/porthole.png"), "porthole texture");
+        assertTrue(exists("assets/skydock/textures/block/glass/lens_white.png"), "searchlight lens texture");
         try (Stream<Path> files = Files.list(glass)) {
             for (Path png : files.filter(p -> p.toString().endsWith(".png")).toList()) {
                 BufferedImage image = ImageIO.read(png.toFile());

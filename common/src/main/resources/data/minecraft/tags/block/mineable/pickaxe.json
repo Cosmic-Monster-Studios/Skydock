@@ -53,6 +53,7 @@
     "skydock:brass_porthole",
     "skydock:canopy_glass",
     "skydock:canopy_glass_slab",
-    "skydock:canopy_glass_stairs"
+    "skydock:canopy_glass_stairs",
+    "skydock:searchlight"
   ]
 }

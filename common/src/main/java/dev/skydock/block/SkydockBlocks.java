@@ -36,6 +36,7 @@ import dev.skydock.part.MooringPostBlock;
 import dev.skydock.part.MooringPostBlockEntity;
 import dev.skydock.part.FuelBunkerMenu;
 import dev.skydock.part.RudderFinBlock;
+import dev.skydock.part.SearchlightBlock;
 import dev.skydock.part.SmokestackBlock;
 import dev.skydock.part.SpeedPennantBlock;
 import dev.skydock.part.StabiliserBlock;
@@ -139,6 +140,11 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<CanopyGlass.Full> CANOPY_GLASS = register("canopy_glass", () -> new CanopyGlass.Full(glass(1.5f, SoundType.GLASS)));
     public static final RegistrySupplier<CanopyGlass.Slab> CANOPY_GLASS_SLAB = register("canopy_glass_slab", () -> new CanopyGlass.Slab(glass(1.5f, SoundType.GLASS)));
     public static final RegistrySupplier<CanopyGlass.Stairs> CANOPY_GLASS_STAIRS = register("canopy_glass_stairs", () -> new CanopyGlass.Stairs(CANOPY_GLASS.get().defaultBlockState(), glass(1.5f, SoundType.GLASS)));
+    /** A lamp the pilot aims by looking; its yoke turns in yaw, its drum and lens in yaw and pitch. */
+    public static final RegistrySupplier<SearchlightBlock> SEARCHLIGHT = part("searchlight", () -> new SearchlightBlock(props().strength(3)));
+    public static final RegistrySupplier<Block> SEARCHLIGHT_YOKE = piece("searchlight_yoke");
+    public static final RegistrySupplier<Block> SEARCHLIGHT_HEAD = piece("searchlight_head");
+    public static final RegistrySupplier<Block> SEARCHLIGHT_LENS = piece("searchlight_lens");
     /** An aether crystal: the aether drive's fuel, 24,000 furnace ticks each; not furnace fuel. */
     public static final RegistrySupplier<Item> AETHER_CRYSTAL = ITEMS.register("aether_crystal", () -> new Item(new Item.Properties()));
     /** A cluster growing on budding aether: no item, never crafted; only a large one drops crystals. */

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "GLG",
+    " R "
+  ],
+  "key": {
+    "C": { "item": "minecraft:copper_ingot" },
+    "G": { "item": "minecraft:glass" },
+    "L": { "item": "minecraft:glowstone" },
+    "R": { "item": "minecraft:redstone" }
+  },
+  "result": { "id": "skydock:searchlight", "count": 1 }
+}

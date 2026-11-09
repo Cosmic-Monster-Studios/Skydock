@@ -7,6 +7,7 @@ Glass renders in the cutout layer, which drops texels below alpha 0.1 and draws 
 the sheen and tints are light opaque texels, never part-alpha ones.
   canopy    clear pane, 1 px brass glazing bar with rivet gussets, violet-white sheen 1 px in, one diagonal glint
   porthole  clear, teal tint ring at the rim, a glint (the pane of the Brass Porthole model)
+  lens_white  searchlight lens: warm rim, two reflector rings, bulb, clear gaps between (the drum's reflector shows through)
 """
 import json, math, os, struct, zlib
 
@@ -26,6 +27,7 @@ def ramp(*hs):
 BRASS = ramp("4b2e1b", "6c4929", "8d6638", "ae8547", "be9c66", "cbb289", "d9c8ab")
 SHEEN = ramp("b9aed6", "d2c8ec", "e6def7", "f7f3ff")   # violet-white
 TEAL = ramp("3f8e88", "5fb3aa", "8fd0c8", "b9e8e1", "e6fbf8")
+WARM = ramp("8a7046", "b39660", "d9c08a", "f2dfb4", "fff2d8", "fffcf2")
 CLEAR = (0, 0, 0, 0)
 PIXELS = [(x, y) for y in range(16) for x in range(16)]
 
@@ -151,7 +153,25 @@ def porthole(tint=TEAL):
     return a
 
 
-TILES = {"canopy": canopy, "porthole": porthole}
+# ------------------------------------------------------------- searchlight
+
+def lens_white():
+    a = blank()
+    bands = ((6.3, 7.3, WARM[4], WARM[3], WARM[1]), (4.4, 5.3, WARM[3], WARM[2], WARM[1]), (2.3, 3.1, WARM[4], WARM[3], WARM[2]))
+    for x, y in PIXELS:
+        r, dx, dy = polar(x, y)
+        side, ang = lit_side(dx, dy), angle(dx, dy)
+        for r0, r1, hi, mid, lo in bands:   # rim, outer and inner reflector rings
+            if r0 <= r < r1:
+                a[y][x] = hi if side > .4 else lo if side < -.4 else mid
+        if r < 1.15:
+            a[y][x] = WARM[5]   # bulb
+        if 5.3 <= r < 6.3 and any(abs(((ang - t) + 180) % 360 - 180) < 6 for t in (45, 135, 225, 315)):
+            a[y][x] = WARM[2]   # Fresnel mould ribs across the outer gap
+    return a
+
+
+TILES = {"canopy": canopy, "porthole": porthole, "lens_white": lens_white}
 
 # ------------------------------------------------------------ canopy json
 

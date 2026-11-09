@@ -46,7 +46,8 @@
     "skydock:aether_jet": 60,
     "skydock:canopy_glass": 8,
     "skydock:canopy_glass_slab": 4,
-    "skydock:canopy_glass_stairs": 6
+    "skydock:canopy_glass_stairs": 6,
+    "skydock:searchlight": 30
   },
   "lift": {
     "skydock:aether_envelope": 1500
