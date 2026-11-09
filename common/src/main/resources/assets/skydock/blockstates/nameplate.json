@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "skydock:block/nameplate"
+    },
+    "facing=east": {
+      "model": "skydock:block/nameplate",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "skydock:block/nameplate",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "skydock:block/nameplate",
+      "y": 270
+    }
+  }
+}

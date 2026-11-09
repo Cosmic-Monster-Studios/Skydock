@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "CSC"
+  ],
+  "key": {
+    "C": { "item": "minecraft:copper_ingot" },
+    "S": { "tag": "minecraft:signs" }
+  },
+  "result": { "id": "skydock:nameplate", "count": 1 }
+}

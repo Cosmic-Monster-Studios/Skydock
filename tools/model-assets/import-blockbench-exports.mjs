@@ -41,9 +41,10 @@ const ids = [
   'aether_crystal_cluster_0', 'aether_crystal_cluster_1', 'aether_crystal_cluster_2',
   'brass_porthole',
   'searchlight', 'searchlight_yoke', 'searchlight_head', 'searchlight_lens',
-  'running_light', 'running_light_glow'
+  'running_light', 'running_light_glow',
+  'nameplate'
 ];
-const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker', 'speed_pennant', 'boarding_ramp', 'steam_engine_controls', 'turbine_engine_controls', 'aether_engine_breech', 'oil_tank', 'crystal_rack']);
+const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker', 'speed_pennant', 'boarding_ramp', 'steam_engine_controls', 'turbine_engine_controls', 'aether_engine_breech', 'oil_tank', 'crystal_rack', 'nameplate']);
 // Blocks laid along a horizontal axis: the runners of a landing skid.
 const axisIds = new Set(['landing_skid']);
 // Blocks whose multipart blockstate is Java-owned: each is imported as named part models plus an item model that uses one of them.

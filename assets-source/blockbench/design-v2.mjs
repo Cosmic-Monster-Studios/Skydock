@@ -10,6 +10,7 @@ import partsLiftFuel from './parts-lift-fuel.mjs';
 import partsFeel from './parts-feel.mjs';
 import partsLanding from './parts-landing.mjs';
 import partsLights from './parts-lights.mjs';
+import partsDeck from './parts-deck.mjs';
 const liftLayouts=JSON.parse(readFileSync(new URL('./lift-envelope-layouts.json',import.meta.url),'utf8'));
 export const palette={brass:'#b58b4a',dark:'#30383c',wood:'#775436',teal:'#245552',cream:'#d8cba9',blueprint:'#183f48',glow:'#6de5df',iron:'#657173',leather:'#593930',canvas:'#d8cba9',amber:'#e8a63a',edge:'#d3ad66',silk:'#e2dbec',bunker_iron:'#5e6262',bunker_soot:'#2f3639',bunker_brass:'#b08c4d',bunker_dial:'#a49878',bunker_plate:'#2f2d27',conduit_brass:'#b18541',conduit_glass:'#113538',conduit_glow:'#777777',stack_iron:'#434a57',stack_mouth:'#2d2b2a',pennant_cloth:'#357367'};
 const models={};let parts=[];
@@ -33,7 +34,7 @@ for(let mask=0;mask<64;mask++)model('lift_cell_'+mask,()=>{
     const surface=side==='north'?Math.min(at(6),at(8)):Math.max(at(6),at(8)),z=surface-.12;box('Suspension buckle','brass',[6.5,6.5,z],[9.5,9.5,z+.24]);box('Buckle inset','teal',[7,7,side==='north'?z-.04:z+.24],[9,9,side==='north'?z:z+.28]);
   }
 });
-Object.assign(models,detailedEngines,detailedDocks,detailedFittings,partsHelm,partsHandling,partsLiftFuel,partsFeel,partsLanding,partsLights); models.helm=detailedHelm;
+Object.assign(models,detailedEngines,detailedDocks,detailedFittings,partsHelm,partsHandling,partsLiftFuel,partsFeel,partsLanding,partsLights,partsDeck); models.helm=detailedHelm;
 export {models};
 if(process.argv[2])writeFileSync(process.argv[2],JSON.stringify({palette,models},null,2));
 

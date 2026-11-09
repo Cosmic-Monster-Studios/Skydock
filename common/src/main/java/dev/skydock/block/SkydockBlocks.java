@@ -34,6 +34,8 @@ import dev.skydock.part.FuelBunkerBlockEntity;
 import dev.skydock.part.LandingSkidBlock;
 import dev.skydock.part.MooringPostBlock;
 import dev.skydock.part.MooringPostBlockEntity;
+import dev.skydock.part.NameplateBlock;
+import dev.skydock.part.NameplateBlockEntity;
 import dev.skydock.part.FuelBunkerMenu;
 import dev.skydock.part.RudderFinBlock;
 import dev.skydock.part.RunningLightBlock;
@@ -151,6 +153,10 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<Block> RUNNING_LIGHT_GLOW = piece("running_light_glow");
     public static final RegistrySupplier<Block> RUNNING_LIGHT_GLOW_RED = piece("running_light_glow_red");
     public static final RegistrySupplier<Block> RUNNING_LIGHT_GLOW_GREEN = piece("running_light_glow_green");
+    /** A brass plate showing its ship's name: the ship's own aboard, the name it was given in the world. */
+    public static final RegistrySupplier<NameplateBlock> NAMEPLATE = register("nameplate", () -> new NameplateBlock(props().strength(2)));
+    public static final RegistrySupplier<BlockEntityType<NameplateBlockEntity>> NAMEPLATE_ENTITY = ENTITIES.register("nameplate", () ->
+            BlockEntityType.Builder.of(NameplateBlockEntity::new, NAMEPLATE.get()).build(null));
     /** An aether crystal: the aether drive's fuel, 24,000 furnace ticks each; not furnace fuel. */
     public static final RegistrySupplier<Item> AETHER_CRYSTAL = ITEMS.register("aether_crystal", () -> new Item(new Item.Properties()));
     /** A cluster growing on budding aether: no item, never crafted; only a large one drops crystals. */

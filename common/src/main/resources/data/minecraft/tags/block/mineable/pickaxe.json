@@ -55,6 +55,7 @@
     "skydock:canopy_glass_slab",
     "skydock:canopy_glass_stairs",
     "skydock:searchlight",
-    "skydock:running_light"
+    "skydock:running_light",
+    "skydock:nameplate"
   ]
 }
