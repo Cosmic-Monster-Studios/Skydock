@@ -38,6 +38,7 @@ public final class Skydock {
         dev.skydock.chart.ChartNetwork.init();
         dev.architectury.event.events.common.PlayerEvent.PLAYER_JOIN.register(dev.skydock.cargo.CargoService::sync);
         dev.architectury.event.events.common.PlayerEvent.PLAYER_QUIT.register(dev.skydock.ship.ShipManager::playerLeft);
+        dev.architectury.event.events.common.PlayerEvent.PLAYER_QUIT.register(dev.skydock.chart.ChartNetwork::forget);
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new MassTable(), id("mass"));
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new dev.skydock.engine.FuelOils(), id("fuel_oils"));
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new PatternLoader(), id("patterns"));
@@ -51,6 +52,7 @@ public final class Skydock {
         LifecycleEvent.SERVER_STOPPED.register(dev.skydock.cargo.Shop::stopped);
         LifecycleEvent.SERVER_STOPPED.register(dev.skydock.cargo.TerminalSites::stopped);
         LifecycleEvent.SERVER_STOPPED.register(ShipManager::stop);
+        LifecycleEvent.SERVER_STOPPED.register(server -> dev.skydock.chart.ChartNetwork.clear());
         LifecycleEvent.SERVER_STOPPED.register(AssemblyManager::stop);
         TickEvent.SERVER_PRE.register(server -> dev.skydock.engine.FuelOils.newTick());
         TickEvent.SERVER_PRE.register(ShipManager::tick);

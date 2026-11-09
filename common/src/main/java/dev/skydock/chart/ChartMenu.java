@@ -10,11 +10,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
-/** The slotless menu behind the chart screen: which table it shows, aboard which ship, and which tiles the player already has. */
+/** The slotless menu behind the chart screen: which table it shows and aboard which ship. */
 public final class ChartMenu extends AbstractContainerMenu {
     /** Written in place of a ship id for a table that is not aboard a launched ship. */
     public static final UUID WORLD = Util.NIL_UUID;
@@ -25,10 +23,6 @@ public final class ChartMenu extends AbstractContainerMenu {
     public final BlockPos local;
     public final UUID chart;
     private final ServerPlayer player;
-    /** Server only: the revision of each tile last sent to this player. */
-    final Map<Long, Integer> sent = new HashMap<>();
-    /** Server only: the chart instance {@link #sent} refers to; a replaced instance restarts its revisions. */
-    ChartData sentFrom;
     /** Server only: the server tick of the last waypoint action taken through this menu. */
     long lastAction = Long.MIN_VALUE;
     private int lastPush;

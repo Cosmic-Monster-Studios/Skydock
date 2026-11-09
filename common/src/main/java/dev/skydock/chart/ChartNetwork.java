@@ -32,6 +32,8 @@ public final class ChartNetwork {
     static final int MAX_STEP = 64;
     public static Consumer<Tiles> tilesReceiver = ignored -> {};
     public static Consumer<State> stateReceiver = ignored -> {};
+    /** Server only: per player, what of their last chart they hold and what they were sent lately. Kept across menu opens. */
+    private static final Map<UUID, ChartStream> STREAMS = new HashMap<>();
     private ChartNetwork() {}
 
     /** A button or click on the chart screen; what {@code index}, {@code x}, {@code y} and {@code z} mean depends on {@code action}. */
@@ -95,27 +97,28 @@ public final class ChartNetwork {
 
     public static void send(int containerId, int action, int index, int x, int y, int z) { NetworkManager.sendToServer(new Action(containerId, action, index, x, y, z)); }
 
+    /** Forgets what a player who left was sent. */
+    public static void forget(ServerPlayer player) { STREAMS.remove(player.getUUID()); }
+    /** Forgets every player's record when the server stops. */
+    public static void clear() { STREAMS.clear(); }
+
     /** Sends a newly opened chart everything round the ship, then the route. */
     public static void opened(ServerPlayer player, ChartMenu menu) { push(player, menu); }
 
-    /** Sends the tiles round the ship (or world table) the player lacks or holds an older revision of, then the route. */
+    /** Sends the tiles round the ship (or world table) the player lacks or holds an older revision of, within their byte budget, then the route. */
     static void push(ServerPlayer player, ChartMenu menu) {
         MinecraftServer server = player.server;
         Ship ship = ship(server, menu);
         if (player.level().dimension().equals(Level.OVERWORLD) && (menu.ship == null || ship != null)) {
             double x = ship != null ? ship.pose.x() : menu.local.getX() + .5, z = ship != null ? ship.pose.z() : menu.local.getZ() + .5;
             ChartData data = ChartData.get(server, menu.chart);
-            // A replaced chart restarts its revisions, and a tile dropped and recharted restarts its own.
-            if (menu.sentFrom != data) { menu.sent.clear(); menu.sentFrom = data; }
-            List<Long> keys = data.keys();
-            menu.sent.keySet().retainAll(new HashSet<>(keys));
+            ChartStream stream = STREAMS.computeIfAbsent(player.getUUID(), id -> new ChartStream());
             List<Tile> batch = new ArrayList<>(PER_PACKET);
-            for (long key : toSend(keys, data::revision, menu.sent, x, z)) {
+            for (long key : stream.take(menu.chart, data, data.keys(), data::revision, x, z, server.getTickCount())) {
                 byte[] colors = data.tile(key);
                 if (colors == null) continue;
                 // A copy: an integrated server hands the payload over without encoding it.
                 batch.add(new Tile(ChartTiles.tileX(key), ChartTiles.tileZ(key), colors.clone()));
-                menu.sent.put(key, data.revision(key));
                 if (batch.size() == PER_PACKET) { NetworkManager.sendToPlayer(player, new Tiles(menu.chart, List.copyOf(batch))); batch.clear(); }
             }
             if (!batch.isEmpty()) NetworkManager.sendToPlayer(player, new Tiles(menu.chart, List.copyOf(batch)));
@@ -136,11 +139,11 @@ public final class ChartNetwork {
     }
 
     private static void handle(ServerPlayer player, Action action) {
-        if (!(player.containerMenu instanceof ChartMenu menu) || menu.containerId != action.containerId || !ShipInteractions.menuStillValid(player, menu)) return;
-        // A ship's chart is only ever opened through the hull, so it must be the remote menu the hull recorded.
-        if (menu.ship != null && !ShipInteractions.validRemoteMenu(player, menu)) return;
+        if (!(player.containerMenu instanceof ChartMenu menu) || menu.containerId != action.containerId) return;
         long now = player.server.getTickCount();
         if (menu.lastAction == now) return;
+        // A ship's chart is only ever opened through the hull, so it must be the remote menu the hull recorded.
+        if (menu.ship != null ? !ShipInteractions.validRemoteMenu(player, menu) : !ShipInteractions.menuStillValid(player, menu)) return;
         Ship ship = ship(player.server, menu);
         if (menu.ship != null && ship == null) return;
         ChartTableBlockEntity table = table(player, menu, ship);
