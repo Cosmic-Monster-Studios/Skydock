@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 
@@ -97,5 +98,27 @@ class ShipNamesTest {
     @Test void renamesArePacedPerPlayer() {
         assertFalse(ShipNames.accepts(100, 90)); assertTrue(ShipNames.accepts(110, 90));
         assertTrue(ShipNames.accepts(5, 9_000), "a world with an earlier clock never locks renames out");
+    }
+    @Test void aPlateInsideTwoBerthsTakesNoDocksName() {
+        assertEquals(Optional.empty(), ShipNames.only(List.of()), "outside every berth");
+        assertEquals(Optional.of("a"), ShipNames.only(List.of("a")));
+        assertEquals(Optional.empty(), ShipNames.only(List.of("a", "b")), "overlapping berths");
+    }
+    @Test void aRenameAfterLaunchReachesClientsAsAHeaderOnlyDelta() {
+        Ship base = ShipPersistenceFuzzTest.ship(new Random(10), true); base.name = ""; base.revision = 6;
+        Ship renamed = Ship.load(base.save(registries, true), registries); renamed.name = "Kestrel"; renamed.revision = 7;
+        assertEquals(dev.skydock.network.HullDiff.Send.DELTA, dev.skydock.network.HullDiff.plan(6, 6, 7, 0, base.blocks.size()),
+                "a revision with no changed cell still goes out");
+        assertEquals(1, dev.skydock.network.HullDiff.parts(0), "an empty delta is one part, which carries the header");
+        Ship header = Ship.load(renamed.save(registries, false), registries);
+        Ship installed = dev.skydock.network.HullDiff.onto(header, base);
+        assertEquals("Kestrel", installed.name, "the client takes the name from the delta's header");
+        assertEquals(7, installed.revision);
+        assertEquals(base.blocks, installed.blocks, "and keeps every cell it had");
+        assertEquals(base.blockEntities.keySet(), installed.blockEntities.keySet());
+    }
+    @Test void aRedockedHullBringsItsNameToTheReceivingDock() {
+        assertEquals("Kestrel", ShipNames.afterRedock("Osprey", "Kestrel"));
+        assertEquals("Osprey", ShipNames.afterRedock("Osprey", ""), "an unnamed hull leaves the dock's name");
     }
 }

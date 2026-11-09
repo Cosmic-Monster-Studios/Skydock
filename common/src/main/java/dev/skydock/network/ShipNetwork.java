@@ -264,7 +264,7 @@ public final class ShipNetwork {
     private static List<ListTag> cellParts(MinecraftServer server, ServerLevel yard, Ship ship, Map<BlockPos, BlockState> cells) {
         List<Map.Entry<BlockPos, BlockState>> blocks = new ArrayList<>(cells.entrySet());
         List<ListTag> parts = new ArrayList<>();
-        for (int part = 0; part < Math.max(1, (blocks.size() + 255) / 256); part++) {
+        for (int part = 0; part < HullDiff.parts(blocks.size()); part++) {
             ListTag list = new ListTag();
             for (int i = part * 256; i < Math.min(blocks.size(), (part + 1) * 256); i++) {
                 var e = blocks.get(i); CompoundTag entry = new CompoundTag();

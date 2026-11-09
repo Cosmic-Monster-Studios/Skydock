@@ -21,4 +21,14 @@ public final class HullDiff {
         if (seenRevision != null && seenRevision == previousRevision && changed * 4 <= hullSize) return Send.DELTA;
         return Send.FULL;
     }
+    /** How many 256-cell parts carry {@code cells} cells: never none, so a revision that changed only the header still reaches clients. */
+    public static int parts(int cells) { return Math.max(1, (cells + 255) / 256); }
+    /**
+     * A delta as the client starts it: the delta's header (name, pose, revision) over every cell and block entity of the copy it
+     * had, before the delta's own cells are laid on top.
+     */
+    public static dev.skydock.ship.Ship onto(dev.skydock.ship.Ship header, dev.skydock.ship.Ship base) {
+        header.blocks.putAll(base.blocks); header.blockEntities.putAll(base.blockEntities);
+        return header;
+    }
 }

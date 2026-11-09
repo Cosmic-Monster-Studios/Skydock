@@ -397,7 +397,7 @@ public final class ShipManager {
         ship.phase = "launching"; ship.transferStep = Ship.Step.STARTED; ship.transferOrigin = origin; ship.transferFacing = frame.facing(); ship.transferDock = pos; ship.transferDimension = ship.dimension;
         data.ships.put(ship.id, ship);
         try {
-            ShipTransfer.flush(server); forceTickets(server, ship); ShipTransfer.complete(server, ship); transferred(player, pos); ShipNetwork.resync(server);
+            ShipTransfer.flush(server); forceTickets(server, ship); ShipTransfer.complete(server, ship); ShipNames.writeYard(server, ship); transferred(player, pos); ShipNetwork.resync(server);
             dock.clearHullMarker("status.skydock.launched");
             tell(player, "message.skydock.launched", ship.blocks.size());
         } catch (Exception ex) {
@@ -459,6 +459,9 @@ public final class ShipManager {
         try {
             ShipTransfer.flush(player.getServer()); ShipTransfer.complete(player.getServer(), ship); transferred(player, pos); ShipNetwork.resync(player.getServer());
             dock.markManualHull(ship.blocks.size());
+            // The hull brings its name, and the plates it carries, to whichever dock receives it.
+            String name = ShipNames.afterRedock(dock.shipName(), ship.name);
+            if (!name.equals(dock.shipName())) dock.setShipName(name);
             tell(player, "message.skydock.redocked");
         }
         catch (Exception ex) { Skydock.LOGGER.error("Redock retained in journal for {}", ship.id, ex); closeMenus(player.getServer(), ship); tell(player, "message.skydock.transfer_paused"); }
@@ -642,16 +645,21 @@ public final class ShipManager {
                 && player.level().getBlockState(block.getBlockPos()).is(SkydockBlocks.HELM.get())
                 && dock.frame().envelope().contains(Vec3.atCenterOf(block.getBlockPos()));
     }
-    public static void deviceOnGround(ServerPlayer player, DeviceBlock.Kind kind, BlockPos pos) {
-        if (kind != DeviceBlock.Kind.HELM) { tell(player, "message.skydock.device_aboard"); return; }
-        if (player.level().dimension().equals(SHIPYARD)) return;
+    /** The docks in loaded chunks within seven chunks of {@code pos} whose berth holds it. */
+    public static List<DockBlockEntity> docksAround(ServerLevel level, BlockPos pos) {
         List<DockBlockEntity> candidates = new ArrayList<>();
         ChunkPos center = new ChunkPos(pos);
         for (int x = center.x - 7; x <= center.x + 7; x++) for (int z = center.z - 7; z <= center.z + 7; z++) {
-            var chunk = player.serverLevel().getChunkSource().getChunkNow(x, z);
+            var chunk = level.getChunkSource().getChunkNow(x, z);
             if (chunk != null) for (var entity : chunk.getBlockEntities().values())
                 if (entity instanceof DockBlockEntity dock && dock.frame().envelope().contains(Vec3.atCenterOf(pos))) candidates.add(dock);
         }
+        return candidates;
+    }
+    public static void deviceOnGround(ServerPlayer player, DeviceBlock.Kind kind, BlockPos pos) {
+        if (kind != DeviceBlock.Kind.HELM) { tell(player, "message.skydock.device_aboard"); return; }
+        if (player.level().dimension().equals(SHIPYARD)) return;
+        List<DockBlockEntity> candidates = docksAround(player.serverLevel(), pos);
         if (candidates.isEmpty()) { tell(player, "message.skydock.helm_no_dock"); return; }
         if (candidates.size() > 1) { tell(player, "message.skydock.helm_many_docks"); return; }
         DockBlockEntity dock = dock(player, candidates.getFirst().getBlockPos());

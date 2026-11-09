@@ -205,9 +205,7 @@ public final class SkydockClient {
             if (data.getInt("Part") == 0) {
                 Ship base = SHIPS.get(id);
                 if (base == null || base.revision != data.getInt("From")) { pendingDeltas.remove(id); requestResync(id); return; }
-                Ship ship = Ship.load(data, mc.level.registryAccess());
-                ship.blocks.putAll(base.blocks); ship.blockEntities.putAll(base.blockEntities);
-                pendingDeltas.put(id, ship);
+                pendingDeltas.put(id, dev.skydock.network.HullDiff.onto(Ship.load(data, mc.level.registryAccess()), base));
             }
             Ship ship = pendingDeltas.get(id); if (ship == null) return;
             applyCells(ship, data, true);

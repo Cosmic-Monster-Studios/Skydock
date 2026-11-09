@@ -69,6 +69,7 @@ public final class DockBlockEntity extends BlockEntity implements MenuProvider {
     public void completeAssembly(int blocks) {
         assemblyJob = null; hullMarker = "assembly"; hullBlocks = Math.max(0, blocks);
         status = "status.skydock.complete"; revision++; setChanged();
+        if (!shipName.isEmpty() && level instanceof ServerLevel serverLevel) ShipNames.writeBerth(serverLevel, this, shipName);
     }
     public void markManualHull(int blocks) {
         if (!assemblyComplete()) {

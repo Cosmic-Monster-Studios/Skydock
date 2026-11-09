@@ -5,6 +5,13 @@ import dev.skydock.block.DockBlockEntity;
 import dev.skydock.menu.DockMenu;
 import dev.skydock.network.DockNetwork;
 import dev.skydock.network.ShipNetwork;
+import dev.skydock.block.SkydockBlocks;
+import dev.skydock.part.NameplateBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -13,7 +20,9 @@ import net.minecraft.server.network.TextFilter;
 import net.minecraft.util.StringUtil;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -86,17 +95,67 @@ public final class ShipNames {
         });
     }
 
-    /** Names the dock and the ship launched from it, if one is out; a ship mid-transfer is not {@code summonable} and keeps its name. */
+    /**
+     * Names the dock, the ship launched from it if one is out, that ship's nameplates in the shipyard, and every nameplate in the
+     * dock's berth. A ship mid-transfer is not {@code summonable} and keeps its name.
+     */
     public static void apply(MinecraftServer server, DockBlockEntity dock, String name) {
         dock.setShipName(name);
-        if (dock.getLevel() == null) return;
+        if (!(dock.getLevel() instanceof ServerLevel level)) return;
         ShipSavedData data = ShipSavedData.get(server);
         Ship ship = data.ships.values().stream()
-                .filter(s -> ShipManager.summonable(s, dock.getLevel().dimension(), dock.getBlockPos())).findFirst().orElse(null);
-        if (ship == null) return;
-        ship.name = dock.shipName(); ship.revision++;
-        data.setDirty();
+                .filter(s -> ShipManager.summonable(s, level.dimension(), dock.getBlockPos())).findFirst().orElse(null);
+        if (ship != null) {
+            ship.name = dock.shipName(); ship.revision++;
+            writeYard(server, ship);
+            data.setDirty();
+            ShipNetwork.syncPlayers(server);
+        }
+        writeBerth(level, dock, dock.shipName());
+    }
+
+    /** Clears a ship's name by operator command: the ship, its plates in the shipyard, its dock and the plates in that dock's berth. */
+    public static void clear(MinecraftServer server, Ship ship) {
+        ship.name = ""; ship.revision++;
+        writeYard(server, ship);
+        ServerLevel level = server.getLevel(ship.dimension);
+        if (level != null && level.getBlockEntity(ship.dock) instanceof DockBlockEntity dock) {
+            dock.setShipName("");
+            writeBerth(level, dock, "");
+        }
+        ShipSavedData.get(server).setDirty();
         ShipNetwork.syncPlayers(server);
+    }
+
+    /** The sole candidate; none when there are none or several. */
+    static <T> Optional<T> only(List<T> candidates) { return candidates.size() == 1 ? Optional.of(candidates.getFirst()) : Optional.empty(); }
+
+    /** The dock whose berth holds {@code pos}, when exactly one does. */
+    public static Optional<DockBlockEntity> dockAt(ServerLevel level, BlockPos pos) { return only(ShipManager.docksAround(level, pos)); }
+
+    /** What a dock is called once a hull redocks into it: the hull's own name, or the dock's when the hull has none. */
+    static String afterRedock(String dockName, String shipName) { return shipName.isEmpty() ? dockName : shipName; }
+
+    /** Writes {@code name} on every nameplate in loaded chunks inside the dock's berth. */
+    public static void writeBerth(ServerLevel level, DockBlockEntity dock, String name) {
+        AABB envelope = dock.frame().envelope();
+        int minX = SectionPos.blockToSectionCoord(envelope.minX), maxX = SectionPos.blockToSectionCoord(envelope.maxX);
+        int minZ = SectionPos.blockToSectionCoord(envelope.minZ), maxZ = SectionPos.blockToSectionCoord(envelope.maxZ);
+        for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++) {
+            var chunk = level.getChunkSource().getChunkNow(x, z);
+            if (chunk == null) continue;
+            for (var entity : List.copyOf(chunk.getBlockEntities().values()))
+                if (entity instanceof NameplateBlockEntity plate && envelope.contains(Vec3.atCenterOf(plate.getBlockPos()))) plate.setShipName(name);
+        }
+    }
+
+    /** Writes the ship's name on every nameplate of its hull in the shipyard. */
+    public static void writeYard(MinecraftServer server, Ship ship) {
+        ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
+        if (yard == null || ship.yard == null) return;
+        for (var entry : ship.blocks.entrySet())
+            if (entry.getValue().is(SkydockBlocks.NAMEPLATE.get()) && yard.getBlockEntity(ship.yard.offset(entry.getKey())) instanceof NameplateBlockEntity plate)
+                plate.setShipName(ship.name);
     }
 
     static boolean accepts(long now, long last) { return now < last || now - last >= RENAME_TICKS; }
