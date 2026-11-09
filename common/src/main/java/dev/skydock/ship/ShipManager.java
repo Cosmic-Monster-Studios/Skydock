@@ -982,8 +982,10 @@ public final class ShipManager {
             }
             return;
         }
-        boolean changed = false; double fuelTicks = 0, oilTicks = 0, crystalTicks = 0; long bunkerTicks = 0;
-        // Burn rates (furnace ticks per full-load tick) of the engines on each shared store: furnace fuel, oil and crystals.
+        boolean changed = false; double oilTicks = 0, crystalTicks = 0; long bunkerTicks = 0;
+        // For the engines on each shared store (furnace fuel, oil and crystals): the full-load ticks each holds itself and its burn rate in
+        // furnace ticks per full-load tick. A turbine in a pack without fuel oil can burn nothing, so it is on no store.
+        DoubleStream.Builder solidOwn = DoubleStream.builder(), oilOwn = DoubleStream.builder(), crystalOwn = DoubleStream.builder();
         DoubleStream.Builder solidRates = DoubleStream.builder(), oilRates = DoubleStream.builder(), crystalRates = DoubleStream.builder();
         HullStats stats = new HullStats(HullStats.Classifier.TAGS);
         for (var entry : ship.blocks.entrySet()) {
@@ -1000,13 +1002,13 @@ public final class ShipManager {
             stats.add(now, false);
             if (HullStats.Classifier.TAGS.engine(now)) {
                 EngineDesign design = EngineControllerBlock.design(now);
-                if (design == null) solidRates.add(1 / EngineTier.from(now).fuelEfficiency);
+                double own = yard.getBlockEntity(worldPos) instanceof Burner engine ? engine.fuelTicks() : 0;
+                if (design == null) { solidOwn.add(own); solidRates.add(1 / EngineTier.from(now).fuelEfficiency); }
                 else switch (design.era()) {
-                    case STEAM -> solidRates.add(EngineControllerBlockEntity.burnPerTick(1, design));
-                    case TURBINE -> oilRates.add(EngineControllerBlockEntity.burnPerTick(1, design));
-                    case AETHER -> crystalRates.add(EngineControllerBlockEntity.burnPerTick(1, design));
+                    case STEAM -> { solidOwn.add(own); solidRates.add(EngineControllerBlockEntity.burnPerTick(1, design)); }
+                    case TURBINE -> { if (dev.skydock.engine.FuelOils.available()) { oilOwn.add(own); oilRates.add(EngineControllerBlockEntity.burnPerTick(1, design)); } }
+                    case AETHER -> { crystalOwn.add(own); crystalRates.add(EngineControllerBlockEntity.burnPerTick(1, design)); }
                 }
-                if (yard.getBlockEntity(worldPos) instanceof Burner engine) fuelTicks += engine.fuelTicks();
             } else if (now.is(SkydockBlocks.FUEL_BUNKERS)) {
                 if (yard.getBlockEntity(worldPos) instanceof FuelBunkerBlockEntity bunker) bunkerTicks += bunker.burnTime();
             } else if (now.is(SkydockBlocks.OIL_TANKS)) {
@@ -1019,10 +1021,11 @@ public final class ShipManager {
         }
         ship.mass = stats.mass(); ship.lift = stats.lift(); ship.cells = stats.liftSources(); ship.engines = stats.engines();
         if (ship.engines == 0) ship.telegraph = Telegraph.STOP;
-        // The bunkers, Oil Tanks and Crystal Racks add to what the engines hold, each at the rate of the engines that burn it.
-        double stores = FuelStores.fullLoadTicks(bunkerTicks, solidRates.build().toArray()) + FuelStores.fullLoadTicks(oilTicks, oilRates.build().toArray())
-                + FuelStores.fullLoadTicks(crystalTicks, crystalRates.build().toArray());
-        ship.endurance = DriveTelemetry.endurance(fuelTicks + stores, ship.engines);
+        // Until the last engine runs dry: each burns its own fuel, then the bunkers, Oil Tanks or Crystal Racks it draws on, at its own rate.
+        ship.endurance = DriveTelemetry.endurance(ship.engines,
+                new DriveTelemetry.Store(solidOwn.build().toArray(), solidRates.build().toArray(), bunkerTicks),
+                new DriveTelemetry.Store(oilOwn.build().toArray(), oilRates.build().toArray(), oilTicks),
+                new DriveTelemetry.Store(crystalOwn.build().toArray(), crystalRates.build().toArray(), crystalTicks));
         ServerLevel shipWorld = server.getLevel(ship.dimension);
         if (shipWorld != null) dev.skydock.part.EnvelopePops.fireCheck(server, shipWorld, ship);
         // syncPlayers later this tick resends only hulls whose revision moved; resync would resend every hull.
