@@ -100,6 +100,31 @@ class NozzleDriveTest {
         assertTrue(ShipPhysics.hoverWanted(-.1, four.lift(), true, true, .02), "a climb, the pilot's or a glide's, lifts it off");
     }
 
+    @Test void aHeldAirborneShipTooHeavyToHoverBurnsItsLiftJetsAndSinksAtHalfRate() {
+        NozzleState four = new NozzleState(4, 0, 0, 0, 4, 0), three = new NozzleState(3, 0, 0, 0, 3, 0);
+        double b = -.3;
+        assertFalse(ShipPhysics.hoverWanted(b, 4, true, false, 0), "it does not hover");
+        // Held and airborne: the lift jets burn with no input, and the sink is half.
+        assertTrue(ShipPhysics.sinkSlowed(b, 4, true, false));
+        double climb = ShipPhysics.nozzleClimb(true, 0);
+        assertTrue(ShipPhysics.gate(false, four, climb, 0, false, b, false), "the gate opens with no input");
+        assertEquals(.5 * Vectoring.vertical(b, 0, NozzleState.NONE, false), Vectoring.vertical(b, 0, four, true), 1e-12, "half the unpowered sink");
+        // At exactly -.25 the rule applies too.
+        assertTrue(ShipPhysics.sinkSlowed(-.25, 4, true, false));
+        // Landed: no idle burn.
+        assertFalse(ShipPhysics.sinkSlowed(b, 4, true, true));
+        assertFalse(ShipPhysics.gate(false, four, ShipPhysics.nozzleClimb(false, 0), 0, true, b, false), "landed heavy ship burns nothing");
+        // Not held: unpowered, full sink.
+        assertFalse(ShipPhysics.sinkSlowed(b, 4, false, false));
+        assertFalse(ShipPhysics.gate(false, four, ShipPhysics.nozzleClimb(false, 0), 0, false, b, false));
+        assertEquals(Vectoring.vertical(b, 0, NozzleState.NONE, false), Vectoring.vertical(b, 0, four, false), 1e-12, "full sink unpowered");
+        // Three lift jets: unchanged.
+        assertFalse(ShipPhysics.sinkSlowed(b, 3, true, false));
+        assertFalse(ShipPhysics.gate(false, three, ShipPhysics.nozzleClimb(false, 0), 0, false, b, false));
+        // A buoyant or hoverable ship is not this rule's.
+        assertFalse(ShipPhysics.sinkSlowed(-.1, 4, true, false)); assertFalse(ShipPhysics.sinkSlowed(.2, 4, true, false));
+    }
+
     @Test void whileALandedShipStaysPutItsOtherEnginesDoNotBurn() {
         // A lifts on a dry network; B, on a network with no lift jets, has fuel.
         List<Double> liftLoads = new java.util.ArrayList<>(), otherLoads = new java.util.ArrayList<>();

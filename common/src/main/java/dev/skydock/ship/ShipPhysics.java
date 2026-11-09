@@ -61,7 +61,7 @@ public final class ShipPhysics {
         DriveNetworks nets = ship.driveNetworks();
         List<NozzleState> networkNozzles = ship.networkNozzles();
         boolean hoverWanted = hoverWanted(buoyancy, ship.fittedNozzles().lift(), held(ship), ship.landed, climbInput);
-        double nozzleClimb = nozzleClimb(hoverWanted, climbInput);
+        double nozzleClimb = nozzleClimb(hoverWanted || sinkSlowed(buoyancy, ship.fittedNozzles().lift(), held(ship), ship.landed), climbInput);
         // A landed ship with no lift to spare cannot move, so its engines neither burn nor show output, unless it can hover off.
         boolean gate = gate(burnGate(ship.cruise, ship.throttle, ship.appliedThrottle, steeringInput, demand, ship.slide), ship.fittedNozzles(),
                 nozzleClimb, ship.slide, ship.landed, buoyancy, hoverWanted);
@@ -282,6 +282,13 @@ public final class ShipPhysics {
      */
     static boolean hoverWanted(double buoyancy, int fittedLift, boolean held, boolean landed, double climbInput) {
         return Vectoring.hoverWanted(buoyancy, fittedLift, held) && (!landed || climbInput > .01);
+    }
+    /**
+     * Whether a held, airborne ship too heavy to hover ({@code buoyancy} at or below -.25) with four or more fitted lift jets burns them
+     * as at full climb to slow its sink to half rate, with no input; a landed ship burns nothing.
+     */
+    static boolean sinkSlowed(double buoyancy, int fittedLift, boolean held, boolean landed) {
+        return held && !landed && fittedLift >= 4 && buoyancy <= -.25;
     }
     /** The climb the jets answer to: full while the ship hovers, so its lift jets burn and open the gate, else the climb input. */
     static double nozzleClimb(boolean hoverWanted, double climbInput) { return hoverWanted ? 1 : climbInput; }
