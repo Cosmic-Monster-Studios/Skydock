@@ -107,12 +107,11 @@ public final class EngineControlsScreen extends AbstractContainerScreen<EngineCo
         }
         int unblocked = 0;
         for (int job = 0; job < EngineControlsMenu.JOBS; job++) unblocked += menu.nozzles(job);
-        switch (EngineControlsMenu.nozzleLine(engines, unblocked, menu.blocked())) {
-            case NO_NETWORK -> line(g, I18n.get("gui.skydock.nozzle_no_network"), 45, HudStatus.AMBER);
+        switch (EngineControlsMenu.nozzleLine(unblocked, menu.blocked())) {
             case NONE -> line(g, I18n.get("gui.skydock.nozzle_none"), 45, HudStatus.AMBER);
             case COUNTS -> line(g, I18n.get("gui.skydock.engine_nozzles", menu.nozzles(0), menu.nozzles(1), menu.nozzles(2), menu.nozzles(3), menu.nozzles(4)), 45, BRASS);
         }
-        if (EngineControlsMenu.showsBlocked(engines, menu.blocked())) line(g, I18n.get("gui.skydock.nozzle_blocked", menu.blocked()), 55, HudStatus.AMBER);
+        if (EngineControlsMenu.showsBlocked(menu.blocked())) line(g, I18n.get("gui.skydock.nozzle_blocked", menu.blocked()), 55, HudStatus.AMBER);
     }
 
     /** One line of text at {@code y}, cut to the panel's width. */

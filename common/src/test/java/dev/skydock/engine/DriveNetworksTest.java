@@ -425,7 +425,7 @@ class DriveNetworksTest {
             Network net = n.networks().get(i);
             int[] slots = EngineControlsMenu.nozzleSlots(net);
             assertArrayEquals(new int[] {1, 0, 0, 1, 0, 0}, slots);
-            assertEquals(EngineControlsMenu.NozzleLine.COUNTS, EngineControlsMenu.nozzleLine(EngineControlsMenu.engineSlot(net), 2, slots[5]));
+            assertEquals(EngineControlsMenu.NozzleLine.COUNTS, EngineControlsMenu.nozzleLine(2, slots[5]));
         }
         // Ducts but no jets: still on a network, which reaches nothing.
         Hull dry = new Hull().engine(C, Era.STEAM, 2.0, O).put(O.east(), chain()).put(O.east().east(), chain());
@@ -435,7 +435,7 @@ class DriveNetworksTest {
             Network net = n.networks().get(i);
             assertArrayEquals(new int[6], EngineControlsMenu.nozzleSlots(net));
             assertEquals(1, EngineControlsMenu.engineSlot(net));
-            assertEquals(EngineControlsMenu.NozzleLine.NONE, EngineControlsMenu.nozzleLine(EngineControlsMenu.engineSlot(net), 0, 0));
+            assertEquals(EngineControlsMenu.NozzleLine.NONE, EngineControlsMenu.nozzleLine(0, 0));
         }
     }
 }

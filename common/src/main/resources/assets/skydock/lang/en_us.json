@@ -613,7 +613,6 @@
   "gui.skydock.engine_nozzles": "Nozzles: %s main, %s reverse, %s side, %s lift, %s trim",
   "gui.skydock.nozzle_blocked": "%s nozzle(s) blow into the hull and push nothing",
   "gui.skydock.nozzle_none": "No nozzles reached: this engine pushes nothing",
-  "gui.skydock.nozzle_no_network": "On no duct network: this engine burns but pushes nothing",
   "gui.skydock.engine_joined": "Ducted to %s more engine(s)",
   "gui.skydock.engine_target": "Nearest: %s",
   "gui.skydock.engine_missing": "Missing: %s casing, %s working parts, %s outlets",

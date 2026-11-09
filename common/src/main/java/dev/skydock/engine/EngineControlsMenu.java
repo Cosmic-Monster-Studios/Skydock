@@ -55,7 +55,7 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
     public static final int OIL = FUEL_TENTHS + 1;
     /** The design the missing counts are for, as {@link #DESIGN}; 0 when formed. */
     public static final int TARGET = OIL + 1;
-    /** The engines on the formed engine's duct network, itself included; 0 when it is on none. */
+    /** The engines on the formed engine's duct network, itself included (every formed engine is on one); 0 while unformed. */
     public static final int ENGINES = TARGET + 1;
     public static final int COUNT = ENGINES + 1;
     /** How far from the controller, on any axis, a world engine's duct network is looked for. */
@@ -299,24 +299,21 @@ public final class EngineControlsMenu extends AbstractContainerMenu {
         return slots;
     }
 
-    /** What the screen's nozzle line says for a formed engine. */
+    /** What the screen's nozzle line says for a formed engine, which is always on a duct network, if only its own. */
     public enum NozzleLine {
-        /** On no duct network: it burns but pushes nothing. */
-        NO_NETWORK,
         /** Its network reaches no nozzle: it pushes nothing. */
         NONE,
         /** The nozzle counts by job. */
         COUNTS
     }
 
-    /** The nozzle line for an engine on a network of {@code engines} engines with {@code unblocked} and {@code blocked} nozzles. */
-    public static NozzleLine nozzleLine(int engines, int unblocked, int blocked) {
-        if (engines <= 0) return NozzleLine.NO_NETWORK;
+    /** The nozzle line for an engine whose network has {@code unblocked} and {@code blocked} nozzles. */
+    public static NozzleLine nozzleLine(int unblocked, int blocked) {
         return unblocked <= 0 && blocked <= 0 ? NozzleLine.NONE : NozzleLine.COUNTS;
     }
 
-    /** Whether the screen adds the amber line for nozzles blowing into a block: only on a network, and only when there are any. */
-    public static boolean showsBlocked(int engines, int blocked) { return engines > 0 && blocked > 0; }
+    /** Whether the screen adds the amber line for nozzles blowing into a block: only when there are any. */
+    public static boolean showsBlocked(int blocked) { return blocked > 0; }
 
     /** The engines on {@code n}, 0 for none. */
     static int engineSlot(@Nullable DriveNetworks.Network n) { return n == null ? 0 : Math.min(Short.MAX_VALUE, n.engines().size()); }
