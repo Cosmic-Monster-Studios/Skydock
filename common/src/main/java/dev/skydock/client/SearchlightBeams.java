@@ -20,13 +20,16 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import java.util.*;
 
 /**
- * Lit searchlights' beams and the pools of light where they land. Each frame part renderers offer their beams; the
+ * Lit searchlights' beams and the pools of light where they land, and the halos of glowing running lights. Each frame part renderers offer their beams; the
  * {@value SearchlightAim#MAX_DRAWN} nearest to the camera are drawn in the translucent pass as additive cones, each as long as its
  * last hit sample. A sample is taken {@value SearchlightAim#HZ} times a second from the lamp at its ship's newest pose, against
- * terrain and hulls; it is drawn from the interpolated pose the lamp itself was drawn with.
+ * terrain and hulls; it is drawn from the interpolated pose the lamp itself was drawn with. Up to {@value #MAX_HALOS} halos, nearest
+ * first, are drawn in the same batch as soft camera-facing discs.
  */
 public final class SearchlightBeams {
     /** A world-space ray: where a beam leaves its lamp and its unit direction. */
@@ -39,15 +42,21 @@ public final class SearchlightBeams {
     /** A lamp: its ship's id and local cell aboard, {@link Util#NIL_UUID} and its block position in the world. */
     private record Lamp(UUID ship, BlockPos cell) {}
     private record Offer(Lamp lamp, Ship ship, Vec3 localDirection, Vec3 start, Vec3 direction, float strength) {}
+    /** A running light's halo: its dome centre in world space and its colour. */
+    record Halo(Vec3 at, int rgb) {}
 
-    private static final int COLOR = 0xFFF2D8, SIDES = 8, POOL_SEGMENTS = 12;
-    private static final float BEAM_ALPHA = .35f, POOL_ALPHA = .5f;
-    private static final double START_RADIUS = .12, POOL_LIFT = .02, POOL_MARGIN = .5;
+    /** The most running-light halos drawn in a frame, nearest first. */
+    public static final int MAX_HALOS = 128;
+
+    private static final int COLOR = 0xFFF2D8, SIDES = 8, POOL_SEGMENTS = 12, HALO_SEGMENTS = 8;
+    private static final float BEAM_ALPHA = .35f, POOL_ALPHA = .5f, HALO_ALPHA = .6f;
+    private static final double START_RADIUS = .12, POOL_LIFT = .02, POOL_MARGIN = .5, HALO_RADIUS = .3, HALO_GROWTH = .004, HALO_LIFT = 1 / 16.0;
     /** Samples older than this many ticks are forgotten. */
     private static final long FORGET = 40;
 
     private static Map<UUID, Map<BlockPos, Sample>> samples = new HashMap<>();
     private static final Nearest<Offer> OFFERS = new Nearest<>(SearchlightAim.MAX_DRAWN);
+    private static final Nearest<Halo> HALOS = new Nearest<>(MAX_HALOS);
     private static long purgedSecond = Long.MIN_VALUE;
 
     private SearchlightBeams() {}
@@ -67,6 +76,25 @@ public final class SearchlightBeams {
         Lamp lamp = new Lamp(ship == null ? Util.NIL_UUID : ship.id, cell.immutable());
         OFFERS.offer(lamp, new Offer(lamp, ship, localDirection, start, direction, strength(skyLight, night)), start.distanceToSqr(eye));
     }
+
+    /**
+     * Offers a glowing running light's halo for this frame, {@code at} its dome centre in world space, {@code rgb} its colour.
+     * {@code ship} is null in the world; {@code cell} is the local cell aboard, else the block position. A lamp offered again in the
+     * same frame keeps only its last offer.
+     */
+    public static void offerHalo(Ship ship, BlockPos cell, Vec3 at, int rgb) {
+        Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        HALOS.offer(new Lamp(ship == null ? Util.NIL_UUID : ship.id, cell.immutable()), new Halo(at, rgb), at.distanceToSqr(eye));
+    }
+
+    /** A halo's centre: one pixel from its dome centre toward the camera, so the lit dome never hides it up close. */
+    static Vec3 haloCentre(Vec3 dome, Vec3 eye) {
+        Vec3 toEye = eye.subtract(dome);
+        double length = toEye.length();
+        return length < 1e-9 ? dome : dome.add(toEye.scale(HALO_LIFT / length));
+    }
+    /** A halo's radius at {@code distance} blocks from the camera: it grows with distance so a far light still shows. */
+    static double haloRadius(double distance) { return HALO_RADIUS + HALO_GROWTH * distance; }
 
     /** Where a world lamp's beam starts: just outside its block along {@code direction}, whatever pose the lamp was drawn with. */
     public static Vec3 worldStart(BlockPos pos, Vec3 direction) {
@@ -104,7 +132,8 @@ public final class SearchlightBeams {
             long now = mc.level.getGameTime();
             purge(now);
             List<Offer> beams = OFFERS.items();
-            if (beams.isEmpty()) return;
+            List<Halo> halos = HALOS.items();
+            if (beams.isEmpty() && halos.isEmpty()) return;
             Vec3 eye = camera.getPosition();
             poses.pushPose();
             poses.translate(eye.x, eye.y, eye.z);
@@ -118,10 +147,20 @@ public final class SearchlightBeams {
                 Vec3 normal = sample.normal() == null || sample.hull() == null ? sample.normal() : beamDirection(sample.hull(), sample.normal(), partialTick);
                 if (normal != null) pool(out, pose, eye, end.add(normal.scale(POOL_LIFT)), normal, farRadius + POOL_MARGIN, POOL_ALPHA * beam.strength());
             }
+            if (!halos.isEmpty()) {
+                Quaternionf facing = camera.rotation();
+                Vector3f x = facing.transform(new Vector3f(1, 0, 0)), y = facing.transform(new Vector3f(0, 1, 0));
+                Vec3 right = new Vec3(x.x(), x.y(), x.z()), up = new Vec3(y.x(), y.y(), y.z());
+                for (Halo halo : halos) {
+                    Vec3 centre = haloCentre(halo.at(), eye);
+                    halo(out, pose, eye, centre, right, up, haloRadius(centre.distanceTo(eye)), halo.rgb());
+                }
+            }
             poses.popPose();
             buffers.endBatch(RenderType.dragonRays());
         } finally {
             OFFERS.clear();
+            HALOS.clear();
         }
     }
 
@@ -194,15 +233,29 @@ public final class SearchlightBeams {
         }
     }
 
-    /** One triangle emitted in both windings, since the render type culls back faces. */
-    private static void triangle(VertexConsumer out, Matrix4f pose, Vec3 eye, Vec3 a, float alphaA, Vec3 b, float alphaB, Vec3 c, float alphaC) {
-        vertex(out, pose, eye, a, alphaA); vertex(out, pose, eye, b, alphaB); vertex(out, pose, eye, c, alphaC);
-        vertex(out, pose, eye, a, alphaA); vertex(out, pose, eye, c, alphaC); vertex(out, pose, eye, b, alphaB);
+    /** A disc fan in the camera's plane ({@code right} and {@code up}), both windings, {@link #HALO_ALPHA} at the centre fading to the rim. */
+    private static void halo(VertexConsumer out, Matrix4f pose, Vec3 eye, Vec3 center, Vec3 right, Vec3 up, double radius, int rgb) {
+        Vec3 previous = center.add(right.scale(radius));
+        for (int i = 1; i <= HALO_SEGMENTS; i++) {
+            double t = Math.PI * 2 * i / HALO_SEGMENTS;
+            Vec3 rim = center.add(right.scale(Math.cos(t) * radius)).add(up.scale(Math.sin(t) * radius));
+            triangle(out, pose, eye, rgb, center, HALO_ALPHA, previous, 0, rim, 0);
+            previous = rim;
+        }
     }
 
-    private static void vertex(VertexConsumer out, Matrix4f pose, Vec3 eye, Vec3 p, float alpha) {
+    /** One triangle emitted in both windings, since the render type culls back faces. */
+    private static void triangle(VertexConsumer out, Matrix4f pose, Vec3 eye, Vec3 a, float alphaA, Vec3 b, float alphaB, Vec3 c, float alphaC) {
+        triangle(out, pose, eye, COLOR, a, alphaA, b, alphaB, c, alphaC);
+    }
+    private static void triangle(VertexConsumer out, Matrix4f pose, Vec3 eye, int rgb, Vec3 a, float alphaA, Vec3 b, float alphaB, Vec3 c, float alphaC) {
+        vertex(out, pose, eye, rgb, a, alphaA); vertex(out, pose, eye, rgb, b, alphaB); vertex(out, pose, eye, rgb, c, alphaC);
+        vertex(out, pose, eye, rgb, a, alphaA); vertex(out, pose, eye, rgb, c, alphaC); vertex(out, pose, eye, rgb, b, alphaB);
+    }
+
+    private static void vertex(VertexConsumer out, Matrix4f pose, Vec3 eye, int rgb, Vec3 p, float alpha) {
         out.addVertex(pose, (float) (p.x - eye.x), (float) (p.y - eye.y), (float) (p.z - eye.z))
-                .setColor(COLOR >> 16 & 0xFF, COLOR >> 8 & 0xFF, COLOR & 0xFF, Math.round(Mth.clamp(alpha, 0, 1) * 255));
+                .setColor(rgb >> 16 & 0xFF, rgb >> 8 & 0xFF, rgb & 0xFF, Math.round(Mth.clamp(alpha, 0, 1) * 255));
     }
 
     /** The {@code capacity} items offered with the smallest distances this frame, nearest first, one per key with the last offer winning. */

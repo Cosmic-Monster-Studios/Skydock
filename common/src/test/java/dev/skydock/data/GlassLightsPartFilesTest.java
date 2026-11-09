@@ -61,6 +61,46 @@ class GlassLightsPartFilesTest {
             assertEquals(90 * i, v.has("y") ? v.get("y").getAsInt() : 0, facing + " turns its base");
         }
     }
+    /** Every colour on every face. */
+    static Set<String> runningLightVariants() {
+        Set<String> keys = new HashSet<>();
+        for (String colour : List.of("red", "green", "white")) for (String facing : List.of("down", "up", "north", "south", "west", "east"))
+            keys.add("color=" + colour + ",facing=" + facing);
+        return keys;
+    }
+    @Test void aRunningLightIsADecorationWithAGlowInEachColour() throws IOException {
+        assertEquals(18, runningLightVariants().size());
+        assertVariantBlock("running_light", runningLightVariants(), "pickaxe", 2, null);
+        assertEquals("skydock:block/running_light_white", json("assets/skydock/models/item/running_light.json").get("parent").getAsString());
+        assertPiece("running_light_glow");
+        assertPiece("running_light_glow_red");
+        assertPiece("running_light_glow_green");
+    }
+    @Test void aRunningLightHasAModelForEveryColourAndFacing() throws IOException {
+        JsonObject variants = json("assets/skydock/blockstates/running_light.json").getAsJsonObject("variants");
+        assertEquals(18, variants.size());
+        for (String colour : List.of("red", "green", "white")) for (String facing : List.of("down", "up", "north", "south", "west", "east")) {
+            JsonObject variant = variants.getAsJsonObject("color=" + colour + ",facing=" + facing);
+            assertNotNull(variant, colour + " " + facing);
+            assertEquals("skydock:block/running_light_" + colour, variant.get("model").getAsString());
+        }
+    }
+    /** The coloured models are children of the imported white ones that swap only the lens or glow texture. */
+    @Test void colouredRunningLightsSwapOnlyTheirLensOrGlow() throws IOException {
+        for (String colour : List.of("red", "green")) {
+            assertChild("running_light_" + colour, "running_light_white", "skydock:block/glass/lens_clear", "skydock:block/glass/lens_" + colour);
+            assertChild("running_light_glow_" + colour, "running_light_glow", "skydock:block/glass/glow_white", "skydock:block/glass/glow_" + colour);
+        }
+    }
+    private static void assertChild(String id, String parent, String from, String to) throws IOException {
+        JsonObject child = json("assets/skydock/models/block/" + id + ".json");
+        assertEquals("skydock:block/" + parent, child.get("parent").getAsString(), id + " parent");
+        JsonObject textures = child.getAsJsonObject("textures");
+        assertEquals(1, textures.size(), id + " overrides one texture");
+        String key = textures.keySet().iterator().next();
+        assertEquals(from, json("assets/skydock/models/block/" + parent + ".json").getAsJsonObject("textures").get(key).getAsString(), id + " key " + key);
+        assertEquals(to, textures.get(key).getAsString(), id + " texture");
+    }
     @Test void aDoubleCanopySlabDropsTwo() throws IOException {
         JsonObject pool = json("data/skydock/loot_table/blocks/canopy_glass_slab.json").getAsJsonArray("pools").get(0).getAsJsonObject();
         assertEquals("minecraft:survives_explosion", pool.getAsJsonArray("conditions").get(0).getAsJsonObject().get("condition").getAsString());
@@ -95,6 +135,8 @@ class GlassLightsPartFilesTest {
         assertTrue(exists("assets/skydock/textures/block/glass/canopy.png"), "canopy texture");
         assertTrue(exists("assets/skydock/textures/block/glass/porthole.png"), "porthole texture");
         assertTrue(exists("assets/skydock/textures/block/glass/lens_white.png"), "searchlight lens texture");
+        for (String name : List.of("lens_clear", "lens_red", "lens_green", "glow_white", "glow_red", "glow_green"))
+            assertTrue(exists("assets/skydock/textures/block/glass/" + name + ".png"), name + " texture");
         try (Stream<Path> files = Files.list(glass)) {
             for (Path png : files.filter(p -> p.toString().endsWith(".png")).toList()) {
                 BufferedImage image = ImageIO.read(png.toFile());

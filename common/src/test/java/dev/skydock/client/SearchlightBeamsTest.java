@@ -53,6 +53,20 @@ class SearchlightBeamsTest {
         nearest.offer("lamp B", "B nearer", 0);
         assertEquals(java.util.List.of("B nearer", "C", "A again"), nearest.items());
     }
+    @Test void aHaloSitsOnePixelFromItsDomeTowardTheCamera() {
+        Vec3 dome = new Vec3(10.5, 64.375, -3.5), eye = new Vec3(10.5, 64.375, 6.5);
+        assertEquals(0, new Vec3(10.5, 64.375, -3.5 + 1 / 16.0).distanceTo(SearchlightBeams.haloCentre(dome, eye)), 1e-9);
+        Vec3 slant = new Vec3(30, 80, 2);
+        Vec3 pushed = SearchlightBeams.haloCentre(dome, slant);
+        assertEquals(1 / 16.0, pushed.distanceTo(dome), 1e-9);
+        assertEquals(0, slant.subtract(dome).normalize().distanceTo(pushed.subtract(dome).normalize()), 1e-9);
+        assertEquals(dome, SearchlightBeams.haloCentre(dome, dome), "a camera inside the dome leaves it where it is");
+    }
+    @Test void aHaloGrowsWithDistanceSoItStaysVisibleFarOff() {
+        assertEquals(.3, SearchlightBeams.haloRadius(0), 1e-9);
+        assertEquals(.3 + .004 * 100, SearchlightBeams.haloRadius(100), 1e-9);
+        assertEquals(128, SearchlightBeams.MAX_HALOS);
+    }
     @Test void aWorldLampsBeamLeavesItsBlockNotThePoseItWasDrawnWith() {
         BlockPos pos = new BlockPos(1, 64, -4); Vec3 d = new Vec3(0, -.34, -.94).normalize();
         assertEquals(Vec3.atCenterOf(pos).add(d.scale(SearchlightAim.exit(d))), SearchlightBeams.worldStart(pos, d));

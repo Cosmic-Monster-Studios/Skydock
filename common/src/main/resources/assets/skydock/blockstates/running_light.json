@@ -1,0 +1,82 @@
+{
+  "variants": {
+    "color=red,facing=down": {
+      "model": "skydock:block/running_light_red",
+      "x": 180
+    },
+    "color=red,facing=up": {
+      "model": "skydock:block/running_light_red"
+    },
+    "color=red,facing=north": {
+      "model": "skydock:block/running_light_red",
+      "x": 90
+    },
+    "color=red,facing=south": {
+      "model": "skydock:block/running_light_red",
+      "x": 90,
+      "y": 180
+    },
+    "color=red,facing=west": {
+      "model": "skydock:block/running_light_red",
+      "x": 90,
+      "y": 270
+    },
+    "color=red,facing=east": {
+      "model": "skydock:block/running_light_red",
+      "x": 90,
+      "y": 90
+    },
+    "color=green,facing=down": {
+      "model": "skydock:block/running_light_green",
+      "x": 180
+    },
+    "color=green,facing=up": {
+      "model": "skydock:block/running_light_green"
+    },
+    "color=green,facing=north": {
+      "model": "skydock:block/running_light_green",
+      "x": 90
+    },
+    "color=green,facing=south": {
+      "model": "skydock:block/running_light_green",
+      "x": 90,
+      "y": 180
+    },
+    "color=green,facing=west": {
+      "model": "skydock:block/running_light_green",
+      "x": 90,
+      "y": 270
+    },
+    "color=green,facing=east": {
+      "model": "skydock:block/running_light_green",
+      "x": 90,
+      "y": 90
+    },
+    "color=white,facing=down": {
+      "model": "skydock:block/running_light_white",
+      "x": 180
+    },
+    "color=white,facing=up": {
+      "model": "skydock:block/running_light_white"
+    },
+    "color=white,facing=north": {
+      "model": "skydock:block/running_light_white",
+      "x": 90
+    },
+    "color=white,facing=south": {
+      "model": "skydock:block/running_light_white",
+      "x": 90,
+      "y": 180
+    },
+    "color=white,facing=west": {
+      "model": "skydock:block/running_light_white",
+      "x": 90,
+      "y": 270
+    },
+    "color=white,facing=east": {
+      "model": "skydock:block/running_light_white",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

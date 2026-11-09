@@ -13,10 +13,14 @@ class ShipRenderLayersTest {
             "steam_engine_small", "steam_engine_medium", "turbine_engine_medium", "turbine_engine_large", "aether_engine_large",
             "steam_engine_controls", "turbine_engine_controls", "aether_engine_breech", "aether_crystal_cluster",
             "brass_porthole", "canopy_glass", "canopy_glass_slab", "canopy_glass_stairs",
-            "searchlight", "searchlight_lens");
+            "searchlight", "searchlight_lens", "running_light");
 
     @Test void theRenderLayerMapCoversEveryCutoutPart() {
         for (String id : CUTOUT_PARTS) assertEquals(ShipRenderLayers.Layer.CUTOUT, ShipRenderLayers.table().get(id), id);
+    }
+    /** The glow pieces are opaque, so they stay solid. */
+    @Test void runningLightGlowsAreSolid() {
+        for (String id : java.util.List.of("running_light_glow", "running_light_glow_red", "running_light_glow_green")) assertNull(ShipRenderLayers.table().get(id), id);
     }
     @Test void everyRowNamesAShippedBlock() {
         for (String id : ShipRenderLayers.table().keySet()) assertTrue(Files.exists(Path.of("src/main/resources/assets/skydock/blockstates/" + id + ".json")), id);

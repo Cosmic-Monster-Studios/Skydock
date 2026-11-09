@@ -8,6 +8,8 @@ the sheen and tints are light opaque texels, never part-alpha ones.
   canopy    clear pane, 1 px brass glazing bar with rivet gussets, violet-white sheen 1 px in, one diagonal glint
   porthole  clear, teal tint ring at the rim, a glint (the pane of the Brass Porthole model)
   lens_white  searchlight lens: warm rim, two reflector rings, bulb, clear gaps between (the drum's reflector shows through)
+  lens_clear, lens_red, lens_green   running-light unlit lens: solid dome inside the circle, clear corners
+  glow_white, glow_red, glow_green   running-light glow piece: opaque everywhere (it renders solid), hot centre
 """
 import json, math, os, struct, zlib
 
@@ -28,6 +30,12 @@ BRASS = ramp("4b2e1b", "6c4929", "8d6638", "ae8547", "be9c66", "cbb289", "d9c8ab
 SHEEN = ramp("b9aed6", "d2c8ec", "e6def7", "f7f3ff")   # violet-white
 TEAL = ramp("3f8e88", "5fb3aa", "8fd0c8", "b9e8e1", "e6fbf8")
 WARM = ramp("8a7046", "b39660", "d9c08a", "f2dfb4", "fff2d8", "fffcf2")
+LCLEAR = ramp("6d675c", "8f887a", "b2aa98", "d2cab6", "e9e2d0", "fffaf0")
+LRED = ramp("3a0a08", "6a140e", "9c2216", "cc3a26", "ee6a4e", "ffb4a0")
+LGREEN = ramp("082c18", "0f4c28", "18743c", "2ca45a", "5cd18a", "b6f4cf")
+GWHITE = ramp("f2d79a", "ffe6b4", "fff0cf", "fff8e6", "fffdf6")
+GRED = ramp("d8331e", "f0503a", "ff7a5c", "ffb09a", "ffe4da")
+GGREEN = ramp("1fa856", "35c96e", "62e392", "a2f2c0", "e2fff0")
 CLEAR = (0, 0, 0, 0)
 PIXELS = [(x, y) for y in range(16) for x in range(16)]
 
@@ -171,7 +179,47 @@ def lens_white():
     return a
 
 
-TILES = {"canopy": canopy, "porthole": porthole, "lens_white": lens_white}
+# --------------------------------------------------------- running lights
+
+def clamp(v, lo, hi):
+    return max(lo, min(hi, v))
+
+
+def dome_lens(rmp):
+    """Unlit lens: solid dome inside the circle, clear outside it."""
+    a = blank()
+    for x, y in PIXELS:
+        r, dx, dy = polar(x, y)
+        if r >= 7.3:
+            continue
+        hl = math.hypot(x + .5 - 5.5, y + .5 - 5.5)
+        v = 2.6 - (r / 7.3) * 1.6 + clamp(1.6 - hl / 2.2, 0, 1.6)
+        v = v - (abs(r - 4.6) < .45) * .7   # one Fresnel ring
+        a[y][x] = rmp[int(clamp(round(v), 0, 4))]
+        if 5.4 < r < 6.6 and lit_side(dx, dy) < -.6:
+            a[y][x] = rmp[3]
+        if r >= 6.5:
+            a[y][x] = rmp[0]   # dark rim where the dome meets the cup
+    put(a, 5, 4, rmp[5]); put(a, 4, 5, rmp[5]); put(a, 5, 5, rmp[5]); put(a, 6, 4, rmp[4])
+    return a
+
+
+def glow(rmp):
+    """Lit glow piece: opaque everywhere (it renders solid), hot centre to bright edge."""
+    a = blank()
+    for x, y in PIXELS:
+        r, dx, dy = polar(x, y)
+        v = 4.2 - r / 2.1 + (abs(r - 4.6) < .45) * .6   # the lens ring echoes, brighter
+        a[y][x] = rmp[int(clamp(round(v), 0, 4))]
+    put(a, 5, 5, rmp[4]); put(a, 4, 5, rmp[4]); put(a, 5, 4, rmp[4])
+    return a
+
+
+TILES = {
+    "canopy": canopy, "porthole": porthole, "lens_white": lens_white,
+    "lens_clear": lambda: dome_lens(LCLEAR), "lens_red": lambda: dome_lens(LRED), "lens_green": lambda: dome_lens(LGREEN),
+    "glow_white": lambda: glow(GWHITE), "glow_red": lambda: glow(GRED), "glow_green": lambda: glow(GGREEN),
+}
 
 # ------------------------------------------------------------ canopy json
 
@@ -225,6 +273,8 @@ if __name__ == "__main__":
         a = draw()
         assert len(a) == 16 and all(len(row) == 16 for row in a), name
         assert {px[3] for row in a for px in row} <= {0, 255}, name + ": cutout keeps only alpha 0 or 255"
+        if name.startswith("glow_"):
+            assert all(px[3] == 255 for row in a for px in row), name + " is opaque"
         open(TEXTURES.format(name), "wb").write(png(a))
     files = canopy_files()
     assert len(files["blockstates/canopy_glass_stairs"]["variants"]) == 40

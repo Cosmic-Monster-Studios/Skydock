@@ -1,0 +1,6 @@
+{
+  "parent": "skydock:block/running_light_white",
+  "textures": {
+    "4": "skydock:block/glass/lens_red"
+  }
+}

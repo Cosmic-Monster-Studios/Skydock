@@ -12,9 +12,11 @@ import dev.skydock.client.part.FuelBunkerRenderer;
 import dev.skydock.client.part.InstrumentPanelRenderer;
 import dev.skydock.client.part.NozzleRenderer;
 import dev.skydock.client.part.RudderFinRenderer;
+import dev.skydock.client.part.RunningLightRenderer;
 import dev.skydock.client.part.SearchlightRenderer;
 import dev.skydock.client.part.SpeedPennantRenderer;
 import dev.skydock.client.part.StabiliserRenderer;
+import dev.skydock.ship.Ship;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LightTexture;
@@ -53,7 +55,15 @@ public final class ShipPartRenderers {
     /** {@link #skyLight(PartContext)} with {@code worldSky} giving the world's sky light at a block position. */
     static int skyLight(PartContext context, ToIntFunction<BlockPos> worldSky) {
         if (context.ship() == null) return LightTexture.sky(context.light());
-        return worldSky.applyAsInt(BlockPos.containing(context.ship().blockToWorld(Vec3.atCenterOf(context.cell()))));
+        return skyLight(context.ship(), context.cell(), worldSky);
+    }
+    /** The client level's sky light at {@code cell} aboard {@code ship}, 0..15 (0 with no level). */
+    public static int skyLight(Ship ship, BlockPos cell) {
+        ClientLevel level = Minecraft.getInstance().level;
+        return level == null ? 0 : skyLight(ship, cell, p -> level.getBrightness(LightLayer.SKY, p));
+    }
+    private static int skyLight(Ship ship, BlockPos cell, ToIntFunction<BlockPos> worldSky) {
+        return worldSky.applyAsInt(BlockPos.containing(ship.blockToWorld(Vec3.atCenterOf(cell))));
     }
     public static void init() {
         SkydockBlocks.ENGINE_TELEGRAPH.listen(block -> register(block, new EngineTelegraphRenderer()));
@@ -74,6 +84,7 @@ public final class ShipPartRenderers {
         SkydockBlocks.AETHER_JET.listen(block -> register(block, jets));
         SkydockBlocks.AETHER_CONDUIT.listen(block -> register(block, NozzleRenderer.conduit()));
         SkydockBlocks.SEARCHLIGHT.listen(block -> register(block, new SearchlightRenderer()));
+        SkydockBlocks.RUNNING_LIGHT.listen(block -> register(block, new RunningLightRenderer()));
         SkydockBlocks.PART_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.FUEL_BUNKER_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.ENGINE_CONTROLLER_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));

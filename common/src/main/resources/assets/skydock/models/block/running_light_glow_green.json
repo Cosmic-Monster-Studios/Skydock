@@ -1,0 +1,6 @@
+{
+  "parent": "skydock:block/running_light_glow",
+  "textures": {
+    "0": "skydock:block/glass/glow_green"
+  }
+}

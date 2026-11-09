@@ -52,6 +52,8 @@ The smokestack is a part set too: `segment` and `top` under `smokestack.parts`, 
 
 The searchlight is a part set as well: `base` and `inventory` under `searchlight.parts`, exported as `searchlight_base` and `searchlight_inventory`, with the item model's parent `skydock:block/searchlight_inventory`. Its blockstate is hand-written (every facing, lit or not, on the base model) and never written by the importer. Its `searchlight_yoke`, `searchlight_head` and `searchlight_lens` pieces are plain ids marked `"piece": true`. These models mix `palette_v2` tiles with the `glass` set, so their entries carry no `palette`: each texture resolves by its own folder.
 
+The running light is a part set with one part: `white` under `running_light.parts`, exported as `running_light_white`, which is also the item model's parent. Its 18-variant blockstate (every colour and facing) and the `running_light_red` and `running_light_green` child models are hand-written, and the importer never writes them. Its `running_light_glow` piece is a plain id marked `"piece": true`; the red and green glow pieces are hand-written child models with one-variant blockstates. Like the searchlight, these entries carry no `palette`.
+
 ## Pieces
 
 A piece is a hidden block that a part renderer draws; it has a blockstate and a block model but no item. Mark its entry `"piece": true` (for example `"models": { "brass_conduit_glow": { "piece": true } }`) and the importer writes no `models/item/<id>.json` for it. Without the flag every plain id gets an item model. Put any new shared material textures below `textures/palette/`, for example `textures/palette/amber.png` or `textures/palette/edge.png`; they import as `skydock:block/palette/amber` and `skydock:block/palette/edge`.

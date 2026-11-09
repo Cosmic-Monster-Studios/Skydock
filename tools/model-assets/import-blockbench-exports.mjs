@@ -40,7 +40,8 @@ const ids = [
   'crystal_rack', 'budding_aether',
   'aether_crystal_cluster_0', 'aether_crystal_cluster_1', 'aether_crystal_cluster_2',
   'brass_porthole',
-  'searchlight', 'searchlight_yoke', 'searchlight_head', 'searchlight_lens'
+  'searchlight', 'searchlight_yoke', 'searchlight_head', 'searchlight_lens',
+  'running_light', 'running_light_glow'
 ];
 const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker', 'speed_pennant', 'boarding_ramp', 'steam_engine_controls', 'turbine_engine_controls', 'aether_engine_breech', 'oil_tank', 'crystal_rack']);
 // Blocks laid along a horizontal axis: the runners of a landing skid.
@@ -54,7 +55,8 @@ const partSets = {
   exhaust_trunk: { parts: ['core', 'side', 'inventory'], item: 'inventory' },
   aether_conduit: { parts: ['core', 'side', 'inventory'], item: 'inventory' },
   smokestack: { parts: ['segment', 'top'], item: 'top' },
-  searchlight: { parts: ['base', 'inventory'], item: 'inventory' }
+  searchlight: { parts: ['base', 'inventory'], item: 'inventory' },
+  running_light: { parts: ['white'], item: 'white' }
 };
 const liftBitOrder = ['east', 'west', 'up', 'down', 'south', 'north'];
 const displayDefaults = {

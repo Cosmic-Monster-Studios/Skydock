@@ -36,6 +36,7 @@ import dev.skydock.part.MooringPostBlock;
 import dev.skydock.part.MooringPostBlockEntity;
 import dev.skydock.part.FuelBunkerMenu;
 import dev.skydock.part.RudderFinBlock;
+import dev.skydock.part.RunningLightBlock;
 import dev.skydock.part.SearchlightBlock;
 import dev.skydock.part.SmokestackBlock;
 import dev.skydock.part.SpeedPennantBlock;
@@ -145,6 +146,11 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<Block> SEARCHLIGHT_YOKE = piece("searchlight_yoke");
     public static final RegistrySupplier<Block> SEARCHLIGHT_HEAD = piece("searchlight_head");
     public static final RegistrySupplier<Block> SEARCHLIGHT_LENS = piece("searchlight_lens");
+    /** A decorative lamp in red, green or white that glows and blinks in the dark; its glow is a piece drawn in the lamp's colour. */
+    public static final RegistrySupplier<RunningLightBlock> RUNNING_LIGHT = part("running_light", () -> new RunningLightBlock(props().strength(1)));
+    public static final RegistrySupplier<Block> RUNNING_LIGHT_GLOW = piece("running_light_glow");
+    public static final RegistrySupplier<Block> RUNNING_LIGHT_GLOW_RED = piece("running_light_glow_red");
+    public static final RegistrySupplier<Block> RUNNING_LIGHT_GLOW_GREEN = piece("running_light_glow_green");
     /** An aether crystal: the aether drive's fuel, 24,000 furnace ticks each; not furnace fuel. */
     public static final RegistrySupplier<Item> AETHER_CRYSTAL = ITEMS.register("aether_crystal", () -> new Item(new Item.Properties()));
     /** A cluster growing on budding aether: no item, never crafted; only a large one drops crystals. */

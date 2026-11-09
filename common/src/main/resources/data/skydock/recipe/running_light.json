@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "CDC"
+  ],
+  "key": {
+    "P": { "item": "minecraft:glass_pane" },
+    "C": { "item": "minecraft:copper_ingot" },
+    "D": { "item": "minecraft:glowstone_dust" }
+  },
+  "result": { "id": "skydock:running_light", "count": 2 }
+}
