@@ -13,9 +13,11 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -58,6 +60,17 @@ class FuelGateTest {
     @Test void aTurbineIsFoundAmongTheCells() {
         assertTrue(Shop.hasTurbine(pattern("cruiser_cutter", true, false, null), TURBINE));
         assertFalse(Shop.hasTurbine(pattern("cruiser_cutter_steam", false, false, CUTTER), TURBINE));
+    }
+
+    @Test void theShopEntryNamesTheTwinWhileTheTurbineOriginalIsHidden() {
+        ShipPattern original = pattern("cruiser_cutter", true, true, null), twin = pattern("cruiser_cutter_steam", false, true, CUTTER);
+        assertEquals(twin, Shop.shown(original, Optional.of(twin), TURBINE, false), "no fuel oil: the entry shows the twin");
+        assertEquals(original, Shop.shown(original, Optional.of(twin), TURBINE, true), "with fuel oil: the original");
+        assertEquals(original, Shop.shown(original, Optional.empty(), TURBINE, false), "no twin loaded: the original");
+        ShipPattern plain = pattern("plain", false, true, null);
+        assertEquals(plain, Shop.shown(plain, Optional.of(twin), TURBINE, false), "a design without turbine controls is unchanged");
+        assertEquals(twin, Shop.shown(twin, Optional.empty(), TURBINE, false));
+        assertEquals(CUTTER, original.unlockId(), "what is bought stays the original's id");
     }
 
     @Test void visibleSwapsATurbineDesignForItsTwin() {

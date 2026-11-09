@@ -172,6 +172,19 @@ public final class Shop {
     }
 
     public static Component patternName(ResourceLocation id) {
-        return ShipPatterns.get(id).map(p -> (Component) Component.translatable(p.name())).orElseGet(() -> Component.translatable(id.toString()));
+        return shown(id).map(p -> (Component) Component.translatable(p.name())).orElseGet(() -> Component.translatable(id.toString()));
+    }
+
+    /** The pattern a shop entry for {@code id} shows the player: {@link #shown(ShipPattern, Optional, Predicate, boolean)} over the loaded patterns. */
+    public static Optional<ShipPattern> shown(ResourceLocation id) {
+        return ShipPatterns.get(id).map(p -> shown(p, ShipPatterns.steamTwin(p.id()), TURBINE, FuelOils.available()));
+    }
+    /**
+     * The pattern whose name a shop entry shows: a turbine design hidden by the fuel-oil gate ({@link #fuelVisible}) shows its steam
+     * {@code twin} when it has one, since that is what the player gets to build. What the entry buys and stores stays the original's id.
+     */
+    public static ShipPattern shown(ShipPattern pattern, Optional<ShipPattern> twin, Predicate<BlockState> turbine, boolean oilAvailable) {
+        if (isTwin(pattern) || fuelVisible(hasTurbine(pattern, turbine), false, oilAvailable)) return pattern;
+        return twin.orElse(pattern);
     }
 }

@@ -303,7 +303,7 @@ public final class CargoService {
         ListTag shop = new ListTag();
         for (ShopEntry entry : Shop.entries()) {
             CompoundTag line = entry.save();
-            if (entry.isPattern()) ShipPatterns.get(entry.pattern()).ifPresent(pattern -> line.putString("Name", pattern.name()));
+            if (entry.isPattern()) Shop.shown(entry.pattern()).ifPresent(pattern -> line.putString("Name", pattern.name()));
             shop.add(line);
         }
         tag.put("Shop", shop);
