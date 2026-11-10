@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RESOURCES = ROOT / "common/src/main/resources"
 PATTERNS = RESOURCES / "data/skydock/skydock_patterns"
 ENGINES = RESOURCES / "skydock/engines"
+EMITTERS = RESOURCES / "assets/skydock/skydock_emitters"
 TAGS = RESOURCES / "data/skydock/tags/block"
 
 TIERS = {"scout": (32, 20, 32), "brig": (48, 28, 48), "cruiser": (64, 36, 64), "dreadnought": (96, 48, 96)}
@@ -220,6 +221,27 @@ def engine(ship, design, x, y, z, facing="north"):
         if role == "outlet":
             outlets.append(pos)
     return outlets
+
+
+def smoke_cells(design, x, y, z, facing="north"):
+    """The cells a formed engine's smoke emitters puff from, controller at (x, y, z): each point, given in model pixels from the
+    controller cell's corner in the controller-faces-south frame, turned to the facing about the cell's centre as EngineRenderer does.
+    A builder keeps these cells and everything above them open, so the smoke shows."""
+    data = json.loads((EMITTERS / f"{design}.json").read_text())
+    cells = []
+    for emitter in data["emitters"]:
+        if emitter["kind"] != "smoke":
+            continue
+        px, py, pz = (v / 16 for v in emitter["at"])
+        dx, dy, dz = rotate((px - .5, py, pz - .5), facing)
+        cells.append((x + math.floor(dx + .5), y + math.floor(dy), z + math.floor(dz + .5)))
+    return cells
+
+
+def edge_cells(plan):
+    """The edge of a layer's plan, a set of (x, z): the cells with an empty cell among their eight neighbours, so where the plan widens
+    or narrows the edge steps along the wider row and no diagonal gap opens."""
+    return {(x, z) for x, z in plan if any((x + dx, z + dz) not in plan for dx in (-1, 0, 1) for dz in (-1, 0, 1))}
 
 
 def keel_outlet(outlets, cx):
@@ -523,12 +545,11 @@ def dreadnought_freighter():
 # ---- the civil designs ---------------------------------------------------------------------------------------------------
 
 def rails(ship, y):
-    """Timber railings round the edge of the deck below y, on every edge cell still open. An edge cell has an empty cell among its eight
-    neighbours, so where the hull widens or narrows the rail steps along the wider row and no diagonal gap opens."""
+    """Timber railings round the edge of the deck below y (edge_cells), on every edge cell still open."""
     deck = {(x, z) for (x, yy, z), c in ship.cells.items() if yy == y - 1 and not c[2]}
+    edge = edge_cells(deck)
     for x, z in sorted(deck, key=lambda p: (p[1], p[0])):
-        edge = any((x + dx, z + dz) not in deck for dx in (-1, 0, 1) for dz in (-1, 0, 1))
-        if edge and (x, y, z) not in ship.cells:
+        if (x, z) in edge and (x, y, z) not in ship.cells:
             ship.put(x, y, z, "railing")
 
 
@@ -623,7 +644,7 @@ def lantern_moth():
     halves = hull_curve(length, 6, 6, 5)
     floor, hold, deck, walk, wing = 0, 1, 3, 4, 8
     plan = {(cx + dx, z) for z in range(length) for dx in range(-halves[z], halves[z] + 1)}
-    edge = {(x, z) for x, z in plan if any((x + dx, z + dz) not in plan for dx in (-1, 0, 1) for dz in (-1, 0, 1))}
+    edge = edge_cells(plan)
 
     # The hull: the deck at y 3 (blue rim, spruce inside), the hold's sides under its edge at y 1 (blue) and y 2 (a band of canopy glass,
     # brass portholes between), and the hold's floor at y 0 under the rest, dark oak, so the hold is a room two blocks high.
@@ -729,8 +750,7 @@ def zephyr_yacht(steam=False):
     def layer(y, inset, z0, z1):
         """The plan of hull layer y, `inset` cells inside the deck's half-width, rows z0-z1, and its edge (8-neighbour) cells."""
         plan = {(cx + dx, z) for z in range(z0, z1 + 1) for dx in range(-(halves[z] - inset), halves[z] - inset + 1)}
-        edge = {(x, z) for x, z in plan if any((x + dx, z + dz) not in plan for dx in (-1, 0, 1) for dz in (-1, 0, 1))}
-        return sorted(plan, key=lambda p: (p[1], p[0])), edge
+        return sorted(plan, key=lambda p: (p[1], p[0])), edge_cells(plan)
 
     # The hull: the keel at y 0 with a strip of lift cells along the middle, the bottom at y 1 (teal rim, dark oak inside), the sides at
     # y 2 (teal) and y 3 (white), sealed, and the deck at y 4 (white rim, spruce inside) running a row further aft as a swim platform.
@@ -802,8 +822,8 @@ def zephyr_yacht(steam=False):
         for z in list(range(s0 + 1, s1)) + list(range(s1 + 1, c1)):
             if (x, walk, z) not in ship.cells:
                 ship.put(x, walk, z, "carpet")
-    ship.put(x0, walk + 4, 17, "red_light")
-    ship.put(x1, walk + 4, 17, "green_light")
+    ship.put(x0, walk + 4, (s1 + c1) // 2, "red_light")
+    ship.put(x1, walk + 4, (s1 + c1) // 2, "green_light")
 
     # The engine house, x 3-11 and z 21-26 (the cabin's after wall is its front, the engine's own after face its back): the engine room
     # is the engine's width, 6 high and 4 long, so either medium fits, with a lobby in front of the controls where the fuel store stands,
@@ -825,11 +845,14 @@ def zephyr_yacht(steam=False):
     ship.put(cx, walk + 7, 24, "log")
     ship.put(cx, walk + 8, 24, "white_light")
 
-    # The drive: the engine with its controls to the bow, the fuel store beside them with a lantern on it. A riser leaves the keel
-    # outlet on the after deck and drops into the lower hull; there a run feeds the two transom jets, and a run along the keel the bow
-    # pair.
+    # The drive: the engine with its controls to the bow, the fuel store beside them with a lantern on it, and a vent through the roof
+    # over the steam engine's stack (the turbine has none), so its smoke shows. A riser leaves the keel outlet on the after deck and drops
+    # into the lower hull; there a run feeds the two transom jets, and a run along the keel the bow pair.
     zc = e0 + 2
     outlets = engine(ship, design, cx, walk, zc, facing="north")
+    for x, y, z in smoke_cells(design, cx, walk, zc):
+        for yy in range(y, ship.box[1]):
+            ship.remove(x, yy, z)
     store(ship, era, cx - 2, walk, zc - 1)
     ship.put(cx - 2, walk + 1, zc - 1, "hull_lantern")
     ox, oy, oz = keel_outlet(outlets, cx)

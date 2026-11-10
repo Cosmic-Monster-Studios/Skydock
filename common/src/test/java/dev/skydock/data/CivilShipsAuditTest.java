@@ -1,13 +1,19 @@
 package dev.skydock.data;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.math.Axis;
 import dev.skydock.ship.HullStats;
 import dev.skydock.ship.NozzleJob;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
@@ -69,6 +75,11 @@ class CivilShipsAuditTest {
     }
 
     /** R7, C53: a turbine design is hidden in a pack with no fuel oil, so it needs a steam twin that is shown there instead. */
+    /** Design §10: a formed engine's smoke rises clear of the hull, so a roof never swallows its stack. */
+    @Test void everyShippedEnginesSmokeShows() throws IOException {
+        for (String id : shipped()) assertSmokeShows(id);
+    }
+
     @Test void everyTurbineDesignHasASteamTwin() throws IOException {
         for (String id : shipped()) {
             if (PatternAudit.count(id, "skydock:turbine_engine_controls") == 0) continue;
@@ -216,6 +227,36 @@ class CivilShipsAuditTest {
             BlockPos wall = panel.relative(facing.getOpposite());
             assertTrue(floor(cells.get(wall)), id + ": the instrument panel at " + panel + " has no wall behind it at " + wall);
         }
+    }
+
+    /**
+     * Every formed engine's smoke shows: the cell each smoke emitter puffs from, where the engine renderer places it, and every cell above
+     * it are empty, so no roof or deck swallows the smoke.
+     */
+    static void assertSmokeShows(String id) {
+        Map<BlockPos, String> cells = PatternAudit.cells(id);
+        for (PatternAudit.Engine e : PatternAudit.engines(id))
+            for (BlockPos at : smokeCells(e))
+                assertTrue(cells.keySet().stream().noneMatch(q -> q.getX() == at.getX() && q.getZ() == at.getZ() && q.getY() >= at.getY()),
+                        id + ": the " + e.design().id() + " at " + e.controller() + " puffs its smoke at " + at + " under the hull");
+    }
+
+    /** The cells a formed engine's smoke emitters puff from: each point turned to the facing about the controller cell, as EngineRenderer does. */
+    private static List<BlockPos> smokeCells(PatternAudit.Engine e) {
+        Path file = Path.of("src/main/resources/assets/skydock/skydock_emitters/" + e.design().id() + ".json");
+        JsonObject json;
+        try { json = JsonParser.parseString(Files.readString(file)).getAsJsonObject(); }
+        catch (IOException ex) { throw new UncheckedIOException(ex); }
+        List<BlockPos> out = new ArrayList<>();
+        for (JsonElement el : json.getAsJsonArray("emitters")) {
+            JsonObject m = el.getAsJsonObject();
+            if (!m.get("kind").getAsString().equals("smoke")) continue;
+            var at = m.getAsJsonArray("at");
+            Vector3f v = new Vector3f(at.get(0).getAsFloat(), at.get(1).getAsFloat(), at.get(2).getAsFloat()).div(16).sub(.5f, 0, .5f);
+            Axis.YP.rotationDegrees(-e.facing().toYRot()).transform(v).add(.5f, 0, .5f);
+            out.add(BlockPos.containing(e.controller().getX() + v.x, e.controller().getY() + v.y, e.controller().getZ() + v.z));
+        }
+        return out;
     }
 
     /** The face-connected groups of {@code cells}, ordered by their lowest x. */
