@@ -134,4 +134,13 @@ class ShopTest {
         assertTrue(Shop.roll(owner, CrateRank.AETHER, shop, RandomSource.create(1)).refunded());
         assertEquals(0, owner.reputation, "the refund is paid once, by the grant");
     }
+
+    @Test void gunsChargesAndArmourAreSoldFromMate() {
+        java.util.Map<String, com.google.gson.JsonObject> byItem = new java.util.HashMap<>();
+        for (com.google.gson.JsonElement e : JsonParser.parseString(Shop.DEFAULTS).getAsJsonObject().getAsJsonArray("entries"))
+            if (e.getAsJsonObject().has("item")) byItem.put(e.getAsJsonObject().get("item").getAsString(), e.getAsJsonObject());
+        assertEquals(2, byItem.get("skydock:aether_cannon").get("rank").getAsInt()); assertEquals(200, byItem.get("skydock:aether_cannon").get("price").getAsInt());
+        assertEquals(16, byItem.get("skydock:aether_charge").get("count").getAsInt()); assertEquals(2, byItem.get("skydock:aether_charge").get("rank").getAsInt());
+        assertEquals(16, byItem.get("skydock:armour_plate").get("count").getAsInt()); assertEquals(2, byItem.get("skydock:armour_plate").get("rank").getAsInt());
+    }
 }
