@@ -629,9 +629,11 @@ def lantern_moth():
         else:
             ship.put(x, floor, z, "dark")
 
-    # The bridge: the helm with its instrument panel and clamp, a canvas roof on four posts, and the bow pulpit before it: a searchlight
-    # on the stem between two blue bulwarks, so it shines clear over the bow and is switched from the pulpit.
+    # The bridge: the helm with its clamp and its instrument panel, mounted on a blue binnacle before it, a canvas roof on four posts,
+    # and the bow pulpit before it: a searchlight on the stem between two blue bulwarks, so it shines clear over the bow and is switched
+    # from the pulpit.
     ship.put(cx, walk, 4, "helm")
+    ship.put(cx - 1, walk, 3, "blue")
     ship.put(cx - 1, walk, 4, "panel")
     ship.put(cx + 1, walk, 4, "clamp")
     ship.put(cx, walk, 0, "searchlight")
@@ -675,7 +677,8 @@ def lantern_moth():
         ship.put(cx, y, 14, "log")
     for x in list(range(0, cx)) + list(range(cx + 1, 15)):
         ship.put(x, wing, 14, "fence")
-    spread = {9: (3, 5), 10: (1, 5), 11: (0, 5), 12: (0, 5), 13: (0, 5), 15: (0, 5), 16: (1, 5), 17: (3, 5)}
+    # Beside the engine (z 10-12) the canvas stops a block short of it each side, clear of its vents and stack.
+    spread = {9: (3, 5), 10: (1, 4), 11: (0, 4), 12: (0, 4), 13: (0, 5), 15: (0, 5), 16: (1, 5), 17: (3, 5)}
     for side, facing in ((1, "west"), (-1, "east")):
         mirror = (lambda x: x) if side == 1 else (lambda x: 14 - x)
         for x, z in ((1, 12), (2, 12), (1, 13), (2, 13)):

@@ -159,7 +159,10 @@ class CivilShipsAuditTest {
         assertEquals(List.of(side / 2, side / 2), List.of(east, west), id + " side jets east / west");
     }
 
-    /** Every searchlight can be switched on: a crew member standing aboard sees one of its faces, open to the air, within reach. */
+    /**
+     * Every searchlight can be switched on: a crew member standing aboard sees one of its faces, open to the air, within reach. Any open
+     * cell over a floor block counts as a place to stand, a roof or an outer ledge included, whether or not the crew can walk there.
+     */
     static void assertSearchlightsReachable(String id) {
         Map<BlockPos, String> cells = PatternAudit.cells(id);
         for (BlockPos light : PatternAudit.find(id, "skydock:searchlight"))
@@ -203,6 +206,16 @@ class CivilShipsAuditTest {
             if (!q.equals(light) && !open(cells, q)) return false;
         }
         return true;
+    }
+
+    /** Every instrument panel is mounted on a wall: the cell its back rests against holds a full block. */
+    static void assertPanelsMounted(String id) {
+        Map<BlockPos, String> cells = PatternAudit.cells(id);
+        for (BlockPos panel : PatternAudit.find(id, "skydock:instrument_panel")) {
+            Direction facing = Direction.byName(PatternAudit.property(cells.get(panel), "facing"));
+            BlockPos wall = panel.relative(facing.getOpposite());
+            assertTrue(floor(cells.get(wall)), id + ": the instrument panel at " + panel + " has no wall behind it at " + wall);
+        }
     }
 
     /** The face-connected groups of {@code cells}, ordered by their lowest x. */
@@ -275,6 +288,10 @@ class CivilShipsAuditTest {
         assertTrue(PatternAudit.count(id, "skydock:brass_lantern") >= 8, "lanterns along the rails");
         BlockPos helm = PatternAudit.find(id, "skydock:helm").getFirst();
         assertTrue(PatternAudit.find(id, "skydock:instrument_panel").stream().anyMatch(p -> p.distManhattan(helm) <= 3), "an instrument panel at the helm");
+        assertPanelsMounted(id);
+        Set<BlockPos> canvas = new HashSet<>(PatternAudit.find(id, "skydock:canvas_awning")), engine = new HashSet<>(PatternAudit.find(id, "skydock:steam_engine_small"));
+        assertTrue(canvas.stream().allMatch(p -> canvas.contains(new BlockPos(2 * centre - p.getX(), p.getY(), p.getZ()))), "the canvas is symmetric port and starboard");
+        assertTrue(canvas.stream().noneMatch(p -> engine.contains(p.below())), "no canvas rests on the engine, over its vents and stack");
         assertFalse(bow(id, "skydock:mooring_clamp").isEmpty());
         assertLivery(id, "blue");
         assertSearchlightsReachable(id);
