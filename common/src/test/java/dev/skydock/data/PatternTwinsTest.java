@@ -91,8 +91,8 @@ class PatternTwinsTest {
             assertEquals(original.id() + "_steam", twin.id());
         }
         long shippedTurbines = shipped().stream().filter(n -> text(n).contains("skydock:turbine_engine_controls")).count();
-        assertEquals(3 + shippedTurbines, turbines, "the three Cruiser built-ins and every shipped turbine design");
-        assertTrue(shippedTurbines > 1, "the shipped designs are read, not only the freighter: " + shipped());
+        assertEquals(7, turbines, "turbine designs with a steam twin: the three Cruiser built-ins and four shipped; a new one must raise this count");
+        assertEquals(4, shippedTurbines, "shipped turbine designs (Cruiser Freighter, Zephyr Yacht, Lifeline Tender, Horizon Surveyor): " + shipped());
         for (Entry e : entries) if (e.steamTwinOf() != null)
             assertTrue(entries.stream().anyMatch(o -> o.id().equals(e.steamTwinOf()) && o.turbine()), e.id() + " is a twin of no turbine design");
     }

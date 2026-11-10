@@ -1148,8 +1148,8 @@ def lifeline_tender(steam=False):
                     corner = x in (h0, h1) and z in (e0, e1)
                     ship.put(x, y, z, "canopy" if y == walk + 1 and x in (h0, h1) and not corner else "white")
     fill(ship, (h0, walk + 3, e0), (h1, walk + 3, e1), "white")
-    for y, half in ((walk, "lower"), (walk + 1, "upper")):
-        ship.put(cx, y, e0, "minecraft:spruce_door", replace=True, facing="north", half=half, hinge="left", open="false", powered="false")
+    for y, leaf in ((walk, "lower"), (walk + 1, "upper")):
+        ship.put(cx, y, e0, "minecraft:spruce_door", replace=True, facing="north", half=leaf, hinge="left", open="false", powered="false")
     risers = []
     for design, x in mounts:
         for pos, _, _ in engine_cells(design, x, lower, zc):
