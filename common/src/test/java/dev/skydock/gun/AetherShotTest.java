@@ -11,6 +11,14 @@ class AetherShotTest {
     @BeforeAll static void bootstrap() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
 
     @Test void aShotFizzlesAfter128Blocks() { assertFalse(AetherShot.spent(127.9)); assertTrue(AetherShot.spent(128)); }
+    @Test void theLastTickFliesOnlyTheRangeLeft() {
+        assertEquals(4, AetherShot.segment(0, 4), 1e-9);
+        assertEquals(4, AetherShot.segment(124, 4), 1e-9, "the 32nd tick ends exactly at 128");
+        assertEquals(1.5, AetherShot.segment(126.5, 4), 1e-9, "cut to what is left");
+        assertTrue(AetherShot.spent(126.5 + AetherShot.segment(126.5, 4)), "and then it is spent");
+        assertEquals(0, AetherShot.segment(128, 4), 1e-9);
+        assertEquals(0, AetherShot.segment(130, 4), 1e-9, "never negative");
+    }
     @Test void theNearestHitWins() {
         assertEquals(1, AetherShot.nearest(9, 4, Double.NaN), "a hull in front of the terrain");
         assertEquals(2, AetherShot.nearest(Double.NaN, 3, 2.5), "a creature in front of the hull");

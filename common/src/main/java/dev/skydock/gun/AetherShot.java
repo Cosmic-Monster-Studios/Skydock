@@ -89,14 +89,17 @@ public final class AetherShot extends Entity {
     /** Whether a level holding {@code live} shots may fire another. */
     static boolean underCap(int live) { return live < MAX_LIVE; }
 
+    /** How far a shot that has flown {@code travelled} blocks may go on a tick of {@code step} blocks: the step, cut to the range left. */
+    static double segment(double travelled, double step) { return Math.max(0, Math.min(step, CannonAim.RANGE - travelled)); }
+
     @Override public void tick() {
-        Vec3 p = position(), delta = getDeltaMovement(), to = p.add(delta);
-        if (!(level() instanceof ServerLevel world)) { setPos(to); return; }
-        travelled += delta.length();
-        if (spent(travelled) || to.y < world.getMinBuildHeight() || to.y >= world.getMaxBuildHeight() || !world.hasChunkAt(BlockPos.containing(to))) {
-            discard();
-            return;
-        }
+        Vec3 p = position(), delta = getDeltaMovement();
+        if (!(level() instanceof ServerLevel world)) { setPos(p.add(delta)); return; }
+        double length = delta.length(), step = segment(travelled, length);
+        if (step <= 0) { discard(); return; }
+        // The last tick flies only the range left, so a shot reaches exactly RANGE blocks and is tested all the way.
+        Vec3 to = p.add(delta.scale(step / length));
+        travelled += step;
         MinecraftServer server = world.getServer();
         GameRules rules = world.getGameRules();
         boolean collision = rules.getBoolean(ShipDamage.RULE);
@@ -113,7 +116,12 @@ public final class AetherShot extends Entity {
                 : creature.getEntity().getBoundingBox().inflate(.3).clip(p, to).map(p::distanceTo).orElse(0.0);
 
         int kind = nearest(terrainAt, hullAt, creatureAt);
-        if (kind < 0) { setPos(to); return; }
+        if (kind < 0) {
+            // A shot entering a chunk that does not tick would freeze there holding a slot, so it goes instead.
+            if (spent(travelled) || to.y < world.getMinBuildHeight() || to.y >= world.getMaxBuildHeight() || !world.isPositionEntityTicking(BlockPos.containing(to))) discard();
+            else setPos(to);
+            return;
+        }
 
         ServerPlayer player = shooter == null ? null : server.getPlayerList().getPlayer(shooter);
         boolean orphaned = GunRules.orphaned(shooter != null, player != null && player.isAlive());
@@ -146,6 +154,11 @@ public final class AetherShot extends Entity {
     private boolean crew(LivingEntity entity, Ship firing) {
         if (((ShipAttachmentAccess) entity).skydock$attachment().is(ship)) return true;
         return firing != null && (entity.getUUID().equals(firing.pilot) || firing.seated.containsKey(entity.getUUID()));
+    }
+
+    @Override public void remove(RemovalReason reason) {
+        super.remove(reason);
+        LIVE.remove(this);
     }
 
     @Override public boolean hurt(DamageSource source, float amount) { return false; }
