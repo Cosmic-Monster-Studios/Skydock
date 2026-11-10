@@ -796,5 +796,9 @@
   "block.skydock.aether_engine_large_glow": "Large Aether Drive Glow",
   "gui.skydock.race_status_clash": "Two gates are number %s",
   "gui.skydock.race_status_missing": "Gate %s is missing. Put it back, or reset the board to race without it.",
-  "gui.skydock.race_status_no_gates": "No ring gates on this channel yet"
+  "gui.skydock.race_status_no_gates": "No ring gates on this channel yet",
+  "message.skydock.race_void_helm": "Run void: you left the helm",
+  "message.skydock.race_void_dimension": "Run void: the ship left this dimension",
+  "message.skydock.race_void_jump": "Run void: the ship jumped",
+  "message.skydock.race_void_timeout": "Run void: two minutes without reaching the next gate"
 }
