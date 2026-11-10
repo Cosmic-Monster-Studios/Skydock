@@ -1982,7 +1982,8 @@ def celestial_liner():
             ship.put(x, y, 22, "white" if y == prom - 1 else "bookshelf")
     for x in range(4, 25):
         for z in range(17, 22):
-            if free(x, main, z) and (x, deck, z) in ship.cells:
+            # No carpet on the top step of a flight down: it would leave half a block of step to climb.
+            if free(x, main, z) and (x, deck, z) in ship.cells and not ship.cells[(x, deck, z)][0].endswith("_stairs"):
                 ship.put(x, main, z, "red_carpet")
     for x in (9, 19):
         ship.put(x, prom - 1, 19, "lamp", hanging="true")
