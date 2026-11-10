@@ -70,7 +70,13 @@ class GunshipsAuditTest {
         assertTrue(a.parts().get(HullStats.Part.ARMOUR) >= 650, "full side armour");
         assertArmouredSides(MONITOR, 7);
         int black = PatternAudit.count(MONITOR, "skydock:riveted_plating[color=black]");
-        assertTrue(black > 0); assertEquals(PatternAudit.count(MONITOR, "skydock:riveted_plating"), black, "gunmetal armour with black plating, no other colour");
+        List<BlockPos> brass = PatternAudit.find(MONITOR, "skydock:riveted_plating[color=brass]");
+        assertTrue(black > 0); assertEquals(PatternAudit.count(MONITOR, "skydock:riveted_plating"), black + brass.size(), "gunmetal armour with black plating, brass only round the ports");
+        List<BlockPos> guns = PatternAudit.find(MONITOR, "skydock:aether_cannon");
+        for (BlockPos b : brass)
+            assertTrue(guns.stream().anyMatch(g -> b.getX() == g.getX() && Math.abs(b.getZ() - g.getZ()) <= 2 && b.getY() - g.getY() >= -1 && b.getY() - g.getY() <= 2),
+                    "the brass at " + b + " frames no gun port");
+        assertEquals(4 * 14, brass.size(), "a brass frame all round each of the four gun ports, so the battery shows from outside");
         assertEquals(2, PatternAudit.count(MONITOR, "skydock:searchlight"));
         assertEquals(1, a.clamps()); assertTrue(within(MONITOR, PatternAudit.find(MONITOR, "skydock:mooring_clamp").getFirst(), .25), "the clamp at the bow");
         PatternAudit.assertNear(PatternAudit.topSpeed(MONITOR), 11.6, "speed");
@@ -171,6 +177,75 @@ class GunshipsAuditTest {
         }
     }
 
+    /**
+     * Every gun port is two blocks high and wide enough for its gunner to see out: from the eye of a crew member standing behind the
+     * breech (CrewStation: the cell's centre, eyes 1.62 above its floor), looks across the cannon's whole ±45° yaw arc, from 10° up to
+     * 20° down, cross no block until they are past the gun's outer face, and level looks leave the ship altogether.
+     */
+    @Test void everyGunnerSeesOutOfThePort() {
+        for (String id : ALL) {
+            Map<BlockPos, String> cells = PatternAudit.cells(id);
+            for (BlockPos gun : PatternAudit.find(id, "skydock:aether_cannon")) {
+                Direction facing = Direction.byName(PatternAudit.property(cells.get(gun), "facing"));
+                assertFalse(cells.containsKey(gun.above()), id + ": the port over the cannon at " + gun + " is closed at " + gun.above());
+                assertFalse(cells.containsKey(gun.relative(facing).above()), id + ": the port of the cannon at " + gun + " is one block high outside");
+                BlockPos crew = gun.relative(facing.getOpposite());
+                Vec3 eye = new Vec3(crew.getX() + .5, crew.getY() + 1.62, crew.getZ() + .5), out = Vec3.atLowerCornerOf(facing.getNormal());
+                for (int yaw = -45; yaw <= 45; yaw += 5)
+                    for (int pitch = -10; pitch <= 20; pitch += 5) {
+                        Vec3 step = Vec3.directionFromRotation(pitch, facing.toYRot() + yaw).scale(.05);
+                        for (int i = 1; i <= 480; i++) {
+                            Vec3 at = eye.add(step.scale(i));
+                            if (pitch != 0 && at.subtract(Vec3.atCenterOf(gun)).dot(out) > 1) break;
+                            BlockPos q = BlockPos.containing(at);
+                            assertFalse(cells.containsKey(q), id + ": the gunner of the cannon at " + gun + " looking " + yaw + "° off its bore and "
+                                    + pitch + "° down sees " + cells.get(q) + " at " + q);
+                        }
+                    }
+            }
+        }
+    }
+
+    /**
+     * The Bastion's cannons fire from inside armoured barbettes: over every platform's brass rim the parapet is armour two high, open only
+     * at a gun port (the cannon and the cell either side of it along its battery, two high) or over the ladder up, and an armour pier
+     * two high stands between every two neighbouring guns of a battery.
+     */
+    @Test void bastionBarbettesAreWalled() {
+        for (String id : List.of(BASTION, BASTION + "_steam")) {
+            Map<BlockPos, String> cells = PatternAudit.cells(id);
+            Set<BlockPos> armour = new HashSet<>(PatternAudit.find(id, "skydock:armour_plate")), ladders = new HashSet<>(PatternAudit.find(id, "skydock:rope_ladder"));
+            Set<BlockPos> brass = new HashSet<>(PatternAudit.find(id, "skydock:riveted_plating[color=brass]"));
+            List<BlockPos> guns = PatternAudit.find(id, "skydock:aether_cannon");
+            int floor = guns.getFirst().getY() - 1, rims = 0;
+            for (BlockPos rim : brass) {
+                if (rim.getY() != floor || brass.contains(rim.below()) || brass.contains(rim.above())) continue;
+                rims++;
+                BlockPos up = rim.above(), top = up.above();
+                if (armour.contains(up) && armour.contains(top)) continue;
+                boolean port = guns.stream().anyMatch(g -> {
+                    Direction along = Direction.byName(PatternAudit.property(cells.get(g), "facing")).getClockWise();
+                    return up.equals(g) || up.equals(g.relative(along)) || up.equals(g.relative(along.getOpposite()));
+                });
+                boolean climb = Direction.Plane.HORIZONTAL.stream().anyMatch(d -> ladders.contains(rim.relative(d)));
+                assertTrue(port || climb, id + ": the parapet over the rim at " + rim + " is " + cells.get(up) + " / " + cells.get(top) + ", not armour two high");
+                assertTrue(!cells.containsKey(top) && (!cells.containsKey(up) || guns.contains(up)), id + ": the opening over the rim at " + rim + " is not clear two high");
+            }
+            assertTrue(rims >= 4 * 24, id + ": " + rims + " rim cells round four barbettes");
+            for (BlockPos g : guns) {
+                Direction facing = Direction.byName(PatternAudit.property(cells.get(g), "facing")), along = facing.getClockWise();
+                for (int k = 1; k <= 8; k++) {
+                    BlockPos next = g.relative(along, k);
+                    if (!guns.contains(next)) continue;
+                    final int kk = k;
+                    assertTrue(java.util.stream.IntStream.range(1, kk).anyMatch(j -> armour.contains(g.relative(along, j)) && armour.contains(g.relative(along, j).above())),
+                            id + ": no armour pier between the cannons at " + g + " and " + next);
+                    break;
+                }
+            }
+        }
+    }
+
     /** Every rope ladder can be climbed out of at the top: the cell over its highest rung is open. */
     @Test void everyLadderLeadsSomewhere() {
         for (String id : ALL) {
@@ -230,6 +305,29 @@ class GunshipsAuditTest {
                                 assertTrue(cells.containsKey(opening.offset(dx, 1, dz)), id + ": the uptake at " + opening + " is open to the deck at " + opening.offset(dx, 1, dz));
                 }
             assertTrue(uptakes > 0, id + " has no uptakes");
+        }
+    }
+
+    /**
+     * Each uptake stands in its own short funnel: three courses of plating round the opening above the deck, a clear cell all round the
+     * funnel so no two funnels (or a funnel and anything else on deck) run together, and the shaft open up the middle.
+     */
+    @Test void everyUptakeHasItsOwnFunnel() {
+        for (Map.Entry<String, Integer> twin : Map.of(MONITOR + "_steam", 7, BASTION + "_steam", 11).entrySet()) {
+            String id = twin.getKey();
+            Map<BlockPos, String> cells = PatternAudit.cells(id);
+            for (PatternAudit.Engine e : PatternAudit.engines(id))
+                for (BlockPos smoke : CivilShipsAuditTest.smokeCells(e)) {
+                    BlockPos opening = new BlockPos(smoke.getX(), twin.getValue(), smoke.getZ());
+                    for (int dy = 1; dy <= 3; dy++)
+                        for (int dx = -2; dx <= 2; dx++)
+                            for (int dz = -2; dz <= 2; dz++) {
+                                BlockPos q = opening.offset(dx, dy, dz);
+                                int ring = Math.max(Math.abs(dx), Math.abs(dz));
+                                if (ring == 1) assertTrue(cells.containsKey(q), id + ": the funnel over " + opening + " is open at " + q);
+                                else assertFalse(cells.containsKey(q), id + ": " + (ring == 0 ? "the shaft" : "the deck round the funnel") + " over " + opening + " holds " + cells.get(q) + " at " + q);
+                            }
+                }
         }
     }
 
