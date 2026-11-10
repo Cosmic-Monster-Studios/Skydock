@@ -85,7 +85,7 @@ Each dock offers three patterns appropriate to its tier: a cutter, twin-hull shi
 - **Nomad Ark** (Dreadnought): a flying homestead; till and sow its dirt fields in the berth, and empty the pens before using a Warp Anchor.
 - **Celestial Liner** (Dreadnought): a passenger liner with a canopy-glass promenade and a ballroom.
 
-The Nomad Ark's crops grow in flight under the `skydockShipGardens` gamerule. Its build takes over five minutes, and snow or a fire from lightning inside the berth stops it as any stray block would, so build it in clear weather, where it does not snow.
+The Nomad Ark's crops grow in flight under the `skydockShipGardens` gamerule. Its build takes over five minutes, and snow or a fire from lightning inside the berth stops it as any stray block would, so build it in clear weather, where it does not snow. A datapack change to `#skydock:ship_garden` reaches a flying ship's garden at its next hull change.
 
 Beds and bunks aboard these designs work only while the ship stands in its berth.
 

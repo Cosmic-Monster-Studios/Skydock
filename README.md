@@ -268,7 +268,7 @@ A ship pattern with `"unlock": "shop"` is hidden and cannot be assembled until t
 
 ### Ship gardens
 
-`data/skydock/tags/block/ship_garden.json` lists the blocks that grow aboard. Only crop, nether wart and berry-bush blocks in the tag tick; anything else listed is ignored, because a block that grows into another cell (stems, saplings, sugar cane, bamboo) would place blocks outside the hull, and those are never drawn, never collided with and left behind in the shipyard on redock.
+`data/skydock/tags/block/ship_garden.json` lists the blocks that grow aboard. Only crop, nether wart and berry-bush blocks in the tag tick; anything else listed is ignored, because a block that grows into another cell (stems, saplings, sugar cane, bamboo) would place blocks outside the hull, and those are never drawn, never collided with and left behind in the shipyard on redock. A datapack change to `#skydock:ship_garden` reaches a flying ship's garden at its next hull change.
 
 ### Portability
 
