@@ -174,6 +174,9 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<FigureheadBlock> FIGUREHEAD = register("figurehead", () -> new FigureheadBlock(props().strength(2)));
     /** Structural hull plate in brass or one of six enamels; dye paints it and a sponge strips it, aboard too. */
     public static final RegistrySupplier<RivetedPlatingBlock> RIVETED_PLATING = register("riveted_plating", () -> new RivetedPlatingBlock());
+    /** Heavy gunmetal armour: cannon hits dent it, the fourth breaks it, and the hammer mends a dent for an iron ingot. */
+    public static final RegistrySupplier<dev.skydock.part.ArmourPlateBlock> ARMOUR_PLATE = register("armour_plate", () ->
+            new dev.skydock.part.ArmourPlateBlock(BlockBehaviour.Properties.of().strength(6).sound(SoundType.METAL)));
     /** A climbable brass-wire net hung like a ladder; structural, and a pod caught in it rides with the hull. */
     public static final RegistrySupplier<RopeNetBlock> ROPE_NET = register("rope_net", () -> new RopeNetBlock(rigging()));
     /** A climbable brass-wire ladder that hangs from the ladder or block above it, or against a wall. */

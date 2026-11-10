@@ -60,6 +60,8 @@ The rope net and rope ladder are plain horizontal ids, imported with the four-fa
 
 The running light is a part set with one part: `white` under `running_light.parts`, exported as `running_light_white`, which is also the item model's parent. Its 18-variant blockstate (every colour and facing) and the `running_light_red` and `running_light_green` child models are hand-written, and the importer never writes them. Its `running_light_glow` piece is a plain id marked `"piece": true`; the red and green glow pieces are hand-written child models with one-variant blockstates. Like the searchlight, these entries carry no `palette`.
 
+The armour plate is a part set of its four dent states: `dent0`, `dent1`, `dent2` and `dent3` under `armour_plate.parts`, exported as `armour_plate_dent0` to `armour_plate_dent3`, with the item model's parent `skydock:block/armour_plate_dent0`. Its `dents` blockstate (one variant per dent count) is hand-written and never written by the importer. The plate's tiles resolve by folder (`textures/gun/armour_plate_dent<n>.png` becomes `skydock:block/gun/armour_plate_dent<n>`).
+
 ## Pieces
 
 A piece is a hidden block that a part renderer draws; it has a blockstate and a block model but no item. Mark its entry `"piece": true` (for example `"models": { "brass_conduit_glow": { "piece": true } }`) and the importer writes no `models/item/<id>.json` for it. Without the flag every plain id gets an item model. Put any new shared material textures below `textures/palette/`, for example `textures/palette/amber.png` or `textures/palette/edge.png`; they import as `skydock:block/palette/amber` and `skydock:block/palette/edge`.

@@ -46,7 +46,8 @@ const ids = [
   'ships_bell', 'ships_bell_swing',
   'figurehead',
   'rope_net', 'rope_ladder',
-  'chart_table'
+  'chart_table',
+  'armour_plate'
 ];
 const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker', 'speed_pennant', 'boarding_ramp', 'steam_engine_controls', 'turbine_engine_controls', 'aether_engine_breech', 'oil_tank', 'crystal_rack', 'nameplate', 'rope_net', 'rope_ladder', 'chart_table']);
 // Blocks laid along a horizontal axis: the runners of a landing skid.
@@ -63,7 +64,8 @@ const partSets = {
   searchlight: { parts: ['base', 'inventory'], item: 'inventory' },
   running_light: { parts: ['white'], item: 'white' },
   ships_bell: { parts: ['base', 'inventory'], item: 'inventory' },
-  figurehead: { parts: ['eagle', 'dragon', 'automaton'], item: 'eagle' }
+  figurehead: { parts: ['eagle', 'dragon', 'automaton'], item: 'eagle' },
+  armour_plate: { parts: ['dent0', 'dent1', 'dent2', 'dent3'], item: 'dent0' }
 };
 const liftBitOrder = ['east', 'west', 'up', 'down', 'south', 'north'];
 const displayDefaults = {

@@ -59,6 +59,7 @@
     "skydock:nameplate",
     "skydock:ships_bell",
     "skydock:figurehead",
-    "skydock:riveted_plating"
+    "skydock:riveted_plating",
+    "skydock:armour_plate"
   ]
 }

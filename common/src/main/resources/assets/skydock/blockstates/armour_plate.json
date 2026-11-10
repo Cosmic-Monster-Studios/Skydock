@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "dents=0": {
+      "model": "skydock:block/armour_plate_dent0"
+    },
+    "dents=1": {
+      "model": "skydock:block/armour_plate_dent1"
+    },
+    "dents=2": {
+      "model": "skydock:block/armour_plate_dent2"
+    },
+    "dents=3": {
+      "model": "skydock:block/armour_plate_dent3"
+    }
+  }
+}

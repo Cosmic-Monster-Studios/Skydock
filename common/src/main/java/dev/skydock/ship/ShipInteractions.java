@@ -118,9 +118,11 @@ public final class ShipInteractions {
         Ship ship = hit.ship; BlockPos local = hit.localHit.getBlockPos();
         if (!ShipManager.permitted(player, ship)) { ShipManager.tell(player, "message.skydock.device_not_permitted"); return; }
         ShipManager.wake(player.getServer(), ship);
-        ItemStack held = player.getMainHandItem();
-        if (held.is(SkydockBlocks.SHIPWRIGHT_HAMMER.get())) { ShipRepair.repair(player, ship, held); return; }
         BlockState state = ship.state(local);
+        ItemStack held = player.getMainHandItem();
+        // The hammer on a dented armour plate mends a dent instead of restoring blocks.
+        if (held.is(SkydockBlocks.SHIPWRIGHT_HAMMER.get()) && state.is(SkydockBlocks.ARMOUR_PLATE.get()) && dev.skydock.part.ArmourPlateBlock.mend(player, ship, local)) return;
+        if (held.is(SkydockBlocks.SHIPWRIGHT_HAMMER.get())) { ShipRepair.repair(player, ship, held); return; }
         if (held.isEmpty() && state.is(SkydockBlocks.CARGO_POD.get())) { dev.skydock.cargo.PodLoading.take(player, ship, local); return; }
         DeviceBlock.Kind kind = deviceKind(state);
         // On a device a pod or the anchor stays out of the way, so the helm and seats still work with it in hand.
