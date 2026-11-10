@@ -226,14 +226,8 @@ public final class DockNetwork {
             patterns.add(entry);
         }
         root.put("Patterns", patterns);
-        ListTag preview = new ListTag();
-        for (ShipPattern.Block cell : pattern.included(decorations)) {
-            CompoundTag entry = new CompoundTag();
-            entry.putLong("Pos", cell.pos().asLong());
-            entry.putInt("State", Block.getId(cell.state()));
-            preview.add(entry);
-        }
-        root.put("Preview", preview);
+        // The client reads the snapshot under a 2,097,152-byte NBT quota, so the preview travels as two flat arrays.
+        putPreview(root, pattern.included(decorations));
         ListTag costs = new ListTag();
         cost.entrySet().stream().sorted(Comparator.comparing(entry -> BuiltInRegistries.ITEM.getKey(entry.getKey()).toString())).forEach(requirement -> {
             CompoundTag entry = new CompoundTag();
@@ -263,5 +257,16 @@ public final class DockNetwork {
         root.put("Stats", statsTag);
         SNAPSHOT_CACHE.computeIfAbsent(dock, ignored -> new HashMap<>()).put(player.getUUID(), new Cached(now, dock.revision(), root.copy()));
         NetworkManager.sendToPlayer(player, new Snapshot(root));
+    }
+
+    static void putPreview(CompoundTag root, List<ShipPattern.Block> cells) {
+        long[] positions = new long[cells.size()];
+        int[] states = new int[cells.size()];
+        for (int i = 0; i < positions.length; i++) {
+            positions[i] = cells.get(i).pos().asLong();
+            states[i] = Block.getId(cells.get(i).state());
+        }
+        root.putLongArray("PreviewPos", positions);
+        root.putIntArray("PreviewState", states);
     }
 }

@@ -69,11 +69,12 @@ public final class DockView {
         List<PreviewBlock> preview;
         if (samePlan) preview = previous.preview();
         else {
+            long[] positions = data.getLongArray("PreviewPos");
+            int[] states = data.getIntArray("PreviewState");
             List<PreviewBlock> parsed = new ArrayList<>();
-            for (Tag value : data.getList("Preview", Tag.TAG_COMPOUND)) {
-                CompoundTag tag = (CompoundTag) value;
-                BlockState state = Block.stateById(tag.getInt("State"));
-                if (!state.isAir()) parsed.add(new PreviewBlock(BlockPos.of(tag.getLong("Pos")), state));
+            for (int i = 0; i < Math.min(positions.length, states.length); i++) {
+                BlockState state = Block.stateById(states[i]);
+                if (!state.isAir()) parsed.add(new PreviewBlock(BlockPos.of(positions[i]), state));
             }
             preview = List.copyOf(parsed);
         }
