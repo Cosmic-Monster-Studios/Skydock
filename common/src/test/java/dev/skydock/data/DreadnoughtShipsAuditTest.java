@@ -7,7 +7,9 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -84,9 +86,10 @@ class DreadnoughtShipsAuditTest {
             assertFalse(state.isRandomlyTicking(), changes);
             assertTrue(state.getFluidState().isEmpty(), changes);
             if (block.equals("minecraft:lantern")) {
-                BlockPos mount = "true".equals(PatternAudit.property(text, "hanging")) ? pos.above() : pos.below();
-                assertTrue(cells.containsKey(mount) && !decorations.contains(mount) || "minecraft:chain".equals(idOf(cells.get(mount))),
-                        text + " at " + pos + " has nothing to hang from or stand on, so it drops at the first update");
+                boolean hanging = "true".equals(PatternAudit.property(text, "hanging"));
+                BlockPos mount = hanging ? pos.above() : pos.below();
+                assertTrue(supportsLantern(cells, decorations, mount, hanging ? Direction.DOWN : Direction.UP),
+                        id + ": " + text + " at " + pos + " has nothing to hang from or stand on (" + cells.get(mount) + "), so it drops at the first update");
             }
             if (state.getBlock() instanceof FallingBlock) {
                 BlockPos below = pos.below();
@@ -95,6 +98,20 @@ class DreadnoughtShipsAuditTest {
                         && (!belowText.startsWith("minecraft:") || !FallingBlock.isFree(PatternJson.state(belowText))), text + " falls while the dock builds it");
             }
         });
+    }
+
+    /**
+     * Whether the cell at {@code mount} gives a lantern centre support on {@code face} (LanternBlock.canSurvive). Vanilla blocks are asked
+     * for their shape, so carpets, bottom slabs and the like fail; a chain holds a hanging lantern (both are decorations); a Skydock block counts if it is not a decoration.
+     */
+    private static boolean supportsLantern(Map<BlockPos, String> cells, Set<BlockPos> decorations, BlockPos mount, Direction face) {
+        String text = cells.get(mount);
+        if (text == null) return false;
+        // A chain is a decoration like the lantern it holds, so both are present or both omitted.
+        if (face == Direction.DOWN && "minecraft:chain".equals(idOf(text))) return true;
+        if (decorations.contains(mount)) return false;
+        if (!text.startsWith("minecraft:")) return true;
+        return PatternJson.state(text).isFaceSturdy(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, face, SupportType.CENTER);
     }
 
     private static String idOf(String text) { return text.contains("[") ? text.substring(0, text.indexOf('[')) : text; }
