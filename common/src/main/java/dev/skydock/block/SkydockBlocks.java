@@ -91,6 +91,8 @@ public final class SkydockBlocks {
     public static final TagKey<Block> ENGINE_BODIES = TagKey.create(Registries.BLOCK, Skydock.id("engine_bodies"));
     /** Rigging that holds a cargo pod caught in it to the hull. */
     public static final TagKey<Block> POD_NETS = TagKey.create(Registries.BLOCK, Skydock.id("pod_nets"));
+    /** Crops that grow in place aboard a flying ship. */
+    public static final TagKey<Block> SHIP_GARDEN = TagKey.create(Registries.BLOCK, Skydock.id("ship_garden"));
     public static final Map<DockTier, RegistrySupplier<DockControllerBlock>> DOCKS = new EnumMap<>(DockTier.class);
     public static final List<RegistrySupplier<Item>> ALL_ITEMS = new ArrayList<>();
     /** The old engines: they still place, load, fly and drop themselves, but are no longer crafted or listed in the creative tab. */

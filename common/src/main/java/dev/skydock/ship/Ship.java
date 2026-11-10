@@ -85,6 +85,7 @@ public final class Ship {
     private final TagCells engineCells = new TagCells(HullStats.Classifier.TAGS::engine), envelopeCells = new TagCells(SkydockBlocks.ENVELOPES),
             bunkerCells = new TagCells(SkydockBlocks.FUEL_BUNKERS), oilTankCells = new TagCells(SkydockBlocks.OIL_TANKS),
             crystalRackCells = new TagCells(SkydockBlocks.CRYSTAL_RACKS);
+    private final GardenCells gardenCells = new GardenCells();
     private DriveNetworks cachedDriveNetworks;
     private int driveNetworksRevision = -1;
     // Each network's unblocked jets and their sum, rebuilt with the networks.
@@ -239,6 +240,19 @@ public final class Ship {
     public List<BlockPos> oilTankPositions() { return oilTankCells.of(blocks, revision); }
     /** Cells holding a Crystal Rack, recomputed only when the hull changes. */
     public List<BlockPos> crystalRackPositions() { return crystalRackCells.of(blocks, revision); }
+    /** The cells {@link Gardens} grows, recomputed only when the hull changes. */
+    public List<BlockPos> gardenCells() { return gardenCells(Gardens.TAG); }
+    List<BlockPos> gardenCells(Predicate<BlockState> gardenTag) { return gardenCells.of(blocks, revision, gardenTag); }
+    /** The garden cells, cached on the block revision and on the tag predicate they were found with. */
+    private static final class GardenCells {
+        private Predicate<BlockState> tag; private List<BlockPos> cells; private int revision;
+        List<BlockPos> of(Map<BlockPos, BlockState> blocks, int revision, Predicate<BlockState> tag) {
+            if (cells == null || this.tag != tag || this.revision != revision) {
+                cells = Gardens.cells(blocks, tag); this.tag = tag; this.revision = revision;
+            }
+            return cells;
+        }
+    }
     /** The hull cells whose state passes one test (usually a block tag), cached on the block revision. */
     private static final class TagCells {
         private final Predicate<BlockState> test; private List<BlockPos> cells; private int revision;
