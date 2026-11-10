@@ -38,14 +38,16 @@ class LangCoverageTest {
         assertTrue(missing.isEmpty(), "Keys missing from en_us.json: " + missing);
     }
 
-    /** The dock screen wraps a pattern's description at 110 px and shows three lines; these designs' descriptions must fit them. */
-    @Test void newerDesignDescriptionsFitTheDockScreen() throws IOException {
-        JsonObject lang = lang(); TreeSet<String> overflowing = new TreeSet<>();
-        for (String id : List.of("gull_courier", "lantern_moth", "zephyr_yacht", "zephyr_yacht_steam", "prospector", "lifeline_tender", "lifeline_tender_steam",
-                "horizon_surveyor", "horizon_surveyor_steam", "nomad_ark", "celestial_liner")) {
-            int lines = wrappedLines(lang.get("pattern.skydock." + id + ".description").getAsString(), 110);
-            if (lines > 3) overflowing.add(id + " takes " + lines + " lines");
+    /** The dock screen wraps a pattern's description at 110 px and shows three lines; every pattern description must fit them. */
+    @Test void everyPatternDescriptionFitsTheDockScreen() throws IOException {
+        JsonObject lang = lang(); TreeSet<String> overflowing = new TreeSet<>(); int checked = 0;
+        for (String key : lang.keySet()) {
+            if (!key.startsWith("pattern.skydock.") || !key.endsWith(".description")) continue;
+            checked++;
+            int lines = wrappedLines(lang.get(key).getAsString(), 110);
+            if (lines > 3) overflowing.add(key + " takes " + lines + " lines");
         }
+        assertTrue(checked > 0, "No pattern descriptions found");
         assertTrue(overflowing.isEmpty(), "Descriptions longer than three 110 px lines: " + overflowing);
     }
 
