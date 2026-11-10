@@ -38,6 +38,36 @@ class LangCoverageTest {
         assertTrue(missing.isEmpty(), "Keys missing from en_us.json: " + missing);
     }
 
+    /** The dock screen wraps a pattern's description at 110 px and shows three lines; these designs' descriptions must fit them. */
+    @Test void newerDesignDescriptionsFitTheDockScreen() throws IOException {
+        JsonObject lang = lang(); TreeSet<String> overflowing = new TreeSet<>();
+        for (String id : List.of("gull_courier", "lantern_moth", "zephyr_yacht", "zephyr_yacht_steam", "prospector", "lifeline_tender", "lifeline_tender_steam",
+                "horizon_surveyor", "horizon_surveyor_steam", "nomad_ark", "celestial_liner")) {
+            int lines = wrappedLines(lang.get("pattern.skydock." + id + ".description").getAsString(), 110);
+            if (lines > 3) overflowing.add(id + " takes " + lines + " lines");
+        }
+        assertTrue(overflowing.isEmpty(), "Descriptions longer than three 110 px lines: " + overflowing);
+    }
+
+    /** Greedy word wrap with the default font's advances: most glyphs 6 px, narrower ones as listed in {@link #advance}. */
+    private static int wrappedLines(String text, int width) {
+        int lines = 1, current = 0;
+        for (String word : text.split(" ")) {
+            int w = 0;
+            for (char c : word.toCharArray()) w += advance(c);
+            if (current > 0 && current + 4 + w > width) { lines++; current = w; } else current = current > 0 ? current + 4 + w : w;
+        }
+        return lines;
+    }
+
+    private static int advance(char c) {
+        if ("i!.,:;'|".indexOf(c) >= 0) return 2;
+        if (c == 'l') return 3;
+        if ("It[]".indexOf(c) >= 0) return 4;
+        if ("fk()*<>\"{}".indexOf(c) >= 0) return 5;
+        return 6;
+    }
+
     /** Assembly failures derive their cancelled/paused status keys from the error key, so each variant must exist. */
     @Test void derivedAssemblyStatusKeysExist() throws IOException {
         JsonObject lang = lang(); TreeSet<String> missing = new TreeSet<>();
