@@ -1405,20 +1405,21 @@ def rail_round(ship, y, x0, x1, z0, z1, gaps=()):
 
 
 def nomad_ark():
-    """A flying homestead, 35 x 24 x 57: a broad round-bilged barge of spruce and dark oak, brass-sheathed below, with a brass sheer
-    strake and deck rim and a dark oak bulwark railed along the top. Fields climb the deck in three terraces toward the centre line, bare dirt edged with dark oak and spruce headlands, open to
-    the sky, in a fore field and an aft field either side of the forge house, whose roof joins the top terraces; spruce stairs climb the
-    fore headland of each field. Aether Envelopes line both sides of the deck in a band under a canvas cover, outboard of the walks, and
-    lift cells fill the bilge and a round balloon over the bow on a mast. Two pens of oak fence with gates and hay stand on the foredeck
-    either side of the aisle under hay lofts, with the figurehead, the bell and the bow clamp ahead of them. The forge house carries two
-    blast furnaces under smokestacks, a smithing table between them, a furnace and a crafting table along its fore wall, two anvils
-    before them, barrels and chests of stores, doors to both walks and a boarding ramp beyond each door. Aft, the deckhouse stands over the aether drive: a cabin either side with three beds each, a
-    vestibule before the engine casing with a rope ladder down to the controls, a stores room behind it, and on its roof the raised
-    bridge, reached from the top terraces by a catwalk, with the wheelhouse, the helm, its instrument panel and chart table, and the
-    main mast with its yard, flags, pennant and masthead light. The hold below, under spruce deck beams, is a granary of hay with log
-    piles and barrels of stores, with a rope ladder up to the waist; a brass conduit runs from the drive's front face along under the deck. The drive stands in the after hold
-    with its controls to the bow and its Crystal Rack beside them; aether conduits run from its port outlets down into the double
-    bottom and along the keel to three jets in the transom, a side pair and a lift pair at the bow and another of each at the stern."""
+    """A flying homestead, 35 x 24 x 57: a broad round-bilged barge of spruce and dark oak, brass-sheathed below, with a brass sheer strake
+    and deck rim and a dark oak bulwark railed along the top. Fields climb the deck in three terraces toward the centre line, bare dirt
+    edged with dark oak and spruce headlands, open to the sky, in a fore field and an aft field either side of the forge house, whose roof
+    joins the top terraces; spruce stairs climb the fore headland of each field. Aether Envelopes line both sides of the deck in a band
+    under a canvas cover, outboard of the walks, and lift cells fill the bilge and a round balloon over the bow on a mast. Two pens of oak
+    fence with gates and hay stand on the foredeck either side of the aisle under hay lofts, with the figurehead, the bell and the bow clamp
+    ahead of them. The forge house carries two blast furnaces under smokestacks, a smithing table between them, a furnace and a crafting
+    table along its fore wall, two anvils before them, barrels and chests of stores, doors to both walks and a boarding ramp beyond each
+    door. Aft, the deckhouse stands over the aether drive: a cabin either side with three beds each, a vestibule before the engine casing
+    with a rope ladder down to the controls, a stores room behind it, and on its roof the raised bridge, reached from the top terraces by a
+    catwalk, with the wheelhouse, the helm, its instrument panel and chart table, and the main mast with its yard, flags, pennant and
+    masthead light. The hold below, under spruce deck beams, keeps a lumber store faced with hay, log piles and barrels of stores, with a
+    rope ladder up to the waist; a brass conduit runs from the drive's front face along under the deck. The drive stands in the after hold
+    with its controls to the bow and its Crystal Rack beside them; aether conduits run from its port outlets down into the double bottom and
+    along the keel to three jets in the transom, a side pair and a lift pair at the bow and another of each at the stern."""
     ship = Ship("nomad_ark", "dreadnought", (35, 24, 57))
     length, cx = 57, 17
     halves = hull_curve(length, 17, 14, 10)
@@ -1665,9 +1666,9 @@ def nomad_ark():
                 ship.put(x, y, z, "envelope")
             ship.put(x, walk + 2, z, "awning", facing=facing)
 
-    # The hold: spruce deck beams under every third row, a granary of hay up to the beams either side of the fore hold, barrels of
-    # stores amidships, log piles abaft the forge house and either side of the drive, lanterns down the aisle, and a rope ladder at the
-    # waist up to the deck beside the port ramp.
+    # The hold: spruce deck beams under every third row, a lumber store up to the beams either side of the fore hold (stacked spruce
+    # logs ends-out, planks on top, faced with hay bales along the aisle), barrels of stores amidships, log piles abaft the forge house
+    # and either side of the drive, lanterns down the aisle, and a rope ladder at the waist up to the deck, a row ahead of the port ramp.
     for z in range(3, length - 2, 3):
         for x in range(cx - halves[z] + 1, cx + halves[z]):
             if (x, deck - 1, z) not in ship.cells and not (x == cx and 27 <= z < zc):
@@ -1676,8 +1677,14 @@ def nomad_ark():
         for x in list(range(4, 13)) + list(range(22, 31)):
             if (x, floor, z) in ship.cells and (x, hold, z) not in ship.cells and abs(x - cx) < halves[z] - 1:
                 for y in range(hold, deck):
-                    if (x, y, z) not in ship.cells:
+                    if (x, y, z) in ship.cells:
+                        continue
+                    if x in (12, 22):
                         ship.put(x, y, z, "hay")
+                    elif y == deck - 1:
+                        ship.put(x, y, z, "plank")
+                    else:
+                        ship.put(x, y, z, "log", axis="x")
     for z in range(31, 41):
         for x in list(range(4, 12)) + list(range(23, 31)):
             for y in range(hold, deck):
@@ -1697,7 +1704,7 @@ def nomad_ark():
     for x, z in ((cx - 3, 12), (cx + 3, 12), (cx - 3, 26), (cx + 3, 26), (cx - 3, 38), (cx + 3, 38)):
         ship.put(x, hold, z, "hull_lantern")
     for y in range(hold, deck + 1):
-        ship.put(1, y, 29, "ladder", replace=True, facing="east")
+        ship.put(1, y, 28, "ladder", replace=True, facing="east")
 
     # The brass conduit from the drive's front face, along under the deck to the forge house.
     for z in range(27, zc):
