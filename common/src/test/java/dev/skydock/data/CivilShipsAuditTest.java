@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.DoublePredicate;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static dev.skydock.data.ShipPattern.Unlock.NONE;
@@ -74,12 +75,12 @@ class CivilShipsAuditTest {
         for (String id : shipped()) assertFalse(PatternAudit.engines(id).isEmpty(), id + " has no formed engine");
     }
 
-    /** R7, C53: a turbine design is hidden in a pack with no fuel oil, so it needs a steam twin that is shown there instead. */
     /** Design §10: a formed engine's smoke rises clear of the hull, so a roof never swallows its stack. */
     @Test void everyShippedEnginesSmokeShows() throws IOException {
         for (String id : shipped()) assertSmokeShows(id);
     }
 
+    /** R7, C53: a turbine design is hidden in a pack with no fuel oil, so it needs a steam twin that is shown there instead. */
     @Test void everyTurbineDesignHasASteamTwin() throws IOException {
         for (String id : shipped()) {
             if (PatternAudit.count(id, "skydock:turbine_engine_controls") == 0) continue;
@@ -381,5 +382,36 @@ class CivilShipsAuditTest {
             assertTrue(cells.keySet().stream().noneMatch(q -> q.getX() == s.getX() && q.getZ() == s.getZ() && q.getY() > s.getY()), "smokestack top " + s + " is open to the sky");
         assertEquals(2, a.clamps()); assertEquals(1, fore(id, "skydock:mooring_clamp").size()); assertEquals(1, aft(id, "skydock:mooring_clamp").size());
         assertLivery(id, "yellow", "black");
+    }
+
+    @Test void lifelineTenderHangsNetsThatCatchDriftingPods() {
+        String id = "lifeline_tender";
+        PatternAudit.Audit a = assertTable(id, DockTier.CRUISER, 21, 15, 37, 4_060, 52_500, 70_000, "turbine_engine_large", 1, 3, 2, 4, 11.6, 0);
+        assertEquals(1, a.parts().get(HullStats.Part.OIL_TANK)); assertSideJetsPaired(id);
+        Map<BlockPos, String> cells = PatternAudit.cells(id);
+        List<BlockPos> nets = PatternAudit.find(id, "skydock:rope_net"); int centre = (64 - 21) / 2 + 21 / 2, sternRow = 3 + 37 - 3;
+        // only nets a drifting pod can reach: nothing of the hull outboard of them
+        assertTrue(nets.stream().filter(p -> p.getX() < centre && !cells.containsKey(p.west())).count() >= 24, "port nets");
+        assertTrue(nets.stream().filter(p -> p.getX() > centre && !cells.containsKey(p.east())).count() >= 24, "starboard nets");
+        assertTrue(nets.stream().filter(p -> p.getZ() >= sternRow && !cells.containsKey(p.south()) && Math.abs(p.getX() - centre) <= 21 / 2 - 2).count() >= 9, "stern net");
+        Set<BlockPos> white = new HashSet<>(PatternAudit.find(id, "skydock:riveted_plating[color=white]")), red = new HashSet<>(PatternAudit.find(id, "skydock:riveted_plating[color=red]"));
+        assertTrue(white.stream().anyMatch(c -> {
+            List<BlockPos> cross = List.of(c, c.above(), c.below(), c.north(), c.south());
+            return white.containsAll(cross) && red.containsAll(List.of(c.above().north(), c.above().south(), c.below().north(), c.below().south()))
+                    && (cross.stream().noneMatch(p -> cells.containsKey(p.west())) || cross.stream().noneMatch(p -> cells.containsKey(p.east())));
+        }), "a white cross panel on red, on an outer side");
+        assertEquals(3, PatternAudit.count(id, "skydock:searchlight"));
+        assertTrue(PatternAudit.count(id, "skydock:running_light[color=red]") > 0); assertTrue(PatternAudit.count(id, "skydock:running_light[color=green]") > 0);
+        assertEquals(2, PatternAudit.count(id, "skydock:boarding_ramp"));
+        assertTrue(PatternAudit.find(id, "skydock:rope_ladder").stream().collect(Collectors.groupingBy(p -> p.getX() * 1000 + p.getZ(), Collectors.counting()))
+                .values().stream().anyMatch(n -> n >= 4), "a rope-ladder well");
+        assertFalse(bow(id, "skydock:mooring_clamp").isEmpty());
+        assertLivery(id, "red", "white");
+    }
+
+    @Test void lifelineTenderHasASteamTwinForPacksWithoutOil() {
+        PatternAudit.Audit a = assertTwin("lifeline_tender", 2, 4, 2, 4);
+        assertEquals(1, a.parts().get(HullStats.Part.BUNKER));
+        assertEquals(PatternAudit.count("lifeline_tender", "skydock:rope_net"), PatternAudit.count("lifeline_tender_steam", "skydock:rope_net"), "the same nets");
     }
 }
