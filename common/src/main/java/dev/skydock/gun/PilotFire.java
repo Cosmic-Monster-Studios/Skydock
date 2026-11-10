@@ -47,6 +47,8 @@ public final class PilotFire {
         if (manned) fireManned(player, world, now); else firePilot(player, world, now);
     }
 
+    /** Forgets a player's input clock when they leave. */
+    public static void forget(UUID player) { LAST_INPUT.remove(player); }
     /** Forgets every player's input clock when the server stops. */
     public static void stopped(MinecraftServer server) { LAST_INPUT.clear(); }
 

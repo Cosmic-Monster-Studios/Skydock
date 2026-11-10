@@ -971,7 +971,7 @@ public final class ShipManager {
      * shutdown are not leaving the ship: cruise is saved as it was.
      */
     public static void playerLeft(ServerPlayer player) {
-        LAST_REFUSAL.remove(player.getUUID()); LAST_GLIDE_PRESS.remove(player.getUUID());
+        LAST_REFUSAL.remove(player.getUUID()); LAST_GLIDE_PRESS.remove(player.getUUID()); dev.skydock.gun.PilotFire.forget(player.getUUID());
         MinecraftServer server = player.getServer(); ShipSavedData data = server == null || !server.isRunning() ? null : SERVERS.get(server); if (data == null) return;
         ShipAttachment attached = attachment(player); UUID id = player.getUUID();
         for (Ship ship : data.ships.values()) {
