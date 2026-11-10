@@ -299,6 +299,8 @@ A ship's bell reaches the other players tracking the ship as a small part event 
 
 Each chart is its own saved-data file beside a small least-recently-used index, at most 128 charts of 16 tiles; tiles go to an open chart on demand, never with the pose.
 
+Race gates, courses, boards and medals are kept in the `skydock_races` saved data, and each course's ghosts (at most 64) in its own `skydock_race_<course id>` file, which is emptied rather than deleted when its course is dropped.
+
 Ship uses are raycast and permission-checked on the server, remapped to shipyard coordinates, and dispatched to the actual block. Menu validity is checked against the moving ship, with ordinary container packets preserved. Players remain in the overworld. Building/breaking the flying hull is disabled.
 
 Vanilla storage and furnace-style block entities are the first compatibility target. Machines with ordinary block-entity ticks and menus can retain that behavior in the shipyard. This does not guarantee compatibility with every mod: cached world coordinates, custom menu checks, custom rendering data, world-position-dependent networks, and contraptions can need adapters. Create kinematics, general ship joints, water buoyancy, physical pitch and roll (the lean is drawn on each client only), and perfect ship collision are outside v1.
