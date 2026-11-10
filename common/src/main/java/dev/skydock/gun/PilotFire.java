@@ -82,15 +82,14 @@ public final class PilotFire {
         List<BlockPos> bearing = bearing(cannons, ship.seated.values(), player.getYRot() - (float) ship.pose.yaw(), player.getXRot());
         if (bearing.isEmpty()) return;
         Vec3 target = aimPoint(player, world, ship);
-        boolean anyCharged = false;
+        List<Shot> shots = new ArrayList<>();
         for (BlockPos cell : bearing) {
             Direction facing = cannons.get(cell);
             Vec3 v = ship.worldToBlock(target).subtract(muzzle(cell, Vec3.atLowerCornerOf(facing.getNormal())));
             Vec3 dir = CannonAim.aim(facing, CannonAim.yawOf(v), CannonAim.pitchOf(v));
-            Shot shot = shoot(player, world, ship, cell, dir, now);
-            if (shot != Shot.EMPTY && shot != Shot.NONE) anyCharged = true;
+            shots.add(shoot(player, world, ship, cell, dir, now));
         }
-        if (!anyCharged) empty(player);
+        if (tellsEmpty(shots)) empty(player);
     }
 
     /** The nearer of the first terrain and the first other hull along the player's view within range, else a point {@link CannonAim#FALLBACK} out. */
@@ -108,7 +107,21 @@ public final class PilotFire {
     /** The local muzzle of the cannon at {@code cell} pointing along {@code dir}. */
     private static Vec3 muzzle(BlockPos cell, Vec3 dir) { return Vec3.atCenterOf(cell).add(dir.scale(MUZZLE)); }
 
-    private enum Shot { NONE, EMPTY, RELOADING, CAPPED, FIRED }
+    /** What one cannon did: {@code NONE} when its block entity is missing (a lost yard, an edit race), so it could not be asked. */
+    enum Shot { NONE, EMPTY, RELOADING, CAPPED, FIRED }
+
+    /**
+     * Whether the pilot is told the guns hold no charges: only when at least one bearing cannon was empty and none fired, reloads
+     * or was held by the shot cap. A cannon that could not be found ({@code NONE}) says nothing, since it may not be empty.
+     */
+    static boolean tellsEmpty(Collection<Shot> shots) {
+        boolean empty = false;
+        for (Shot shot : shots) {
+            if (shot == Shot.EMPTY) empty = true;
+            else if (shot != Shot.NONE) return false;
+        }
+        return empty;
+    }
 
     /** Fires the cannon at {@code cell} along the local unit {@code dir} if it is ready and holds a charge. */
     private static Shot shoot(ServerPlayer player, ServerLevel world, Ship ship, BlockPos cell, Vec3 dir, long now) {

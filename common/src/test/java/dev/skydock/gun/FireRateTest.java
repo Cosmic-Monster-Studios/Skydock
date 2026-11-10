@@ -30,4 +30,11 @@ class FireRateTest {
         assertEquals(List.of(a, b), PilotFire.bearing(guns, Set.of(c), 225, 0), "north-east is the edge of both arcs");
         assertEquals(List.of(), PilotFire.bearing(guns, Set.of(), 180, -40), "above every arc");
     }
+    @Test void onlyEmptyCannonsSayNoChargesAreLoaded() {
+        assertTrue(PilotFire.tellsEmpty(List.of(PilotFire.Shot.EMPTY, PilotFire.Shot.NONE)));
+        assertFalse(PilotFire.tellsEmpty(List.of(PilotFire.Shot.NONE)), "a cannon that could not be found may not be empty, so it says nothing");
+        assertFalse(PilotFire.tellsEmpty(List.of(PilotFire.Shot.EMPTY, PilotFire.Shot.FIRED)));
+        assertFalse(PilotFire.tellsEmpty(List.of(PilotFire.Shot.EMPTY, PilotFire.Shot.RELOADING)), "a reloading gun still holds charges");
+        assertFalse(PilotFire.tellsEmpty(List.of()));
+    }
 }
