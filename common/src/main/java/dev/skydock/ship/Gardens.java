@@ -4,8 +4,8 @@ import dev.skydock.block.SkydockBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
@@ -44,7 +44,7 @@ public final class Gardens {
         RandomSource random = yard.getRandom();
         int speed = server.getGameRules().getInt(GameRules.RULE_RANDOMTICKING);
         grow(ship, TAG, () -> draws(random, speed),
-                p -> { BlockState s = yard.getBlockState(ship.yard.offset(p)); return s == null ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState() : s; },
+                p -> yard.getBlockState(ship.yard.offset(p)),
                 p -> { BlockPos at = ship.yard.offset(p); yard.getBlockState(at).randomTick(yard, at, random); });
     }
 
@@ -88,7 +88,7 @@ public final class Gardens {
             int n = draws.getAsInt();
             for (int i = 0; i < n && eligible(yard.apply(cell), gardenTag); i++) randomTick.accept(cell);
             BlockState now = yard.apply(cell);
-            if (now != null && now != ship.blocks.get(cell)) { ship.blocks.put(cell, now); changed++; }
+            if (now != ship.blocks.get(cell)) { ship.blocks.put(cell, now); changed++; }
         }
         if (changed > 0) ship.revision++;
         return changed;
