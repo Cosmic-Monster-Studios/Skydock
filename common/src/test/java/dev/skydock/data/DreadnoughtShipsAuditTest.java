@@ -41,7 +41,7 @@ class DreadnoughtShipsAuditTest {
     /** The blocks ShipPartRenderers.init gives a part renderer, less the three engine controllers (counted through ENGINE_PIECES). */
     static final List<String> ANIMATED = List.of("rudder_fin", "stabiliser", "fuel_bunker", "engine_telegraph", "instrument_panel", "searchlight",
             "boarding_ramp", "running_light", "nameplate", "speed_pennant", "ships_bell", "brass_conduit", "steam_jet", "exhaust_jet", "aether_jet",
-            "aether_conduit").stream().map(id -> "skydock:" + id).toList();
+            "aether_conduit", "aether_cannon").stream().map(id -> "skydock:" + id).toList();
     /** Draws per formed engine (design §8). */
     static final int ENGINE_PIECES = 4;
     /** Mirrors ShipRenderer.MAX_PART_DRAWS: past it, the parts of a frame stop animating. */

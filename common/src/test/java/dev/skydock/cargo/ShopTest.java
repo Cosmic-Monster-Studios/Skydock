@@ -143,4 +143,13 @@ class ShopTest {
         assertEquals(16, byItem.get("skydock:aether_charge").get("count").getAsInt()); assertEquals(2, byItem.get("skydock:aether_charge").get("rank").getAsInt());
         assertEquals(16, byItem.get("skydock:armour_plate").get("count").getAsInt()); assertEquals(2, byItem.get("skydock:armour_plate").get("rank").getAsInt());
     }
+
+    @Test void gunshipsAreSoldAtCommodoreAndAdmiral() {
+        java.util.Map<String, com.google.gson.JsonObject> byPattern = new java.util.HashMap<>();
+        for (com.google.gson.JsonElement e : JsonParser.parseString(Shop.DEFAULTS).getAsJsonObject().getAsJsonArray("entries"))
+            if (e.getAsJsonObject().has("pattern")) byPattern.put(e.getAsJsonObject().get("pattern").getAsString(), e.getAsJsonObject());
+        assertEquals(4, byPattern.get("skydock:ironclad_monitor").get("rank").getAsInt()); assertEquals(1800, byPattern.get("skydock:ironclad_monitor").get("price").getAsInt());
+        assertEquals(5, byPattern.get("skydock:bastion").get("rank").getAsInt()); assertEquals(5000, byPattern.get("skydock:bastion").get("price").getAsInt());
+        for (String id : List.of("ironclad_monitor_steam", "bastion_steam")) assertFalse(byPattern.containsKey("skydock:" + id), id + " unlocks with its original");
+    }
 }

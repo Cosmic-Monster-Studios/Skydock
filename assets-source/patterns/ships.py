@@ -92,6 +92,10 @@ Palette = {
     "lamp": ("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}, False, False),
     "red_carpet": ("minecraft:red_carpet", {}, True, False),
     "telegraph": ("skydock:engine_telegraph", {"facing": "south"}, False, False),
+    "armour": ("skydock:armour_plate", {"dents": "0"}, False, True),
+    "cannon": ("skydock:aether_cannon", {"facing": "north"}, False, False),
+    "stabiliser": ("skydock:stabiliser", {"facing": "north"}, False, False),
+    "rudder": ("skydock:rudder_fin", {"facing": "south"}, False, False),
 }
 
 # Design id -> (era, the controller's formed value), as EngineDesign.ALL.
@@ -2249,6 +2253,612 @@ def celestial_liner():
     return ship
 
 
+# ---- the gunships ------------------------------------------------------------------------------------------------------
+
+def armoured_hull(ship, halves, cx, insets, deck, inside, faces="armour"):
+    """An armoured hull from the keel to the deck: each layer y's plan is the hull curve drawn in by insets.get(y, 0). The two ends of
+    every row, its port and starboard side cells, are armour plate; the layer's other edge cells (edge_cells: where the bow and stern
+    curves step, and the stern face) are `faces`, and inside(x, y, z) names the material of every other cell, or None to leave it open.
+    Returns each layer's plan."""
+    plans = {}
+    for y in range(deck + 1):
+        inset = insets.get(y, 0)
+        plan = {(cx + dx, z) for z in range(len(halves)) for dx in range(-(halves[z] - inset), halves[z] - inset + 1)}
+        edge = edge_cells(plan)
+        for x, z in sorted(plan, key=lambda p: (p[1], p[0])):
+            if abs(x - cx) == halves[z] - inset:
+                material = "armour"
+            elif (x, z) in edge:
+                material = faces
+            else:
+                material = inside(x, y, z)
+            if material is not None:
+                ship.put(x, y, z, material)
+        plans[y] = plan
+    return plans
+
+
+def gun(ship, x, y, z, facing):
+    """An aether cannon facing outboard, its gun port and its crew cell behind the breech (with the cell above it) cleared."""
+    dx, _, dz = DIRECTIONS[facing]
+    ship.put(x, y, z, "cannon", replace=True, facing=facing)
+    for cell in ((x + dx, y, z + dz), (x - dx, y, z - dz), (x - dx, y + 1, z - dz)):
+        ship.remove(*cell)
+
+
+def ladder(ship, x, y0, y1, z, facing):
+    """A rope ladder from y0 up to y1, cutting through any floor on the way; its back rests on the cell opposite its facing."""
+    for y in range(y0, y1 + 1):
+        ship.put(x, y, z, "ladder", replace=True, facing=facing)
+
+
+def ironclad_monitor(steam=False):
+    """A low armoured gunship, 23 x 16 x 43, gunmetal and black: a round-bilged hull with armour plate down both sides of every layer from
+    the keel to the deck at y 7, black plating where the bow steps in and across the stern face, and a dark oak deck with a black margin
+    and a black foredeck. Amidships a low casemate with chamfered corners, armoured along its sides and black at its ends under a black
+    roof, holds four aether cannons, two in each side wall, each in an embrasure with its gun port open and room behind the breech for its
+    crew. On the casemate roof stands the armoured conning tower with vision slits of canopy glass, the helm, two instrument panels and
+    the chart table, two searchlights on its roof and a short mast with the running lights. A breakwater of armour shields the foredeck
+    and the mooring clamp; the afterdeck has a skylight inside a black coaming, two ventilators, the ship's boat under canvas, a
+    flagstaff with the pennant and railings. Below deck, two decks forward: crew bunks and a mess over the forepeak stores and the
+    magazine, where the two stabilisers stand among the charge stores; 130 lift cells line the keel. Aft, the engine room: a large and a
+    medium turbine side by side with their controls to the bow, one exhaust trunk network joining both outlets to four jets in the
+    transom and a side jet each side, the Oil Tank by the controls, and a steering flat over the stern. The steam twin keeps the hull and
+    puts three medium steam engines in the same room (two abreast, one ahead), steam pipes to six transom jets and the same side pair,
+    two Fuel Bunkers where the Oil Tank stood, and an uptake through the deck over each engine's stack, so its smoke shows."""
+    id, twin_of = steam_variant("ironclad_monitor", steam)
+    ship = Ship(id, "cruiser", (23, 16, 43), unlock="shop", steam_twin_of=twin_of)
+    era = "steam" if steam else "turbine"
+    length, cx = 43, 11
+    halves = hull_curve(length, 11, 12, 8)
+    deck, lower, between, bulkhead, engine_room = 7, 1, 4, 12, 25
+
+    # The hull: armour down both sides of every layer; inside, the bottom (y 0) is dark oak with 130 lift cells along the keel, the lower
+    # deck floor (y 1) and the between-deck floor (y 4) run forward of the engine room bulkhead, and the deck (y 7) is dark oak with a black
+    # margin and a black foredeck.
+    def inside(x, y, z):
+        if y == 0:
+            return "lift" if abs(x - cx) <= 2 and 8 <= z <= 33 else "dark"
+        if y in (lower, between) and z < engine_room:
+            return "plank"
+        if y == deck:
+            return "black" if z <= bulkhead or abs(x - cx) >= halves[z] - 1 else "dark"
+        return None
+    armoured_hull(ship, halves, cx, {0: 2, 1: 1}, deck, inside, faces="black")
+
+    # Bulkheads: dark oak walls across the hull at z 12 and z 25 from the lower deck to the deck, with archways.
+    for z in (bulkhead, engine_room):
+        for x in range(cx - halves[z] + 1, cx + halves[z]):
+            for y in range(lower, deck):
+                if (x, y, z) not in ship.cells:
+                    ship.put(x, y, z, "dark")
+    for y in (2, 3, 5, 6):
+        ship.remove(8, y, bulkhead)
+        ship.remove(14, y, bulkhead)
+    for y in (2, 3):
+        ship.remove(5, y, engine_room)
+
+    # The forepeak (z 1-11): stores in barrels below, crew bunks above.
+    for z in range(3, 11):
+        w = halves[z] - 1
+        if w < 2:
+            continue
+        for x in (cx - w, cx + w):
+            if (x, 2, z) not in ship.cells:
+                ship.put(x, 2, z, "barrel")
+                if z % 2:
+                    ship.put(x, 3, z, "barrel")
+    for z in (7, 9):
+        for x in (cx - halves[z] + 2, cx + halves[z] - 2):
+            ship.put(x, 5, z, "bed", facing="north", part="head")
+            ship.put(x, 5, z + 1, "bed", facing="north", part="foot")
+    for z in (6, 10):
+        ship.put(cx - 2, 5, z, "hull_lantern")
+        ship.put(cx + 2, 2, z, "hull_lantern")
+
+    # The magazine (z 13-24, lower deck): charge chests and barrels against the sides, the two stabilisers on the centre line.
+    for z in range(14, 24):
+        for x, facing in ((2, "east"), (20, "west")):
+            ship.put(x, 2, z, "chest" if z % 3 == 0 else "barrel", facing=facing)
+    ship.put(cx - 3, 2, 18, "stabiliser")
+    ship.put(cx + 3, 2, 18, "stabiliser")
+    for z in (13, 23):
+        ship.put(cx, 2, z, "hull_lantern")
+    for x in range(cx - 1, cx + 2):
+        for z in list(range(14, 17)) + list(range(20, 23)):
+            for y in (2, 3):
+                ship.put(x, y, z, "barrel")
+
+    # The mess (z 13-24, between deck): two long tables with seats, a lantern over each.
+    for tx in (cx - 4, cx + 4):
+        for z in range(16, 21):
+            ship.put(tx, 5, z, "fence")
+            ship.put(tx, 6, z, "white_carpet")
+            ship.put(tx - 1, 5, z, "seat", facing="east")
+            ship.put(tx + 1, 5, z, "seat", facing="west")
+        ship.put(tx, 5, 22, "hull_lantern")
+    for z in range(14, 24):
+        for x in (2, 20):
+            ship.put(x, 5, z, "barrel")
+
+    # Ladders: from the forepeak to the foredeck hatch, from the magazine to the casemate, from the engine room to the afterdeck.
+    ladder(ship, cx, 2, deck, bulkhead - 1, "north")
+    ladder(ship, cx + 3, 2, deck, engine_room - 1, "north")
+    ladder(ship, cx, 1, deck, length - 2, "north")
+
+    # The casemate (x 2-20, z 13-25): walls y 8-10 with stepped chamfered corners, armour along the sides and black across the ends, a black
+    # roof at y 11, two cannons in each side wall at z 16 and 22, archways fore and aft, charge barrels along the end walls and lanterns.
+    c0, c1, k0, k1, top = 2, 20, 13, 25, deck + 4
+    foot = {(x, z) for x in range(c0, c1 + 1) for z in range(k0, k1 + 1)} - {(c0, k0), (c1, k0), (c0, k1), (c1, k1)}
+    walls = edge_cells(foot)
+    for x, z in sorted(foot, key=lambda p: (p[1], p[0])):
+        if (x, z) in walls:
+            for y in range(deck + 1, top):
+                ship.put(x, y, z, "armour" if x <= c0 + 1 or x >= c1 - 1 else "black")
+        ship.put(x, top, z, "black")
+    for y in (deck + 1, deck + 2):
+        ship.remove(cx, y, k0)
+        ship.remove(cx, y, k1)
+    for z in (16, 22):
+        gun(ship, c0, deck + 1, z, "west")
+        gun(ship, c1, deck + 1, z, "east")
+    for x in list(range(c0 + 3, cx - 1)) + list(range(cx + 2, c1 - 2)):
+        ship.put(x, deck + 1, k0 + 1, "barrel")
+        ship.put(x, deck + 1, k1 - 1, "barrel")
+    for x, z in ((c0 + 2, 19), (c1 - 2, 19)):
+        ship.put(x, deck + 1, z, "hull_lantern")
+
+    # The conning tower on the casemate roof (x 7-15, z 14-21): armour walls y 12-13 with canopy-glass slits, a black roof at y 14, the helm
+    # at its front between two panels, the chart table, a ladder up from the casemate; two searchlights and a mast on the roof.
+    t0, t1, s0, s1 = cx - 4, cx + 4, 14, 21
+    for x in range(t0, t1 + 1):
+        for z in range(s0, s1 + 1):
+            if x in (t0, t1) or z in (s0, s1):
+                corner = x in (t0, t1) and z in (s0, s1)
+                ship.put(x, top + 1, z, "armour")
+                ship.put(x, top + 2, z, "armour" if corner or z == s1 else "canopy")
+            ship.put(x, top + 3, z, "black")
+    ship.remove(cx, top + 1, s1)
+    ship.remove(cx, top + 2, s1)
+    ship.put(cx, top + 1, s0 + 1, "helm")
+    for x in (cx - 1, cx + 1):
+        ship.put(x, top + 1, s0 + 1, "panel")
+    ship.put(cx + 2, top + 1, s0 + 4, "chart_table", facing="west")
+    ship.put(cx - 3, top + 1, s0 + 1, "hull_lantern")
+    ladder(ship, cx - 2, deck + 1, top, s1 - 1, "north")
+    for x in range(t0 + 1, t1):
+        for z in range(s0 + 1, s1):
+            if (x, top + 1, z) not in ship.cells and (x, top, z) in ship.cells and ship.cells[(x, top, z)][0] != "skydock:rope_ladder":
+                ship.put(x, top + 1, z, "carpet")
+    ship.put(t0 + 1, top + 4, s0 + 1, "searchlight")
+    ship.put(t1 - 1, top + 4, s0 + 1, "searchlight")
+    ship.put(cx, top + 4, s1 - 1, "log")
+    ship.put(cx, top + 5, s1 - 1, "white_light")
+    ship.put(t0, top + 4, s1, "red_light")
+    ship.put(t1, top + 4, s1, "green_light")
+
+    # The foredeck: a breakwater of armour, the mooring clamp ahead of it, the hatch over the forepeak ladder.
+    for k in range(5):
+        for x in {cx - k, cx + k}:
+            ship.put(x, deck + 1, 6 + k, "armour")
+    ship.put(cx, deck + 1, 3, "clamp")
+
+    # The drive: the engines in the engine room (floor y 0), controls to the bow with a clear cell in front of each; trunks (or the twin's
+    # pipes) join every outlet to one cross run at z 37, which feeds the side jets and runs aft to the transom jets.
+    if steam:
+        mounts = [("steam_engine_medium", cx, 27), ("steam_engine_medium", cx - 4, 32), ("steam_engine_medium", cx + 4, 32)]
+    else:
+        mounts = [("turbine_engine_large", cx - 4, 30), ("turbine_engine_medium", cx + 6, 30)]
+    stacks = []
+    for design, x, z in mounts:
+        engine(ship, design, x, lower, z, facing="north")
+        stacks += smoke_cells(design, x, lower, z)
+    cross, duct_y = 37, 5
+    if steam:
+        runs = [(x, y, 36) for x in (cx - 6, cx + 2) for y in range(lower, duct_y + 1)]
+        runs += [(cx - 2, lower, 31), (cx - 1, lower, 31)] + [(cx, lower, z) for z in range(31, 37)] + [(cx, y, 36) for y in range(lower + 1, duct_y + 1)]
+        aft = [cx - 5, cx - 3, cx - 1, cx + 1, cx + 3, cx + 5]
+        store(ship, era, cx + 4, lower, 29)
+        store(ship, era, cx + 4, lower + 1, 29)
+    else:
+        runs = [(3, duct_y, 35), (3, duct_y, 36), (15, duct_y, 34), (15, duct_y, 35), (15, duct_y, 36)]
+        aft = [cx - 4, cx - 2, cx + 2, cx + 4]
+        store(ship, era, cx + 4, lower, 29)
+    reach = halves[cross]
+    runs += [(x, duct_y, cross) for x in range(cx - reach + 1, cx + reach)]
+    runs += [(x, duct_y, z) for x in aft for z in range(cross + 1, length - 1)]
+    duct(ship, era, runs, replace=True)
+    for x in aft:
+        jet(ship, era, x, duct_y, length - 1, "south", replace=True)
+    jet(ship, era, cx - reach, duct_y, cross, "west", replace=True)
+    jet(ship, era, cx + reach, duct_y, cross, "east", replace=True)
+    for x, z in ((cx - 7, 27), (cx + 7, 27)):
+        if (x, 1, z) not in ship.cells:
+            ship.put(x, 1, z, "hull_lantern")
+
+    # The steering flat over the stern (z 38-41): a floor at y 3 under the trunks, its lanterns; spares in barrels along the bulkhead.
+    for z in range(cross + 1, length - 1):
+        for x in range(cx - halves[z] + 1, cx + halves[z]):
+            if (x, 3, z) not in ship.cells:
+                ship.put(x, 3, z, "plank")
+    for x in (cx - 5, cx + 5):
+        ship.put(x, 4, 39, "hull_lantern")
+    for x in list(range(cx - 9, cx - 6)) + list(range(cx + 7, cx + 10)):
+        for y in (1, 2):
+            if (x, y, engine_room + 1) not in ship.cells:
+                ship.put(x, y, engine_room + 1, "barrel")
+
+    # The afterdeck: a skylight over the engine room inside a black coaming, two ventilators, the ship's boat on chocks under canvas, a
+    # flagstaff with the pennant at the stern, railings round both open decks.
+    for x in range(cx - 1, cx + 4):
+        for z in (31, 32):
+            ship.put(x, deck, z, "canopy", replace=True)
+    for x in range(cx - 2, cx + 5):
+        for z in range(30, 34):
+            if x in (cx - 2, cx + 4) or z in (30, 33):
+                ship.put(x, deck + 1, z, "black")
+    for x in (cx - 6, cx + 6):
+        ship.put(x, deck + 1, 28, "log")
+        ship.put(x, deck + 2, 28, "black")
+    for z in range(34, 41):
+        if z in (35, 39):
+            ship.put(cx + 6, deck + 1, z, "keel")
+        for x in (cx + 5, cx + 6, cx + 7):
+            if z in (34, 40) and x != cx + 6:
+                continue
+            ship.put(x, deck + 2, z, "dark")
+        ship.put(cx + 6, deck + 3, z, "awning", facing="east")
+    for x, z in sorted(plan_xz for plan_xz in edge_cells({(x, z) for (x, y, z), c in ship.cells.items() if y == deck})):
+        if (z <= 10 or z >= 27) and (x, deck + 1, z) not in ship.cells and (x, deck, z) in ship.cells:
+            ship.put(x, deck + 1, z, "railing")
+    for y in (deck + 1, deck + 2):
+        ship.put(cx, y, length - 3, "log")
+    ship.put(cx, deck + 3, length - 3, "pennant")
+
+    # Each steam engine's uptake: its smoke cell and everything above it open to the sky.
+    for sx, sy, sz in stacks:
+        for y in range(sy, ship.box[1] + 1):
+            ship.remove(sx, y, sz)
+
+    resolve_neighbours(ship)
+    return ship
+
+
+def barbette(ship, foot, floor, guns, facing):
+    """A raised barbette on the deck at floor - 2: an armoured drum (y floor - 1) round a magazine, its platform at y floor in black plating
+    rimmed in brass, an armour parapet round the platform's edge except along the gun face, and the guns on the platform's edge facing
+    outboard; `foot` is the drum's plan of (x, z) cells and `guns` the (x, z) cells of its cannons."""
+    edge = edge_cells(foot)
+    dx, _, dz = DIRECTIONS[facing]
+    face = {(x, z) for x, z in foot if (x + dx, z + dz) not in foot}
+    for x, z in sorted(foot, key=lambda p: (p[1], p[0])):
+        if (x, z) in edge:
+            ship.put(x, floor - 1, z, "armour")
+            ship.put(x, floor, z, "brass")
+            if (x, z) not in face:
+                ship.put(x, floor + 1, z, "armour")
+        else:
+            ship.put(x, floor, z, "black")
+    for x, z in guns:
+        gun(ship, x, floor + 1, z, facing)
+
+
+def bastion(steam=False):
+    """A dreadnought flagship, 31 x 22 x 63, in full armour: a round-bilged hull plated in armour on every edge from the keel to the deck
+    at y 11, bow and stern faces too, under a dark oak deck with a black margin. Four raised barbettes, fore, aft, port and starboard,
+    each an armoured drum round a magazine of charge barrels with a black platform rimmed in brass and an armour parapet, carry three
+    aether cannons on the outboard edge, every one with its gun port clear and room behind the breech for its crew. Between them stands
+    the bridge tower: a black deckhouse with brass corners and portholes, the two nameplates on its flanks; the armoured bridge on it with
+    canopy-glass windows, the helm, instrument panels, the engine telegraph and the chart table, two searchlights on its brass-rimmed roof
+    and a mast with a yard, signal flags and the running lights; behind the bridge a railed flag deck with an armoured rangefinder. An
+    after deckhouse carries the other two searchlights and the mainmast with the pennant, between two ship's boats under canvas. The
+    dragon figurehead rides the stem, a mooring clamp stands at each end, two rudder fins sit in the stern face and railings run round
+    the deck. Below, three decks forward of the engine room hold stores, cargo, the magazine and its four stabilisers (hold), crew berths
+    (lower deck) and the wardroom, mess and cabins (upper deck), with 343 lift cells along the keel. The engine room aft, with a railed
+    gallery along each side, holds the large aether drive across the centre line and the large turbine beside it, their controls to the
+    bow: aether conduits to three transom jets and a side jet each side, exhaust trunks to three more transom jets and their own side
+    pair, a Crystal Rack and an Oil Tank by the controls. The steam twin swaps the turbine for two medium steam engines in line on the
+    port side, steam pipes to four transom jets and the side pair, and two Fuel Bunkers for the Oil Tank, with an uptake through the deck
+    over each stack; the aether half is untouched."""
+    id, twin_of = steam_variant("bastion", steam)
+    ship = Ship(id, "dreadnought", (31, 22, 63), unlock="shop", steam_twin_of=twin_of)
+    era = "steam" if steam else "turbine"
+    length, cx = 63, 15
+    halves = hull_curve(length, 15, 16, 10)
+    deck, hold, lower, upper, engine_room = 11, 1, 5, 8, 39
+    bulkheads = (14, 26, engine_room)
+
+    # The hull: armour on every edge; the bottom (y 0) is dark oak with the lift cells along the keel, the hold (y 1), lower (y 5) and upper
+    # (y 8) deck floors run forward of the engine room, and the deck (y 11) is dark oak with a black margin.
+    def inside(x, y, z):
+        if y == 0:
+            return "lift" if abs(x - cx) <= 3 and 9 <= z <= 57 else "dark"
+        if y in (hold, lower, upper) and z < engine_room:
+            return "plank"
+        if y == deck:
+            return "black" if abs(x - cx) >= halves[z] - 1 or z <= 2 or z >= length - 3 else "dark"
+        return None
+    insets = {0: 3, 1: 2, 2: 1}
+    armoured_hull(ship, halves, cx, insets, deck, inside)
+
+    for z in bulkheads:
+        for x in range(cx - halves[z] + 1, cx + halves[z]):
+            for y in range(hold, deck):
+                if (x, y, z) not in ship.cells and abs(x - cx) < halves[z] - insets.get(y, 0):
+                    ship.put(x, y, z, "dark")
+        for x in (cx - 6, cx + 6):
+            for y in (2, 3, 6, 7, 9, 10):
+                if z != engine_room or y in (2, 3):
+                    ship.remove(x, y, z)
+
+    # The hold (y 2-4): stores forward, the magazine with its four stabilisers amidships, provisions aft.
+    for z in range(3, engine_room):
+        if z in bulkheads:
+            continue
+        w = halves[z] - 2
+        for x in (cx - w, cx + w):
+            if w >= 3 and (x, 2, z) not in ship.cells:
+                ship.put(x, 2, z, "chest" if 15 <= z < 26 and z % 2 else "barrel", facing="east" if x < cx else "west")
+                if z % 3 == 0 and (x, 3, z) not in ship.cells:
+                    ship.put(x, 3, z, "barrel")
+    for x, z in ((cx - 4, 18), (cx + 4, 18), (cx - 4, 22), (cx + 4, 22)):
+        ship.put(x, 2, z, "stabiliser")
+    for z in (8, 20, 32):
+        ship.put(cx, 2, z, "hull_lantern")
+
+    # The lower deck (y 6-7): crew berths in both forward compartments, bunks along the sides.
+    for z0 in (16, 19, 22, 28, 31, 34):
+        for x in (cx - halves[z0] + 2, cx + halves[z0] - 2):
+            ship.put(x, 6, z0, "bed", facing="north", part="head")
+            ship.put(x, 6, z0 + 1, "bed", facing="north", part="foot")
+    for z in (10, 20, 32):
+        ship.put(cx, 6, z, "hull_lantern")
+    for z in range(5, 13):
+        for x in (cx - halves[z] + 2, cx + halves[z] - 2):
+            if halves[z] >= 6 and (x, 6, z) not in ship.cells:
+                ship.put(x, 6, z, "barrel")
+
+    # The upper deck (y 9-10): the wardroom with a long table and seats, the mess aft of it.
+    for z0, z1 in ((16, 24), (28, 36)):
+        for z in range(z0, z1 + 1):
+            ship.put(cx, 9, z, "fence")
+            ship.put(cx, 10, z, "white_carpet")
+            ship.put(cx - 1, 9, z, "seat", facing="east")
+            ship.put(cx + 1, 9, z, "seat", facing="west")
+        for x in (cx - 5, cx + 5):
+            ship.put(x, 9, (z0 + z1) // 2, "hull_lantern")
+    for z in range(16, 37):
+        if z in bulkheads:
+            continue
+        for x in (2, 28):
+            ship.put(x, 9, z, "bookshelf" if 16 <= z < 26 else "barrel")
+
+    # Cabins along both sides of the upper deck: a dark oak wall four cells in from the side with a doorway into each cabin, and walls
+    # between the cabins.
+    for z0, z1 in ((15, 25), (27, 38)):
+        for x, sx in ((cx - 9, -1), (cx + 9, 1)):
+            for z in range(z0, z1 + 1):
+                for y in (upper + 1, upper + 2):
+                    if (z - z0) % 4 != 2:
+                        ship.put(x, y, z, "dark", replace=True)
+                if (z - z0) % 4 == 0:
+                    for xx in range(x + sx, cx + sx * halves[z], sx):
+                        for y in (upper + 1, upper + 2):
+                            if (xx, y, z) not in ship.cells:
+                                ship.put(xx, y, z, "dark")
+        for z in range(z0 + 1, z1, 4):
+            ship.put(cx - 12, upper + 1, z + 1, "hull_lantern", replace=True)
+            ship.put(cx + 12, upper + 1, z + 1, "hull_lantern", replace=True)
+
+    # Cargo stacked in the hold either side of the aisle, forward and aft.
+    for x in list(range(cx - 4, cx - 1)) + list(range(cx + 1, cx + 3)):
+        for z in list(range(5, 12)) + list(range(29, 37)):
+            for y in (2, 3):
+                if (x, y, z) not in ship.cells:
+                    ship.put(x, y, z, "barrel")
+
+    # Ladders through every deck: in each forward compartment, against the bulkhead behind it.
+    for z in (bulkheads[0] - 1, bulkheads[1] - 1, bulkheads[2] - 1):
+        ladder(ship, cx + 3, 2, deck, z, "north")
+
+    # The barbettes: fore (guns north), aft (guns south), port (guns west) and starboard (guns east); platforms at y 13, guns at y 14.
+    floor = deck + 2
+    octagon = lambda x0, x1, z0, z1: {(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)} - \
+        {(x, z) for x in (x0, x1) for z in (z0, z1)}
+    barbette(ship, octagon(cx - 5, cx + 5, 7, 14), floor, [(cx - 3, 7), (cx, 7), (cx + 3, 7)], "north")
+    barbette(ship, octagon(cx - 5, cx + 5, 46, 54), floor, [(cx - 3, 54), (cx, 54), (cx + 3, 54)], "south")
+    barbette(ship, octagon(0, 7, 27, 37), floor, [(0, 29), (0, 32), (0, 35)], "west")
+    barbette(ship, octagon(23, 30, 27, 37), floor, [(30, 29), (30, 32), (30, 35)], "east")
+    # Each drum is a magazine: a doorway from the deck, an aisle in from it, charge barrels filling the rest and a lantern by the door.
+    for x0, x1, z0, z1, door in ((cx - 5, cx + 5, 7, 14, (cx, 14)), (cx - 5, cx + 5, 46, 54, (cx, 46)), (0, 7, 27, 37, (7, 32)), (23, 30, 27, 37, (23, 32))):
+        ship.remove(door[0], deck + 1, door[1])
+        along_x = door[1] in (z0, z1)
+        for x in range(x0 + 1, x1):
+            for z in range(z0 + 1, z1):
+                if (x, deck + 1, z) in ship.cells or (x == door[0] if along_x else z == door[1]):
+                    continue
+                ship.put(x, deck + 1, z, "barrel")
+        inward = (door[0], door[1] + (1 if door[1] == z0 else -1)) if along_x else (door[0] + (1 if door[0] == x0 else -1), door[1])
+        side = (inward[0] + 1, inward[1]) if along_x else (inward[0], inward[1] + 1)
+        ship.put(*(side[0], deck + 1, side[1]), "hull_lantern", replace=True)
+
+    # The bridge tower: a deckhouse (x 10-20, z 18-30, y 12-14) of black plating with brass corners and portholes under a black roof at
+    # y 15, the nameplates on its flanks; the bridge on it (x 11-19, z 19-24, y 16-18), armoured, with canopy-glass windows, a black roof
+    # at y 19 rimmed in brass, two searchlights and the mast.
+    h0, h1, k0, k1 = cx - 5, cx + 5, 18, 30
+    for x in range(h0, h1 + 1):
+        for z in range(k0, k1 + 1):
+            if x in (h0, h1) or z in (k0, k1):
+                corner = x in (h0, h1) and z in (k0, k1)
+                for y in range(deck + 1, deck + 4):
+                    ship.put(x, y, z, "brass" if corner else "black")
+            ship.put(x, deck + 4, z, "black")
+    for x in (cx - 1, cx, cx + 1):
+        for y in (deck + 1, deck + 2):
+            ship.remove(x, y, k1)
+    for z in range(k0 + 2, k1 - 1, 3):
+        for x in (h0, h1):
+            ship.put(x, deck + 2, z, "porthole", replace=True)
+    ship.put(h0 - 1, deck + 2, 21, "nameplate", facing="west")
+    ship.put(h1 + 1, deck + 2, 21, "nameplate", facing="east")
+    ship.put(h0 + 1, deck + 1, k0 + 1, "hull_lantern")
+    ship.put(h1 - 1, deck + 1, k0 + 1, "hull_lantern")
+    b0, b1, j0, j1, bridge = cx - 4, cx + 4, 19, 24, deck + 5
+    for x in range(b0, b1 + 1):
+        for z in range(j0, j1 + 1):
+            if x in (b0, b1) or z in (j0, j1):
+                corner = x in (b0, b1) and z in (j0, j1)
+                ship.put(x, bridge, z, "armour")
+                ship.put(x, bridge + 1, z, "armour" if corner or z == j1 else "canopy")
+                ship.put(x, bridge + 2, z, "armour")
+            ship.put(x, bridge + 3, z, "brass" if x in (b0, b1) or z in (j0, j1) else "black")
+    ladder(ship, cx + 2, deck + 1, bridge - 1, j1 - 1, "north")
+    ship.put(cx, bridge, j0 + 1, "helm")
+    ship.put(cx - 1, bridge, j0 + 1, "panel")
+    ship.put(cx + 1, bridge, j0 + 1, "panel")
+    ship.put(cx - 2, bridge, j0 + 1, "telegraph")
+    ship.put(cx - 2, bridge, j0 + 3, "chart_table", facing="east")
+    ship.put(cx + 3, bridge, j0 + 1, "hull_lantern")
+    ship.put(b0 + 1, bridge + 4, j0 + 1, "searchlight")
+    ship.put(b1 - 1, bridge + 4, j0 + 1, "searchlight")
+    for y in range(bridge + 4, bridge + 6):
+        ship.put(cx, y, j1 - 1, "log")
+    ship.put(cx, bridge + 6, j1 - 1, "white_light")
+    for x in (cx - 2, cx - 1, cx + 1, cx + 2):
+        ship.put(x, bridge + 5, j1 - 1, "fence")
+    for x in (cx - 2, cx + 2):
+        ship.put(x, bridge + 6, j1 - 1, "flag", facing="south")
+    ship.put(b0, bridge + 4, j1, "red_light")
+    ship.put(b1, bridge + 4, j1, "green_light")
+    for x in range(b0 + 1, b1):
+        for z in range(j0 + 1, j1):
+            if (x, bridge, z) not in ship.cells and ship.cells.get((x, bridge - 1, z), [""])[0] != "skydock:rope_ladder":
+                ship.put(x, bridge, z, "carpet")
+
+    # The flag deck behind the bridge, railed, with the armoured rangefinder tower: a 3 x 3 armour column under a black hood.
+    for x in range(h0, h1 + 1):
+        for z in range(j1 + 1, k1 + 1):
+            if x in (h0, h1) or z == k1:
+                ship.put(x, bridge, z, "railing")
+    for x in range(cx - 1, cx + 2):
+        for z in range(k1 - 3, k1):
+            for y in range(bridge, bridge + 2):
+                ship.put(x, y, z, "armour")
+            ship.put(x, bridge + 2, z, "black")
+    ship.put(cx, bridge, k1 - 4, "hull_lantern")
+
+    # The after deckhouse (x 11-19, z 38-43): black walls with brass corners, a black roof with the other two searchlights, and the mainmast
+    # with a yard, signal flags and the pennant at its head.
+    a0, a1, e0, e1 = cx - 4, cx + 4, 38, 43
+    for x in range(a0, a1 + 1):
+        for z in range(e0, e1 + 1):
+            if x in (a0, a1) or z in (e0, e1):
+                corner = x in (a0, a1) and z in (e0, e1)
+                for y in range(deck + 1, deck + 4):
+                    ship.put(x, y, z, "brass" if corner else "black")
+            ship.put(x, deck + 4, z, "black")
+    for y in (deck + 1, deck + 2):
+        ship.remove(cx, y, e0)
+    ship.put(a0 + 1, deck + 5, e1 - 1, "searchlight", facing="west")
+    ship.put(a1 - 1, deck + 5, e1 - 1, "searchlight", facing="east")
+    for y in range(deck + 5, ship.box[1]):
+        ship.put(cx, y, e0 + 2, "log")
+    for x in (cx - 2, cx - 1, cx + 1, cx + 2):
+        ship.put(x, ship.box[1] - 2, e0 + 2, "fence")
+    ship.put(cx, ship.box[1], e0 + 2, "pennant")
+    for x in (cx - 2, cx + 2):
+        ship.put(x, ship.box[1] - 1, e0 + 2, "flag", facing="south")
+
+    # The bow and stern: the dragon figurehead on the stem, a mooring clamp at each end.
+    ship.put(cx, deck + 1, 0, "figurehead", design="dragon")
+    ship.put(cx, deck + 1, 4, "clamp")
+    ship.put(cx, deck + 1, length - 4, "clamp")
+
+    # The drive. The aether drive's controls stand at x 18 (its casing x 14-22, across the centre line), the turbine's (or the twin's two
+    # steam engines in line) to port, all facing the bow with clear cells in front. Aether conduits leave the drive's outlet, run aft at
+    # y 3 to a cross run at z 57 for the aether side jets and three transom jets; exhaust trunks (or steam pipes) run at y 6 to a cross
+    # run at z 56 for their side pair and the transom jets.
+    zc, stacks = 44, []
+    engine(ship, "aether_engine_large", cx + 3, hold, zc, facing="north")
+    store(ship, "aether", cx + 5, hold, zc - 1)
+    conduit = [(cx - 1, 3, z) for z in range(zc + 7, 58)]
+    reach = halves[57]
+    conduit += [(x, 3, 57) for x in range(cx - reach + 1, cx + reach)]
+    aether_aft = [cx - 4, cx, cx + 4]
+    conduit += [(x, 3, z) for x in aether_aft for z in range(58, length - 1)]
+    duct(ship, "aether", conduit, replace=True)
+    for x in aether_aft:
+        jet(ship, "aether", x, 3, length - 1, "south", replace=True)
+    jet(ship, "aether", cx - reach, 3, 57, "west", replace=True)
+    jet(ship, "aether", cx + reach, 3, 57, "east", replace=True)
+
+    if steam:
+        mounts = [("steam_engine_medium", 7, 41), ("steam_engine_medium", 7, 47)]
+        for design, x, z in mounts:
+            engine(ship, design, x, hold, z, facing="north")
+            stacks += smoke_cells(design, x, hold, z)
+        runs = [(4, hold, 45)] + [(3, hold, z) for z in range(45, 51)] + [(4, hold, z) for z in range(51, 57)]
+        runs += [(4, y, 56) for y in range(hold + 1, 7)]
+        aft = [cx - 6, cx - 2, cx + 2, cx + 6]
+        store(ship, era, 11, hold, 42)
+        store(ship, era, 11, hold + 1, 42)
+    else:
+        engine(ship, "turbine_engine_large", 8, hold, zc, facing="north")
+        runs = [(3, 6, z) for z in range(zc + 5, 56)]
+        aft = [cx - 6, cx, cx + 6]
+        store(ship, era, 11, hold, 42)
+    reach = halves[56]
+    runs += [(x, 6, 56) for x in range(cx - reach + 1, cx + reach)]
+    runs += [(x, 6, z) for x in aft for z in range(57, length - 1)]
+    duct(ship, era, runs, replace=True)
+    for x in aft:
+        jet(ship, era, x, 6, length - 1, "south", replace=True)
+    jet(ship, era, cx - reach, 6, 56, "west", replace=True)
+    jet(ship, era, cx + reach, 6, 56, "east", replace=True)
+    ship.put(cx - 9, 9, length - 1, "rudder", replace=True)
+    ship.put(cx + 9, 9, length - 1, "rudder", replace=True)
+    for x, z in ((cx - 10, 41), (cx + 10, 41), (cx - 10, 53), (cx + 10, 53)):
+        if (x, hold, z) not in ship.cells:
+            ship.put(x, hold, z, "hull_lantern")
+    ladder(ship, cx + 8, hold, deck, length - 3, "north")
+
+    # Galleries along both sides of the engine room at the upper deck's level, railed on the inboard edge, through the bulkhead from the
+    # after cabins.
+    for z in range(engine_room + 1, 55):
+        for x in (1, 2, 3, 27, 28, 29):
+            ship.put(x, upper, z, "plank")
+        for x in (3, 27):
+            ship.put(x, upper + 1, z, "railing")
+    for x in (2, 28):
+        for y in (upper + 1, upper + 2):
+            ship.remove(x, y, engine_room)
+
+    # Two ship's boats on chocks either side of the after deckhouse, under canvas.
+    for bx in (4, 26):
+        for z in range(39, 46):
+            if z in (40, 44):
+                ship.put(bx, deck + 1, z, "keel")
+            for x in (bx - 1, bx, bx + 1):
+                if z in (39, 45) and x != bx:
+                    continue
+                ship.put(x, deck + 2, z, "dark")
+            ship.put(bx, deck + 3, z, "awning", facing="east")
+
+    # Railings round the deck's edge wherever it is open.
+    deck_plan = {(x, z) for (x, y, z), c in ship.cells.items() if y == deck}
+    for x, z in sorted(edge_cells(deck_plan), key=lambda p: (p[1], p[0])):
+        if (x, deck + 1, z) not in ship.cells:
+            ship.put(x, deck + 1, z, "railing")
+
+    # Each steam engine's uptake: its smoke cell and everything above it open to the sky.
+    for sx, sy, sz in stacks:
+        for y in range(sy, ship.box[1] + 1):
+            ship.remove(sx, y, sz)
+
+    resolve_neighbours(ship)
+    return ship
+
+
 SHIPS: dict[str, Callable[[], Ship]] = {
     "brig_freighter": brig_freighter,
     "cruiser_freighter": cruiser_freighter,
@@ -2265,6 +2875,10 @@ SHIPS: dict[str, Callable[[], Ship]] = {
     "horizon_surveyor_steam": lambda: horizon_surveyor(steam=True),
     "nomad_ark": nomad_ark,
     "celestial_liner": celestial_liner,
+    "ironclad_monitor": ironclad_monitor,
+    "ironclad_monitor_steam": lambda: ironclad_monitor(steam=True),
+    "bastion": bastion,
+    "bastion_steam": lambda: bastion(steam=True),
 }
 
 

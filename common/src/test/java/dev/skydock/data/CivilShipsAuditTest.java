@@ -61,7 +61,7 @@ class CivilShipsAuditTest {
             Map.entry("lifeline_tender", NONE), Map.entry("horizon_surveyor", NONE), Map.entry("nomad_ark", NONE), Map.entry("celestial_liner", NONE),
             Map.entry("zephyr_yacht_steam", NONE), Map.entry("lifeline_tender_steam", NONE), Map.entry("horizon_surveyor_steam", NONE),
             Map.entry("brig_freighter", SHOP), Map.entry("cruiser_freighter", SHOP), Map.entry("dreadnought_freighter", SHOP),
-            Map.entry("cruiser_freighter_steam", SHOP),
+            Map.entry("cruiser_freighter_steam", SHOP), Map.entry("ironclad_monitor_steam", SHOP), Map.entry("bastion_steam", SHOP),
             Map.entry("ironclad_monitor", SHOP), Map.entry("bastion", SHOP), Map.entry("dragonfly", PRIZE), Map.entry("corsair", PRIZE),
             Map.entry("pirate_magpie", NPC), Map.entry("pirate_black_kestrel", NPC), Map.entry("pirate_grim_albatross", NPC), Map.entry("pirate_leviathan", NPC));
 
@@ -128,8 +128,10 @@ class CivilShipsAuditTest {
         assertEquals(List.of(aft, side, liftJets), List.of(jets.get(NozzleJob.MAIN), jets.get(NozzleJob.SIDE), jets.get(NozzleJob.LIFT)), id + " jets aft / side / lift");
         assertEquals(3.5 * engines, PatternAudit.thrust(id), 1e-9, id + " jets pass the engines' whole thrust");
         assertEquals(10.0, PatternAudit.topSpeed(id), 1e-9, id + " flies at the steam medium's limit");
-        assertFalse(PatternAudit.visible(original, false), original + " is hidden without fuel oil"); assertTrue(PatternAudit.visible(original, true));
-        assertTrue(PatternAudit.visible(id, false), id + " is shown without fuel oil"); assertFalse(PatternAudit.visible(id, true));
+        if (o.unlock() == ShipPattern.Unlock.NONE) {   // the free catalog's fuel gate; a shop twin is shown through its original's shop entry
+            assertFalse(PatternAudit.visible(original, false), original + " is hidden without fuel oil"); assertTrue(PatternAudit.visible(original, true));
+            assertTrue(PatternAudit.visible(id, false), id + " is shown without fuel oil"); assertFalse(PatternAudit.visible(id, true));
+        }
         return a;
     }
 
@@ -199,7 +201,7 @@ class CivilShipsAuditTest {
         if (text == null) return false;
         String id = text.contains("[") ? text.substring(0, text.indexOf('[')) : text;
         return id.endsWith("_planks") || id.endsWith("_log") || Set.of("skydock:riveted_plating", "skydock:canopy_glass", "skydock:brass_porthole",
-                "skydock:lift_cell").contains(id);
+                "skydock:lift_cell", "skydock:armour_plate").contains(id);
     }
 
     private static boolean reachable(Map<BlockPos, String> cells, BlockPos light) {
