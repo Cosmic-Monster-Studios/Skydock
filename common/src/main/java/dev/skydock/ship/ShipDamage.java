@@ -2,8 +2,10 @@ package dev.skydock.ship;
 
 import dev.skydock.Skydock;
 import dev.skydock.block.SkydockBlocks;
+import dev.skydock.block.SkydockSounds;
 import dev.skydock.data.CollisionRules;
 import dev.skydock.data.MassTable;
+import dev.skydock.part.ArmourPlateBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -25,11 +27,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import java.util.*;
+import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Collision damage. A ship stopped by an impact above the safe speed loses hull blocks where it struck, and a
  * ship moving above that speed hurts creatures in its path. Terrain is never broken, and crew aboard are never
- * struck by their own ship. Tuning comes from the mass rules' {@code collision} object.
+ * struck by their own ship. Tuning comes from the mass rules' {@code collision} object. A cannon strike breaks hull cells the
+ * same way, without touching the ship's flight.
  */
 public final class ShipDamage {
     public static final GameRules.Key<GameRules.BooleanValue> RULE =
@@ -145,11 +150,7 @@ public final class ShipDamage {
             if (state.isAir() || state.is(SkydockBlocks.HELM.get())) continue;
             BlockPos at = ship.yard.offset(cell);
             if (!breaks(rules, excessSpeed, state.getDestroySpeed(yard, at))) continue;
-            // A pod is thrown clear under its balloon instead of breaking.
-            if (state.is(SkydockBlocks.CARGO_POD.get())) { dev.skydock.cargo.PodEntity.eject(world, yard, ship, pose, cell, direction); ejected[0] = true; broken++; continue; }
-            boolean envelope = state.is(SkydockBlocks.ENVELOPES);
-            shatter(world, yard, ship, pose, cell, state);
-            if (envelope) dev.skydock.part.EnvelopePops.trigger(server, world, ship, cell);
+            breakCell(server, world, yard, ship, pose, cell, state, direction, true, ejected);
             broken++;
         }
         if (broken > 0) ShipManager.refresh(server, ship);
@@ -157,15 +158,107 @@ public final class ShipDamage {
     }
 
     /**
-     * Breaks one hull block the vanilla way in the shipyard, so loot, container contents and popped attachments
-     * behave as usual, then carries the dropped items out to where the block was in the world.
+     * Breaks one hull cell, the same way for a crash and a cannon strike: a pod is thrown clear under its balloon instead, and a
+     * broken envelope sets off the pop chain. Engines are broken apart as by any other break.
      */
-    private static void shatter(ServerLevel world, ServerLevel yard, Ship ship, ShipPose pose, BlockPos cell, BlockState state) {
+    private static void breakCell(MinecraftServer server, ServerLevel world, ServerLevel yard, Ship ship, ShipPose pose, BlockPos cell,
+                                  BlockState state, Vec3 direction, boolean drops, boolean[] ejected) {
+        if (state.is(SkydockBlocks.CARGO_POD.get())) { dev.skydock.cargo.PodEntity.eject(world, yard, ship, pose, cell, direction); ejected[0] = true; return; }
+        boolean envelope = state.is(SkydockBlocks.ENVELOPES);
+        shatter(world, yard, ship, pose, cell, state, drops);
+        if (envelope) dev.skydock.part.EnvelopePops.trigger(server, world, ship, cell);
+    }
+
+    /** How hard a cannon strikes a ship: at most {@code maxCells} cells within {@code radius} of the hit, none harder than {@code maxHardness}. */
+    public record StrikeRules(int maxCells, double radius, float maxHardness, boolean drops, boolean ignoreGamerule) {}
+
+    /** The strike rules for a shot at {@code ship}: the same for every ship. */
+    public static StrikeRules strikeRules(Ship ship) { return new StrikeRules(3, 1.5, 4, true, false); }
+
+    /**
+     * The cells one shot takes, in order: within {@code radius} of {@code hit}, nearest first, then deeper along {@code direction}
+     * (ship-local), then by y, x and z. A cell {@code absorbs} accepts ends the list (armour takes the shot); a negative hardness is
+     * skipped without shielding anything; a cell harder than {@code maxHardness} ends the list without being taken.
+     */
+    static List<BlockPos> strikeCells(Map<BlockPos, BlockState> blocks, BlockPos hit, Vec3 direction, double radius, int budget,
+                                      ToDoubleFunction<BlockState> hardness, float maxHardness, Predicate<BlockState> absorbs) {
+        int reach = (int) Math.floor(radius);
+        List<BlockPos> candidates = new ArrayList<>();
+        for (BlockPos c : BlockPos.betweenClosed(hit.offset(-reach, -reach, -reach), hit.offset(reach, reach, reach))) {
+            BlockState s = blocks.get(c);
+            if (s != null && !s.isAir() && c.distSqr(hit) <= radius * radius) candidates.add(c.immutable());
+        }
+        candidates.sort(Comparator.<BlockPos>comparingDouble(c -> c.distSqr(hit))
+                .thenComparingDouble(c -> -((c.getX() - hit.getX()) * direction.x + (c.getY() - hit.getY()) * direction.y + (c.getZ() - hit.getZ()) * direction.z))
+                .thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getX).thenComparingInt(BlockPos::getZ));
+        List<BlockPos> result = new ArrayList<>();
+        if (budget <= 0) return result;
+        for (BlockPos c : candidates) {
+            BlockState s = blocks.get(c);
+            if (absorbs.test(s)) { result.add(c); break; }
+            double h = hardness.applyAsDouble(s);
+            if (h < 0) continue;
+            if (h > maxHardness) break;
+            result.add(c);
+            if (result.size() == budget) break;
+        }
+        return result;
+    }
+
+    /**
+     * A cannon shot striking {@code cell} of {@code ship}, travelling along {@code direction} (world space). Breaks, ejects or dents
+     * the cells {@link #strikeCells} picks and returns how many; the ship's flight is left as it is.
+     */
+    public static int strike(MinecraftServer server, ServerLevel world, Ship ship, BlockPos cell, Vec3 direction, StrikeRules rules) {
+        if (!rules.ignoreGamerule() && !world.getGameRules().getBoolean(RULE)) return 0;
+        ShipManager.wake(server, ship);
+        ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
+        if (yard == null) return 0;
+        ShipPose pose = ship.pose;
+        List<BlockPos> cells = strikeCells(ship.blocks, cell, ShipPose.rotate(direction, -pose.yaw()), rules.radius(), rules.maxCells(),
+                s -> s.is(SkydockBlocks.HELM.get()) ? -1 : s.getBlock().defaultDestroyTime(), rules.maxHardness(),
+                s -> s.is(SkydockBlocks.ARMOUR) && s.hasProperty(ArmourPlateBlock.DENTS));
+        int struck = 0, broken = 0;
+        boolean[] ejected = {false};
+        for (BlockPos c : cells) {
+            BlockState state = ship.state(c);
+            if (state.is(SkydockBlocks.ARMOUR) && state.hasProperty(ArmourPlateBlock.DENTS)) {
+                int dents = ArmourPlateBlock.afterHit(state.getValue(ArmourPlateBlock.DENTS));
+                if (dents >= 0) {
+                    if (ShipEdits.setState(server, ship, c, state.setValue(ArmourPlateBlock.DENTS, dents))) {
+                        Vec3 at = ship.blockToWorld(Vec3.atCenterOf(c));
+                        world.playSound(null, at.x, at.y, at.z, SkydockSounds.ARMOUR_DENT.get(), SoundSource.BLOCKS, 1f, .9f + world.random.nextFloat() * .2f);
+                        struck++;
+                    }
+                    continue;
+                }
+            }
+            breakCell(server, world, yard, ship, pose, c, state, direction, rules.drops(), ejected);
+            struck++; broken++;
+        }
+        if (broken > 0) {
+            ShipManager.refresh(server, ship);
+            dev.skydock.network.ShipNetwork.syncPlayers(server);
+        }
+        return struck;
+    }
+
+    /**
+     * Breaks one hull block the vanilla way in the shipyard, so loot, container contents and popped attachments
+     * behave as usual, then carries the dropped items out to where the block was in the world. Without {@code drops} the block
+     * and its contents are simply gone, with the same particles and cues.
+     */
+    private static void shatter(ServerLevel world, ServerLevel yard, Ship ship, ShipPose pose, BlockPos cell, BlockState state, boolean drops) {
         BlockPos at = ship.yard.offset(cell);
         Vec3 center = pose.toWorld(Vec3.atCenterOf(cell).subtract(ship.center()));
         // A burst duct hisses where it stood.
         if (state.is(SkydockBlocks.DUCTS)) ShipCues.ductLeak(world, center);
-        yard.destroyBlock(at, true);
+        if (drops) yard.destroyBlock(at, true);
+        else {
+            // Nothing drops: the block entity goes first so its contents are not spilled, then the cell is cleared.
+            yard.removeBlockEntity(at);
+            yard.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), dev.skydock.cargo.PodLoading.FLAGS);
+        }
         for (ItemEntity item : yard.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(1.5))) {
             ItemEntity moved = new ItemEntity(world, center.x, center.y, center.z, item.getItem().copy());
             moved.setDefaultPickUpDelay();

@@ -294,5 +294,14 @@
         "type": "event"
       }
     ]
+  },
+  "armour_dent": {
+    "subtitle": "subtitles.skydock.armour_dent",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event"
+      }
+    ]
   }
 }

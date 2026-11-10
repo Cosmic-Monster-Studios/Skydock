@@ -1,0 +1,83 @@
+package dev.skydock.ship;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.Test;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.ToDoubleFunction;
+import static org.junit.jupiter.api.Assertions.*;
+
+class StrikeTest {
+    // Before the block-state constants below, which need the registries.
+    static { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
+    private static final BlockState PLANK = Blocks.OAK_PLANKS.defaultBlockState(), IRON = Blocks.IRON_BLOCK.defaultBlockState(),
+            ARMOUR = Blocks.NETHERITE_BLOCK.defaultBlockState(), HELM = Blocks.LECTERN.defaultBlockState();
+    private static final ToDoubleFunction<BlockState> HARDNESS = s -> s.is(Blocks.LECTERN) ? -1 : s.getBlock().defaultDestroyTime();
+    private static final BlockPos HIT = new BlockPos(2, 2, 0); // bow face of a 5×5×5 hull, shot travelling +Z into it
+    private static Map<BlockPos, BlockState> cube() {
+        Map<BlockPos, BlockState> hull = new LinkedHashMap<>();
+        for (BlockPos p : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(4, 4, 4))) hull.put(p.immutable(), PLANK);
+        return hull;
+    }
+    private static List<BlockPos> strike(Map<BlockPos, BlockState> hull, BlockPos hit, int budget) {
+        return ShipDamage.strikeCells(hull, hit, new Vec3(0, 0, 1), 1.5, budget, HARDNESS, 4, s -> s.is(Blocks.NETHERITE_BLOCK));
+    }
+
+    @Test void aShotBreaksThreeCellsNearestFirstAndDeeperOnTies() {
+        assertEquals(List.of(HIT, new BlockPos(2, 2, 1), new BlockPos(2, 1, 0)), strike(cube(), HIT, 3));
+    }
+    @Test void theStrikeStaysWithinOneAndAHalfBlocks() {
+        List<BlockPos> all = strike(cube(), new BlockPos(2, 2, 2), 100);
+        assertEquals(19, all.size(), "the hit cell, six face and twelve edge neighbours");
+        assertFalse(all.contains(new BlockPos(3, 3, 3)), "a corner neighbour is 1.73 away");
+    }
+    @Test void penetrationStopsAtAHarderBlock() {
+        Map<BlockPos, BlockState> hull = cube(); hull.put(new BlockPos(2, 2, 1), IRON);
+        assertEquals(List.of(HIT), strike(hull, HIT, 3), "iron (5) behind the hit ends the walk");
+        hull.put(HIT, IRON);
+        assertEquals(List.of(), strike(hull, HIT, 3), "a hard hit cell breaks nothing");
+    }
+    @Test void armourAbsorbsTheShotAndIsLast() {
+        Map<BlockPos, BlockState> hull = cube(); hull.put(HIT, ARMOUR);
+        assertEquals(List.of(HIT), strike(hull, HIT, 3));
+        hull.put(HIT, PLANK); hull.put(new BlockPos(2, 2, 1), ARMOUR);
+        assertEquals(List.of(HIT, new BlockPos(2, 2, 1)), strike(hull, HIT, 3), "the plate behind takes the dent and shields the rest");
+    }
+    @Test void theHelmNeverBreaksButDoesNotShieldItsNeighbours() {
+        Map<BlockPos, BlockState> hull = cube(); hull.put(HIT, HELM);
+        assertEquals(List.of(new BlockPos(2, 2, 1), new BlockPos(2, 1, 0), new BlockPos(1, 2, 0)), strike(hull, HIT, 3));
+    }
+    @Test void playerHullsUseTheSpecRules() {
+        assertEquals(new ShipDamage.StrikeRules(3, 1.5, 4, true, false), ShipDamage.strikeRules(new Ship()));
+    }
+    @Test void aStrikeIsNotACollision() throws IOException {
+        String source = Files.readString(Path.of("src/main/java/dev/skydock/ship/ShipDamage.java"));
+        for (String method : List.of("public static int strike(", "private static void breakCell(")) {
+            String body = body(source, method);
+            for (String flight : List.of("cruise", "telegraph", "holdAltitude", "headingLock", "autopilot", "Autopilot", "blocked", ".velocity", "impact("))
+                assertFalse(body.contains(flight), method + " leaves flight state alone: " + flight);
+        }
+    }
+
+    /** The text from {@code signature} to the brace closing the first {@code {} after it. */
+    private static String body(String source, String signature) {
+        int start = source.indexOf(signature);
+        assertTrue(start >= 0, "missing " + signature);
+        int open = source.indexOf('{', start), depth = 0;
+        for (int i = open; i < source.length(); i++) {
+            char c = source.charAt(i);
+            if (c == '{') depth++;
+            else if (c == '}' && --depth == 0) return source.substring(start, i + 1);
+        }
+        return fail("unclosed " + signature);
+    }
+}
