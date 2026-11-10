@@ -360,4 +360,26 @@ class CivilShipsAuditTest {
         assertEquals(1, a.parts().get(HullStats.Part.BUNKER)); assertEquals(0, a.parts().get(HullStats.Part.OIL_TANK));
         assertEquals(1, PatternAudit.count("zephyr_yacht_steam", "skydock:figurehead[design=dragon]")); assertLivery("zephyr_yacht_steam", "white", "teal");
     }
+
+    @Test void prospectorLandsAtTheDigWithItsWorkshop() {
+        String id = "prospector";
+        PatternAudit.Audit a = assertTable(id, DockTier.BRIG, 19, 13, 27, 2_430, 30_400, 36_000, "steam_engine_medium", 1, 2, 0, 4, 10.0, 4 * 40);
+        assertEquals(1, a.parts().get(HullStats.Part.BUNKER));
+        assertTrue(PatternAudit.find(id, "skydock:steam_jet[facing=down]").stream().allMatch(p -> p.getY() >= 1), "lift jets clear of the skid layer");
+        assertEquals(6, a.parts().get(HullStats.Part.SKID)); assertLandsOnSkids(id);
+        assertEquals(0, a.parts().get(HullStats.Part.ENVELOPE), "lift-cell envelopes");
+        assertEquals(2, PatternAudit.count(id, "skydock:boarding_ramp"));
+        assertEquals(1, PatternAudit.count(id, "skydock:boarding_ramp[facing=west]"), "port ramp"); assertEquals(1, stern(id, "skydock:boarding_ramp[facing=south]").size());
+        assertEquals(1, PatternAudit.count(id, "skydock:chart_table"));
+        BlockPos helm = PatternAudit.find(id, "skydock:helm").getFirst();
+        assertTrue(PatternAudit.find(id, "skydock:chart_table").getFirst().distManhattan(helm) <= 4, "the chart table is in the wheelhouse");
+        assertEquals(8, PatternAudit.count(id, "minecraft:barrel")); assertEquals(4, PatternAudit.count(id, "minecraft:chest"));
+        for (String station : List.of("minecraft:furnace", "minecraft:blast_furnace", "minecraft:crafting_table")) assertEquals(1, PatternAudit.count(id, station), station);
+        Map<BlockPos, String> cells = PatternAudit.cells(id); List<BlockPos> stacks = PatternAudit.find(id, "skydock:smokestack");
+        assertFalse(stacks.isEmpty());
+        for (BlockPos s : stacks) if (!stacks.contains(s.above()))
+            assertTrue(cells.keySet().stream().noneMatch(q -> q.getX() == s.getX() && q.getZ() == s.getZ() && q.getY() > s.getY()), "smokestack top " + s + " is open to the sky");
+        assertEquals(2, a.clamps()); assertEquals(1, fore(id, "skydock:mooring_clamp").size()); assertEquals(1, aft(id, "skydock:mooring_clamp").size());
+        assertLivery(id, "yellow", "black");
+    }
 }

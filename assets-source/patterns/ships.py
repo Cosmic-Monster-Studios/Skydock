@@ -43,6 +43,8 @@ Palette = {
     "teal": ("skydock:riveted_plating", {"color": "teal"}, False, True),
     "brass": ("skydock:riveted_plating", {"color": "brass"}, False, True),
     "blue": ("skydock:riveted_plating", {"color": "blue"}, False, True),
+    "yellow": ("skydock:riveted_plating", {"color": "yellow"}, False, True),
+    "black": ("skydock:riveted_plating", {"color": "black"}, False, True),
     "porthole": ("skydock:brass_porthole", {}, False, True),
     "canopy": ("skydock:canopy_glass", {}, False, True),
     "skid": ("skydock:landing_skid", {"axis": "z"}, False, False),
@@ -67,6 +69,13 @@ Palette = {
     "bed": ("minecraft:cyan_bed", {"facing": "north", "occupied": "false", "part": "head"}, False, False),
     "glass_slab": ("skydock:canopy_glass_slab", {"type": "bottom"}, False, False),
     "glass_stairs": ("skydock:canopy_glass_stairs", {"facing": "east", "half": "bottom", "shape": "straight"}, False, False),
+    "chart_table": ("skydock:chart_table", {"facing": "south"}, False, False),
+    "barrel": ("minecraft:barrel", {"facing": "east", "open": "false"}, False, True),
+    "chest": ("minecraft:chest", {"facing": "east", "type": "single", "waterlogged": "false"}, False, False),
+    "furnace": ("minecraft:furnace", {"facing": "west", "lit": "false"}, False, True),
+    "blast_furnace": ("minecraft:blast_furnace", {"facing": "west", "lit": "false"}, False, True),
+    "crafting_table": ("minecraft:crafting_table", {}, False, True),
+    "chain": ("minecraft:chain", {"axis": "y", "waterlogged": "false"}, False, False),
 }
 
 # Design id -> (era, the controller's formed value), as EngineDesign.ALL.
@@ -874,6 +883,127 @@ def zephyr_yacht(steam=False):
     return ship
 
 
+def prospector():
+    """A mining barge, 19 x 13 x 27, in yellow-and-black hazard plating: a flat-bottomed hull on six skids with a hold below the deck,
+    a wheelhouse forward with the helm, its clamp and a chart table, a derrick amidships, and ramps to port and over the stern. In the
+    hold stand the barrels and chests to port, a workshop to starboard (a crafting table, a furnace and a blast furnace under a
+    smokestack that climbs through the deck), and the medium steam engine aft, its controls to the bow and its bunker beside it; the
+    engine stands up through the after deck into a plated house with a vent over its stack. Steam pipes in the double bottom feed two
+    jets through the transom and four lift jets under the barge, two fore and two aft of its middle, so it can hover over a dig while
+    loaded."""
+    ship = Ship("prospector", "brig", (19, 13, 27))
+    length, cx = 27, 9
+    halves = [7, 8] + [9] * (length - 2)
+    skids, bottom, floor, hold, deck, walk = 0, 1, 2, 3, 5, 6
+    plan = {(cx + dx, z) for z in range(length) for dx in range(-halves[z], halves[z] + 1)}
+    edge = edge_cells(plan)
+
+    # The hull: the double bottom at y 1 (black rim, dark oak inside, a block of 36 lift cells either side of the keel), the hold's floor
+    # at y 2 (black rim, spruce inside), its sides at y 3-4 in diagonal hazard stripes, and the deck at y 5 (yellow rim, spruce inside).
+    # Six skids stand under the bottom.
+    for x, z in sorted(plan, key=lambda p: (p[1], p[0])):
+        rim = (x, z) in edge
+        lift = abs(x - cx) in (1, 2, 3) and 8 <= z <= 13
+        ship.put(x, bottom, z, "black" if rim else "lift" if lift else "dark")
+        ship.put(x, floor, z, "black" if rim else "plank")
+        if rim:
+            for y in (hold, hold + 1):
+                ship.put(x, y, z, "yellow" if (x + y + z) % 4 < 2 else "black")
+        ship.put(x, deck, z, "yellow" if rim else "plank")
+    for x in (cx - 6, cx + 6):
+        for z in (4, 13, 22):
+            ship.put(x, skids, z, "skid")
+
+    # The wheelhouse, x 6-12 and z 2-7: yellow walls with black corners, a band of canopy glass at eye height, doors either side and a
+    # black roof with the running lights. The helm stands at its front with the clamp beside it and the chart table at the helmsman's
+    # right hand.
+    x0, x1, z0, z1 = cx - 3, cx + 3, 2, 7
+    for y in range(walk, walk + 3):
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if x in (x0, x1) or z in (z0, z1):
+                    corner = x in (x0, x1) and z in (z0, z1)
+                    ship.put(x, y, z, "black" if corner else "canopy" if y == walk + 1 else "yellow")
+    fill(ship, (x0, walk + 3, z0), (x1, walk + 3, z1), "black")
+    for x, facing in ((x0, "east"), (x1, "west")):
+        for y, half in ((walk, "lower"), (walk + 1, "upper")):
+            ship.put(x, y, z1 - 1, "minecraft:spruce_door", replace=True, facing=facing, half=half, hinge="left", open="false", powered="false")
+    ship.put(cx, walk, z0 + 1, "helm")
+    ship.put(cx - 1, walk, z0 + 1, "clamp")
+    ship.put(cx + 2, walk, z0 + 2, "chart_table", facing="west")
+    ship.put(cx + 1, walk, z0 + 1, "hull_lantern")
+    ship.put(x0, walk + 4, z0, "red_light")
+    ship.put(x1, walk + 4, z0, "green_light")
+
+    # The hold: barrels stacked two high and four chests along the port side, the workshop along the starboard side with a smokestack
+    # over the blast furnace, climbing through the deck to the top of the ship, lanterns, and a rope ladder down from the deck.
+    for z in range(9, 13):
+        for y in (hold, hold + 1):
+            ship.put(1, y, z, "barrel")
+    for z in range(14, 18):
+        ship.put(1, hold, z, "chest")
+    ship.put(17, hold, 12, "crafting_table")
+    ship.put(17, hold, 14, "furnace")
+    ship.put(17, hold, 16, "blast_furnace")
+    for y in range(hold + 1, 13):
+        ship.put(17, y, 16, "smokestack", replace=True)
+    for x, z in ((5, 8), (13, 8), (5, 17), (13, 17)):
+        ship.put(x, hold, z, "hull_lantern")
+    for y in range(hold, deck + 1):
+        ship.put(4, y, 14, "ladder", replace=True)
+
+    # The derrick amidships: a mast with its boom swung out over the starboard side, a chain hanging from its end, and the white light
+    # at the masthead.
+    for y in range(walk, walk + 6):
+        ship.put(cx, y, 11, "log")
+    for x in range(cx + 1, cx + 7):
+        ship.put(x, walk + 5, 11, "fence")
+    for y in range(walk + 2, walk + 5):
+        ship.put(cx + 6, y, 11, "chain")
+    ship.put(cx, walk + 6, 11, "white_light")
+
+    # The drive: the medium steam engine in the after hold, controls to the bow with a clear cell in front, standing up through the after
+    # deck; the bunker beside it. The keel outlet's riser drops into the double bottom; there a run across the stern feeds the two transom
+    # jets and a run along the keel two cross runs, each with a lift jet at either end blowing down between the skids.
+    zc = 20
+    cells = engine_cells("steam_engine_medium", cx, hold, zc)
+    for pos, _, _ in cells:
+        ship.remove(*pos)
+    outlets = engine(ship, "steam_engine_medium", cx, hold, zc, facing="north")
+    store(ship, "steam", cx - 4, hold, zc)
+
+    # The engine house over the deck, x 5-13 and z 19-24: hazard-plated walls round the engine's upper works with canopy windows down
+    # both sides, and a black roof with a vent over the stack, so its smoke shows.
+    for y in range(walk, walk + 4):
+        for x in range(cx - 4, cx + 5):
+            for z in range(zc - 1, zc + 5):
+                if x in (cx - 4, cx + 4) or z in (zc - 1, zc + 4):
+                    corner = x in (cx - 4, cx + 4) and z in (zc - 1, zc + 4)
+                    window = x in (cx - 4, cx + 4) and not corner and y == walk + 1
+                    ship.put(x, y, z, "black" if corner else "canopy" if window else "yellow" if (x + y + z) % 4 < 2 else "black")
+    fill(ship, (cx - 4, walk + 4, zc - 1), (cx + 4, walk + 4, zc + 4), "black")
+    for x, y, z in smoke_cells("steam_engine_medium", cx, hold, zc):
+        for yy in range(y, ship.box[1]):
+            ship.remove(x, yy, z)
+    ox, oy, oz = keel_outlet(outlets, cx)
+    duct(ship, "steam", [(ox, y, oz + 1) for y in range(bottom, oy + 1)] + [(x, bottom, oz + 2) for x in range(cx - 2, cx + 3)]
+         + [(cx, bottom, z) for z in range(6, oz + 2)] + [(x, bottom, z) for z in (6, zc) for x in range(cx - 3, cx + 4)], replace=True)
+    for x in (cx - 2, cx + 2):
+        jet(ship, "steam", x, bottom, length - 1, "south", replace=True)
+    for z in (6, zc):
+        for x in (cx - 4, cx + 4):
+            jet(ship, "steam", x, bottom, z, "down", replace=True)
+
+    # The deck: the port ramp at the waist, the stern ramp in the middle of the transom, the after clamp, and the rails round the rest.
+    ship.put(0, walk, 13, "ramp", facing="west")
+    ship.put(cx, walk, length - 1, "ramp")
+    ship.put(cx + 5, walk, length - 2, "clamp")
+    rails(ship, walk)
+
+    resolve_neighbours(ship)
+    return ship
+
+
 SHIPS: dict[str, Callable[[], Ship]] = {
     "brig_freighter": brig_freighter,
     "cruiser_freighter": cruiser_freighter,
@@ -883,6 +1013,7 @@ SHIPS: dict[str, Callable[[], Ship]] = {
     "lantern_moth": lantern_moth,
     "zephyr_yacht": zephyr_yacht,
     "zephyr_yacht_steam": lambda: zephyr_yacht(steam=True),
+    "prospector": prospector,
 }
 
 

@@ -589,6 +589,8 @@
   "pattern.skydock.zephyr_yacht.description": "A luxury cruiser with a glass-roofed saloon, portholes along the cabin, a ship's bell and a dragon figurehead.",
   "pattern.skydock.zephyr_yacht_steam.name": "Zephyr Yacht (Steam)",
   "pattern.skydock.zephyr_yacht_steam.description": "The Zephyr Yacht with a medium steam engine where its turbine stood. Built for packs without fuel oil.",
+  "pattern.skydock.prospector.name": "Prospector",
+  "pattern.skydock.prospector.description": "A sturdy mining barge on six skids, with port and stern ramps, a chart table, forges, storage and a smokestack.",
   "gui.skydock.cargo.shop_balance": "To spend: %s rep",
   "gui.skydock.cargo.shop_rank": "%s · %s rep",
   "gui.skydock.cargo.shop_price": "%s rep",

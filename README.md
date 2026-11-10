@@ -136,6 +136,7 @@ Each dock tier offers three built-in construction patterns, for a catalog of twe
 - **Gull Courier** (Scout): a one-pod runner that lands and moors on its skids.
 - **Lantern Moth** (Scout): a night explorer on envelope wings, with searchlights and running lights.
 - **Zephyr Yacht** (Brig): a glass-roofed luxury cruiser.
+- **Prospector** (Brig): a mining barge that lands at the dig on six skids.
 
 Beds and bunks aboard these designs work only while the ship stands in its berth.
 
