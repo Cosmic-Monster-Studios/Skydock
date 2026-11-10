@@ -205,6 +205,16 @@ public final class ShipDamage {
         return result;
     }
 
+    /**
+     * How hard a cell is to a shot: the helm is -1, skipped without shielding anything; any other unbreakable block (bedrock, a
+     * barrier, a datapack's) is the hardest there is, so the walk stops there; everything else is its destroy time.
+     */
+    static double strikeHardness(BlockState state, Predicate<BlockState> helm) {
+        if (helm.test(state)) return -1;
+        float destroyTime = state.getBlock().defaultDestroyTime();
+        return destroyTime < 0 ? Float.MAX_VALUE : destroyTime;
+    }
+
     /** An armour block that takes a shot as a dent; a datapack's armour without dents is struck by its hardness. */
     private static boolean dentable(BlockState state) { return state.is(SkydockBlocks.ARMOUR) && state.hasProperty(ArmourPlateBlock.DENTS); }
 
@@ -221,7 +231,7 @@ public final class ShipDamage {
         if (yard == null) return 0;
         ShipPose pose = ship.pose;
         List<BlockPos> cells = strikeCells(ship.blocks, cell, ShipPose.rotate(direction, -pose.yaw()), rules.radius(), rules.maxCells(),
-                s -> s.is(SkydockBlocks.HELM.get()) ? -1 : s.getBlock().defaultDestroyTime(), rules.maxHardness(),
+                s -> strikeHardness(s, h -> h.is(SkydockBlocks.HELM.get())), rules.maxHardness(),
                 ShipDamage::dentable);
         int struck = 0, broken = 0;
         boolean[] ejected = {false};

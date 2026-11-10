@@ -21,7 +21,7 @@ class StrikeTest {
     static { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
     private static final BlockState PLANK = Blocks.OAK_PLANKS.defaultBlockState(), IRON = Blocks.IRON_BLOCK.defaultBlockState(),
             ARMOUR = Blocks.NETHERITE_BLOCK.defaultBlockState(), HELM = Blocks.LECTERN.defaultBlockState();
-    private static final ToDoubleFunction<BlockState> HARDNESS = s -> s.is(Blocks.LECTERN) ? -1 : s.getBlock().defaultDestroyTime();
+    private static final ToDoubleFunction<BlockState> HARDNESS = s -> ShipDamage.strikeHardness(s, h -> h.is(Blocks.LECTERN));
     private static final BlockPos HIT = new BlockPos(2, 2, 0); // bow face of a 5×5×5 hull, shot travelling +Z into it
     private static Map<BlockPos, BlockState> cube() {
         Map<BlockPos, BlockState> hull = new LinkedHashMap<>();
@@ -45,6 +45,12 @@ class StrikeTest {
         assertEquals(List.of(HIT), strike(hull, HIT, 3), "iron (5) behind the hit ends the walk");
         hull.put(HIT, IRON);
         assertEquals(List.of(), strike(hull, HIT, 3), "a hard hit cell breaks nothing");
+    }
+    @Test void anUnbreakableBlockShieldsWhatLiesBehindIt() {
+        Map<BlockPos, BlockState> hull = cube(); hull.put(new BlockPos(2, 2, 1), Blocks.BEDROCK.defaultBlockState());
+        assertEquals(List.of(HIT), strike(hull, HIT, 3), "bedrock behind the hit ends the walk like any harder block");
+        hull.put(HIT, Blocks.BARRIER.defaultBlockState());
+        assertEquals(List.of(), strike(hull, HIT, 3), "an unbreakable hit cell breaks nothing");
     }
     @Test void armourAbsorbsTheShotAndIsLast() {
         Map<BlockPos, BlockState> hull = cube(); hull.put(HIT, ARMOUR);
