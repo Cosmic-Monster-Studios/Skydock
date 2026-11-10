@@ -134,6 +134,7 @@ public final class ShipNetwork {
                 case SLIDE -> ShipManager.slide(player, packet.thrust);
                 case TELEGRAPH -> ShipManager.telegraph(player, (int) Math.signum(packet.yaw));
                 case GLIDE -> ShipManager.glide(player);
+                case FIRE -> dev.skydock.gun.PilotFire.fire(player, packet.thrust > .5f);
             }
         }));
     }

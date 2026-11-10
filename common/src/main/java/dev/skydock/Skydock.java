@@ -61,6 +61,7 @@ public final class Skydock {
         LifecycleEvent.SERVER_STOPPED.register(dev.skydock.chart.ChartSampler::stopped);
         LifecycleEvent.SERVER_STOPPED.register(AssemblyManager::stop);
         LifecycleEvent.SERVER_STOPPED.register(dev.skydock.gun.AetherShot::stopped);
+        LifecycleEvent.SERVER_STOPPED.register(dev.skydock.gun.PilotFire::stopped);
         TickEvent.SERVER_PRE.register(server -> dev.skydock.engine.FuelOils.newTick());
         TickEvent.SERVER_PRE.register(ShipManager::tick);
         TickEvent.SERVER_PRE.register(dev.skydock.part.EnvelopePops::tick);

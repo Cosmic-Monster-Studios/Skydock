@@ -76,6 +76,7 @@ public final class SkydockClient {
         ClientTickEvent.CLIENT_PRE.register(SkydockClient::tick);
         ClientTickEvent.CLIENT_POST.register(SkydockClient::moveShips);
         HudStatus.registerDefaults();
+        Gunnery.init();
         LandingHud.init();
         DockingGhosts.init();
         SearchlightBeams.init();

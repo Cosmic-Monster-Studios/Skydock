@@ -312,5 +312,14 @@
         "type": "event"
       }
     ]
+  },
+  "cannon_fire": {
+    "subtitle": "subtitles.skydock.cannon_fire",
+    "sounds": [
+      {
+        "name": "minecraft:entity.firework_rocket.large_blast",
+        "type": "event"
+      }
+    ]
   }
 }

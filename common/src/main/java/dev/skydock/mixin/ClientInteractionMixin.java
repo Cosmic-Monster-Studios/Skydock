@@ -18,7 +18,12 @@ public abstract class ClientInteractionMixin {
         if (dev.skydock.client.SkydockClient.useViewedShip()) { rightClickDelay = 4; ci.cancel(); }
     }
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
-    private void skydock$attack(CallbackInfoReturnable<Boolean> cir) { if (skydock$shipHit()) cir.setReturnValue(false); }
+    private void skydock$attack(CallbackInfoReturnable<Boolean> cir) {
+        // A gunner's attack fires the cannon they man and never swings at what they look at.
+        if (dev.skydock.client.Gunnery.attack((Minecraft) (Object) this) || skydock$shipHit()) cir.setReturnValue(false);
+    }
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
-    private void skydock$break(boolean down, CallbackInfo ci) { if (down && skydock$shipHit()) ci.cancel(); }
+    private void skydock$break(boolean down, CallbackInfo ci) {
+        if (down && (dev.skydock.client.Gunnery.manning((Minecraft) (Object) this) || skydock$shipHit())) ci.cancel();
+    }
 }
