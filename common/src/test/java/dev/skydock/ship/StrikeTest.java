@@ -59,6 +59,13 @@ class StrikeTest {
     @Test void playerHullsUseTheSpecRules() {
         assertEquals(new ShipDamage.StrikeRules(3, 1.5, 4, true, false), ShipDamage.strikeRules(new Ship()));
     }
+    @Test void aShipThatCannotBeEditedIsNeverStruck() {
+        // The gate comes first, so neither the server nor the world is read.
+        Ship moving = new Ship(); moving.phase = "launching";
+        assertEquals(0, ShipDamage.strike(null, null, moving, HIT, new Vec3(0, 0, 1), ShipDamage.strikeRules(moving)));
+        Ship lost = new Ship(); lost.yardLost = true;
+        assertEquals(0, ShipDamage.strike(null, null, lost, HIT, new Vec3(0, 0, 1), new ShipDamage.StrikeRules(3, 1.5, 4, true, true)));
+    }
     @Test void aStrikeIsNotACollision() throws IOException {
         String source = Files.readString(Path.of("src/main/java/dev/skydock/ship/ShipDamage.java"));
         for (String method : List.of("public static int strike(", "private static void breakCell(")) {

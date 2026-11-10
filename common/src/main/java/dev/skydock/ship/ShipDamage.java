@@ -182,6 +182,8 @@ public final class ShipDamage {
      */
     static List<BlockPos> strikeCells(Map<BlockPos, BlockState> blocks, BlockPos hit, Vec3 direction, double radius, int budget,
                                       ToDoubleFunction<BlockState> hardness, float maxHardness, Predicate<BlockState> absorbs) {
+        List<BlockPos> result = new ArrayList<>();
+        if (budget <= 0) return result;
         int reach = (int) Math.floor(radius);
         List<BlockPos> candidates = new ArrayList<>();
         for (BlockPos c : BlockPos.betweenClosed(hit.offset(-reach, -reach, -reach), hit.offset(reach, reach, reach))) {
@@ -191,8 +193,6 @@ public final class ShipDamage {
         candidates.sort(Comparator.<BlockPos>comparingDouble(c -> c.distSqr(hit))
                 .thenComparingDouble(c -> -((c.getX() - hit.getX()) * direction.x + (c.getY() - hit.getY()) * direction.y + (c.getZ() - hit.getZ()) * direction.z))
                 .thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getX).thenComparingInt(BlockPos::getZ));
-        List<BlockPos> result = new ArrayList<>();
-        if (budget <= 0) return result;
         for (BlockPos c : candidates) {
             BlockState s = blocks.get(c);
             if (absorbs.test(s)) { result.add(c); break; }
@@ -205,11 +205,16 @@ public final class ShipDamage {
         return result;
     }
 
+    /** An armour block that takes a shot as a dent; a datapack's armour without dents is struck by its hardness. */
+    private static boolean dentable(BlockState state) { return state.is(SkydockBlocks.ARMOUR) && state.hasProperty(ArmourPlateBlock.DENTS); }
+
     /**
      * A cannon shot striking {@code cell} of {@code ship}, travelling along {@code direction} (world space). Breaks, ejects or dents
      * the cells {@link #strikeCells} picks and returns how many; the ship's flight is left as it is.
      */
     public static int strike(MinecraftServer server, ServerLevel world, Ship ship, BlockPos cell, Vec3 direction, StrikeRules rules) {
+        // A ship moving between berth and shipyard, or whose shipyard is lost, is never broken or woken.
+        if (!ShipEdits.editable(ship)) return 0;
         if (!rules.ignoreGamerule() && !world.getGameRules().getBoolean(RULE)) return 0;
         ShipManager.wake(server, ship);
         ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
@@ -217,12 +222,12 @@ public final class ShipDamage {
         ShipPose pose = ship.pose;
         List<BlockPos> cells = strikeCells(ship.blocks, cell, ShipPose.rotate(direction, -pose.yaw()), rules.radius(), rules.maxCells(),
                 s -> s.is(SkydockBlocks.HELM.get()) ? -1 : s.getBlock().defaultDestroyTime(), rules.maxHardness(),
-                s -> s.is(SkydockBlocks.ARMOUR) && s.hasProperty(ArmourPlateBlock.DENTS));
+                ShipDamage::dentable);
         int struck = 0, broken = 0;
         boolean[] ejected = {false};
         for (BlockPos c : cells) {
             BlockState state = ship.state(c);
-            if (state.is(SkydockBlocks.ARMOUR) && state.hasProperty(ArmourPlateBlock.DENTS)) {
+            if (dentable(state)) {
                 int dents = ArmourPlateBlock.afterHit(state.getValue(ArmourPlateBlock.DENTS));
                 if (dents >= 0) {
                     if (ShipEdits.setState(server, ship, c, state.setValue(ArmourPlateBlock.DENTS, dents))) {
