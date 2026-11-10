@@ -30,6 +30,7 @@ public final class Skydock {
     public static void init() {
         SkydockBlocks.init();
         dev.skydock.ship.ShipDamage.init();
+        dev.skydock.gun.GunRules.init();
         dev.skydock.engine.AetherGrowth.init();
         dev.skydock.ship.Gardens.init();
         ShipNetwork.init();
