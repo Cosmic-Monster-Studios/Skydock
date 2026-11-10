@@ -128,9 +128,11 @@ class CivilShipsAuditTest {
         assertEquals(List.of(aft, side, liftJets), List.of(jets.get(NozzleJob.MAIN), jets.get(NozzleJob.SIDE), jets.get(NozzleJob.LIFT)), id + " jets aft / side / lift");
         assertEquals(3.5 * engines, PatternAudit.thrust(id), 1e-9, id + " jets pass the engines' whole thrust");
         assertEquals(10.0, PatternAudit.topSpeed(id), 1e-9, id + " flies at the steam medium's limit");
-        if (o.unlock() == ShipPattern.Unlock.NONE) {   // the free catalog's fuel gate; a shop twin is shown through its original's shop entry
+        if (o.unlock() == ShipPattern.Unlock.NONE) {   // the free catalog's fuel gate
             assertFalse(PatternAudit.visible(original, false), original + " is hidden without fuel oil"); assertTrue(PatternAudit.visible(original, true));
             assertTrue(PatternAudit.visible(id, false), id + " is shown without fuel oil"); assertFalse(PatternAudit.visible(id, true));
+        } else {   // a shop twin is never listed in the free catalog; it shows through its original's shop entry
+            assertFalse(PatternAudit.visible(id, false), id + " is not a free design"); assertFalse(PatternAudit.visible(id, true));
         }
         return a;
     }
@@ -250,7 +252,7 @@ class CivilShipsAuditTest {
     }
 
     /** The cells a formed engine's smoke emitters puff from: each point turned to the facing about the controller cell, as EngineRenderer does. */
-    private static List<BlockPos> smokeCells(PatternAudit.Engine e) {
+    static List<BlockPos> smokeCells(PatternAudit.Engine e) {
         Path file = Path.of("src/main/resources/assets/skydock/skydock_emitters/" + e.design().id() + ".json");
         JsonObject json;
         try { json = JsonParser.parseString(Files.readString(file)).getAsJsonObject(); }

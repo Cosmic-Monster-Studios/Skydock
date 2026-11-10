@@ -42,7 +42,7 @@ class GunshipsAuditTest {
         Set<BlockPos> allowed = new HashSet<>(PatternAudit.find(id, "skydock:armour_plate"));
         for (String fitting : FITTINGS) allowed.addAll(PatternAudit.find(id, fitting));
         for (int y = 0; y <= deck; y++) {
-            for (int z = 0; z < 96; z++) {
+            for (int z = 3; z < 3 + PatternAudit.audit(id).length(); z++) {
                 final int yy = y, zz = z;
                 List<BlockPos> row = cells.keySet().stream().filter(p -> p.getY() == yy && p.getZ() == zz && !decorations.contains(p)).toList();
                 if (row.isEmpty()) continue;
@@ -175,8 +175,9 @@ class GunshipsAuditTest {
     @Test void everyLadderLeadsSomewhere() {
         for (String id : ALL) {
             Map<BlockPos, String> cells = PatternAudit.cells(id);
-            for (BlockPos rung : PatternAudit.find(id, "skydock:rope_ladder"))
-                if (!PatternAudit.find(id, "skydock:rope_ladder").contains(rung.above()))
+            Set<BlockPos> ladders = new HashSet<>(PatternAudit.find(id, "skydock:rope_ladder"));
+            for (BlockPos rung : ladders)
+                if (!ladders.contains(rung.above()))
                     assertFalse(cells.containsKey(rung.above()), id + ": the ladder at " + rung + " ends under " + cells.get(rung.above()));
         }
     }
@@ -208,6 +209,27 @@ class GunshipsAuditTest {
                 Direction facing = Direction.byName(PatternAudit.property(cells.get(gun), "facing"));
                 assertTrue(reached.contains(gun.relative(facing.getOpposite())), id + ": no ladder leads to the crew of the cannon at " + gun);
             }
+        }
+    }
+
+    /** Each steam engine's uptake opens through the deck inside a ring of cells, so nobody walking the deck steps into the shaft. */
+    @Test void everyUptakeIsRinged() {
+        for (Map.Entry<String, Integer> twin : Map.of(MONITOR + "_steam", 7, BASTION + "_steam", 11).entrySet()) {
+            String id = twin.getKey();
+            int deck = twin.getValue();
+            Map<BlockPos, String> cells = PatternAudit.cells(id);
+            int uptakes = 0;
+            for (PatternAudit.Engine e : PatternAudit.engines(id))
+                for (BlockPos smoke : CivilShipsAuditTest.smokeCells(e)) {
+                    BlockPos opening = new BlockPos(smoke.getX(), deck, smoke.getZ());
+                    assertFalse(cells.containsKey(opening), id + ": the uptake at " + opening + " is closed");
+                    uptakes++;
+                    for (int dx = -1; dx <= 1; dx++)
+                        for (int dz = -1; dz <= 1; dz++)
+                            if (dx != 0 || dz != 0)
+                                assertTrue(cells.containsKey(opening.offset(dx, 1, dz)), id + ": the uptake at " + opening + " is open to the deck at " + opening.offset(dx, 1, dz));
+                }
+            assertTrue(uptakes > 0, id + " has no uptakes");
         }
     }
 

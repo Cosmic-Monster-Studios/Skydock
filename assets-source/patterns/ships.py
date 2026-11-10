@@ -2516,7 +2516,13 @@ def ironclad_monitor(steam=False):
         ship.put(cx, y, length - 3, "log")
     ship.put(cx, deck + 3, length - 3, "pennant")
 
-    # Each steam engine's uptake: its smoke cell and everything above it open to the sky.
+    # Each steam engine's uptake: a 1-high ring of black plating round its opening in the deck, so nobody steps in, then its smoke cell
+    # and everything above it open to the sky.
+    for sx, sy, sz in stacks:
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                if (dx or dz) and (sx + dx, deck + 1, sz + dz) not in ship.cells:
+                    ship.put(sx + dx, deck + 1, sz + dz, "black")
     for sx, sy, sz in stacks:
         for y in range(sy, ship.box[1] + 1):
             ship.remove(sx, y, sz)
@@ -2858,7 +2864,13 @@ def bastion(steam=False):
         if (x, deck + 1, z) not in ship.cells:
             ship.put(x, deck + 1, z, "railing")
 
-    # Each steam engine's uptake: its smoke cell and everything above it open to the sky.
+    # Each steam engine's uptake: a 1-high ring of black plating round its opening in the deck, so nobody steps in, then its smoke cell
+    # and everything above it open to the sky.
+    for sx, sy, sz in stacks:
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                if (dx or dz) and (sx + dx, deck + 1, sz + dz) not in ship.cells:
+                    ship.put(sx + dx, deck + 1, sz + dz, "black")
     for sx, sy, sz in stacks:
         for y in range(sy, ship.box[1] + 1):
             ship.remove(sx, y, sz)
