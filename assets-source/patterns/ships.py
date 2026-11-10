@@ -60,6 +60,12 @@ Palette = {
     "carpet": ("minecraft:cyan_carpet", {}, True, False),
     "blue_carpet": ("minecraft:blue_carpet", {}, True, False),
     "awning": ("skydock:canvas_awning", {"facing": "north"}, True, False),
+    "bell": ("skydock:ships_bell", {"facing": "south"}, True, False),
+    "nameplate": ("skydock:nameplate", {"facing": "south"}, True, False),
+    "bookshelf": ("minecraft:bookshelf", {}, False, True),
+    "bed": ("minecraft:cyan_bed", {"facing": "north", "occupied": "false", "part": "head"}, False, False),
+    "glass_slab": ("skydock:canopy_glass_slab", {"type": "bottom"}, False, False),
+    "glass_stairs": ("skydock:canopy_glass_stairs", {"facing": "east", "half": "bottom", "shape": "straight"}, False, False),
 }
 
 # Design id -> (era, the controller's formed value), as EngineDesign.ALL.
@@ -704,6 +710,147 @@ def lantern_moth():
     return ship
 
 
+def zephyr_yacht(steam=False):
+    """A luxury cruiser, 15 x 13 x 31, in white with a teal boot stripe: a long foredeck with the dragon figurehead, the ship's bell and
+    the mooring clamp, a glass-roofed saloon with the helm at its front, a cabin behind it with a bed, bookshelves and six portholes a
+    side, and the engine house aft with its controls opening onto a lobby, doors either side. Brass rails run round the deck and the
+    nameplate sits on the transom under the swim platform. One medium turbine drives it through two jets in the transom and a pair at
+    the bow for turning, by trunks along the keel in the sealed lower hull. The steam twin lays the same hull and engine house, laid out
+    7 wide, 6 high and 4 long so either engine fits, with a medium steam engine, steam pipes and jets, and a Fuel Bunker for the Oil Tank;
+    its pipes leave from that engine's own outlets, low on its aft face where the turbine's are high."""
+    id, twin_of = steam_variant("zephyr_yacht", steam)
+    ship = Ship(id, "brig", (15, 13, 31), steam_twin_of=twin_of)
+    design = "steam_engine_medium" if steam else "turbine_engine_medium"
+    era = DESIGNS[design][0]
+    length, cx = 31, 7
+    halves = hull_curve(length, 7, 8, 7)
+    keel, bottom, deck, walk = 0, 1, 4, 5
+
+    def layer(y, inset, z0, z1):
+        """The plan of hull layer y, `inset` cells inside the deck's half-width, rows z0-z1, and its edge (8-neighbour) cells."""
+        plan = {(cx + dx, z) for z in range(z0, z1 + 1) for dx in range(-(halves[z] - inset), halves[z] - inset + 1)}
+        edge = {(x, z) for x, z in plan if any((x + dx, z + dz) not in plan for dx in (-1, 0, 1) for dz in (-1, 0, 1))}
+        return sorted(plan, key=lambda p: (p[1], p[0])), edge
+
+    # The hull: the keel at y 0 with a strip of lift cells along the middle, the bottom at y 1 (teal rim, dark oak inside), the sides at
+    # y 2 (teal) and y 3 (white), sealed, and the deck at y 4 (white rim, spruce inside) running a row further aft as a swim platform.
+    plan, edge = layer(keel, 5, 2, 28)
+    for x, z in plan:
+        ship.put(x, keel, z, "lift" if abs(x - cx) <= 1 and 9 <= z <= 18 else "teal" if (x, z) in edge else "dark")
+    plan, edge = layer(bottom, 2, 1, 29)
+    for x, z in plan:
+        ship.put(x, bottom, z, "teal" if (x, z) in edge else "dark")
+    for y, inset, colour in ((2, 1, "teal"), (3, 0, "white")):
+        plan, edge = layer(y, inset, 1, 29)
+        for x, z in plan:
+            if (x, z) in edge:
+                ship.put(x, y, z, colour)
+    plan, edge = layer(deck, 0, 0, length - 1)
+    for x, z in plan:
+        ship.put(x, deck, z, "white" if (x, z) in edge else "plank")
+
+    # The foredeck: the dragon at the stem, the bell and the clamp.
+    ship.put(cx, walk, 0, "figurehead", design="dragon")
+    ship.put(cx, walk, 4, "bell")
+    ship.put(cx + 1, walk, 2, "clamp")
+
+    # The saloon, x 3-11 and z 7-13: white below the windows, canopy glass above with white corner posts, doors either side, and a
+    # glass roof pitched with stairs along both eaves and a ridge of slabs. The helm stands at its front, the instrument panel on the
+    # front wall beside it.
+    x0, x1, s0, s1, c1 = 3, 11, 7, 14, 21
+    for y in range(walk, walk + 3):
+        for x in range(x0, x1 + 1):
+            for z in range(s0, s1 + 1):
+                if x in (x0, x1) or z in (s0, s1):
+                    corner = x in (x0, x1) and z in (s0, s1)
+                    ship.put(x, y, z, "canopy" if y > walk and z < s1 and not corner else "white")
+    for x in range(x0, x1 + 1):
+        for z in range(s0, s1):
+            if x in (x0, x1):
+                ship.put(x, walk + 3, z, "glass_stairs", facing="east" if x == x0 else "west")
+            else:
+                ship.put(x, walk + 3, z, "canopy")
+                if cx - 1 <= x <= cx + 1 and s0 < z < s1 - 1:
+                    ship.put(x, walk + 4, z, "glass_slab")
+    for x, facing in ((x0, "east"), (x1, "west")):
+        for y, half in ((walk, "lower"), (walk + 1, "upper")):
+            ship.put(x, y, s1 - 2, "minecraft:spruce_door", replace=True, facing=facing, half=half, hinge="left", open="false", powered="false")
+    ship.put(cx, walk, s0 + 1, "helm")
+    ship.put(cx - 1, walk, s0 + 1, "panel")
+    for x in (x0 + 1, x1 - 1):
+        ship.put(x, walk, s0 + 1, "hull_lantern")
+
+    # The cabin behind it, z 14-21: white walls with six brass portholes a side, a sun deck of spruce on its roof with a teal rim, a door
+    # from the saloon, a bed, bookshelves on the after wall and a lantern; carpets cover both rooms' floors.
+    for y in range(walk, walk + 3):
+        for x in range(x0, x1 + 1):
+            for z in range(s1, c1 + 1):
+                if x in (x0, x1) or z in (s1, c1):
+                    ship.put(x, y, z, "porthole" if y == walk + 1 and x in (x0, x1) and s1 < z < c1 else "white")
+    for x in range(x0, x1 + 1):
+        for z in range(s1, c1 + 1):
+            ship.put(x, walk + 3, z, "teal" if x in (x0, x1) or z in (s1, c1) else "plank")
+    for y, half in ((walk, "lower"), (walk + 1, "upper")):
+        ship.put(cx, y, s1, "minecraft:spruce_door", replace=True, facing="south", half=half, hinge="left", open="false", powered="false")
+    ship.put(x0 + 2, walk, s1 + 1, "bed", part="head")
+    ship.put(x0 + 2, walk, s1 + 2, "bed", part="foot")
+    for x in (x1 - 2, x1 - 1):
+        for y in (walk, walk + 1):
+            ship.put(x, y, c1 - 1, "bookshelf")
+    ship.put(x1 - 1, walk, s1 + 1, "hull_lantern")
+    for x in range(x0 + 1, x1):
+        for z in list(range(s0 + 1, s1)) + list(range(s1 + 1, c1)):
+            if (x, walk, z) not in ship.cells:
+                ship.put(x, walk, z, "carpet")
+    ship.put(x0, walk + 4, 17, "red_light")
+    ship.put(x1, walk + 4, 17, "green_light")
+
+    # The engine house, x 3-11 and z 21-26 (the cabin's after wall is its front, the engine's own after face its back): the engine room
+    # is the engine's width, 6 high and 4 long, so either medium fits, with a lobby in front of the controls where the fuel store stands,
+    # doors to both side decks, windows onto the engine down both sides, a teal roof and a mast with the white light. Every house is
+    # 9 wide, so a walk two blocks wide runs down each side from the foredeck to the after deck.
+    h0, h1, e0, e1 = x0, x1, c1, 26
+    for y in range(walk, walk + 6):
+        for x in range(h0, h1 + 1):
+            for z in range(e0, e1 + 1):
+                if x in (h0, h1) or z == e0:
+                    window = x in (h0, h1) and e0 + 2 <= z <= e1 - 1 and y in (walk + 1, walk + 2)
+                    ship.put(x, y, z, "canopy" if window else "white")
+    for x in range(h0, h1 + 1):
+        for z in range(e0, e1 + 1):
+            ship.put(x, walk + 6, z, "teal")
+    for x, facing in ((h0, "east"), (h1, "west")):
+        for y, half in ((walk, "lower"), (walk + 1, "upper")):
+            ship.put(x, y, e0 + 1, "minecraft:spruce_door", replace=True, facing=facing, half=half, hinge="left", open="false", powered="false")
+    ship.put(cx, walk + 7, 24, "log")
+    ship.put(cx, walk + 8, 24, "white_light")
+
+    # The drive: the engine with its controls to the bow, the fuel store beside them with a lantern on it. A riser leaves the keel
+    # outlet on the after deck and drops into the lower hull; there a run feeds the two transom jets, and a run along the keel the bow
+    # pair.
+    zc = e0 + 2
+    outlets = engine(ship, design, cx, walk, zc, facing="north")
+    store(ship, era, cx - 2, walk, zc - 1)
+    ship.put(cx - 2, walk + 1, zc - 1, "hull_lantern")
+    ox, oy, oz = keel_outlet(outlets, cx)
+    low, bow = 2, 6
+    reach = halves[bow] - 1
+    duct(ship, era, [(ox, y, oz + 1) for y in range(low, oy + 1)] + [(x, low, oz + 1) for x in range(ox + 1, cx + 1)]
+         + [(x, low, oz + 2) for x in range(cx - 2, cx + 3)] + [(cx, low, z) for z in range(bow, oz + 1)]
+         + [(x, low, bow) for x in range(cx - reach + 1, cx + reach)], replace=True)
+    for x in (cx - 2, cx + 2):
+        jet(ship, era, x, low, oz + 3, "south", replace=True)
+    jet(ship, era, cx - reach, low, bow, "west", replace=True)
+    jet(ship, era, cx + reach, low, bow, "east", replace=True)
+
+    # The stern: the nameplate on the transom under the swim platform, and the rails round the deck.
+    ship.put(cx, deck - 1, length - 1, "nameplate")
+    rails(ship, walk)
+
+    resolve_neighbours(ship)
+    return ship
+
+
 SHIPS: dict[str, Callable[[], Ship]] = {
     "brig_freighter": brig_freighter,
     "cruiser_freighter": cruiser_freighter,
@@ -711,6 +858,8 @@ SHIPS: dict[str, Callable[[], Ship]] = {
     "dreadnought_freighter": dreadnought_freighter,
     "gull_courier": gull_courier,
     "lantern_moth": lantern_moth,
+    "zephyr_yacht": zephyr_yacht,
+    "zephyr_yacht_steam": lambda: zephyr_yacht(steam=True),
 }
 
 

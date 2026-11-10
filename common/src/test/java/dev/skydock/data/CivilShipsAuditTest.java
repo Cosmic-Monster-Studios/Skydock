@@ -296,4 +296,27 @@ class CivilShipsAuditTest {
         assertLivery(id, "blue");
         assertSearchlightsReachable(id);
     }
+
+    @Test void zephyrYachtCarriesItsSaloonBellAndDragon() {
+        String id = "zephyr_yacht";
+        PatternAudit.Audit a = assertTable(id, DockTier.BRIG, 15, 13, 31, 1_830, 23_000, 30_000, "turbine_engine_medium", 1, 2, 2, 0, 11.0, 0);
+        assertEquals(1, a.parts().get(HullStats.Part.OIL_TANK)); assertSideJetsPaired(id);
+        for (String glass : List.of("skydock:canopy_glass", "skydock:canopy_glass_slab", "skydock:canopy_glass_stairs")) assertTrue(PatternAudit.count(id, glass) > 0, glass);
+        assertEquals(12, PatternAudit.count(id, "skydock:brass_porthole"));
+        assertEquals(1, PatternAudit.count(id, "#minecraft:beds[part=head]"));
+        assertTrue(PatternAudit.count(id, "#minecraft:wool_carpets") > 0); assertTrue(PatternAudit.count(id, "minecraft:bookshelf") > 0);
+        assertEquals(1, PatternAudit.count(id, "skydock:ships_bell")); assertEquals(1, fore(id, "skydock:ships_bell").size());
+        assertEquals(1, PatternAudit.count(id, "skydock:nameplate")); assertEquals(1, stern(id, "skydock:nameplate").size());
+        assertEquals(1, PatternAudit.count(id, "skydock:figurehead")); assertEquals(1, bow(id, "skydock:figurehead[design=dragon]").size());
+        assertFalse(bow(id, "skydock:mooring_clamp").isEmpty());
+        assertTrue(PatternAudit.count(id, "skydock:timber_railing") > 0, "brass rails are timber railings (Decisions)");
+        assertLivery(id, "white", "teal");
+        assertPanelsMounted(id);
+    }
+
+    @Test void zephyrYachtHasASteamTwinForPacksWithoutOil() {
+        PatternAudit.Audit a = assertTwin("zephyr_yacht", 1, 2, 2, 0);
+        assertEquals(1, a.parts().get(HullStats.Part.BUNKER)); assertEquals(0, a.parts().get(HullStats.Part.OIL_TANK));
+        assertEquals(1, PatternAudit.count("zephyr_yacht_steam", "skydock:figurehead[design=dragon]")); assertLivery("zephyr_yacht_steam", "white", "teal");
+    }
 }
