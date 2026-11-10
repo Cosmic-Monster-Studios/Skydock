@@ -47,6 +47,20 @@ class ShipStateTest {
         ShipState held = new ShipState(state.id(), 7, 1, 2, 3, 4, Vec3.ZERO, 0, false, 0, true, false, null, null, Map.of(), 1, 2, 96.5, 45, ShipState.Drive.NONE);
         assertEquals(held, roundTrip(held));
     }
+    @Test void loadedCannonsRoundTripAndSendAtOnce() {
+        ShipState empty = state(null, null, Map.of());
+        assertEquals(Set.of(), empty.loaded(), "the old constructor carries no loaded cannons");
+        ShipState loaded = new ShipState(empty.id(), empty.tick(), empty.x(), empty.y(), empty.z(), empty.yaw(), empty.velocity(), empty.yawVelocity(),
+                empty.cruise(), empty.cruiseSpeed(), empty.moored(), empty.blocked(), null, null, Map.of(), empty.mass(), empty.lift(),
+                empty.holdAltitude(), empty.headingLock(), empty.drive(), Set.of(new BlockPos(4, 1, 4), new BlockPos(-2, 3, 7)));
+        assertEquals(loaded, roundTrip(loaded));
+        assertFalse(empty.sameMotion(loaded), "loading or emptying a cannon sends a pose at once");
+        Ship client = new Ship();
+        roundTrip(loaded).apply(client);
+        assertEquals(Set.of(new BlockPos(4, 1, 4), new BlockPos(-2, 3, 7)), client.loadedCannons);
+        roundTrip(empty).apply(client);
+        assertEquals(Set.of(), client.loadedCannons);
+    }
     @Test void roundTripsWithoutPilot() {
         ShipState state = state(null, null, Map.of());
         assertEquals(state, roundTrip(state));
@@ -55,7 +69,7 @@ class ShipStateTest {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         ShipState.CODEC.encode(buf, state(UUID.randomUUID(), new Vec3(2.5, 1, 4.5), Map.of()));
         assertTrue(buf.readableBytes() <= 128, "pose packet is " + buf.readableBytes() + " bytes");
-        assertEquals(121, buf.readableBytes(), "F1 adds four bytes to the 117-byte fixture");
+        assertEquals(122, buf.readableBytes(), "F1 adds four bytes to the 117-byte fixture, the loaded-cannon count one more");
     }
     @Test void sameMotionIgnoresOnlyTheTick() {
         ShipState a = state(null, null, Map.of());

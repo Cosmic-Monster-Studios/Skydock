@@ -181,6 +181,9 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<dev.skydock.gun.AetherCannonBlock> AETHER_CANNON = register("aether_cannon", () -> new dev.skydock.gun.AetherCannonBlock(props().strength(5)));
     public static final RegistrySupplier<BlockEntityType<dev.skydock.gun.CannonBlockEntity>> CANNON_ENTITY = ENTITIES.register("aether_cannon", () ->
             BlockEntityType.Builder.of(dev.skydock.gun.CannonBlockEntity::new, AETHER_CANNON.get()).build(null));
+    /** The cannon's barrel, turned by the aim of its crew, and its violet glass drawn full-bright while the cannon holds a charge. */
+    public static final RegistrySupplier<Block> AETHER_CANNON_BARREL = piece("aether_cannon_barrel");
+    public static final RegistrySupplier<Block> AETHER_CANNON_BARREL_GLOW = piece("aether_cannon_barrel_glow");
     /** A cannon's shot: a copper cartridge with an amethyst point. */
     public static final RegistrySupplier<Item> AETHER_CHARGE = ITEMS.register("aether_charge", () -> new Item(new Item.Properties()));
     /** A climbable brass-wire net hung like a ladder; structural, and a pod caught in it rides with the hull. */

@@ -48,7 +48,7 @@ const ids = [
   'rope_net', 'rope_ladder',
   'chart_table',
   'armour_plate',
-  'aether_cannon'
+  'aether_cannon', 'aether_cannon_barrel', 'aether_cannon_barrel_glow'
 ];
 const horizontalIds = new Set(['helm', 'seat', 'mooring_clamp', 'ballast', 'engine', 'engine_reinforced', 'engine_turbine', 'engine_aether', 'canvas_awning', 'timber_railing', 'signal_flag', 'engine_telegraph', 'instrument_panel', 'rudder_fin', 'stabiliser', 'fuel_bunker', 'speed_pennant', 'boarding_ramp', 'steam_engine_controls', 'turbine_engine_controls', 'aether_engine_breech', 'oil_tank', 'crystal_rack', 'nameplate', 'rope_net', 'rope_ladder', 'chart_table', 'aether_cannon']);
 // Blocks laid along a horizontal axis: the runners of a landing skid.

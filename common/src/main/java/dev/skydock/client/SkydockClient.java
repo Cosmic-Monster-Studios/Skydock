@@ -246,7 +246,7 @@ public final class SkydockClient {
         ShipMotion motion = motions.computeIfAbsent(id, key -> new ShipMotion());
         motion.accept(data.getLong("Tick"), ship.pose, ship.velocity, ship.yawVelocity);
         Ship old = SHIPS.put(id, ship); levelShips = null;
-        if (old != null) { ship.pose = old.pose; ship.previousPose = old.previousPose; ship.seated.putAll(old.seated); DriveTelemetry.carry(old, ship); ship.landingTicks = old.landingTicks; }
+        if (old != null) { ship.pose = old.pose; ship.previousPose = old.previousPose; ship.seated.putAll(old.seated); ship.loadedCannons = old.loadedCannons; DriveTelemetry.carry(old, ship); ship.landingTicks = old.landingTicks; }
         else ship.landingTicks = ShipCollision.LANDING_TICKS;
         ShipRenderer.invalidate(id);
         if (data.getBoolean("Boarding") && mc.player != null) {

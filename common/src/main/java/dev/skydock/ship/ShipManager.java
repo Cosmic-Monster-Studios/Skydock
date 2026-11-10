@@ -929,7 +929,12 @@ public final class ShipManager {
             carry(level, ship, ship.previousPose);
             ShipDamage.ram(level, ship);
             if (yard != null && tick % 10 == 0) returnLoose(yard, level, ship);
-            if (tick % 2 == 0) ShipNetwork.syncPose(server, ship, false);
+            if (tick % 2 == 0) {
+                // Hands, hoppers and shots change a cannon's charges in the shipyard; the pose tells clients which barrels glow.
+                if (yard != null) ship.loadedCannons = dev.skydock.gun.CannonBlockEntity.loaded(ship.cannonPositions(),
+                        cell -> yard.getBlockEntity(ship.yard.offset(cell)) instanceof dev.skydock.gun.CannonBlockEntity cannon ? cannon.charges() : 0);
+                ShipNetwork.syncPose(server, ship, false);
+            }
             SavedState state = new SavedState(ship.pose, ship.velocity, ship.phase, ship.moored, ship.cruise, ship.pilot, ship.seated.size(), ship.revision, ship.mass, ship.lift, ship.holdAltitude, ship.headingLock, ship.cruiseSpeed, ship.telegraph, ship.landed, ship.routeTable, ship.routeLeg);
             if (!state.equals(ship.savedState)) { ship.savedState = state; changed = true; }
         }
@@ -1092,7 +1097,11 @@ public final class ShipManager {
             } else attachment.attach(ship.id);
             Vec3 local = previous.toLocal(entity.position());
             Vec3 next = ship.pose.toWorld(local);
-            if (seated) next = ship.blockToWorld(Vec3.atLowerCornerOf(ship.seated.get(entity.getUUID())).add(.5, .5, .5));
+            if (seated) {
+                // A seat holds its sitter at the cell centre; a cannon's crew stands behind its breech.
+                BlockPos cell = ship.seated.get(entity.getUUID());
+                next = ship.blockToWorld(Vec3.atLowerCornerOf(cell).add(CrewStation.offset(ship.state(cell))));
+            }
             if (piloting) next = ship.blockToWorld(ship.pilotAnchor);
             if (joining) next = ship.blockToWorld(boarding.localFeet);
             Vec3 carrierVelocity = next.subtract(entity.position());

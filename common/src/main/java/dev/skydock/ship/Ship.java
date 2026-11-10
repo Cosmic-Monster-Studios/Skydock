@@ -85,6 +85,7 @@ public final class Ship {
     private final TagCells engineCells = new TagCells(HullStats.Classifier.TAGS::engine), envelopeCells = new TagCells(SkydockBlocks.ENVELOPES),
             bunkerCells = new TagCells(SkydockBlocks.FUEL_BUNKERS), oilTankCells = new TagCells(SkydockBlocks.OIL_TANKS),
             crystalRackCells = new TagCells(SkydockBlocks.CRYSTAL_RACKS);
+    private final TagCells cannonCells = new TagCells(s -> s.getBlock() instanceof dev.skydock.gun.AetherCannonBlock);
     private final GardenCells gardenCells = new GardenCells();
     private DriveNetworks cachedDriveNetworks;
     private int driveNetworksRevision = -1;
@@ -155,6 +156,8 @@ public final class Ship {
     /** Persisted with the transfer; a done marker is written only once the step it names is on disk. */
     public Step transferStep = Step.STARTED;
     public final Map<UUID, BlockPos> seated = new HashMap<>();
+    /** Transient: the cannon cells holding at least one charge, written by the server tick and carried to clients by the pose packet; their barrels glow. */
+    public Set<BlockPos> loadedCannons = Set.of();
 
     public DockFrame berthFrame() { return new DockFrame(dock, dockFacing, tier); }
     /** The pose of a hull whose local {@code (0,0,0)} sits at local cell {@code offset} of a berth: pivot in place, yaw of the dock. */
@@ -240,6 +243,8 @@ public final class Ship {
     public List<BlockPos> oilTankPositions() { return oilTankCells.of(blocks, revision); }
     /** Cells holding a Crystal Rack, recomputed only when the hull changes. */
     public List<BlockPos> crystalRackPositions() { return crystalRackCells.of(blocks, revision); }
+    /** Cells holding an Aether Cannon, recomputed only when the hull changes. */
+    public List<BlockPos> cannonPositions() { return cannonCells.of(blocks, revision); }
     /** The cells {@link Gardens} grows, recomputed only when the hull changes. */
     public List<BlockPos> gardenCells() { return gardenCells(Gardens.TAG); }
     List<BlockPos> gardenCells(Predicate<BlockState> gardenTag) { return gardenCells.of(blocks, revision, gardenTag); }

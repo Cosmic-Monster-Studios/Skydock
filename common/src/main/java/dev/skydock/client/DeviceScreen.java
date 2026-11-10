@@ -20,7 +20,8 @@ public final class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
         if (menu.view.ship() != null && actionable(menu.view.kind()))
             primaryAction = addRenderableWidget(Button.builder(actionLabel(), button -> action()).bounds(leftPos + 24, topPos + 132, imageWidth - 48, 20).build());
     }
-    private static boolean actionable(DeviceBlock.Kind kind) { return kind == DeviceBlock.Kind.HELM || kind == DeviceBlock.Kind.CLAMP || kind == DeviceBlock.Kind.SEAT || kind == DeviceBlock.Kind.BELL; }
+    private static boolean actionable(DeviceBlock.Kind kind) { return kind == DeviceBlock.Kind.HELM || kind == DeviceBlock.Kind.CLAMP || kind == DeviceBlock.Kind.SEAT || kind == DeviceBlock.Kind.BELL
+            || kind == DeviceBlock.Kind.CANNON; }
     private Component actionLabel() {
         int flags = menu.flags();
         return switch (menu.view.kind()) {
@@ -28,6 +29,8 @@ public final class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
             case CLAMP -> Component.translatable((flags & 1) != 0 ? "gui.skydock.clamp_release" : "gui.skydock.clamp_secure");
             case SEAT -> (flags & 32) != 0 ? Component.translatable("gui.skydock.seat_stand", SkydockClient.releaseKey()) : Component.translatable("gui.skydock.seat_take");
             case BELL -> Component.translatable("gui.skydock.bell_ring");
+            // The button reaches activate with no hit, so it mans or stands down and never loads.
+            case CANNON -> (flags & 32) != 0 ? Component.translatable("gui.skydock.cannon_stand", SkydockClient.releaseKey()) : Component.translatable("gui.skydock.cannon_man");
             default -> Component.empty();
         };
     }

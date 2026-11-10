@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import dev.skydock.block.SkydockBlocks;
+import dev.skydock.client.part.AetherCannonRenderer;
 import dev.skydock.client.part.BoardingRampRenderer;
 import dev.skydock.client.part.BrassConduitRenderer;
 import dev.skydock.client.part.EngineRenderer;
@@ -89,9 +90,11 @@ public final class ShipPartRenderers {
         SkydockBlocks.RUNNING_LIGHT.listen(block -> register(block, new RunningLightRenderer()));
         SkydockBlocks.NAMEPLATE.listen(block -> register(block, new NameplateRenderer()));
         SkydockBlocks.SHIPS_BELL.listen(block -> register(block, new ShipsBellRenderer()));
+        SkydockBlocks.AETHER_CANNON.listen(block -> register(block, new AetherCannonRenderer()));
         SkydockBlocks.PART_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.FUEL_BUNKER_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.ENGINE_CONTROLLER_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.NAMEPLATE_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
+        SkydockBlocks.CANNON_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
     }
 }
