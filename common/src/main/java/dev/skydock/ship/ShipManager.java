@@ -900,6 +900,7 @@ public final class ShipManager {
                     ship.unattendedTicks = ShipSleep.nextUnattended(playerWithin(server, ship.dimension, ship.hullWorldBounds(), ShipSleep.ATTEND_RANGE), ship.unattendedTicks);
                     ShipSleep.lapseDrive(ship, false, false, ship.unattendedTicks);
                     if (ShipSleep.cruiseLapses(false, false, ship.unattendedTicks)) Autopilot.lapse(server, ship);
+                    Gardens.tick(server, yard, ship, tick);
                     boolean crewed = ship.pilot != null || !ship.seated.isEmpty() || BOARDING.values().stream().anyMatch(b -> b.ship.equals(ship.id));
                     // A sunk hull lying on the ground can fall no further. Only a ship that would otherwise sink is probed.
                     boolean grounded = ship.landed || (!ship.moored && ship.lift < ship.mass && ShipPhysics.grounded(level, ship));

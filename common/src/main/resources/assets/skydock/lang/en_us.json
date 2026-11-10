@@ -712,6 +712,8 @@
   "gui.skydock.chart_altitude_up": "+",
   "gamerule.skydockAetherGrowth": "Aether crystal growth (1 in N per random tick)",
   "gamerule.skydockAetherGrowth.description": "On 1 in N of its random ticks, a budding aether block tries to grow a crystal cluster on one face. Lower is faster; 1 is the fastest.",
+  "gamerule.skydockShipGardens": "Airship gardens",
+  "gamerule.skydockShipGardens.description": "Crops planted aboard a launched ship grow while a player is within 64 blocks.",
   "block.skydock.steam_engine_small_piston_1": "Small Steam Engine Piston 1",
   "block.skydock.steam_engine_small_conrod_1": "Small Steam Engine Connecting Rod 1",
   "block.skydock.steam_engine_small_valve_1": "Small Steam Engine Valve Gear 1",

@@ -2,6 +2,9 @@ package dev.skydock.ship;
 
 import dev.skydock.block.SkydockBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
@@ -25,7 +28,25 @@ public final class Gardens {
     static final int MAX_DRAWS = 2;
     static final Predicate<BlockState> TAG = s -> s.is(SkydockBlocks.SHIP_GARDEN);
 
+    /** {@code skydockShipGardens}: crops aboard a launched ship grow while a player is near. */
+    public static final GameRules.Key<GameRules.BooleanValue> RULE =
+            GameRules.register("skydockShipGardens", GameRules.Category.MISC, GameRules.BooleanValue.create(true));
+
     private Gardens() {}
+
+    /** Registers the gamerule by loading this class. */
+    public static void init() {}
+
+    /** The garden pass for one ship on one of its once-a-second ticks, after {@code unattendedTicks} was updated. Cheapest checks first. */
+    public static void tick(MinecraftServer server, ServerLevel yard, Ship ship, long tick) {
+        if (yard == null || ship.dormant || ship.yardLost || !due(tick, ship.id) || ship.unattendedTicks != 0) return;
+        if (!server.getGameRules().getBoolean(RULE) || ship.gardenCells().isEmpty()) return;
+        RandomSource random = yard.getRandom();
+        int speed = server.getGameRules().getInt(GameRules.RULE_RANDOMTICKING);
+        grow(ship, TAG, () -> draws(random, speed),
+                p -> { BlockState s = yard.getBlockState(ship.yard.offset(p)); return s == null ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState() : s; },
+                p -> { BlockPos at = ship.yard.offset(p); yard.getBlockState(at).randomTick(yard, at, random); });
+    }
 
     /** A tagged crop that grows in place (never into another cell) and still has growing to do. */
     static boolean eligible(BlockState state, Predicate<BlockState> gardenTag) {

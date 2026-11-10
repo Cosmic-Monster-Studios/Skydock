@@ -115,4 +115,15 @@ class GardensTest {
         Set<String> values = new HashSet<>(); tag.getAsJsonArray("values").forEach(v -> values.add(v.getAsString()));
         assertEquals(Set.of("minecraft:wheat", "minecraft:carrots", "minecraft:potatoes", "minecraft:beetroots", "minecraft:nether_wart", "minecraft:sweet_berry_bush"), values);
     }
+    @Test void theGardenGameruleIsOnByDefault() {
+        assertEquals("skydockShipGardens", Gardens.RULE.getId());
+        assertTrue(new net.minecraft.world.level.GameRules().getBoolean(Gardens.RULE));
+    }
+    @Test void theGardenGameruleHasANameAndADescription() throws IOException {
+        JsonObject lang = JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/skydock/lang/en_us.json"))).getAsJsonObject();
+        assertTrue(lang.has("gamerule.skydockShipGardens") && lang.has("gamerule.skydockShipGardens.description"));
+    }
+    @Test void gardensGrowWithinTheAttendRange() {
+        assertEquals(ShipSleep.ATTEND_RANGE, Gardens.RANGE, "Gardens.tick reuses the attend check of ShipManager.tick");
+    }
 }
