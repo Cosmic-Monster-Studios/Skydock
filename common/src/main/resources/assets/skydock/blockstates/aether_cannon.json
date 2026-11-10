@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "skydock:block/aether_cannon"
+    },
+    "facing=east": {
+      "model": "skydock:block/aether_cannon",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "skydock:block/aether_cannon",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "skydock:block/aether_cannon",
+      "y": 270
+    }
+  }
+}

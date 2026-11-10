@@ -133,6 +133,8 @@ The **Brass Porthole** is a full 10 kg hull block with a round window on every s
 
 An **Armour Plate** (four iron ingots at the corners round an iron nugget makes four; 60 kg) is a heavy gunmetal hull block: it holds in crashes up to about 12 b/s and shields what is behind it. Cannon hits dent it, up to three dents shown on the plate, and the fourth hit breaks it. Use the Shipwright's Hammer on a dented plate aboard to mend one dent for one iron ingot from your inventory (free in Creative); on an undented plate the hammer repairs the hull as usual. A broken plate drops a plain plate.
 
+An **Aether Cannon** (an amethyst shard over a blaze rod between iron ingots, on a copper block between two more; 120 kg) is a brass breech on a turntable mount whose barrel points the way you face when you place it. It fires along its facing, within 45° either side, 35° up and 20° down, and only aboard a launched ship. It holds one stack of **Aether Charges** (gunpowder, an amethyst shard and a copper ingot make four): use it with charges in hand to load it (Creative spends none), aboard or in the world, or feed it from a hopper, which can insert charges and nothing else. Sneak and use it to see how many charges it holds. Breaking it drops its charges.
+
 Each dock tier offers three built-in construction patterns, for a catalog of twelve ships, plus three steam twins (Meridian Clipper (Steam), Cloudsplitter (Steam) and Grand Caravan (Steam)), the Clipper Freighter (Steam), the Zephyr Yacht (Steam), the Lifeline Tender (Steam) and the Horizon Surveyor (Steam) for packs without fuel oil. In a pack with no fuel-oil mod, each turbine design is listed as its steam twin instead, with steam engines in place of the turbines. The mod also ships free designs, which each dock lists after its own built-ins. Every design flies on one of the multiblock engines, with its ducts, jets and fuel store aboard. The shipped designs are:
 
 - **Gull Courier** (Scout): a one-pod runner that lands and moors on its skids.
@@ -275,7 +277,7 @@ A ship pattern with `"unlock": "shop"` is hidden and cannot be assembled until t
 
 ### Portability
 
-This portable JSON reload system stands in for a direct NeoForge data-map dependency, keeping the mass interface usable by a future Fabric adapter. The block tags `skydock:not_ship` and `skydock:forbidden` control exclusion and immovable content; the five cargo crates and both Mooring Posts are forbidden, and a launch refused for a forbidden block names it. Blocks in `skydock:skids` are landing skids. Waterlogged blocks and fluids must be drained before launch. Any hull block in `#minecraft:climbable` can be climbed in flight. Any block in `#skydock:pod_nets` catches pods.
+This portable JSON reload system stands in for a direct NeoForge data-map dependency, keeping the mass interface usable by a future Fabric adapter. The block tags `skydock:not_ship` and `skydock:forbidden` control exclusion and immovable content; the five cargo crates and both Mooring Posts are forbidden, and a launch refused for a forbidden block names it. Blocks in `skydock:skids` are landing skids. Waterlogged blocks and fluids must be drained before launch. Any hull block in `#minecraft:climbable` can be climbed in flight. Any block in `#skydock:pod_nets` catches pods. Datapacks may add blocks to `#skydock:cannons` and `#skydock:armour`, which the dock screen counts as Guns and Armour; only the Aether Cannon can be manned or fired, and only blocks with dents absorb shots.
 
 ## Architecture and compatibility
 

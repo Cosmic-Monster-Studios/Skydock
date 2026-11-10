@@ -54,6 +54,7 @@ public final class DeviceMenu extends AbstractContainerMenu {
         int amount = switch (kind) {
             case LIFT -> cells.size();
             case TELEGRAPH -> ship.telegraph + 1;
+            case CANNON -> charges(player.getServer().getLevel(ShipManager.SHIPYARD), ship.yard.offset(local));
             default -> ship.blocks.size();
         };
         double value = switch (kind) {
@@ -79,7 +80,7 @@ public final class DeviceMenu extends AbstractContainerMenu {
         return dynamic(player.level(), () -> {
             var state = player.level().getBlockState(pos);
             Set<BlockPos> cells = kind == DeviceBlock.Kind.LIFT && matches(state, kind) ? LiftCellBlock.cluster(player.level(), pos) : Set.of();
-            int amount = cells.isEmpty() ? 1 : cells.size();
+            int amount = kind == DeviceBlock.Kind.CANNON ? charges(player.level(), pos) : cells.isEmpty() ? 1 : cells.size();
             int measured = encode(kind == DeviceBlock.Kind.LIFT ? LiftCellBlock.clusterLift(player.level(), cells) : kind == DeviceBlock.Kind.BALLAST ? MassTable.mass(state) : 0);
             return new int[] { 0, amount, measured & 0xffff, measured >>> 16, 0 };
         });
@@ -93,6 +94,7 @@ public final class DeviceMenu extends AbstractContainerMenu {
             int amount = switch (kind) {
                 case LIFT -> cells.size();
                 case TELEGRAPH -> ship.telegraph + 1;
+                case CANNON -> charges(player.getServer().getLevel(ShipManager.SHIPYARD), ship.yard.offset(local));
                 default -> ship.blocks.size();
             };
             double value = switch (kind) {
@@ -102,6 +104,10 @@ public final class DeviceMenu extends AbstractContainerMenu {
             // The telegraph reads engine output in percent where the other devices read speed.
             return new int[] { flags, amount, measured & 0xffff, measured >>> 16, encode(kind == DeviceBlock.Kind.TELEGRAPH ? ship.output * 100 : ship.velocity.length() * 20) };
         });
+    }
+    /** The charges a cannon's block entity holds; 0 when the block there holds none. */
+    private static int charges(net.minecraft.world.level.Level level, BlockPos pos) {
+        return level != null && level.getBlockEntity(pos) instanceof dev.skydock.gun.CannonBlockEntity cannon ? cannon.charges() : 0;
     }
     /** Menu sync reads every slot twice a tick, and a lift cluster is a flood fill, so compute all five once per tick. */
     private static ContainerData dynamic(net.minecraft.world.level.Level level, java.util.function.Supplier<int[]> values) {
@@ -120,7 +126,7 @@ public final class DeviceMenu extends AbstractContainerMenu {
         return Component.translatable(switch (kind) {
             case HELM -> "block.skydock.helm"; case CLAMP -> "block.skydock.mooring_clamp"; case SEAT -> "block.skydock.seat";
             case LIFT -> "block.skydock.lift_cell"; case BALLAST -> "block.skydock.ballast"; case TELEGRAPH -> "block.skydock.engine_telegraph";
-            case BELL -> "block.skydock.ships_bell";
+            case BELL -> "block.skydock.ships_bell"; case CANNON -> "block.skydock.aether_cannon";
         });
     }
     @Override public ItemStack quickMoveStack(Player player, int index) { return ItemStack.EMPTY; }
@@ -134,7 +140,7 @@ public final class DeviceMenu extends AbstractContainerMenu {
             case HELM -> state.is(SkydockBlocks.HELM.get()); case CLAMP -> state.is(SkydockBlocks.CLAMP.get());
             case SEAT -> state.is(SkydockBlocks.SEAT.get()); case LIFT -> state.is(SkydockBlocks.LIFT_CELLS);
             case BALLAST -> state.is(SkydockBlocks.BALLAST.get()); case TELEGRAPH -> state.is(SkydockBlocks.ENGINE_TELEGRAPH.get());
-            case BELL -> state.is(SkydockBlocks.SHIPS_BELL.get());
+            case BELL -> state.is(SkydockBlocks.SHIPS_BELL.get()); case CANNON -> state.is(SkydockBlocks.AETHER_CANNON.get());
         };
     }
     @Override public boolean clickMenuButton(Player player, int button) {

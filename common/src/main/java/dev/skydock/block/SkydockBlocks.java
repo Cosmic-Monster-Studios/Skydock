@@ -177,6 +177,12 @@ public final class SkydockBlocks {
     /** Heavy gunmetal armour: cannon hits dent it, the fourth breaks it, and the hammer mends a dent for an iron ingot. */
     public static final RegistrySupplier<dev.skydock.part.ArmourPlateBlock> ARMOUR_PLATE = register("armour_plate", () ->
             new dev.skydock.part.ArmourPlateBlock(BlockBehaviour.Properties.of().strength(6).sound(SoundType.METAL)));
+    /** A brass deck cannon: it fires Aether Charges along its facing, within its arc, only aboard a launched ship. */
+    public static final RegistrySupplier<dev.skydock.gun.AetherCannonBlock> AETHER_CANNON = register("aether_cannon", () -> new dev.skydock.gun.AetherCannonBlock(props().strength(5)));
+    public static final RegistrySupplier<BlockEntityType<dev.skydock.gun.CannonBlockEntity>> CANNON_ENTITY = ENTITIES.register("aether_cannon", () ->
+            BlockEntityType.Builder.of(dev.skydock.gun.CannonBlockEntity::new, AETHER_CANNON.get()).build(null));
+    /** A cannon's shot: a copper cartridge with an amethyst point. */
+    public static final RegistrySupplier<Item> AETHER_CHARGE = ITEMS.register("aether_charge", () -> new Item(new Item.Properties()));
     /** A climbable brass-wire net hung like a ladder; structural, and a pod caught in it rides with the hull. */
     public static final RegistrySupplier<RopeNetBlock> ROPE_NET = register("rope_net", () -> new RopeNetBlock(rigging()));
     /** A climbable brass-wire ladder that hangs from the ladder or block above it, or against a wall. */
@@ -300,5 +306,6 @@ public final class SkydockBlocks {
         CreativeTabRegistry.appendStack(TAB, () -> new ItemStack(SHIPWRIGHT_HAMMER.get()));
         CreativeTabRegistry.appendStack(TAB, () -> new ItemStack(WARP_ANCHOR.get()));
         CreativeTabRegistry.appendStack(TAB, () -> new ItemStack(AETHER_CRYSTAL.get()));
+        CreativeTabRegistry.appendStack(TAB, () -> new ItemStack(AETHER_CHARGE.get()));
     }
 }

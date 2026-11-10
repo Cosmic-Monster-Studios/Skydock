@@ -157,12 +157,14 @@ public final class ShipInteractions {
         if (state.is(SkydockBlocks.BALLAST.get())) return DeviceBlock.Kind.BALLAST;
         if (state.is(SkydockBlocks.ENGINE_TELEGRAPH.get())) return DeviceBlock.Kind.TELEGRAPH;
         if (state.is(SkydockBlocks.SHIPS_BELL.get())) return DeviceBlock.Kind.BELL;
+        if (state.is(SkydockBlocks.AETHER_CANNON.get())) return DeviceBlock.Kind.CANNON;
         return null;
     }
     /** {@code hitLocation} is where the use struck the block in the ship's frame; null for a use from a menu. */
     private static boolean activate(ServerPlayer player, Ship ship, BlockPos local, DeviceBlock.Kind kind, Vec3 hitLocation) {
         if (kind == DeviceBlock.Kind.TELEGRAPH) return ringTelegraph(player, ship, local, hitLocation);
         if (kind == DeviceBlock.Kind.BELL) { dev.skydock.part.ShipsBell.ringAboard(player.getServer(), ship, local); return true; }
+        if (kind == DeviceBlock.Kind.CANNON) { loadCannon(player, ship, local, hitLocation); return true; }
         if (kind == DeviceBlock.Kind.HELM) {
             if (player.getUUID().equals(ship.pilot)) { ShipManager.release(player); return true; }
             if (ship.pilot != null) { ShipManager.tell(player, "message.skydock.helm_occupied"); return true; }
@@ -192,6 +194,14 @@ public final class ShipInteractions {
             ship.seated.put(player.getUUID(), local.immutable()); ShipManager.tell(player, Component.translatable("message.skydock.seated", Component.keybind("key.skydock.release"))); return true;
         }
         return kind == DeviceBlock.Kind.LIFT || kind == DeviceBlock.Kind.BALLAST;
+    }
+    /** A direct use with Aether Charges in hand loads the cannon's block entity in the shipyard. */
+    private static void loadCannon(ServerPlayer player, Ship ship, BlockPos local, Vec3 hitLocation) {
+        ItemStack held = player.getMainHandItem();
+        if (hitLocation == null || !held.is(SkydockBlocks.AETHER_CHARGE.get())) return;
+        ServerLevel yard = player.getServer().getLevel(ShipManager.SHIPYARD);
+        if (yard == null || !(yard.getBlockEntity(ship.yard.offset(local)) instanceof dev.skydock.gun.CannonBlockEntity cannon)) return;
+        dev.skydock.gun.AetherCannonBlock.tellLoaded(player, cannon.load(held, player.getAbilities().instabuild));
     }
     /** Any permitted crew member rings the telegraph from anywhere aboard: the upper half of the block ahead, the lower half astern. Always handled. */
     private static boolean ringTelegraph(ServerPlayer player, Ship ship, BlockPos local, Vec3 hitLocation) {

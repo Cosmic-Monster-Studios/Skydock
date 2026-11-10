@@ -61,6 +61,9 @@ public final class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
             case LIFT -> new String[] { I18n.get(menu.amount() == 1 ? "gui.skydock.lift_one" : "gui.skydock.lift_many", menu.amount()), I18n.get("gui.skydock.lift_cluster", String.format(java.util.Locale.ROOT, "%.0f", menu.value())), I18n.get("gui.skydock.lift_note") };
             case TELEGRAPH -> telegraphLines(flags);
             case BELL -> new String[] { I18n.get("gui.skydock.bell_note1"), I18n.get("gui.skydock.bell_note2") };
+            case CANNON -> new String[] { I18n.get(view.ship() == null ? "gui.skydock.cannon_ground" : (flags & 32) != 0 ? "gui.skydock.cannon_yours"
+                    : (flags & 16) != 0 ? "gui.skydock.cannon_manned" : "gui.skydock.cannon_free"),
+                    I18n.get("gui.skydock.cannon_charges", menu.amount()), I18n.get("gui.skydock.cannon_arc") };
             case BALLAST -> new String[] { I18n.get("gui.skydock.ballast_mass", String.format(java.util.Locale.ROOT, "%.0f", menu.value())), I18n.get("gui.skydock.ballast_note1"), I18n.get("gui.skydock.ballast_note2") };
         };
     }

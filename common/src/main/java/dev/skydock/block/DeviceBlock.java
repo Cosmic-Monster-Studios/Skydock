@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.*;
 public class DeviceBlock extends HorizontalDirectionalBlock {
     /** {@code animated} kinds are built as {@link PartDeviceBlock}s and carry a {@link PartBlockEntity} so a part renderer can draw them. */
     public enum Kind {
-        HELM(false), CLAMP(false), SEAT(false), LIFT(false), BALLAST(false), TELEGRAPH(true), BELL(true);
+        HELM(false), CLAMP(false), SEAT(false), LIFT(false), BALLAST(false), TELEGRAPH(true), BELL(true), CANNON(false);
         public final boolean animated;
         Kind(boolean animated) { this.animated = animated; }
     }
