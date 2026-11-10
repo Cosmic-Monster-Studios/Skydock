@@ -171,6 +171,46 @@ class GunshipsAuditTest {
         }
     }
 
+    /** Every rope ladder can be climbed out of at the top: the cell over its highest rung is open. */
+    @Test void everyLadderLeadsSomewhere() {
+        for (String id : ALL) {
+            Map<BlockPos, String> cells = PatternAudit.cells(id);
+            for (BlockPos rung : PatternAudit.find(id, "skydock:rope_ladder"))
+                if (!PatternAudit.find(id, "skydock:rope_ladder").contains(rung.above()))
+                    assertFalse(cells.containsKey(rung.above()), id + ": the ladder at " + rung + " ends under " + cells.get(rung.above()));
+        }
+    }
+
+    /**
+     * The crew can get to every gun: walking on one level from where some rope ladder lets them off at its top, over open cells with a
+     * floor under them and head room above, they reach the cell behind the cannon's breech.
+     */
+    @Test void everyGunCanBeReachedFromALadder() {
+        for (String id : ALL) {
+            Map<BlockPos, String> cells = PatternAudit.cells(id);
+            Set<BlockPos> ladders = new HashSet<>(PatternAudit.find(id, "skydock:rope_ladder"));
+            Set<BlockPos> decorations = new HashSet<>(PatternAudit.find(id, "#skydock:decorations"));
+            java.util.function.Predicate<BlockPos> stand = p -> !cells.containsKey(p) && !cells.containsKey(p.above())
+                    && cells.containsKey(p.below()) && !decorations.contains(p.below());
+            Set<BlockPos> reached = new HashSet<>();
+            java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+            for (BlockPos rung : ladders) {
+                if (ladders.contains(rung.above())) continue;
+                BlockPos off = rung.above();
+                for (BlockPos p : List.of(off, off.north(), off.south(), off.east(), off.west()))
+                    if (stand.test(p) && reached.add(p)) queue.add(p);
+            }
+            while (!queue.isEmpty()) {
+                BlockPos p = queue.poll();
+                for (Direction d : Direction.Plane.HORIZONTAL) if (stand.test(p.relative(d)) && reached.add(p.relative(d))) queue.add(p.relative(d));
+            }
+            for (BlockPos gun : PatternAudit.find(id, "skydock:aether_cannon")) {
+                Direction facing = Direction.byName(PatternAudit.property(cells.get(gun), "facing"));
+                assertTrue(reached.contains(gun.relative(facing.getOpposite())), id + ": no ladder leads to the crew of the cannon at " + gun);
+            }
+        }
+    }
+
     @Test void searchlightsCanBeSwitchedOn() { for (String id : ALL) CivilShipsAuditTest.assertSearchlightsReachable(id); }
 
     @Test void sidesAreArmouredOnTheTwinsToo() { assertArmouredSides(MONITOR + "_steam", 7); assertArmouredSides(BASTION + "_steam", 11); }

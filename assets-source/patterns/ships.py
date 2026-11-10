@@ -2404,7 +2404,8 @@ def ironclad_monitor(steam=False):
         gun(ship, c1, deck + 1, z, "east")
     for x in list(range(c0 + 3, cx - 1)) + list(range(cx + 2, c1 - 2)):
         ship.put(x, deck + 1, k0 + 1, "barrel")
-        ship.put(x, deck + 1, k1 - 1, "barrel")
+        if x != cx + 3:   # the magazine ladder comes up here
+            ship.put(x, deck + 1, k1 - 1, "barrel")
     for x, z in ((c0 + 2, 19), (c1 - 2, 19)):
         ship.put(x, deck + 1, z, "hull_lantern")
 
@@ -2524,10 +2525,11 @@ def ironclad_monitor(steam=False):
     return ship
 
 
-def barbette(ship, foot, floor, guns, facing):
+def barbette(ship, foot, floor, guns, facing, climb):
     """A raised barbette on the deck at floor - 2: an armoured drum (y floor - 1) round a magazine, its platform at y floor in black plating
     rimmed in brass, an armour parapet round the platform's edge except along the gun face, and the guns on the platform's edge facing
-    outboard; `foot` is the drum's plan of (x, z) cells and `guns` the (x, z) cells of its cannons."""
+    outboard; `foot` is the drum's plan of (x, z) cells and `guns` the (x, z) cells of its cannons. `climb` is (x, z, facing) of the rope
+    ladder up the drum's inboard face from the deck; the parapet opens over it."""
     edge = edge_cells(foot)
     dx, _, dz = DIRECTIONS[facing]
     face = {(x, z) for x, z in foot if (x + dx, z + dz) not in foot}
@@ -2541,13 +2543,18 @@ def barbette(ship, foot, floor, guns, facing):
             ship.put(x, floor, z, "black")
     for x, z in guns:
         gun(ship, x, floor + 1, z, facing)
+    x, z, side = climb
+    ladder(ship, x, floor - 1, floor, z, side)
+    bx, _, bz = DIRECTIONS[OPPOSITE[side]]
+    ship.remove(x + bx, floor + 1, z + bz)
 
 
 def bastion(steam=False):
     """A dreadnought flagship, 31 x 22 x 63, in full armour: a round-bilged hull plated in armour on every edge from the keel to the deck
     at y 11, bow and stern faces too, under a dark oak deck with a black margin. Four raised barbettes, fore, aft, port and starboard,
-    each an armoured drum round a magazine of charge barrels with a black platform rimmed in brass and an armour parapet, carry three
-    aether cannons on the outboard edge, every one with its gun port clear and room behind the breech for its crew. Between them stands
+    each an armoured drum round a magazine of charge barrels with a black platform rimmed in brass, an armour parapet and a rope ladder
+    up its inboard face, carry three aether cannons on the outboard edge, every one with its gun port clear and room behind the breech
+    for its crew. Between them stands
     the bridge tower: a black deckhouse with brass corners and portholes, the two nameplates on its flanks; the armoured bridge on it with
     canopy-glass windows, the helm, instrument panels, the engine telegraph and the chart table, two searchlights on its brass-rimmed roof
     and a mast with a yard, signal flags and the running lights; behind the bridge a railed flag deck with an armoured rangefinder. An
@@ -2657,18 +2664,19 @@ def bastion(steam=False):
                 if (x, y, z) not in ship.cells:
                     ship.put(x, y, z, "barrel")
 
-    # Ladders through every deck: in each forward compartment, against the bulkhead behind it.
-    for z in (bulkheads[0] - 1, bulkheads[1] - 1, bulkheads[2] - 1):
-        ladder(ship, cx + 3, 2, deck, z, "north")
+    # Ladders through every deck, one in each forward compartment against the bulkhead behind it: up to the deck clear of the fore
+    # barbette, into the bridge deckhouse, and up to the deck beside the after deckhouse.
+    for x, z in ((cx + 7, bulkheads[0] - 1), (cx + 3, bulkheads[1] - 1), (cx + 7, bulkheads[2] - 1)):
+        ladder(ship, x, 2, deck, z, "north")
 
     # The barbettes: fore (guns north), aft (guns south), port (guns west) and starboard (guns east); platforms at y 13, guns at y 14.
     floor = deck + 2
     octagon = lambda x0, x1, z0, z1: {(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)} - \
         {(x, z) for x in (x0, x1) for z in (z0, z1)}
-    barbette(ship, octagon(cx - 5, cx + 5, 7, 14), floor, [(cx - 3, 7), (cx, 7), (cx + 3, 7)], "north")
-    barbette(ship, octagon(cx - 5, cx + 5, 46, 54), floor, [(cx - 3, 54), (cx, 54), (cx + 3, 54)], "south")
-    barbette(ship, octagon(0, 7, 27, 37), floor, [(0, 29), (0, 32), (0, 35)], "west")
-    barbette(ship, octagon(23, 30, 27, 37), floor, [(30, 29), (30, 32), (30, 35)], "east")
+    barbette(ship, octagon(cx - 5, cx + 5, 7, 14), floor, [(cx - 3, 7), (cx, 7), (cx + 3, 7)], "north", (cx + 2, 15, "south"))
+    barbette(ship, octagon(cx - 5, cx + 5, 46, 54), floor, [(cx - 3, 54), (cx, 54), (cx + 3, 54)], "south", (cx + 2, 45, "north"))
+    barbette(ship, octagon(0, 7, 27, 37), floor, [(0, 29), (0, 32), (0, 35)], "west", (8, 30, "east"))
+    barbette(ship, octagon(23, 30, 27, 37), floor, [(30, 29), (30, 32), (30, 35)], "east", (22, 30, "west"))
     # Each drum is a magazine: a doorway from the deck, an aisle in from it, charge barrels filling the rest and a lantern by the door.
     for x0, x1, z0, z1, door in ((cx - 5, cx + 5, 7, 14, (cx, 14)), (cx - 5, cx + 5, 46, 54, (cx, 46)), (0, 7, 27, 37, (7, 32)), (23, 30, 27, 37, (23, 32))):
         ship.remove(door[0], deck + 1, door[1])
