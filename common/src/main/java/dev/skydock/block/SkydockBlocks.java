@@ -266,6 +266,9 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<net.minecraft.world.entity.EntityType<dev.skydock.cargo.PodEntity>> POD = ENTITY_TYPES.register("pod", () ->
             net.minecraft.world.entity.EntityType.Builder.<dev.skydock.cargo.PodEntity>of(dev.skydock.cargo.PodEntity::new, net.minecraft.world.entity.MobCategory.MISC)
                     .sized(.9f, .9f).fireImmune().clientTrackingRange(16).updateInterval(2).build("pod"));
+    public static final RegistrySupplier<net.minecraft.world.entity.EntityType<dev.skydock.gun.AetherShot>> AETHER_SHOT = ENTITY_TYPES.register("aether_shot", () ->
+            net.minecraft.world.entity.EntityType.Builder.<dev.skydock.gun.AetherShot>of(dev.skydock.gun.AetherShot::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(.25f, .25f).fireImmune().noSave().clientTrackingRange(8).updateInterval(1).build("aether_shot"));
     public static final RegistrySupplier<CreativeModeTab> TAB = TABS.register("skydock", () -> CreativeTabRegistry.create(
             Component.translatable("itemGroup.skydock"), () -> new ItemStack(HELM.get())));
     private static BlockBehaviour.Properties rigging() { return BlockBehaviour.Properties.of().strength(.8f).sound(SoundType.CHAIN).noOcclusion(); }

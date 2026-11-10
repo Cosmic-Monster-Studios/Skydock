@@ -97,6 +97,7 @@ class SummonTargetTest {
         assertFalse(ShipManager.carriedWith(item, true, true, true, true), "never taken from the ship it is attached to");
         assertFalse(ShipManager.carriedWith(item, false, true, false, true), "an entity attachable() refuses (a passenger, noPhysics, a spectator) is not attached to this ship");
         assertFalse(ShipManager.carriedWith(net.minecraft.world.entity.animal.Pig.class, true, true, false, true), "creatures never ride along; they block the summon instead");
+        assertTrue(ShipManager.neverCarried(dev.skydock.gun.AetherShot.class), "a warp never carries a shot");
     }
     @Test void hangingPodDisplayMarkerAndInteractionEntitiesAreNeverCarried() {
         for (Class<?> type : new Class<?>[]{net.minecraft.world.entity.decoration.ItemFrame.class, net.minecraft.world.entity.decoration.GlowItemFrame.class,

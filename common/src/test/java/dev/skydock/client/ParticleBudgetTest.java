@@ -68,4 +68,17 @@ class ParticleBudgetTest {
         assertEquals(20, new ParticleBudget.Pace().emit(budget, 2, 800, 10, ParticleStatus.DECREASED, false), "Decreased halves 40 to 20");
         assertEquals(0, new ParticleBudget.Pace().emit(budget, 3, 800, 10, ParticleStatus.ALL, true), "paused owes nothing");
     }
+    @Test void anImpactBurstAndAPacedEmitterDrawOnOneCount() {
+        var budget = new ParticleBudget.Counter();
+        assertEquals(60, new ParticleBudget.Pace().emit(budget, 1, 1200, 10, ParticleStatus.ALL, false), "the engines spend 60 of the tick's 64");
+        assertEquals(4, ParticleBudget.burst(budget, 1, 8, 10, ParticleStatus.ALL, false), "an impact gets the 4 left");
+        assertEquals(0, new ParticleBudget.Pace().emit(budget, 1, 1200, 10, ParticleStatus.ALL, false), "and nothing is left after it");
+        assertEquals(8, ParticleBudget.burst(budget, 2, 8, 10, ParticleStatus.ALL, false), "a new tick, the whole burst");
+        assertEquals(4, ParticleBudget.burst(budget, 2, 8, 60, ParticleStatus.ALL, false), "half beyond 48 blocks");
+        assertEquals(4, ParticleBudget.burst(budget, 2, 8, 10, ParticleStatus.DECREASED, false), "Decreased halves it");
+        assertEquals(0, ParticleBudget.burst(budget, 2, 8, 10, ParticleStatus.MINIMAL, false));
+        assertEquals(0, ParticleBudget.burst(budget, 2, 8, 129, ParticleStatus.ALL, false));
+        assertEquals(0, ParticleBudget.burst(budget, 2, 8, 10, ParticleStatus.ALL, true), "paused spends nothing");
+        assertEquals(64 - 16, new ParticleBudget.Pace().emit(budget, 2, 2000, 10, ParticleStatus.ALL, false), "the bursts' 16 came out of the same 64");
+    }
 }

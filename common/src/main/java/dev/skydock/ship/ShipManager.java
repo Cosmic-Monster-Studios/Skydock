@@ -208,6 +208,7 @@ public final class ShipManager {
     }
     private static boolean attachable(Entity entity) {
         return entity.isAlive() && !entity.isSpectator() && !entity.noPhysics && !entity.isPassenger() && !(entity instanceof dev.skydock.cargo.PodEntity)
+                && !(entity instanceof dev.skydock.gun.AetherShot)
                 && (!(entity instanceof Player player) || !player.getAbilities().flying);
     }
     private static Ship findShip(Level level, UUID id) {
@@ -559,9 +560,10 @@ public final class ShipManager {
     static boolean blocksSummon(Class<?> type, boolean alive, boolean spectator, boolean attached, boolean onHullOrInCell) {
         return net.minecraft.world.entity.LivingEntity.class.isAssignableFrom(type) && alive && !spectator && (attached || onHullOrInCell);
     }
-    /** Whether a type is never carried by a warp: hanging things (frames, paintings, leash knots) pop off, pods fall through hulls, and display, marker and interaction entities are not cargo. */
+    /** Whether a type is never carried by a warp: hanging things (frames, paintings, leash knots) pop off, pods fall through hulls, shots fly on, and display, marker and interaction entities are not cargo. */
     static boolean neverCarried(Class<?> type) {
         return net.minecraft.world.entity.decoration.BlockAttachedEntity.class.isAssignableFrom(type) || dev.skydock.cargo.PodEntity.class.isAssignableFrom(type)
+                || dev.skydock.gun.AetherShot.class.isAssignableFrom(type)
                 || net.minecraft.world.entity.Display.class.isAssignableFrom(type) || net.minecraft.world.entity.Marker.class.isAssignableFrom(type)
                 || net.minecraft.world.entity.Interaction.class.isAssignableFrom(type);
     }

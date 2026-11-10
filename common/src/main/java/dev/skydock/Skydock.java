@@ -38,6 +38,7 @@ public final class Skydock {
         PartNetwork.init();
         dev.skydock.cargo.CargoNetwork.init();
         dev.skydock.chart.ChartNetwork.init();
+        dev.skydock.gun.GunNetwork.init();
         dev.architectury.event.events.common.PlayerEvent.PLAYER_JOIN.register(dev.skydock.cargo.Rewards::deliver);
         dev.architectury.event.events.common.PlayerEvent.PLAYER_JOIN.register(dev.skydock.cargo.CargoService::sync);
         dev.architectury.event.events.common.PlayerEvent.PLAYER_QUIT.register(dev.skydock.ship.ShipManager::playerLeft);
@@ -59,6 +60,7 @@ public final class Skydock {
         LifecycleEvent.SERVER_STOPPED.register(server -> dev.skydock.chart.ChartNetwork.clear());
         LifecycleEvent.SERVER_STOPPED.register(dev.skydock.chart.ChartSampler::stopped);
         LifecycleEvent.SERVER_STOPPED.register(AssemblyManager::stop);
+        LifecycleEvent.SERVER_STOPPED.register(dev.skydock.gun.AetherShot::stopped);
         TickEvent.SERVER_PRE.register(server -> dev.skydock.engine.FuelOils.newTick());
         TickEvent.SERVER_PRE.register(ShipManager::tick);
         TickEvent.SERVER_PRE.register(dev.skydock.part.EnvelopePops::tick);

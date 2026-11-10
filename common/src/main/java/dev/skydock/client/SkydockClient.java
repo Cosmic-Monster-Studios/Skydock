@@ -45,6 +45,7 @@ public final class SkydockClient {
         dev.skydock.cargo.CargoNetwork.clientReceiver = ClientCargo::receive;
         dev.skydock.chart.ChartNetwork.tilesReceiver = ClientCharts::receiveTiles;
         dev.skydock.chart.ChartNetwork.stateReceiver = ClientCharts::receiveState;
+        dev.skydock.gun.GunNetwork.clientReceiver = ShotImpacts::receive;
         ShipManager.ClientShipAccess.provider = level -> {
             if (levelShips == null || levelShipsDimension != level.dimension()) {
                 levelShips = SHIPS.values().stream().filter(s -> s.dimension.equals(level.dimension())).toList();
@@ -61,6 +62,7 @@ public final class SkydockClient {
         SkydockBlocks.TERMINAL_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, TerminalScreen::new));
         SkydockBlocks.CHART_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, ChartScreen::new));
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(SkydockBlocks.POD, PodEntityRenderer::new);
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(SkydockBlocks.AETHER_SHOT, AetherShotRenderer::new);
         SkydockBlocks.CRATE_ENTITY.listen(type -> dev.architectury.registry.client.rendering.BlockEntityRendererRegistry.register(type, CrateRenderer::new));
         ShipPartRenderers.init();
         ClientLifecycleEvent.CLIENT_SETUP.register(mc -> ShipRenderLayers.install());

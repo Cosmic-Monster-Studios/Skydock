@@ -303,5 +303,14 @@
         "type": "event"
       }
     ]
+  },
+  "shot_impact": {
+    "subtitle": "subtitles.skydock.shot_impact",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_cluster.break",
+        "type": "event"
+      }
+    ]
   }
 }

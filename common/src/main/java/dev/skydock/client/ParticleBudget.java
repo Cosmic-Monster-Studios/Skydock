@@ -49,6 +49,17 @@ public final class ParticleBudget {
         }
     }
 
+    /**
+     * A one-off burst of {@code wanted} particles (an impact), after the Particles setting and the half rate beyond {@link #HALF_RATE_BEYOND}
+     * blocks, drawn from the same {@link #MAX} a client tick that every {@link Pace} spends. A paused game spends nothing.
+     */
+    public static int burst(long clientTick, int wanted, double distance, ParticleStatus setting, boolean paused) {
+        return burst(SHARED, clientTick, wanted, distance, setting, paused);
+    }
+    static int burst(Counter budget, long clientTick, int wanted, double distance, ParticleStatus setting, boolean paused) {
+        return paused ? 0 : budget.spend(clientTick, (int) Math.floor(wanted * rateScale(distance) * settingScale(setting)), distance);
+    }
+
     /** How many of {@code wanted} particles at {@code distance} blocks may spawn when {@code used} were spent already this tick. */
     public static int allowed(int wanted, double distance, int used) {
         if (wanted <= 0 || distance > NONE_BEYOND) return 0;

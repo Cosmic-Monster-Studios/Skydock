@@ -116,7 +116,8 @@ public final class ShipCollision {
     }
     public static Vec3 collide(Entity entity, Vec3 requested) {
         // Ejected pods fall through hulls and land only on terrain.
-        if (entity.noPhysics || entity.isSpectator() || requested.lengthSqr() == 0 || entity instanceof dev.skydock.cargo.PodEntity) return requested;
+        if (entity.noPhysics || entity.isSpectator() || requested.lengthSqr() == 0 || entity instanceof dev.skydock.cargo.PodEntity
+                || entity instanceof dev.skydock.gun.AetherShot) return requested;
         AABB box = entity.getBoundingBox();
         List<VoxelShape> shapes = new ArrayList<>(), landing = new ArrayList<>();
         // Reaching EMBED_LIFT above the box finds any ceiling over a lifted box; the step-up needs no more than before.
