@@ -793,5 +793,8 @@
   "block.skydock.aether_engine_large_muzzle_rotor": "Large Aether Drive Muzzle Rotor",
   "block.skydock.aether_engine_large_cartridge": "Large Aether Drive Cartridge",
   "block.skydock.aether_engine_large_cartridge_glow": "Large Aether Drive Cartridge Glow",
-  "block.skydock.aether_engine_large_glow": "Large Aether Drive Glow"
+  "block.skydock.aether_engine_large_glow": "Large Aether Drive Glow",
+  "gui.skydock.race_status_clash": "Two gates are number %s",
+  "gui.skydock.race_status_missing": "Gate %s is missing. Put it back, or reset the board to race without it.",
+  "gui.skydock.race_status_no_gates": "No ring gates on this channel yet"
 }
