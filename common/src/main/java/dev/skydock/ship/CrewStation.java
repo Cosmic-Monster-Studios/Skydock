@@ -39,6 +39,12 @@ public final class CrewStation {
         BlockPos crew = crewCell(cell, facing);
         return !ship.state(crew).isAir() || !ship.state(crew.above()).isAir();
     }
+    /** Whether {@code player} mans a cannon aboard {@code ship} whose crew cell has since been filled, so they must stand down. */
+    public static boolean crowdedOut(Ship ship, UUID player) { return crowdedOut(ship, player, CANNON); }
+    static boolean crowdedOut(Ship ship, UUID player, Predicate<BlockState> cannon) {
+        BlockPos cell = manned(ship, player, cannon);
+        return cell != null && blocked(ship, cell);
+    }
     /** The cannon cell {@code player} mans aboard {@code ship}, or null when they man none. */
     public static BlockPos manned(Ship ship, UUID player) { return manned(ship, player, CANNON); }
     static BlockPos manned(Ship ship, UUID player, Predicate<BlockState> cannon) {

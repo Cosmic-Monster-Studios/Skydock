@@ -280,7 +280,10 @@ public final class ShipInteractions {
         // A seated player is carried to the seat every tick, so one far from the hull left by teleport or ender pearl.
         for (ServerLevel level : server.getAllLevels()) for (Ship ship : ShipManager.ships(level)) ship.seated.keySet().removeIf(id -> {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
-            return player == null || !player.isAlive() || player.level() != level || ShipAttachment.strayed(ship.hullWorldBounds(), player.position());
+            if (player == null || !player.isAlive() || player.level() != level || ShipAttachment.strayed(ship.hullWorldBounds(), player.position())) return true;
+            // A block placed in a gunner's crew cell would hold them inside it, so they stand down instead.
+            if (CrewStation.crowdedOut(ship, id)) { ShipManager.tell(player, "message.skydock.cannon_blocked"); return true; }
+            return false;
         });
     }
 }

@@ -50,4 +50,17 @@ class CrewStationTest {
         ship.seated.put(gunner, seat); assertNull(CrewStation.manned(ship, gunner, cannon));
         assertNull(CrewStation.manned(ship, UUID.randomUUID(), cannon));
     }
+    @Test void aGunnerWhoseCrewCellFillsStandsDown() {
+        Ship ship = new Ship(); UUID gunner = UUID.randomUUID(), sitter = UUID.randomUUID();
+        BlockPos gun = new BlockPos(4, 1, 4), behind = new BlockPos(4, 1, 5), seat = new BlockPos(1, 1, 1);
+        BlockState seatNorth = Blocks.OAK_STAIRS.defaultBlockState();
+        ship.blocks.put(gun, GUN_NORTH); ship.blocks.put(seat, seatNorth); ship.blocks.put(new BlockPos(1, 1, 2), Blocks.OAK_PLANKS.defaultBlockState());
+        Predicate<BlockState> cannon = s -> s.is(Blocks.FURNACE);
+        ship.seated.put(gunner, gun); ship.seated.put(sitter, seat);
+        assertFalse(CrewStation.crowdedOut(ship, gunner, cannon));
+        ship.blocks.put(behind, Blocks.OAK_PLANKS.defaultBlockState());
+        assertTrue(CrewStation.crowdedOut(ship, gunner, cannon));
+        assertFalse(CrewStation.crowdedOut(ship, sitter, cannon), "a seat is never crowded out by the block behind it");
+        assertFalse(CrewStation.crowdedOut(ship, UUID.randomUUID(), cannon), "nobody manning, nobody stands down");
+    }
 }
