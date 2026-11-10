@@ -16,7 +16,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
@@ -28,7 +31,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The Fire input: a gunner fires the cannon they man along their view, and the pilot fires every loaded cannon nobody mans whose arc
+ * The Fire input: a gunner fires the cannon they man at what they look at, and the pilot fires every loaded cannon nobody mans whose arc
  * covers where they look, each aimed at the first terrain or hull along the pilot's view.
  */
 public final class PilotFire {
@@ -66,7 +69,10 @@ public final class PilotFire {
             if (cell == null || !ShipManager.permitted(player, ship)) continue;
             Direction facing = ship.state(cell).getOptionalValue(HorizontalDirectionalBlock.FACING).orElse(null);
             if (facing == null) return;
-            Vec3 dir = CannonAim.aim(facing, player.getYRot() - (float) ship.pose.yaw(), player.getXRot());
+            // The muzzle sits below the gunner's eye, so the bolt is aimed from it at what they look at rather than along their view.
+            Vec3 look = ShipPose.rotate(player.getViewVector(1), -ship.pose.yaw());
+            Vec3 target = ship.worldToBlock(aimPoint(player, world, ship));
+            Vec3 dir = CannonAim.converge(facing, muzzle(cell, Vec3.atLowerCornerOf(facing.getNormal())), target, look);
             if (shoot(player, world, ship, cell, dir, now) == Shot.EMPTY) empty(player);
             return;
         }
@@ -92,7 +98,10 @@ public final class PilotFire {
         if (tellsEmpty(shots)) empty(player);
     }
 
-    /** The nearer of the first terrain and the first other hull along the player's view within range, else a point {@link CannonAim#FALLBACK} out. */
+    /**
+     * The nearest of the first terrain, the first other hull and the first creature off the firing ship along the player's view within
+     * range, else a point {@link CannonAim#FALLBACK} out.
+     */
     private static Vec3 aimPoint(ServerPlayer player, ServerLevel world, Ship ship) {
         Vec3 eye = player.getEyePosition(), look = player.getViewVector(1);
         Vec3 end = eye.add(look.scale(CannonAim.RANGE));
@@ -101,6 +110,12 @@ public final class PilotFire {
         if (terrain.getType() != HitResult.Type.MISS) best = terrain.getLocation();
         var hull = ShipRaycast.clip(world, eye, end, s -> s != ship);
         if (hull.isPresent() && (best == null || hull.get().location().distanceToSqr(eye) < best.distanceToSqr(eye))) best = hull.get().location();
+        // Crew aboard the firing ship stand in the view of its guns, so only creatures off its hull draw the aim.
+        Vec3 reach = best != null ? best : end;
+        AABB hullBox = ship.hullWorldBounds();
+        EntityHitResult creature = ProjectileUtil.getEntityHitResult(player, eye, reach, new AABB(eye, reach).inflate(1),
+                e -> !e.isSpectator() && e.isPickable() && !hullBox.contains(e.position()), eye.distanceToSqr(reach));
+        if (creature != null) best = creature.getLocation();
         return best != null ? best : eye.add(look.scale(CannonAim.FALLBACK));
     }
 

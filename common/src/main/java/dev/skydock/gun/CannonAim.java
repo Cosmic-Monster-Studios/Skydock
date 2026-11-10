@@ -24,6 +24,17 @@ public final class CannonAim {
         return Vec3.directionFromRotation(p, y);
     }
 
+    /**
+     * The unit local direction from {@code muzzle} to {@code target}, the point the gunner looks at, held to the arc, so a bolt from a
+     * muzzle below the eye still meets what sits on the crosshair. A target less than a block past the muzzle along the unit
+     * {@code look} (or behind it) gives no useful line, so the shot keeps to the view.
+     */
+    public static Vec3 converge(Direction facing, Vec3 muzzle, Vec3 target, Vec3 look) {
+        Vec3 v = target.subtract(muzzle);
+        if (v.dot(look) < 1) v = look;
+        return aim(facing, yawOf(v), pitchOf(v));
+    }
+
     public static float yawOf(Vec3 v) { return (float) Math.toDegrees(Math.atan2(-v.x, v.z)); }
 
     public static float pitchOf(Vec3 v) { return (float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))); }

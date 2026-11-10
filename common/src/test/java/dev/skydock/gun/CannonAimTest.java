@@ -46,6 +46,30 @@ class CannonAimTest {
         assertEquals(-90, CannonAim.yawOf(new Vec3(1, 0, 0)), 1e-4);
         assertEquals(-90, CannonAim.pitchOf(new Vec3(0, 1, 0)), 1e-4);
     }
+    /** How far {@code target} lies from the line through {@code from} along the unit {@code dir}. */
+    private static double miss(Vec3 from, Vec3 dir, Vec3 target) {
+        Vec3 d = target.subtract(from);
+        return d.subtract(dir.scale(d.dot(dir))).length();
+    }
+    @Test void aGunnersBoltMeetsTheCloseTargetTheyLookAt() {
+        // The muzzle sits 1.1 below the eye; a pig 12 blocks out sits on the crosshair.
+        Vec3 eye = new Vec3(0, 1.1, 1.6), muzzle = Vec3.ZERO, look = new Vec3(0, 0, -1), pig = eye.add(look.scale(12));
+        assertTrue(miss(muzzle, CannonAim.aim(Direction.NORTH, CannonAim.yawOf(look), CannonAim.pitchOf(look)), pig) > 1, "a bolt along the view passes under it");
+        Vec3 dir = CannonAim.converge(Direction.NORTH, muzzle, pig, look);
+        assertEquals(1, dir.length(), 1e-6);
+        assertTrue(miss(muzzle, dir, pig) < 1e-3, "the bolt meets the point looked at");
+    }
+    @Test void aConvergedAimStaysInTheArc() {
+        Vec3 dir = CannonAim.converge(Direction.NORTH, Vec3.ZERO, new Vec3(0, 20, -4), new Vec3(0, 0, -1));
+        assertEquals(Math.sin(Math.toRadians(35)), dir.y, 1e-3, "held at 35 degrees up");
+        near(new Vec3(Math.sqrt(.5), 0, -Math.sqrt(.5)), CannonAim.converge(Direction.NORTH, Vec3.ZERO, new Vec3(30, 0, -1), new Vec3(0, 0, -1)));
+    }
+    @Test void aPointAtOrBehindTheMuzzleKeepsTheView() {
+        Vec3 look = new Vec3(.3, -.1, -1).normalize();
+        near(CannonAim.aim(Direction.NORTH, CannonAim.yawOf(look), CannonAim.pitchOf(look)),
+                CannonAim.converge(Direction.NORTH, new Vec3(0, 0, -1), new Vec3(0, 1, -1.5), look));
+        near(CannonAim.aim(Direction.NORTH, CannonAim.yawOf(look), CannonAim.pitchOf(look)), CannonAim.converge(Direction.NORTH, Vec3.ZERO, Vec3.ZERO, look));
+    }
     @Test void leadMeetsAMovingTarget() {
         near(new Vec3(40, 0, 10.328), CannonAim.lead(Vec3.ZERO, new Vec3(40, 0, 0), new Vec3(0, 0, 1), CannonAim.SPEED));
         assertEquals(new Vec3(40, 0, 0), CannonAim.lead(Vec3.ZERO, new Vec3(40, 0, 0), Vec3.ZERO, CannonAim.SPEED));
