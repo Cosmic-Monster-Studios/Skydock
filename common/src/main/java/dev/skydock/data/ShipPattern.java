@@ -131,7 +131,7 @@ public record ShipPattern(ResourceLocation id, String name, String description, 
     }
 
     public record Stats(int blocks, int structuralBlocks, double mass, double lift, int cells, int engines,
-                        double power, double maxSpeed, int width, int height, int length,
+                        double power, double topSpeed, int width, int height, int length,
                         double turnRate, double climbRate, int guns, int armour) {}
 
     /** Steady climb per tick as a share of the vertical authority: the .25 blend over 1 - .9 x .75 that ShipPhysics settles to. */
@@ -176,8 +176,9 @@ public record ShipPattern(ResourceLocation id, String name, String description, 
 
     /**
      * The design figures, with {@code classifier} and {@code kinds} reading the cells (tests pass stand-ins). Power is the old engines'
-     * thrust plus each duct network's engines capped by the aft jets it reaches; turn and climb count only reachable jets: off-centre
-     * side jets and lift jets on a network with an engine, not buried in the hull.
+     * thrust plus each duct network's engines capped by the aft jets it reaches. Top speed is what that power holds at FULL against drag,
+     * up to the best engine's limit, as {@link dev.skydock.engine.Vectoring#topSpeed} reckons it in blocks per tick. Turn and climb
+     * count only reachable jets: off-centre side jets and lift jets on a network with an engine, not buried in the hull.
      */
     Stats stats(boolean decorations, HullStats.Classifier classifier, DriveNetworks.Kinds kinds) {
         List<Block> included = included(decorations);
@@ -195,7 +196,7 @@ public record ShipPattern(ResourceLocation id, String name, String description, 
         NozzleState fitted = NozzleState.fitted(networks);
         double power = direct + networks.forwardThrust(p -> classifier.thrust(cells.get(p)));
         return new Stats(included.size(), hull.structural(), hull.mass(), hull.lift(), hull.liftSources(), hull.engines(),
-                power, hull.maxSpeed(), (int) bounds.getXsize(), (int) bounds.getYsize(), (int) bounds.getZsize(),
+                power, dev.skydock.engine.Vectoring.topSpeed(direct, power - direct, hull.maxSpeed(), hull.mass()), (int) bounds.getXsize(), (int) bounds.getYsize(), (int) bounds.getZsize(),
                 turnRate(hull.mass(), (int) Math.max(bounds.getXsize(), bounds.getZsize()), hull.count(HullStats.Part.RUDDER), fitted.turnSide()),
                 climbRate(hull.mass(), hull.lift(), fitted.lift(), hull.engines() > 0),
                 hull.count(HullStats.Part.CANNON), hull.count(HullStats.Part.ARMOUR));

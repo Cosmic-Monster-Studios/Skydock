@@ -246,7 +246,7 @@ public final class DockNetwork {
         statsTag.putInt("Cells", stats.cells());
         statsTag.putInt("Engines", stats.engines());
         statsTag.putDouble("Power", stats.power());
-        statsTag.putDouble("Speed", stats.maxSpeed());
+        statsTag.putDouble("Speed", stats.topSpeed());
         statsTag.putInt("Width", stats.width());
         statsTag.putInt("Height", stats.height());
         statsTag.putInt("Length", stats.length());
