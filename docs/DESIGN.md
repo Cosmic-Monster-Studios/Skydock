@@ -41,4 +41,4 @@ Add a `fabric` module, Fabric metadata, and an entry point that calls `Skydock.i
 
 ## Staging beyond the v1 core
 
-Large-hull profiling, two-client latency tests, foreign machine matrices, dynamic block-entity render data, durable transfer fault injection, and per-mod hooks are continuing hardening work. Weather, weapons, world-generated berths and Create contraption networks remain later features from the original plan.
+Large-hull profiling, two-client latency tests, foreign machine matrices, dynamic block-entity render data, durable transfer fault injection, and per-mod hooks are continuing hardening work. Weather, world-generated berths and Create contraption networks remain later features from the original plan.
