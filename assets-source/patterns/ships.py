@@ -1136,9 +1136,11 @@ def lifeline_tender(steam=False):
     zc = 24
     mounts = [("steam_engine_medium", cx - 4), ("steam_engine_medium", cx + 4)] if steam else [("turbine_engine_large", cx)]
 
-    # The engine house over the casing, x 4-16 and z 23-30: white walls with canopy windows down both sides, a door at its front and a
-    # white roof; over each steam engine's stack the roof is cut away, so its smoke shows (the turbine has none).
-    h0, h1, e0, e1 = cx - 6, cx + 6, zc - 1, zc + 6
+    # The engine house over the casing, x 4-16 and z 23-30 (x 3-17 on the twin, whose two engines' casings span x 3-17, so they stand
+    # in its walls): white walls with canopy windows down both sides, a door at its front and a white roof; over each steam engine's
+    # stack the roof is cut away, so its smoke shows (the turbine has none).
+    half = 7 if steam else 6
+    h0, h1, e0, e1 = cx - half, cx + half, zc - 1, zc + 6
     for y in range(walk, walk + 3):
         for x in range(h0, h1 + 1):
             for z in range(e0, e1 + 1):
