@@ -37,6 +37,7 @@ public final class Skydock {
         DockNetwork.init();
         PartNetwork.init();
         dev.skydock.cargo.CargoNetwork.init();
+        dev.skydock.race.RaceNetwork.init();
         dev.skydock.chart.ChartNetwork.init();
         dev.skydock.gun.GunNetwork.init();
         dev.architectury.event.events.common.PlayerEvent.PLAYER_JOIN.register(dev.skydock.cargo.Rewards::deliver);
