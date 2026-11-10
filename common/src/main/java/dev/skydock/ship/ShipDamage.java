@@ -42,11 +42,24 @@ public final class ShipDamage {
     public static final ResourceKey<DamageType> STRUCK = ResourceKey.create(Registries.DAMAGE_TYPE, Skydock.id("ship_collision"));
     /** Two ships stopping into each other in one tick must not be damaged twice. */
     private static final Map<Set<UUID>, Long> RECENT_PAIRS = new HashMap<>();
+    /**
+     * Ships a cannon struck this tick. Their cells and revision change at once, but the full hull refresh (mass, lift, fuel) and the
+     * sync to players run once per ship in the next {@link ShipManager#tick}, before its physics, however many shots landed.
+     */
+    private static final Set<Ship> STRUCK_THIS_TICK = new LinkedHashSet<>();
     private ShipDamage() {}
 
     /** Loads the class during mod setup so the gamerule exists before any world does. */
     public static void init() {}
-    static void clear() { RECENT_PAIRS.clear(); }
+    static void clear() { RECENT_PAIRS.clear(); STRUCK_THIS_TICK.clear(); }
+    /** Marks {@code ship} for the batched refresh. */
+    static void struckThisTick(Ship ship) { STRUCK_THIS_TICK.add(ship); }
+    /** The ships struck since the last call, each once, in the order they were first struck; the set is emptied. */
+    static List<Ship> drainStruck() {
+        if (STRUCK_THIS_TICK.isEmpty()) return List.of();
+        List<Ship> out = List.copyOf(STRUCK_THIS_TICK); STRUCK_THIS_TICK.clear();
+        return out;
+    }
 
     /** Hull blocks an impact may break: grows with speed above the safe limit and, more gently, with mass. */
     static int budget(CollisionRules rules, double excessSpeed, double mass) {
@@ -233,14 +246,15 @@ public final class ShipDamage {
         List<BlockPos> cells = strikeCells(ship.blocks, cell, ShipPose.rotate(direction, -pose.yaw()), rules.radius(), rules.maxCells(),
                 s -> strikeHardness(s, h -> h.is(SkydockBlocks.HELM.get())), rules.maxHardness(),
                 ShipDamage::dentable);
-        int struck = 0, broken = 0;
+        int struck = 0;
         boolean[] ejected = {false};
+        boolean cellsChanged = false;
         for (BlockPos c : cells) {
             BlockState state = ship.state(c);
             if (dentable(state)) {
                 int dents = ArmourPlateBlock.afterHit(state.getValue(ArmourPlateBlock.DENTS));
                 if (dents >= 0) {
-                    if (ShipEdits.setState(server, ship, c, state.setValue(ArmourPlateBlock.DENTS, dents))) {
+                    if (ShipEdits.setStateLater(server, ship, c, state.setValue(ArmourPlateBlock.DENTS, dents))) {
                         Vec3 at = ship.blockToWorld(Vec3.atCenterOf(c));
                         world.playSound(null, at.x, at.y, at.z, SkydockSounds.ARMOUR_DENT.get(), SoundSource.BLOCKS, 1f, .9f + world.random.nextFloat() * .2f);
                         struck++;
@@ -249,12 +263,13 @@ public final class ShipDamage {
                 }
             }
             breakCell(server, world, yard, ship, pose, c, state, direction, rules.drops(), ejected);
-            struck++; broken++;
+            // The hull takes the broken cell at once, so a second shot this tick never strikes (or drops) it again.
+            BlockState now = yard.getBlockState(ship.yard.offset(c));
+            if (ship.blocks.containsKey(c) && !now.equals(ship.blocks.get(c))) { ship.blocks.put(c, now); cellsChanged = true; }
+            struck++;
         }
-        if (broken > 0) {
-            ShipManager.refresh(server, ship);
-            dev.skydock.network.ShipNetwork.syncPlayers(server);
-        }
+        if (cellsChanged) ship.revision++;
+        if (struck > 0) struckThisTick(ship);
         return struck;
     }
 

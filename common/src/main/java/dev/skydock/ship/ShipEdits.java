@@ -26,11 +26,20 @@ public final class ShipEdits {
         return setStates(server, ship, Map.of(local, state)) > 0;
     }
 
+    /**
+     * As {@link #setState}, but leaves the hull refresh and the sync to players to the caller; a cannon strike batches them for the
+     * next server tick. The cell and the revision change at once.
+     */
+    static boolean setStateLater(MinecraftServer server, Ship ship, BlockPos local, BlockState state) {
+        return !changeStates(server, ship, Map.of(local, state), false).isEmpty();
+    }
+
     /** Sets several hull cells in one revision bump and returns how many changed. Cells the hull does not already have are ignored. */
     public static int setStates(MinecraftServer server, Ship ship, Map<BlockPos, BlockState> changes) { return changeStates(server, ship, changes).size(); }
 
     /** As {@link #setStates}, but returns the cells that actually changed. */
-    public static Set<BlockPos> changeStates(MinecraftServer server, Ship ship, Map<BlockPos, BlockState> changes) {
+    public static Set<BlockPos> changeStates(MinecraftServer server, Ship ship, Map<BlockPos, BlockState> changes) { return changeStates(server, ship, changes, true); }
+    private static Set<BlockPos> changeStates(MinecraftServer server, Ship ship, Map<BlockPos, BlockState> changes, boolean refresh) {
         if (!editable(ship)) return Set.of();
         ServerLevel yard = server.getLevel(ShipManager.SHIPYARD); if (yard == null) return Set.of();
         ShipManager.wake(server, ship);
@@ -43,7 +52,7 @@ public final class ShipEdits {
         for (var entry : done.entrySet()) yard.updateNeighborsAt(ship.yard.offset(entry.getKey()), entry.getValue().getBlock());
         record(ship, done);
         if (done.isEmpty()) return Set.of();
-        ShipManager.refresh(server, ship); ShipNetwork.syncPlayers(server);
+        if (refresh) { ShipManager.refresh(server, ship); ShipNetwork.syncPlayers(server); }
         return done.keySet();
     }
 

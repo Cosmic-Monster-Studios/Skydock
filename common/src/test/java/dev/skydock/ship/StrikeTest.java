@@ -72,6 +72,17 @@ class StrikeTest {
         Ship lost = new Ship(); lost.yardLost = true;
         assertEquals(0, ShipDamage.strike(null, null, lost, HIT, new Vec3(0, 0, 1), new ShipDamage.StrikeRules(3, 1.5, 4, true, true)));
     }
+    @Test void struckShipsAreRefreshedOncePerTick() throws IOException {
+        ShipDamage.clear();
+        Ship a = new Ship(), b = new Ship();
+        ShipDamage.struckThisTick(a); ShipDamage.struckThisTick(b); ShipDamage.struckThisTick(a);
+        assertEquals(List.of(a, b), ShipDamage.drainStruck(), "each struck ship once, however many shots landed");
+        assertEquals(List.of(), ShipDamage.drainStruck(), "and the next tick starts empty");
+        String strike = body(Files.readString(Path.of("src/main/java/dev/skydock/ship/ShipDamage.java")), "public static int strike(");
+        for (String perHit : List.of("ShipManager.refresh(", "syncPlayers(", "syncHulls(", "ShipEdits.setState("))
+            assertFalse(strike.contains(perHit), "a hit leaves the refresh and sync to the batched pass: " + perHit);
+        assertTrue(Files.readString(Path.of("src/main/java/dev/skydock/ship/ShipManager.java")).contains("ShipDamage.drainStruck()"), "the server tick refreshes struck ships");
+    }
     @Test void aStrikeIsNotACollision() throws IOException {
         String source = Files.readString(Path.of("src/main/java/dev/skydock/ship/ShipDamage.java"));
         for (String method : List.of("public static int strike(", "private static void breakCell(")) {

@@ -883,6 +883,10 @@ public final class ShipManager {
         BOARDING.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) prepareBoarding(player);
         ServerLevel yard = server.getLevel(SHIPYARD);
+        // Cannon shots land during the level ticks that follow this one, so the ships struck last tick are refreshed (mass, lift, fuel) once
+        // here, before their physics, and go out with this tick's sync, however many shots landed.
+        boolean struck = false;
+        for (Ship ship : ShipDamage.drainStruck()) if (ShipEdits.editable(ship) && data.ships.get(ship.id) == ship) { refresh(server, ship); struck = true; }
         long tick = server.overworld().getGameTime();
         boolean awake = false, changed = false;
         if (tick % RESUME_TICKS == 0) resume(server, data);
@@ -946,7 +950,8 @@ public final class ShipManager {
         // Region tickets load chunks, but an empty dimension otherwise stops BE ticks after 300 ticks.
         if (yard != null && awake) yard.resetEmptyTime();
         // A block change aboard that no use resynced (a lamp going out on a scheduled tick after its lever) reaches players now, not with the refresh.
-        boolean hullsChanged = yard != null && !HullWatch.SERVER.apply(data.ships.values(), yard::getBlockState, tick).isEmpty();
+        boolean watched = yard != null && !HullWatch.SERVER.apply(data.ships.values(), yard::getBlockState, tick).isEmpty();
+        boolean hullsChanged = watched || struck;
         ShipInteractions.tick(server);
         if (tick % 20 == 0) ShipNetwork.syncPlayers(server);
         else { if (hullsChanged) ShipNetwork.syncHulls(server); ShipNetwork.syncMovedPlayers(server); }
