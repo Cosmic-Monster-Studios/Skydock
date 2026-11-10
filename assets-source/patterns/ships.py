@@ -86,6 +86,12 @@ Palette = {
     "conduit": ("skydock:brass_conduit", {d: "false" for d in ("north", "east", "south", "west", "up", "down")}, True, False),
     "stairs": ("minecraft:spruce_stairs", {"facing": "east", "half": "bottom", "shape": "straight", "waterlogged": "false"}, False, False),
     "flag": ("skydock:signal_flag", {"facing": "south"}, True, False),
+    "birch": ("minecraft:birch_planks", {}, False, True),
+    "wool": ("minecraft:white_wool", {}, False, True),
+    "seat": ("skydock:seat", {"facing": "north"}, False, False),
+    "lamp": ("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}, False, False),
+    "red_carpet": ("minecraft:red_carpet", {}, True, False),
+    "telegraph": ("skydock:engine_telegraph", {"facing": "south"}, False, False),
 }
 
 # Design id -> (era, the controller's formed value), as EngineDesign.ALL.
@@ -1730,6 +1736,518 @@ def nomad_ark():
     return ship
 
 
+CCW = {"north": "west", "west": "south", "south": "east", "east": "north"}
+
+
+def _stairs(cell):
+    return cell is not None and cell[0].endswith("_stairs")
+
+
+def stair_shapes(ship):
+    """Sets each stair's shape from the stairs in front of and behind it, as vanilla resolves it (StairBlock.getStairsShape), so a
+    neighbour update never reshapes it while the dock builds the ship. Run after the layout, beside resolve_neighbours."""
+    for (x, y, z), cell in ship.cells.items():
+        if not _stairs(cell):
+            continue
+        facing, half = cell[1]["facing"], cell[1]["half"]
+
+        def at(side):
+            d = DIRECTIONS[side]
+            return ship.cells.get((x + d[0], y, z + d[2]))
+
+        def can_take(side):
+            n = at(side)
+            return not _stairs(n) or n[1]["facing"] != facing or n[1]["half"] != half
+
+        def across(other):
+            return (other in ("east", "west")) != (facing in ("east", "west"))
+
+        shape = "straight"
+        front, back = at(facing), at(OPPOSITE[facing])
+        if _stairs(front) and front[1]["half"] == half and across(front[1]["facing"]) and can_take(OPPOSITE[front[1]["facing"]]):
+            shape = "outer_left" if front[1]["facing"] == CCW[facing] else "outer_right"
+        elif _stairs(back) and back[1]["half"] == half and across(back[1]["facing"]) and can_take(back[1]["facing"]):
+            shape = "inner_left" if back[1]["facing"] == CCW[facing] else "inner_right"
+        cell[1]["shape"] = shape
+
+
+def celestial_liner():
+    """A passenger liner, 29 x 22 x 67: a long white hull with a raked stem and a cruiser stern, teal boot-topping below a white topside
+    pierced by a row of brass portholes, and a teal sheer band at the main deck. Below, a double bottom carries 260 lift cells either
+    side of the keel and the aether conduits; the lower deck holds stores in the forepeak, a reception hall, eight two-room staterooms
+    either side of a corridor, the engine room with the aether drive, its controls to the bow and its Crystal Rack beside them, and
+    stores aft. On the main deck the superstructure runs from x 3 to 25 over most of the length under a promenade deck carried on white
+    columns over the side walks: a lobby with a grand staircase up and two flights down, the ballroom with thirty-two seats at eight
+    tables down its sides, a parquet dance floor under a light well, chandeliers, a bandstand and walls of bookshelves, and aft a
+    library and a bar either side of the drive's casing, which shows the drive through a window. Up on the promenade deck a canopy-glass
+    gallery runs down each side under a glazed roof, with benches and lanterns, looking out over the sky and in through windows down
+    into the ballroom; between them a stair landing forward and a card room aft, and over the well a raised glass dome. The top deck
+    carries the wheelhouse forward with the helm, its instrument panel, telegraph and chart table, bridge wings with the red and green
+    lights, the main mast with its yard, flags, pennant and white light, four lifeboats, and three funnels that never smoke on an aether
+    ship. The foredeck has a foremast, a hatch, the bell and the bow clamp; the afterdeck benches, a stern light, the stern clamp and
+    the nameplate under the overhang. Aether conduits run from the drive's lowest port outlet down to the keel and along it to three
+    jets low in the transom and a side pair at the bow; boarding ramps lead from the lobby doors down both sides."""
+    ship = Ship("celestial_liner", "dreadnought", (29, 22, 67))
+    length, cx = 67, 14
+    halves = hull_curve(length, 14, 18, 12)
+    bottom, double, floor, lower, deck, main, prom, roof, top = 0, 1, 2, 3, 6, 7, 11, 15, 16
+    design, era = "aether_engine_large", "aether"
+    s0, s1 = 16, 57    # the superstructure's fore and aft walls
+    well = (8, 20, 24, 42)    # the ballroom's light well through the promenade deck: x0, x1, z0, z1
+
+    def layer(inset, z0, z1):
+        plan = {(cx + dx, z) for z in range(z0, z1 + 1) if halves[z] >= inset for dx in range(-(halves[z] - inset), halves[z] - inset + 1)}
+        return sorted(plan, key=lambda p: (p[1], p[0])), edge_cells(plan)
+
+    def free(x, y, z):
+        return (x, y, z) not in ship.cells
+
+    def mirror(x):
+        return 2 * cx - x
+
+    def flip(facing):
+        return {"east": "west", "west": "east"}.get(facing, facing)
+
+    # The hull, round in the bilge and teal wherever it shows below: the bottom at y 0 (a spruce keel log, 260 lift cells either side of
+    # it), the double bottom at y 1 where the conduits run and the lower deck's floor at y 2 (spruce inside), the white sides at y 3-5
+    # with a porthole every third row at y 4, and the main deck at y 6 (a teal sheer band round the edge, spruce inside), a row longer
+    # than the hull aft.
+    plan, edge = layer(5, 7, 58)
+    for x, z in plan:
+        lift = 1 <= abs(x - cx) <= 5 and 14 <= z <= 39
+        ship.put(x, bottom, z, "keel" if x == cx and (x, z) not in edge else "lift" if lift else "teal")
+    for y, inset, z0, z1 in ((double, 3, 4, 61), (floor, 1, 2, 64)):
+        plan, edge = layer(inset, z0, z1)
+        for x, z in plan:
+            ship.put(x, y, z, "teal" if (x, z) in edge or (x, y - 1, z) not in ship.cells else "plank")
+    plan, edge = layer(0, 1, 65)
+    for x, z in edge:
+        for y in range(lower, deck):
+            porthole = y == lower + 1 and z % 3 == 2 and 8 <= z <= 62 and halves[z] == abs(x - cx)
+            ship.put(x, y, z, "porthole" if porthole else "white")
+    deck_plan, deck_edge = layer(0, 0, length - 1)
+    for x, z in deck_plan:
+        ship.put(x, deck, z, "teal" if (x, z) in deck_edge else "plank")
+
+    # The drive on the lower deck aft: the aether drive with its controls to the bow on the floor, its casing up through the main deck,
+    # the Crystal Rack to starboard of the controls and a clear cell with headroom before them.
+    zc = 50
+    for pos, _, _ in engine_cells(design, cx, lower, zc):
+        ship.remove(*pos)
+    outlets = engine(ship, design, cx, lower, zc)
+    store(ship, era, cx + 2, lower, zc - 1)
+
+    # The conduits: a riser behind the lowest port outlet down to the double bottom and across to the keel, a keel run from the bow cross
+    # run to the stern cross run, three transom jets fed from the stern run, and a side jet either side at the end of the bow run.
+    ox, oy, oz = min(outlets, key=lambda o: (o[1], o[0]))
+    bow, stern = 12, 60
+    reach = halves[bow] - 3
+    runs = [(ox, y, oz + 1) for y in range(double, oy + 1)] + [(x, double, oz + 1) for x in range(ox + 1, cx)]
+    runs += [(cx, double, z) for z in range(bow, stern + 1)]
+    runs += [(x, double, stern) for x in (cx - 2, cx - 1, cx + 1, cx + 2)]
+    runs += [(x, double, bow) for x in range(cx - reach + 1, cx + reach) if x != cx]
+    duct(ship, era, runs, replace=True)
+    for x in (cx - 2, cx, cx + 2):
+        jet(ship, era, x, double, stern + 1, "south", replace=True)
+    jet(ship, era, cx - reach, double, bow, "west", replace=True)
+    jet(ship, era, cx + reach, double, bow, "east", replace=True)
+
+    # The lower deck, y 3-5: white bulkheads at z 13, 47 and 59 with a door on the centre line, a birch wall at z 23 before the
+    # staterooms, a corridor down the middle between birch walls, and either side four staterooms, each a sitting room inboard (a table,
+    # bookshelves, carpet) and a bedroom outboard (a wool berth under the porthole, a barrel wardrobe, carpet), lit by lanterns.
+    def inside(x, z):
+        return abs(x - cx) < halves[z]
+
+    for z, material in ((13, "white"), (23, "birch"), (47, "white"), (59, "white")):
+        for x in range(cx - halves[z] + 1, cx + halves[z]):
+            for y in range(lower, deck):
+                if abs(x - cx) > 1 or y == deck - 1:
+                    ship.put(x, y, z, material)
+    for z in range(24, 47):
+        for x in (cx - 2, cx + 2):
+            for y in range(lower, deck):
+                ship.put(x, y, z, "birch")
+    cabins = ((24, 28), (30, 34), (36, 40), (42, 46))
+    for a, b in cabins:
+        mid = (a + b) // 2
+        for side in (1, -1):
+            sx = (lambda x: x) if side == 1 else mirror
+            if b + 1 != 47:
+                for x in range(1, cx - 2):
+                    for y in range(lower, deck):
+                        ship.put(sx(x), y, b + 1, "birch")
+            for z in range(a, b + 1):
+                for y in range(lower, deck):
+                    if not (z == mid and y < deck - 1):
+                        ship.put(sx(6), y, z, "birch")
+            for y in (lower, lower + 1):
+                ship.remove(sx(cx - 2), y, mid)
+            ship.put(sx(1), lower, a, "wool")
+            ship.put(sx(1), lower, a + 1, "wool")
+            ship.put(sx(1), lower, b, "barrel", facing=flip("east") if side == -1 else "east")
+            ship.put(sx(7), lower, a, "bookshelf")
+            ship.put(sx(7), lower + 1, a, "bookshelf")
+            ship.put(sx(7), lower, b, "bookshelf")
+            ship.put(sx(9), lower, mid, "fence")
+            ship.put(sx(9), lower + 1, mid, "white_carpet")
+            for x, z in ((3, mid), (9, a + 1)):
+                ship.put(sx(x), deck - 1, z, "lamp", hanging="true")
+            for x in list(range(1, 6)) + list(range(7, cx - 2)):
+                for z in range(a, b + 1):
+                    if free(sx(x), lower, z):
+                        ship.put(sx(x), lower, z, "blue_carpet")
+    for z in range(24, 47, 4):
+        ship.put(cx, deck - 1, z, "lamp", hanging="true")
+    for z in range(14, 59):
+        if free(cx, lower, z) and (cx, floor, z) in ship.cells and z not in (zc - 1,):
+            if not 47 <= z <= 49:
+                ship.put(cx, lower, z, "red_carpet")
+
+    # The forepeak, z 2-12: barrels and log piles either side of an aisle. The reception hall, z 14-22: two counters with lamps on them,
+    # where the two flights from the lobby come down.
+    for z in range(3, 13):
+        for x in range(cx - halves[z] + 1, cx + halves[z]):
+            if abs(x - cx) < 2:
+                continue
+            for y in range(lower, deck - 1 if z < 7 else deck):
+                if free(x, y, z) and (x, floor, z) in ship.cells:
+                    ship.put(x, y, z, "barrel" if z < 7 else "keel", **({"facing": "up"} if z < 7 else {}))
+    for x0 in (8, 18):
+        for x in range(x0, x0 + 3):
+            ship.put(x, lower, 15, "dark")
+        ship.put(x0, lower + 1, 15, "lamp")
+    for x, z in ((cx, 16), (4, 15), (24, 15), (cx, 21)):
+        ship.put(x, deck - 1, z, "lamp", hanging="true")
+
+    # The engine room, z 48-58, and the stores behind it, z 60-64: barrels along the sides, brass lanterns, and the riser aft of the drive.
+    for z in range(48, 59):
+        for x in (1, 2, 26, 27):
+            if inside(x, z) and free(x, lower, z):
+                ship.put(x, lower, z, "barrel", facing="up")
+    for x, z in ((6, 49), (22, 49), (6, 57), (22, 57)):
+        ship.put(x, lower, z, "hull_lantern")
+    for z in range(60, 65):
+        for x in range(cx - halves[z] + 1, cx + halves[z]):
+            if abs(x - cx) >= 2 and (x, floor, z) in ship.cells:
+                for y in (lower, lower + 1):
+                    if free(x, y, z):
+                        ship.put(x, y, z, "barrel", facing="up")
+    ship.put(cx, deck - 1, 62, "lamp", hanging="true")
+
+    # The superstructure on the main deck, x 3-25 and z 16-57: white walls with canopy windows (tall ones down the ballroom), doors to
+    # the side walks from the lobby, a door from the foredeck and two to the afterdeck, and white columns at the deck's edge every fourth
+    # row carrying the promenade deck over the side walks.
+    for y in range(main, prom):
+        for x in range(3, 26):
+            for z in range(s0, s1 + 1):
+                if not (x in (3, 25) or z in (s0, s1)):
+                    continue
+                corner = x in (3, 25) and z in (s0, s1)
+                if x in (3, 25):
+                    window = y in (8, 9) and z % 4 != 0 if 23 <= z <= 44 else y == 8 and z % 3 == 1
+                else:
+                    window = y == 8 and x % 3 == 1
+                ship.put(x, y, z, "white" if corner or not window else "canopy")
+    for x, z in ((3, 19), (25, 19), (cx, s0), (6, s1), (22, s1)):
+        for y in (main, main + 1):
+            ship.remove(x, y, z)
+    for z in range(s0, s1 + 1, 4):
+        for x in (0, 28):
+            for y in range(main, prom):
+                ship.put(x, y, z, "white")
+
+    # The lobby, z 17-21: the grand staircase up the middle to the promenade deck, a flight down to the lower deck either side with
+    # railings round its well, red carpet and lamps; a wall of bookshelves at z 22 with a wide arch into the ballroom.
+    for i, z in enumerate((21, 20, 19, 18)):
+        for x in (13, 14, 15):
+            ship.put(x, main + i, z, "stairs", facing="north")
+            for y in range(main, main + i):
+                ship.put(x, y, z, "dark")
+    for x0 in (6, 21):
+        for x in range(x0, x0 + 2):
+            for z in (18, 19, 20):
+                ship.remove(x, deck, z)
+            for i, z in enumerate((21, 20, 19, 18)):
+                ship.put(x, deck - i, z, "stairs", replace=True, facing="south")
+                for y in range(lower, deck - i):
+                    ship.put(x, y, z, "plank")
+            ship.put(x, main, 17, "railing")
+        for z in (18, 19, 20):
+            ship.put(x0 - 1, main, z, "railing")
+            ship.put(x0 + 2, main, z, "railing")
+    for x in range(4, 25):
+        for y in range(main, prom):
+            if 10 <= x <= 18 and y < prom - 1:
+                continue
+            ship.put(x, y, 22, "white" if y == prom - 1 else "bookshelf")
+    for x in range(4, 25):
+        for z in range(17, 22):
+            if free(x, main, z) and (x, deck, z) in ship.cells:
+                ship.put(x, main, z, "red_carpet")
+    for x in (9, 19):
+        ship.put(x, prom - 1, 19, "lamp", hanging="true")
+
+    # The ballroom, z 23-44: a parquet floor of dark oak and birch, white pillars under the well's rim, four tables down each side with
+    # four seats round each, a carpet ring round the dance floor under the light well, four chandeliers hung from the dome, lamps under
+    # the side ceilings, a bandstand at the aft end with a step before it, and a door aft either side of it.
+    for x in range(4, 25):
+        for z in range(23, 45):
+            ship.put(x, deck, z, "dark" if (x // 2 + z // 2) % 2 else "birch", replace=True)
+    for z in (23, 28, 33, 38, 43):
+        for x in (7, 21):
+            for y in range(main, prom):
+                ship.put(x, y, z, "white")
+    for z in (25, 30, 35, 40):
+        for tx in (6, 22):
+            ship.put(tx, main, z, "fence")
+            ship.put(tx, main + 1, z, "white_carpet")
+            for dx, dz, facing in ((-1, 0, "east"), (1, 0, "west"), (0, -1, "south"), (0, 1, "north")):
+                ship.put(tx + dx, main, z + dz, "seat", facing=facing)
+    for x in range(10, 19):
+        for z in range(42, 45):
+            ship.put(x, main, z, "dark")
+    for x in range(11, 18):
+        ship.put(x, main, 41, "stairs", facing="south")
+    for x in (10, 18):
+        ship.put(x, main + 1, 44, "lamp")
+    for x in range(9, 20):
+        for z in range(25, 41):
+            if (x in (9, 19) or z in (25, 40)) and free(x, main, z):
+                ship.put(x, main, z, "blue_carpet")
+    for x in (11, 17):
+        for z in (29, 37):
+            for y in range(prom, roof):
+                ship.put(x, y, z, "chain")
+            ship.put(x, prom - 1, z, "lamp", hanging="true")
+    for x in (5, 23):
+        for z in (27, 32, 37, 42):
+            ship.put(x, prom - 1, z, "lamp", hanging="true")
+    for x in range(4, 25):
+        for y in range(main, prom):
+            if not (x in (8, 20) and y < main + 2):
+                ship.put(x, y, 45, "white")
+
+    # Aft of the ballroom, z 46-56: the drive's casing (white, with a window onto the drive), a library to port with bookshelves and a
+    # reading table, and a bar to starboard with a counter, lamps on it and barrels behind it.
+    for y in range(main, prom):
+        for x in range(9, 20):
+            for z in range(49, s1):
+                if (x in (9, 19) or z == 49) and free(x, y, z):
+                    ship.put(x, y, z, "canopy" if (x, y, z) == (cx, main + 1, 49) else "white")
+    for z in range(49, 56):
+        for y in range(main, prom - 1):
+            ship.put(4, y, z, "bookshelf")
+    ship.put(6, main, 52, "fence")
+    ship.put(6, main + 1, 52, "white_carpet")
+    for z in range(50, 56):
+        ship.put(21, main, z, "dark")
+        ship.put(24, main, z, "barrel", facing="west")
+        ship.put(24, main + 1, z, "barrel", facing="west")
+    for z in (50, 55):
+        ship.put(21, main + 1, z, "lamp")
+    for x, z in ((6, 47), (22, 47), (6, 51), (6, 54), (22, 52), (cx, 47)):
+        ship.put(x, prom - 1, z, "lamp", hanging="true")
+    for x in range(4, 25):
+        for z in range(46, s1):
+            if free(x, main, z) and (x, deck, z) in ship.cells and not (9 <= x <= 19 and z >= 49):
+                ship.put(x, main, z, "carpet")
+
+    # The promenade deck at y 11 over the whole superstructure and the side walks (teal at the edge, spruce inside), open over the light
+    # well and the grand staircase.
+    x0, x1, w0, w1 = well
+    for x in range(0, 29):
+        for z in range(s0, s1 + 1):
+            if x0 <= x <= x1 and w0 <= z <= w1 or 13 <= x <= 15 and 18 <= z <= 21:
+                continue
+            ship.put(x, prom, z, "teal" if x in (0, 28) or z in (s0, s1) else "plank")
+
+    # The galleries, x 1-6 and 22-27: canopy glass from the deck to the roof outboard and across both ends on white posts, white inner
+    # walls with windows down into the ballroom and doors to the rooms between, a roof of canopy glass with glass stairs along the eaves,
+    # benches facing the view, a carpet runner and lamps hung from the glass.
+    for y in range(prom + 1, roof):
+        for z in range(s0, s1 + 1):
+            for x in (0, 28):
+                ship.put(x, y, z, "white" if z % 6 == 0 or z in (s0, s1) else "canopy")
+            for x in (7, 21):
+                window = y == prom + 2 and w0 <= z <= w1
+                door = z in (18, 19, 46, 47) and y < roof - 1
+                if not door:
+                    ship.put(x, y, z, "canopy" if window else "white")
+        for x in list(range(1, 7)) + list(range(22, 28)):
+            for z in (s0, s1):
+                ship.put(x, y, z, "canopy")
+    for z in range(s0, s1 + 1):
+        ship.put(0, roof, z, "glass_stairs", facing="east", waterlogged="false")
+        ship.put(28, roof, z, "glass_stairs", facing="west", waterlogged="false")
+        for x in list(range(1, 7)) + list(range(22, 28)):
+            ship.put(x, roof, z, "canopy")
+        for x in (7, 21):
+            ship.put(x, roof, z, "white")
+    for z0 in (21, 27, 33, 39, 51):
+        for z in (z0, z0 + 1):
+            ship.put(6, prom + 1, z, "stairs", facing="east")
+            ship.put(22, prom + 1, z, "stairs", facing="west")
+    for z in range(s0 + 1, s1, 6):
+        for x in (3, 25):
+            ship.put(x, roof - 1, z + 2, "lamp", hanging="true")
+    for z in range(s0 + 1, s1):
+        for x in (3, 25):
+            ship.put(x, prom + 1, z, "blue_carpet")
+
+    # Between the galleries: the stair landing forward (railings round the stairwell, a ladder up to the top deck) and the card room aft
+    # (tables, bookshelves along its back wall, a ladder up), each walled from the well with canopy windows looking down into it.
+    for z in (s0, w0 - 1, w1 + 1, s1):
+        for x in range(8, 21):
+            for y in range(prom + 1, roof):
+                window = y > prom + 1 if z in (w0 - 1, w1 + 1) else y == prom + 2 and x % 3 == 1
+                ship.put(x, y, z, "canopy" if window else "white")
+    for z in range(18, 22):
+        ship.put(12, prom + 1, z, "railing")
+        ship.put(16, prom + 1, z, "railing")
+    for x in (13, 14, 15):
+        ship.put(x, prom + 1, 22, "railing")
+    for x, z in ((10, 20), (18, 20), (11, 46), (17, 46), (11, 53), (17, 53)):
+        ship.put(x, roof - 1, z, "lamp", hanging="true")
+    for x, z in ((11, 49), (17, 49), (11, 52), (17, 52)):
+        ship.put(x, prom + 1, z, "fence")
+        ship.put(x, prom + 2, z, "white_carpet")
+    for x in range(9, 20):
+        ship.put(x, prom + 1, s1 - 1, "bookshelf")
+    for x, z in list((x, z) for x in range(8, 21) for z in list(range(s0 + 1, w0 - 1)) + list(range(w1 + 2, s1))):
+        if free(x, prom + 1, z) and (x, prom, z) in ship.cells:
+            ship.put(x, prom + 1, z, "blue_carpet")
+
+    # The top deck at y 15 over the rooms between the galleries (white at the edge, spruce inside), and over the well a dome of canopy
+    # glass with a raised glazed ridge down its middle.
+    for z in list(range(s0, w0)) + list(range(w1 + 1, s1 + 1)):
+        for x in range(8, 21):
+            ship.put(x, roof, z, "white" if z in (s0, w0 - 1, w1 + 1, s1) else "plank")
+    for x in range(x0, x1 + 1):
+        for z in range(w0, w1 + 1):
+            if not (13 <= x <= 15 and w0 + 2 <= z <= w1 - 2):
+                ship.put(x, roof, z, "canopy")
+    for z in range(w0 + 2, w1 - 1):
+        ship.put(12, top, z, "glass_stairs", facing="east", waterlogged="false")
+        ship.put(16, top, z, "glass_stairs", facing="west", waterlogged="false")
+        for x in (13, 14, 15):
+            ship.put(x, top, z, "canopy")
+    for x, z, facing in ((8, 22, "east"), (20, 55, "west")):
+        for y in range(prom + 1, roof + 1):
+            ship.put(x, y, z, "ladder", replace=True, facing=facing)
+
+    # The wheelhouse, x 9-19 and z 16-21: white walls with canopy glass at eye height, a door aft and onto each wing, a white roof; the
+    # helm at its front with the instrument panel and the telegraph either side, the chart table and lanterns. The bridge wings reach the
+    # sides over the gallery roofs, with the red light to port and the green to starboard.
+    b0, b1 = 16, 21
+    for y in range(top, top + 3):
+        for x in range(9, 20):
+            for z in range(b0, b1 + 1):
+                if x in (9, 19) or z in (b0, b1):
+                    corner = x in (9, 19) and z in (b0, b1)
+                    ship.put(x, y, z, "canopy" if y == top + 1 and not corner else "white")
+    fill(ship, (9, top + 3, b0), (19, top + 3, b1), "white")
+    for x, z in ((cx, b1), (9, 19), (19, 19)):
+        for y in (top, top + 1):
+            ship.remove(x, y, z)
+    ship.put(cx, top, b0 + 1, "helm")
+    ship.put(cx - 1, top, b0 + 1, "panel")
+    ship.put(cx + 1, top, b0 + 1, "telegraph")
+    ship.put(17, top, 19, "chart_table", facing="west")
+    for x in (10, 18):
+        ship.put(x, top, b0 + 1, "hull_lantern")
+    for x in range(10, 19):
+        for z in range(b0 + 1, b1):
+            if free(x, top, z):
+                ship.put(x, top, z, "carpet")
+    for x in list(range(0, 7)) + list(range(22, 29)):
+        for z in (18, 19, 20):
+            ship.put(x, roof, z, "white", replace=True)
+    ship.put(0, top, 19, "red_light")
+    ship.put(28, top, 19, "green_light")
+    rail_round(ship, top, 0, 6, 18, 20, gaps={(6, z) for z in (18, 19, 20)})
+    rail_round(ship, top, 22, 28, 18, 20, gaps={(22, z) for z in (18, 19, 20)})
+    rail_round(ship, top, 7, 21, s0, w0 - 1, gaps={(x, z) for x in (7, 21) for z in (18, 19, 20)})
+
+    # The main mast on the wheelhouse roof, up to the top of the ship: a yard of spruce fence near its head with a signal flag under each
+    # end, the speed pennant and the white masthead light.
+    mast = 19
+    for y in range(top + 4, 22):
+        ship.put(cx, y, mast, "log")
+    for x in (cx - 2, cx - 1, cx + 1, cx + 2):
+        ship.put(x, 21, mast, "fence")
+    for x in (cx - 2, cx + 2):
+        ship.put(x, 20, mast, "flag")
+    ship.put(cx, 21, mast + 1, "pennant")
+    ship.put(cx, 22, mast, "white_light")
+
+    # Aft on the top deck: three funnels on the centre line, each a smokestack inside a white casing with a teal band at the top, its
+    # mouth open to the sky (an aether drive makes no smoke); four lifeboats of dark oak under white covers; railings round the deck.
+    for zf in (46, 50, 54):
+        for y in range(top, top + 4):
+            for x in (cx - 1, cx, cx + 1):
+                for z in (zf - 1, zf, zf + 1):
+                    if (x, z) != (cx, zf):
+                        ship.put(x, y, z, "teal" if y == top + 3 else "white")
+        for y in range(top, top + 5):
+            ship.put(cx, y, zf, "smokestack")
+    for bx in (9, 18):
+        for z0 in (45, 51):
+            for x in (bx, bx + 1):
+                ship.put(x, top, z0, "minecraft:dark_oak_slab", type="bottom", waterlogged="false")
+                ship.put(x, top, z0 + 4, "minecraft:dark_oak_slab", type="bottom", waterlogged="false")
+                for z in range(z0 + 1, z0 + 4):
+                    ship.put(x, top, z, "dark")
+                    ship.put(x, top + 1, z, "white_carpet")
+    rail_round(ship, top, 7, 21, w1 + 1, s1)
+
+    # The foredeck: the bow clamp, the foremast with a yard, flags and a white light, a hatch, and the bell.
+    ship.put(cx, main, 4, "clamp")
+    for y in range(main, 16):
+        ship.put(cx, y, 8, "log")
+    for x in (cx - 2, cx - 1, cx + 1, cx + 2):
+        ship.put(x, 14, 8, "fence")
+    for x in (cx - 2, cx + 2):
+        ship.put(x, 13, 8, "flag")
+    ship.put(cx, 16, 8, "white_light")
+    for x in range(11, 18):
+        for z in (9, 10, 11):
+            if x in (11, 17) or z in (9, 11):
+                ship.put(x, main, z, "dark")
+            else:
+                ship.put(x, main, z, "minecraft:spruce_slab", type="bottom", waterlogged="false")
+    ship.put(cx, main, 12, "bell")
+
+    # The afterdeck: benches facing aft over the stern, the stern clamp, a flagstaff with the white stern light, the nameplate under the
+    # overhang, and the boarding ramps from the lobby doors.
+    for x in list(range(8, 12)) + list(range(17, 21)):
+        ship.put(x, main, 61, "stairs", facing="north")
+    ship.put(cx, main, 62, "clamp")
+    for y in range(main, 10):
+        ship.put(cx, y, 65, "log")
+    ship.put(cx, 10, 65, "white_light")
+    ship.put(cx, deck - 1, length - 1, "nameplate")
+    ship.put(0, main, 19, "ramp", facing="west")
+    ship.put(28, main, 19, "ramp", facing="east")
+
+    # A white bulwark round the open deck's edge with railings on top, railings between the columns along the side walks, lamps hung
+    # over the walks and brass lanterns on the rails fore and aft.
+    for x, z in deck_plan:
+        if (x, z) in deck_edge and free(x, main, z):
+            ship.put(x, main, z, "white")
+            if free(x, main + 1, z):
+                ship.put(x, main + 1, z, "railing")
+    for z in range(s0 + 2, s1, 8):
+        for x in (1, 27):
+            ship.put(x, prom - 1, z, "lamp", hanging="true")
+    for z in (6, 11, 60, 64):
+        for x in (cx - halves[z], cx + halves[z]):
+            ship.put(x, main + 2, z, "lantern")
+
+    resolve_neighbours(ship)
+    stair_shapes(ship)
+    return ship
+
+
 SHIPS: dict[str, Callable[[], Ship]] = {
     "brig_freighter": brig_freighter,
     "cruiser_freighter": cruiser_freighter,
@@ -1745,6 +2263,7 @@ SHIPS: dict[str, Callable[[], Ship]] = {
     "horizon_surveyor": horizon_surveyor,
     "horizon_surveyor_steam": lambda: horizon_surveyor(steam=True),
     "nomad_ark": nomad_ark,
+    "celestial_liner": celestial_liner,
 }
 
 

@@ -61,6 +61,7 @@ class CivilShipsAuditTest {
             Map.entry("lifeline_tender", NONE), Map.entry("horizon_surveyor", NONE), Map.entry("nomad_ark", NONE), Map.entry("celestial_liner", NONE),
             Map.entry("zephyr_yacht_steam", NONE), Map.entry("lifeline_tender_steam", NONE), Map.entry("horizon_surveyor_steam", NONE),
             Map.entry("brig_freighter", SHOP), Map.entry("cruiser_freighter", SHOP), Map.entry("dreadnought_freighter", SHOP),
+            Map.entry("cruiser_freighter_steam", SHOP),
             Map.entry("ironclad_monitor", SHOP), Map.entry("bastion", SHOP), Map.entry("dragonfly", PRIZE), Map.entry("corsair", PRIZE),
             Map.entry("pirate_magpie", NPC), Map.entry("pirate_black_kestrel", NPC), Map.entry("pirate_grim_albatross", NPC), Map.entry("pirate_leviathan", NPC));
 
@@ -69,7 +70,8 @@ class CivilShipsAuditTest {
         assertTrue(ids.contains("cruiser_freighter_steam"), "the shipped steam twin is audited: " + ids);
         for (String id : ids) {
             PatternAudit.Audit a = PatternAudit.audit(id);
-            PatternAudit.assertValid(a, 0, AVAILABILITY.getOrDefault(id, a.unlock()));   // one helm, an engine, a clamp, lift, support and availability
+            assertTrue(AVAILABILITY.containsKey(id), id + " has no availability in AVAILABILITY");
+            PatternAudit.assertValid(a, 0, AVAILABILITY.get(id));   // one helm, an engine, a clamp, lift, support and availability
         }
     }
 
@@ -444,13 +446,13 @@ class CivilShipsAuditTest {
         assertLivery(id, "teal", "brass");
     }
 
-    /** R7: with or without fuel oil, every tier this plan ships keeps a free design on the dock list (plan 11 adds the Dreadnought). */
+    /** R7: with or without fuel oil, every tier keeps a free design on the dock list. */
     @Test void everyTierKeepsAFreeDesignWithOrWithoutFuelOil() throws IOException {
         Map<DockTier, List<String>> ids = new EnumMap<>(DockTier.class);
         try (Stream<Path> files = Files.list(Path.of("src/main/resources/data/skydock/skydock_patterns"))) {
             for (Path file : files.sorted().toList()) { String id = file.getFileName().toString().replace(".json", ""); ids.computeIfAbsent(PatternAudit.audit(id).tier(), t -> new ArrayList<>()).add(id); }
         }
-        for (DockTier tier : List.of(DockTier.SCOUT, DockTier.BRIG, DockTier.CRUISER))
+        for (DockTier tier : List.of(DockTier.values()))
             for (boolean oil : List.of(true, false))
                 assertTrue(ids.getOrDefault(tier, List.of()).stream().anyMatch(id -> PatternAudit.visible(id, oil)), tier + (oil ? " with" : " without") + " fuel oil");
     }

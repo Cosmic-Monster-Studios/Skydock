@@ -7,7 +7,10 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -20,6 +23,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -30,6 +34,7 @@ class DreadnoughtShipsAuditTest {
     @BeforeAll static void bootstrap() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
 
     private static final String ARK = "nomad_ark";
+    private static final String LINER = "celestial_liner";
 
     /** The blocks ShipPartRenderers.init gives a part renderer, less the three engine controllers (counted through ENGINE_PIECES). */
     static final List<String> ANIMATED = List.of("rudder_fin", "stabiliser", "fuel_bunker", "engine_telegraph", "instrument_panel", "searchlight",
@@ -69,13 +74,20 @@ class DreadnoughtShipsAuditTest {
         Set<BlockPos> decorations = new HashSet<>(PatternAudit.find(id, "#skydock:decorations"));
         cells.forEach((pos, text) -> {
             assertFalse(text.contains("waterlogged=true"), text + " at " + pos + " is waterlogged");
-            String block = text.contains("[") ? text.substring(0, text.indexOf('[')) : text;
+            String block = idOf(text);
+            if (block.endsWith("_stairs")) assertEquals(stairShape(cells, pos), PatternAudit.property(text, "shape"),
+                    text + " at " + pos + " takes another shape from its neighbours when the hull refreshes, which cancels the build");
             assertFalse(NEVER.contains(block) || block.startsWith("minecraft:") && block.endsWith("_cauldron"), block + " at " + pos + " is never shipped");
             if (!block.startsWith("minecraft:")) return;
             BlockState state = PatternJson.state(text);
             String changes = text + " changes on a random tick while the dock builds it, which cancels the build";
             assertFalse(state.isRandomlyTicking(), changes);
             assertTrue(state.getFluidState().isEmpty(), changes);
+            if (block.equals("minecraft:lantern")) {
+                BlockPos mount = "true".equals(PatternAudit.property(text, "hanging")) ? pos.above() : pos.below();
+                assertTrue(cells.containsKey(mount) && !decorations.contains(mount) || "minecraft:chain".equals(idOf(cells.get(mount))),
+                        text + " at " + pos + " has nothing to hang from or stand on, so it drops at the first update");
+            }
             if (state.getBlock() instanceof FallingBlock) {
                 BlockPos below = pos.below();
                 String belowText = cells.get(below);
@@ -83,6 +95,46 @@ class DreadnoughtShipsAuditTest {
                         && (!belowText.startsWith("minecraft:") || !FallingBlock.isFree(PatternJson.state(belowText))), text + " falls while the dock builds it");
             }
         });
+    }
+
+    private static String idOf(String text) { return text.contains("[") ? text.substring(0, text.indexOf('[')) : text; }
+
+    /** The shape vanilla gives the stairs at {@code pos} from the stairs in front of and behind it (StairBlock.getStairsShape). */
+    private static String stairShape(Map<BlockPos, String> cells, BlockPos pos) {
+        String text = cells.get(pos);
+        Direction facing = Direction.byName(PatternAudit.property(text, "facing"));
+        String half = PatternAudit.property(text, "half");
+        String front = cells.get(pos.relative(facing));
+        if (stairs(front) && half.equals(PatternAudit.property(front, "half"))) {
+            Direction d = Direction.byName(PatternAudit.property(front, "facing"));
+            if (d.getAxis() != facing.getAxis() && canTakeShape(cells, pos, facing, half, d.getOpposite()))
+                return d == facing.getCounterClockWise() ? "outer_left" : "outer_right";
+        }
+        String back = cells.get(pos.relative(facing.getOpposite()));
+        if (stairs(back) && half.equals(PatternAudit.property(back, "half"))) {
+            Direction d = Direction.byName(PatternAudit.property(back, "facing"));
+            if (d.getAxis() != facing.getAxis() && canTakeShape(cells, pos, facing, half, d))
+                return d == facing.getCounterClockWise() ? "inner_left" : "inner_right";
+        }
+        return "straight";
+    }
+
+    private static boolean stairs(String text) { return text != null && idOf(text).endsWith("_stairs"); }
+
+    private static boolean canTakeShape(Map<BlockPos, String> cells, BlockPos pos, Direction facing, String half, Direction side) {
+        String n = cells.get(pos.relative(side));
+        return !stairs(n) || !facing.getName().equals(PatternAudit.property(n, "facing")) || !half.equals(PatternAudit.property(n, "half"));
+    }
+
+    /** Each listed colour of {@code block} is aboard, and every one of its cells has one of them. */
+    private static void assertColours(String id, String block, String... colours) {
+        int listed = 0;
+        for (String colour : colours) {
+            int n = PatternAudit.count(id, block + "[color=" + colour + "]");
+            assertTrue(n > 0, id + " has no " + colour + " " + block);
+            listed += n;
+        }
+        assertEquals(PatternAudit.count(id, block), listed, id + " has " + block + " outside " + List.of(colours));
     }
 
     private static JsonObject lang() throws IOException {
@@ -142,5 +194,50 @@ class DreadnoughtShipsAuditTest {
     @Test void arkDescriptionWarnsThatAnimalsStopTheWarpAnchor() throws IOException {
         assertEquals("Nomad Ark", lang().get("pattern.skydock.nomad_ark.name").getAsString());
         assertTrue(lang().get("pattern.skydock.nomad_ark.description").getAsString().contains("Warp Anchor"), "README: anyone aboard, animals included, stops a warp");
+    }
+
+    // ---- The Celestial Liner ----
+
+    @Test void celestialLinerMeetsItsDesign() {
+        CivilShipsAuditTest.assertTable(LINER, DockTier.DREADNOUGHT, 29, 22, 67, 12_800, 144_000, 260_000, "aether_engine_large", 1, 3, 2, 0, 12.2, 0);
+        assertDrive(LINER);
+        CivilShipsAuditTest.assertSideJetsPaired(LINER);
+        assertForeAndAftClamps(LINER);
+    }
+
+    @Test void celestialLinerCarriesItsPromenadeBallroomAndFittings() {
+        int canopy = Stream.of("", "_slab", "_stairs").mapToInt(s -> PatternAudit.count(LINER, "skydock:canopy_glass" + s)).sum();
+        assertTrue(canopy >= 200, "a long canopy-glass promenade");
+        PatternAudit.assertNear(PatternAudit.count(LINER, "skydock:brass_porthole"), 40, "portholes");
+        PatternAudit.assertNear(PatternAudit.count(LINER, "skydock:seat"), 30, "ballroom seats");
+        Set<BlockPos> stacks = Set.copyOf(PatternAudit.find(LINER, "skydock:smokestack"));
+        assertEquals(3, stacks.stream().filter(p -> !stacks.contains(p.above())).count(), "three smokestacks");
+        assertEquals(1, PatternAudit.count(LINER, "skydock:ships_bell"));
+        assertEquals(1, PatternAudit.count(LINER, "skydock:nameplate"));
+        double centre = 33 + 29 / 2.0;
+        for (BlockPos p : PatternAudit.find(LINER, "skydock:running_light[color=red]")) assertTrue(p.getX() + .5 < centre, "red lights to port");
+        for (BlockPos p : PatternAudit.find(LINER, "skydock:running_light[color=green]")) assertTrue(p.getX() + .5 > centre, "green lights to starboard");
+        assertColours(LINER, "skydock:running_light", "red", "green", "white");
+        assertColours(LINER, "skydock:riveted_plating", "white", "teal");
+    }
+
+    @Test void linerDrawsOnlyItsMeshAndItsPartsEachFrame() {
+        for (String text : PatternAudit.cells(LINER).values()) {
+            String block = idOf(text);
+            if (block.contains("glass")) assertTrue(block.startsWith("skydock:canopy_glass"), text + ": the Liner's glass is all cutout canopy");
+            if (!block.startsWith("minecraft:")) continue;
+            BlockState state = PatternJson.state(text);
+            assertEquals(RenderShape.MODEL, state.getRenderShape(), text + " is drawn every frame");
+            assertTrue(!(state.getBlock() instanceof EntityBlock) || state.is(Blocks.BARREL), text + " has a block entity the ship renderer may draw every frame");
+            assertFalse(Set.of("minecraft:ice", "minecraft:slime_block", "minecraft:honey_block").contains(block), text + " is translucent");
+        }
+        assertTrue(partDraws(LINER) <= PART_BUDGET, LINER + " asks " + partDraws(LINER) + " part draws a frame");
+    }
+
+    @Test void linerShipsNothingThatChangesOnItsOwn() { assertStaysPut(LINER); }
+
+    @Test void linerIsNamedAndDescribed() throws IOException {
+        assertEquals("Celestial Liner", lang().get("pattern.skydock.celestial_liner.name").getAsString());
+        assertTrue(lang().has("pattern.skydock.celestial_liner.description"));
     }
 }
