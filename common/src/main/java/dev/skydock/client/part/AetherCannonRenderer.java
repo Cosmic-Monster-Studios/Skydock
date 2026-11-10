@@ -26,7 +26,7 @@ import java.util.UUID;
  * Turns the cannon's barrel about its pivot over the static mount of its block model. A manned cannon points where its crew member's
  * synced head rotation says, turned into the hull's frame by the hull's interpolated yaw and held to the arc; an unmanned one, and every
  * cannon in the world, rests level along its facing. A shot aboard pulls the barrel back and lets it ease home. While the cannon holds a
- * charge its glass glows full-bright: aboard by the pose packet's loaded cells, in the world by its block entity's last update.
+ * charge its glass glows full-bright: aboard by the loaded cells the server sends on change, in the world by its block entity's last update.
  */
 public final class AetherCannonRenderer implements ShipPartRenderer {
     /** The barrel's pivot in blocks, matching {@code assets-source/blockbench/parts-guns.mjs}. */

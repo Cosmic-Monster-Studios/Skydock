@@ -932,9 +932,12 @@ public final class ShipManager {
             ShipDamage.ram(level, ship);
             if (yard != null && tick % 10 == 0) returnLoose(yard, level, ship);
             if (tick % 2 == 0) {
-                // Hands, hoppers and shots change a cannon's charges in the shipyard; the pose tells clients which barrels glow.
-                if (yard != null) ship.loadedCannons = dev.skydock.gun.CannonBlockEntity.loaded(ship.cannonPositions(),
-                        cell -> yard.getBlockEntity(ship.yard.offset(cell)) instanceof dev.skydock.gun.CannonBlockEntity cannon ? cannon.charges() : 0);
+                // Hands, hoppers and shots change a cannon's charges in the shipyard; only the cannons that flipped are sent, so barrels glow.
+                if (yard != null) {
+                    Set<BlockPos> loaded = dev.skydock.gun.CannonBlockEntity.loaded(ship.cannonPositions(),
+                            cell -> yard.getBlockEntity(ship.yard.offset(cell)) instanceof dev.skydock.gun.CannonBlockEntity cannon ? cannon.charges() : 0, ship.loadedCannons);
+                    if (loaded != ship.loadedCannons) { dev.skydock.gun.GunNetwork.sendLoaded(server, ship, ship.loadedCannons, loaded); ship.loadedCannons = loaded; }
+                }
                 ShipNetwork.syncPose(server, ship, false);
             }
             SavedState state = new SavedState(ship.pose, ship.velocity, ship.phase, ship.moored, ship.cruise, ship.pilot, ship.seated.size(), ship.revision, ship.mass, ship.lift, ship.holdAltitude, ship.headingLock, ship.cruiseSpeed, ship.telegraph, ship.landed, ship.routeTable, ship.routeLeg);

@@ -15,27 +15,20 @@ import java.util.*;
  * client only extrapolates or displays is a float. {@code holdAltitude} and {@code headingLock} are NaN when the hold is off.
  * {@code pilotAnchor} is the pilot's local standing point (null unless piloted), which the client needs to carry the pilot.
  * After the flag byte come three drive bytes: the drive byte (bits 0-2 telegraph + 1, bits 3-4 the low two bits of the best burning kind, bits 5-6 autopilot mode, bit 7 the kind's third bit),
- * the signed engine output in 1/127ths, and the fuel endurance in seconds as an unsigned short. {@code loaded} (the cannon cells
- * holding a charge, whose barrels glow) follows the seated crew.
+ * the signed engine output in 1/127ths, and the fuel endurance in seconds as an unsigned short.
  */
 public record ShipState(UUID id, long tick, double x, double y, double z, double yaw, Vec3 velocity, double yawVelocity,
                         boolean cruise, double cruiseSpeed, boolean moored, boolean blocked, UUID pilot, Vec3 pilotAnchor,
-                        Map<UUID, BlockPos> seated, double mass, double lift, double holdAltitude, double headingLock, Drive drive, Set<BlockPos> loaded)
+                        Map<UUID, BlockPos> seated, double mass, double lift, double holdAltitude, double headingLock, Drive drive)
         implements CustomPacketPayload {
     public static final Type<ShipState> TYPE = new Type<>(Skydock.id("pose"));
     private static final int CRUISE = 1, MOORED = 2, BLOCKED = 4, PILOT = 8, ANCHOR = 16, POWERED = 32, LANDED = 64;
     public static final StreamCodec<FriendlyByteBuf, ShipState> CODEC = StreamCodec.of(ShipState::write, ShipState::read);
 
-    /** A pose with no loaded cannons. */
-    public ShipState(UUID id, long tick, double x, double y, double z, double yaw, Vec3 velocity, double yawVelocity, boolean cruise, double cruiseSpeed,
-                     boolean moored, boolean blocked, UUID pilot, Vec3 pilotAnchor, Map<UUID, BlockPos> seated, double mass, double lift,
-                     double holdAltitude, double headingLock, Drive drive) {
-        this(id, tick, x, y, z, yaw, velocity, yawVelocity, cruise, cruiseSpeed, moored, blocked, pilot, pilotAnchor, seated, mass, lift, holdAltitude, headingLock, drive, Set.of());
-    }
     public static ShipState of(Ship ship, long tick) {
         return new ShipState(ship.id, tick, ship.pose.x(), ship.pose.y(), ship.pose.z(), ship.pose.yaw(), ship.velocity, ship.yawVelocity,
                 ship.cruise, ship.cruiseSpeed, ship.moored, ship.blocked, ship.pilot, ship.pilot == null ? null : ship.pilotAnchor,
-                new LinkedHashMap<>(ship.seated), ship.mass, ship.lift, ship.holdAltitude, ship.headingLock, Drive.of(ship), ship.loadedCannons);
+                new LinkedHashMap<>(ship.seated), ship.mass, ship.lift, ship.holdAltitude, ship.headingLock, Drive.of(ship));
     }
     /** Copies the motion and crew fields onto the client's ship; the timeline sample is fed by the caller. */
     public void apply(Ship ship) {
@@ -45,12 +38,11 @@ public record ShipState(UUID id, long tick, double x, double y, double z, double
         ship.holdAltitude = holdAltitude; ship.headingLock = headingLock;
         drive.apply(ship);
         ship.seated.clear(); ship.seated.putAll(seated);
-        ship.loadedCannons = loaded;
     }
     /** Every field except the tick; an unchanged ship only sends a heartbeat. */
     public boolean sameMotion(ShipState o) {
-        return new ShipState(id, 0, x, y, z, yaw, velocity, yawVelocity, cruise, cruiseSpeed, moored, blocked, pilot, pilotAnchor, seated, mass, lift, holdAltitude, headingLock, drive, loaded)
-                .equals(new ShipState(o.id, 0, o.x, o.y, o.z, o.yaw, o.velocity, o.yawVelocity, o.cruise, o.cruiseSpeed, o.moored, o.blocked, o.pilot, o.pilotAnchor, o.seated, o.mass, o.lift, o.holdAltitude, o.headingLock, o.drive, o.loaded));
+        return new ShipState(id, 0, x, y, z, yaw, velocity, yawVelocity, cruise, cruiseSpeed, moored, blocked, pilot, pilotAnchor, seated, mass, lift, holdAltitude, headingLock, drive)
+                .equals(new ShipState(o.id, 0, o.x, o.y, o.z, o.yaw, o.velocity, o.yawVelocity, o.cruise, o.cruiseSpeed, o.moored, o.blocked, o.pilot, o.pilotAnchor, o.seated, o.mass, o.lift, o.holdAltitude, o.headingLock, o.drive));
     }
     private static void write(FriendlyByteBuf b, ShipState s) {
         b.writeUUID(s.id); b.writeVarLong(s.tick);
@@ -65,8 +57,6 @@ public record ShipState(UUID id, long tick, double x, double y, double z, double
         if (anchored) { b.writeFloat((float) s.pilotAnchor.x); b.writeFloat((float) s.pilotAnchor.y); b.writeFloat((float) s.pilotAnchor.z); }
         b.writeVarInt(s.seated.size());
         s.seated.forEach((player, pos) -> { b.writeUUID(player); b.writeBlockPos(pos); });
-        b.writeVarInt(s.loaded.size());
-        for (BlockPos pos : s.loaded) b.writeBlockPos(pos);
     }
     private static ShipState read(FriendlyByteBuf b) {
         UUID id = b.readUUID(); long tick = b.readVarLong();
@@ -80,11 +70,9 @@ public record ShipState(UUID id, long tick, double x, double y, double z, double
         Vec3 anchor = (flags & ANCHOR) != 0 ? new Vec3(b.readFloat(), b.readFloat(), b.readFloat()) : null;
         int count = b.readVarInt(); Map<UUID, BlockPos> seated = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) seated.put(b.readUUID(), b.readBlockPos());
-        int loadedCount = b.readVarInt(); Set<BlockPos> loaded = new HashSet<>();
-        for (int i = 0; i < loadedCount; i++) loaded.add(b.readBlockPos());
         return new ShipState(id, tick, x, y, z, yaw, velocity, yawVelocity, (flags & CRUISE) != 0, cruiseSpeed, (flags & MOORED) != 0,
                 (flags & BLOCKED) != 0, pilot, anchor, seated, mass, lift, holdAltitude, headingLock,
-                Drive.read(flags, driveByte, outputByte, endurance), Set.copyOf(loaded));
+                Drive.read(flags, driveByte, outputByte, endurance));
     }
     /** The drive state every player's gauges and parts need; the output is quantised to 1/127 so it round-trips exactly. */
     public record Drive(int telegraph, boolean powered, int bestKind, int autopilot, double output, int endurance, boolean landed) {

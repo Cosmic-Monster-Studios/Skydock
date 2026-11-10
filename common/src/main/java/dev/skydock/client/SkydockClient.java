@@ -46,6 +46,7 @@ public final class SkydockClient {
         dev.skydock.chart.ChartNetwork.tilesReceiver = ClientCharts::receiveTiles;
         dev.skydock.chart.ChartNetwork.stateReceiver = ClientCharts::receiveState;
         dev.skydock.gun.GunNetwork.clientReceiver = ShotImpacts::receive;
+        dev.skydock.gun.GunNetwork.loadedReceiver = loaded -> { Ship ship = SHIPS.get(loaded.ship()); if (ship != null) ship.loadedCannons = loaded.applyTo(ship.loadedCannons); };
         ShipManager.ClientShipAccess.provider = level -> {
             if (levelShips == null || levelShipsDimension != level.dimension()) {
                 levelShips = SHIPS.values().stream().filter(s -> s.dimension.equals(level.dimension())).toList();

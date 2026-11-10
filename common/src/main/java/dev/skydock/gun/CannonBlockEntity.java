@@ -36,8 +36,22 @@ public final class CannonBlockEntity extends BlockEntity implements Container {
     public int charges() { return items.get(0).getCount(); }
     /** Whether the cannon holds a charge: its own slot on the server, the last update the server sent on a client. */
     public boolean loaded() { return level != null && level.isClientSide ? shownLoaded : charges() > 0; }
-    /** The cells of {@code cannons} whose cannon holds at least one charge, by {@code charges}; what the pose packet tells clients aboard. */
-    public static Set<BlockPos> loaded(List<BlockPos> cannons, ToIntFunction<BlockPos> charges) {
+    /** The cells of {@code cannons} whose cannon holds at least one charge, by {@code charges}. */
+    public static Set<BlockPos> loaded(List<BlockPos> cannons, ToIntFunction<BlockPos> charges) { return loaded(cannons, charges, null); }
+    /**
+     * As {@link #loaded(List, ToIntFunction)}, but returns {@code previous} itself when the loaded cells are the same, so the
+     * every-other-tick scan allocates nothing while no cannon is loaded or emptied.
+     */
+    public static Set<BlockPos> loaded(List<BlockPos> cannons, ToIntFunction<BlockPos> charges, Set<BlockPos> previous) {
+        if (previous != null) {
+            int matched = 0; boolean same = true;
+            for (BlockPos cell : cannons) {
+                boolean has = charges.applyAsInt(cell) > 0;
+                if (has != previous.contains(cell)) { same = false; break; }
+                if (has) matched++;
+            }
+            if (same && matched == previous.size()) return previous;
+        }
         if (cannons.isEmpty()) return Set.of();
         Set<BlockPos> loaded = new HashSet<>();
         for (BlockPos cell : cannons) if (charges.applyAsInt(cell) > 0) loaded.add(cell);

@@ -156,7 +156,7 @@ public final class Ship {
     /** Persisted with the transfer; a done marker is written only once the step it names is on disk. */
     public Step transferStep = Step.STARTED;
     public final Map<UUID, BlockPos> seated = new HashMap<>();
-    /** Transient: the cannon cells holding at least one charge, written by the server tick and carried to clients by the pose packet; their barrels glow. */
+    /** Transient: the cannon cells holding at least one charge, written by the server tick and sent to clients only when a cannon is loaded or emptied; their barrels glow. */
     public Set<BlockPos> loadedCannons = Set.of();
 
     public DockFrame berthFrame() { return new DockFrame(dock, dockFacing, tier); }

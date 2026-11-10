@@ -226,6 +226,8 @@ public final class ShipNetwork {
                     case NONE -> {}
                 }
                 seen.put(ship.id, hull.revision);
+                // A player who starts tracking the ship learns which barrels glow; after that only changes reach them.
+                if (have == null) dev.skydock.gun.GunNetwork.sendLoadedSnapshot(player, ship);
             }
         }
         seen.keySet().retainAll(active); left.keySet().retainAll(active);
