@@ -1188,6 +1188,192 @@ def lifeline_tender(steam=False):
     return ship
 
 
+def horizon_surveyor(steam=False):
+    """A long-range explorer, 21 x 16 x 41, in teal with a brass sheer strake, deck rim and roofs: a deep hull with a survey room on the
+    lower deck, reached by a rope-ladder well against the port side, a bridge forward under an observation canopy of glass with the helm,
+    two instrument panels on its front wall and the chart table, a mast over it with the white light, a berth behind it with four bunks,
+    and the engine aft, its casing standing up through the after deck into a plated house. One large turbine drives it through trunks
+    in the double bottom to three jets in the transom and a pair at the bow for turning, and draws on two Oil Tanks beside its controls.
+    The steam twin lays the same hull with two medium steam engines side by side where the turbine stood, steam pipes from each engine's
+    own outlets, low on its aft face, to four transom jets and the same side pair, and three Fuel Bunkers fed from one hopper line where
+    the Oil Tanks stood: an intake hopper on the engine-house floor passes fuel into the top bunker, and a hopper under each bunker
+    passes it down into the next."""
+    id, twin_of = steam_variant("horizon_surveyor", steam)
+    ship = Ship(id, "cruiser", (21, 16, 41), steam_twin_of=twin_of)
+    era = "steam" if steam else "turbine"
+    length, cx = 41, 10
+    halves = hull_curve(length, 10, 9, 6)
+    bottom, double, floor, lower, deck, walk = 0, 1, 2, 3, 7, 8
+
+    def layer(inset, z0, z1):
+        plan = {(cx + dx, z) for z in range(z0, z1 + 1) for dx in range(-(halves[z] - inset), halves[z] - inset + 1)}
+        return sorted(plan, key=lambda p: (p[1], p[0])), edge_cells(plan)
+
+    # The hull: the bottom at y 0 (teal rim, dark oak inside, 80 lift cells along the keel), the double bottom at y 1 where the ducts run,
+    # the lower deck's floor at y 2, its sides at y 3-6 (teal, a brass sheer strake at the top, portholes along the waist), and the main
+    # deck at y 7 (brass rim, spruce inside).
+    plan, edge = layer(2, 2, length - 2)
+    for x, z in plan:
+        ship.put(x, bottom, z, "teal" if (x, z) in edge else "lift" if abs(x - cx) <= 2 and 12 <= z <= 27 else "dark")
+    plan, edge = layer(1, 1, length - 1)
+    for x, z in plan:
+        ship.put(x, double, z, "teal" if (x, z) in edge else "dark")
+    plan, edge = layer(0, 0, length - 1)
+    for x, z in plan:
+        ship.put(x, floor, z, "teal" if (x, z) in edge else "plank")
+        ship.put(x, deck, z, "brass" if (x, z) in edge else "plank")
+        if (x, z) in edge:
+            for y in range(lower, deck):
+                ship.put(x, y, z, "brass" if y == deck - 1 else "teal")
+    for z in range(10, 32, 3):
+        for x in (cx - halves[z], cx + halves[z]):
+            ship.put(x, lower + 1, z, "porthole", replace=True)
+
+    # The bridge, x 5-15 and z 6-13: teal walls at the deck, an observation canopy of glass above them on brass corner posts, doors either
+    # side, and a glass roof with a brass rim. The helm stands at its front with an instrument panel on the front wall either side of it,
+    # the chart table at the helmsman's right hand; the running lights stand on the roof's after corners, and a mast over the middle of
+    # the roof carries the white light.
+    x0, x1, z0, z1 = cx - 5, cx + 5, 6, 13
+    for y in range(walk, walk + 3):
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if x in (x0, x1) or z in (z0, z1):
+                    corner = x in (x0, x1) and z in (z0, z1)
+                    ship.put(x, y, z, "brass" if corner else "canopy" if y > walk else "teal")
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            ship.put(x, walk + 3, z, "brass" if x in (x0, x1) or z in (z0, z1) else "canopy")
+    for x, facing in ((x0, "east"), (x1, "west")):
+        for y, half in ((walk, "lower"), (walk + 1, "upper")):
+            ship.put(x, y, z1 - 1, "minecraft:spruce_door", replace=True, facing=facing, half=half, hinge="left", open="false", powered="false")
+    ship.put(cx, walk, z0 + 1, "helm")
+    for x in (cx - 1, cx + 1):
+        ship.put(x, walk, z0 + 1, "panel")
+    ship.put(cx + 3, walk, z0 + 3, "chart_table", facing="west")
+    for x in (x0 + 1, x1 - 1):
+        ship.put(x, walk, z0 + 1, "hull_lantern")
+    for x in range(x0 + 1, x1):
+        for z in range(z0 + 1, z1):
+            if (x, walk, z) not in ship.cells:
+                ship.put(x, walk, z, "carpet")
+    ship.put(x0, walk + 4, z1, "red_light")
+    ship.put(x1, walk + 4, z1, "green_light")
+    for y in range(walk + 4, walk + 8):
+        ship.put(cx, y, 10, "log")
+    ship.put(cx, walk + 8, 10, "white_light")
+
+    # The foredeck: the mooring clamp at the bow.
+    ship.put(cx + 1, walk, 3, "clamp")
+
+    # The berth behind the bridge, x 5-15 and z 15-22: teal walls with brass portholes, doors either side, a brass roof, four bunks along
+    # its walls, chests at its after wall, a lantern and carpet.
+    b0, b1 = 15, 22
+    for y in range(walk, walk + 3):
+        for x in range(x0, x1 + 1):
+            for z in range(b0, b1 + 1):
+                if x in (x0, x1) or z in (b0, b1):
+                    corner = x in (x0, x1) and z in (b0, b1)
+                    ship.put(x, y, z, "porthole" if y == walk + 1 and not corner else "teal")
+    fill(ship, (x0, walk + 3, b0), (x1, walk + 3, b1), "brass")
+    for x, facing in ((x0, "east"), (x1, "west")):
+        for y, half in ((walk, "lower"), (walk + 1, "upper")):
+            ship.put(x, y, b0 + 1, "minecraft:spruce_door", replace=True, facing=facing, half=half, hinge="left", open="false", powered="false")
+    for x in (x0 + 1, x1 - 1):
+        for z in (b0 + 2, b0 + 5):
+            ship.put(x, walk, z, "bed", part="head")
+            ship.put(x, walk, z + 1, "bed", part="foot")
+    for x in range(cx - 2, cx + 3):
+        ship.put(x, walk, b1 - 1, "chest", facing="north")
+    ship.put(cx, walk, b0 + 1, "hull_lantern")
+    for x in range(x0 + 1, x1):
+        for z in range(b0 + 1, b1):
+            if (x, walk, z) not in ship.cells:
+                ship.put(x, walk, z, "carpet")
+
+    # The ladder well: a rope ladder against the port side from the lower deck up through the main deck, its top rung against the deck's
+    # rim. The survey room below: bookshelves and chests along both sides, barrels of stores, lanterns and carpet over the floor ahead of
+    # the engine room.
+    for y in range(lower, deck + 1):
+        ship.put(cx - halves[14] + 1, y, 14, "ladder", replace=True, facing="east")
+    for x in (cx - 8, cx + 8):
+        for z in range(17, 24):
+            for y in (lower, lower + 1):
+                ship.put(x, y, z, "bookshelf")
+    for x, facing in ((cx - 7, "east"), (cx + 7, "west")):
+        for z in (9, 11):
+            ship.put(x, lower, z, "chest", facing=facing)
+    for x in (cx - 3, cx + 3):
+        for y in (lower, lower + 1):
+            ship.put(x, y, 6, "barrel")
+    for x, z in ((cx - 4, 12), (cx + 4, 12), (cx - 4, 22), (cx + 4, 22)):
+        ship.put(x, lower, z, "hull_lantern")
+    for (x, y, z), cell in sorted(ship.cells.items()):
+        if y == floor and 3 <= z <= 24 and cell[0] == "minecraft:spruce_planks" and (x, lower, z) not in ship.cells:
+            ship.put(x, lower, z, "carpet")
+
+    # The drive: the engine (or the twin's two) on the lower deck aft, controls to the bow with a clear cell in front of each, casing up
+    # through the after deck. A riser leaves each keel outlet aft of the engine and drops into the double bottom; there a keel run feeds
+    # a cross run at the transom to the aft jets and a cross run at the bow to the side jets.
+    zc = 29
+    mounts = [("steam_engine_medium", cx - 4), ("steam_engine_medium", cx + 4)] if steam else [("turbine_engine_large", cx)]
+
+    # The engine house over the casing, x 3-17 and z 26-35: teal walls with canopy windows down both sides, a door at its front and a brass
+    # roof; over each steam engine's stack the roof is cut away, so its smoke shows (the turbine has none).
+    h0, h1, e0, e1 = cx - 7, cx + 7, zc - 3, zc + 6
+    for y in range(walk, walk + 3):
+        for x in range(h0, h1 + 1):
+            for z in range(e0, e1 + 1):
+                if x in (h0, h1) or z in (e0, e1):
+                    corner = x in (h0, h1) and z in (e0, e1)
+                    ship.put(x, y, z, "canopy" if y == walk + 1 and x in (h0, h1) and not corner else "teal")
+    fill(ship, (h0, walk + 3, e0), (h1, walk + 3, e1), "brass")
+    for y, half in ((walk, "lower"), (walk + 1, "upper")):
+        ship.put(cx, y, e0, "minecraft:spruce_door", replace=True, facing="north", half=half, hinge="left", open="false", powered="false")
+    ship.put(cx + 3, walk, e0 + 1, "hull_lantern")
+    risers = []
+    for design, x in mounts:
+        for pos, _, _ in engine_cells(design, x, lower, zc):
+            ship.remove(*pos)
+        outlets = engine(ship, design, x, lower, zc, facing="north")
+        for sx, sy, sz in smoke_cells(design, x, lower, zc):
+            for yy in range(sy, ship.box[1]):
+                ship.remove(sx, yy, sz)
+        ox, oy, oz = keel_outlet(outlets, cx)
+        risers.append((ox, oz + 1))
+        duct(ship, era, [(ox, y, oz + 1) for y in range(double, oy + 1)], replace=True)
+
+    # The fuel: two Oil Tanks either side of the turbine's controls; on the twin, three Fuel Bunkers stacked where the port tank stood, an
+    # intake hopper on the engine-house floor facing into the hopper over the top bunker, and a hopper under each bunker facing down into
+    # the next, so fuel poured into the intake fills all three.
+    if steam:
+        fx = cx - 2
+        for y in (lower, lower + 2, lower + 4):
+            ship.put(fx, y, zc - 1, ERA_BLOCKS[era][3], replace=True, facing="north")
+            ship.put(fx, y + 1, zc - 1, "minecraft:hopper", replace=True, enabled="true", facing="down")
+        ship.put(fx + 1, lower + 5, zc - 1, "minecraft:hopper", enabled="true", facing="west")
+    else:
+        for x in (cx - 2, cx + 2):
+            store(ship, era, x, lower, zc - 1)
+
+    bow, transom = 6, length - 1
+    reach = halves[bow] - 1
+    jets = [cx - 3, cx - 1, cx + 1, cx + 3] if steam else [cx - 2, cx, cx + 2]
+    runs = [(cx, double, z) for z in range(bow, transom)] + [(x, double, transom - 1) for x in range(min(jets), max(jets) + 1)]
+    runs += [(x, double, bow) for x in range(cx - reach + 1, cx + reach)]
+    for x, z in risers:
+        runs += [(xx, double, z) for xx in range(min(x, cx), max(x, cx) + 1)]
+    duct(ship, era, runs, replace=True)
+    for x in jets:
+        jet(ship, era, x, double, transom, "south", replace=True)
+    jet(ship, era, cx - reach, double, bow, "west", replace=True)
+    jet(ship, era, cx + reach, double, bow, "east", replace=True)
+
+    rails(ship, walk)
+
+    resolve_neighbours(ship)
+    return ship
+
+
 SHIPS: dict[str, Callable[[], Ship]] = {
     "brig_freighter": brig_freighter,
     "cruiser_freighter": cruiser_freighter,
@@ -1200,6 +1386,8 @@ SHIPS: dict[str, Callable[[], Ship]] = {
     "prospector": prospector,
     "lifeline_tender": lifeline_tender,
     "lifeline_tender_steam": lambda: lifeline_tender(steam=True),
+    "horizon_surveyor": horizon_surveyor,
+    "horizon_surveyor_steam": lambda: horizon_surveyor(steam=True),
 }
 
 

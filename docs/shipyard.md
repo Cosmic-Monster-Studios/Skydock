@@ -81,6 +81,7 @@ Each dock offers three patterns appropriate to its tier: a cutter, twin-hull shi
 - **Zephyr Yacht** (Brig): a glass-roofed luxury cruiser.
 - **Prospector** (Brig): a mining barge that lands at the dig on six skids.
 - **Lifeline Tender** (Cruiser): a rescue ship whose side and stern nets catch drifting pods.
+- **Horizon Surveyor** (Cruiser): a long-range explorer with two oil tanks; its steam twin feeds three bunkers from one hopper line.
 
 Beds and bunks aboard these designs work only while the ship stands in its berth.
 

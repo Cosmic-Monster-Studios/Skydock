@@ -12,12 +12,14 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -26,7 +28,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Every turbine design has a steam twin for packs without fuel oil, shown exactly when the original is hidden and unlocked with it. */
 class PatternTwinsTest {
     private static final Path PATTERNS = Path.of("src/main/resources/data/skydock/skydock_patterns");
-    private static final List<String> FREIGHTERS = List.of("brig_freighter", "cruiser_freighter", "cruiser_freighter_steam", "dreadnought_freighter");
 
     @BeforeAll static void boot() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
 
@@ -47,11 +48,18 @@ class PatternTwinsTest {
                 json.has("steam_twin_of") ? json.get("steam_twin_of").getAsString() : null, text.contains("skydock:turbine_engine_controls"));
     }
 
+    /** Every pattern file the mod ships, by name. */
+    private static List<String> shipped() {
+        try (Stream<Path> files = Files.list(PATTERNS)) {
+            return files.map(f -> f.getFileName().toString()).filter(n -> n.endsWith(".json")).map(n -> n.replace(".json", "")).sorted().toList();
+        } catch (IOException e) { throw new UncheckedIOException(e); }
+    }
+
     private static List<Entry> entries() {
         List<Entry> entries = new ArrayList<>();
         for (ShipPattern p : ShipPatterns.createTestCatalog())
             entries.add(new Entry(p.id().toString(), p.tier(), p.shopOnly(), p.steamTwinOf() == null ? null : p.steamTwinOf().toString(), BuiltInStandIns.hasTurbine(p)));
-        for (String name : FREIGHTERS) entries.add(fromFile(name));
+        for (String name : shipped()) entries.add(fromFile(name));
         return entries;
     }
 
@@ -82,7 +90,9 @@ class PatternTwinsTest {
             assertEquals(original.shopOnly(), twin.shopOnly(), twin.id());
             assertEquals(original.id() + "_steam", twin.id());
         }
-        assertEquals(4, turbines, "the three Cruiser built-ins and the Cruiser freighter");
+        long shippedTurbines = shipped().stream().filter(n -> text(n).contains("skydock:turbine_engine_controls")).count();
+        assertEquals(3 + shippedTurbines, turbines, "the three Cruiser built-ins and every shipped turbine design");
+        assertTrue(shippedTurbines > 1, "the shipped designs are read, not only the freighter: " + shipped());
         for (Entry e : entries) if (e.steamTwinOf() != null)
             assertTrue(entries.stream().anyMatch(o -> o.id().equals(e.steamTwinOf()) && o.turbine()), e.id() + " is a twin of no turbine design");
     }

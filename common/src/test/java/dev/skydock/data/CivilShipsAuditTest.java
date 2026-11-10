@@ -21,11 +21,14 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.DoublePredicate;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -413,5 +416,42 @@ class CivilShipsAuditTest {
         PatternAudit.Audit a = assertTwin("lifeline_tender", 2, 4, 2, 4);
         assertEquals(1, a.parts().get(HullStats.Part.BUNKER));
         assertEquals(PatternAudit.count("lifeline_tender", "skydock:rope_net"), PatternAudit.count("lifeline_tender_steam", "skydock:rope_net"), "the same nets");
+    }
+
+    @Test void horizonSurveyorCarriesTwoOilTanksForLongRange() {
+        String id = "horizon_surveyor";
+        PatternAudit.Audit a = assertTable(id, DockTier.CRUISER, 21, 16, 41, 4_460, 58_500, 80_000, "turbine_engine_large", 1, 3, 2, 0, 11.6, 0);
+        assertEquals(2, a.parts().get(HullStats.Part.OIL_TANK)); assertEquals(0, a.parts().get(HullStats.Part.BUNKER)); assertSideJetsPaired(id);
+        assertEquals(1, PatternAudit.count(id, "skydock:chart_table")); assertTrue(PatternAudit.count(id, "skydock:instrument_panel") >= 2);
+        assertTrue(PatternAudit.count(id, "skydock:canopy_glass") + PatternAudit.count(id, "skydock:canopy_glass_slab") + PatternAudit.count(id, "skydock:canopy_glass_stairs") > 0, "an observation canopy");
+        assertEquals(4, PatternAudit.count(id, "#minecraft:beds[part=head]"), "four bunks");
+        assertFalse(bow(id, "skydock:mooring_clamp").isEmpty());
+        assertLivery(id, "teal", "brass");
+    }
+
+    @Test void horizonSurveyorSteamTwinFeedsThreeBunkersFromOneHopperLine() {
+        String id = "horizon_surveyor_steam";
+        PatternAudit.Audit a = assertTwin("horizon_surveyor", 2, 4, 2, 0);
+        assertEquals(3, a.parts().get(HullStats.Part.BUNKER)); assertEquals(0, a.parts().get(HullStats.Part.OIL_TANK));
+        Map<BlockPos, String> cells = PatternAudit.cells(id);
+        Set<BlockPos> hoppers = new HashSet<>(PatternAudit.find(id, "minecraft:hopper")), bunkers = new HashSet<>(PatternAudit.find(id, "skydock:fuel_bunker"));
+        Function<BlockPos, BlockPos> into = p -> p.relative(Direction.byName(Objects.requireNonNullElse(PatternAudit.property(cells.get(p), "facing"), "down")));
+        assertTrue(hoppers.stream().map(into).collect(Collectors.toSet()).containsAll(bunkers), "a hopper points into every bunker");
+        assertTrue(hoppers.stream().allMatch(p -> hoppers.contains(into.apply(p)) || bunkers.contains(into.apply(p))), "every hopper passes fuel along the line");
+        assertEquals(1, hoppers.stream().filter(p -> hoppers.stream().noneMatch(q -> into.apply(q).equals(p)) && !hoppers.contains(p.above()) && !bunkers.contains(p.above())).count(),
+                "one intake: the only hopper that no hopper feeds and no hopper or bunker sits above");
+        assertEquals(4, PatternAudit.count(id, "#minecraft:beds[part=head]"), "the same four bunks");
+        assertLivery(id, "teal", "brass");
+    }
+
+    /** R7: with or without fuel oil, every tier this plan ships keeps a free design on the dock list (plan 11 adds the Dreadnought). */
+    @Test void everyTierKeepsAFreeDesignWithOrWithoutFuelOil() throws IOException {
+        Map<DockTier, List<String>> ids = new EnumMap<>(DockTier.class);
+        try (Stream<Path> files = Files.list(Path.of("src/main/resources/data/skydock/skydock_patterns"))) {
+            for (Path file : files.sorted().toList()) { String id = file.getFileName().toString().replace(".json", ""); ids.computeIfAbsent(PatternAudit.audit(id).tier(), t -> new ArrayList<>()).add(id); }
+        }
+        for (DockTier tier : List.of(DockTier.SCOUT, DockTier.BRIG, DockTier.CRUISER))
+            for (boolean oil : List.of(true, false))
+                assertTrue(ids.getOrDefault(tier, List.of()).stream().anyMatch(id -> PatternAudit.visible(id, oil)), tier + (oil ? " with" : " without") + " fuel oil");
     }
 }
