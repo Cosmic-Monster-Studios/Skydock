@@ -139,6 +139,9 @@ Each dock tier offers three built-in construction patterns, for a catalog of twe
 - **Prospector** (Brig): a mining barge that lands at the dig on six skids.
 - **Lifeline Tender** (Cruiser): a rescue ship whose side and stern nets catch drifting pods.
 - **Horizon Surveyor** (Cruiser): a long-range explorer with two oil tanks; its steam twin feeds three bunkers from one hopper line.
+- **Nomad Ark** (Dreadnought): a flying homestead on an aether drive, with lift jets that hold it over its fields.
+
+The Nomad Ark's terraced fields are bare dirt: till and sow them in the berth before launch, and the crops grow in flight (see `skydockShipGardens` under [Gamerules](#gamerules)). It carries two blast furnaces, a smithing table, two anvils, six beds and two animal pens; the Warp Anchor will not warp it while animals are in the pens. Its build takes over five minutes, and snow settling or a fire from lightning inside the berth stops it as any stray block would, so build it in clear weather, where it does not snow.
 
 Beds and bunks aboard these designs work only while the ship stands in its berth.
 

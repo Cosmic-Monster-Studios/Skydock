@@ -599,6 +599,8 @@
   "pattern.skydock.horizon_surveyor.description": "A long-range explorer with two oil tanks, a chart table, instrument panels and four bunks for the berth.",
   "pattern.skydock.horizon_surveyor_steam.name": "Horizon Surveyor (Steam)",
   "pattern.skydock.horizon_surveyor_steam.description": "The Horizon Surveyor with two medium steam engines where its turbine stood and three fuel bunkers fed from one hopper line. Built for packs without fuel oil.",
+  "pattern.skydock.nomad_ark.name": "Nomad Ark",
+  "pattern.skydock.nomad_ark.description": "Farms, forges, pens. Animals aboard stop the Warp Anchor.",
   "gui.skydock.cargo.shop_balance": "To spend: %s rep",
   "gui.skydock.cargo.shop_rank": "%s · %s rep",
   "gui.skydock.cargo.shop_price": "%s rep",
