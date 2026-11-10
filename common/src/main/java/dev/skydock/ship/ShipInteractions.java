@@ -247,10 +247,32 @@ public final class ShipInteractions {
         }
         BlockHitResult remapped = new BlockHitResult(localHit.getLocation().add(Vec3.atLowerCornerOf(ship.yard)), localHit.getDirection(), at, localHit.isInside());
         AbstractContainerMenu before = player.containerMenu;
-        // Use the real block, preserving its menu, slots and BE tick. Item placement is deliberately absent.
-        actual.useWithoutItem(yard, player, remapped);
+        // Use the real block, preserving its menu, slots and BE tick: the held item on it first (a bucket into a tank), then the block
+        // alone. Item placement is deliberately absent, so nothing held is ever set down beside a hull block.
+        boolean held = !player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty();
+        useAboard(player.isSecondaryUseActive(), held, ShipEdits.editable(ship),
+                hand -> yard.getBlockState(at).useItemOn(player.getItemInHand(hand), yard, player, hand, remapped),
+                () -> yard.getBlockState(at).useWithoutItem(yard, player, remapped));
         if (player.containerMenu != before) menus.put(player.getUUID(), new RemoteMenu(ship.id, local.immutable(), actual, player.containerMenu));
         resyncAfterUse(ship, actual, yard.getBlockState(at), () -> { ShipManager.refresh(player.getServer(), ship); dev.skydock.network.ShipNetwork.syncPlayers(player.getServer()); });
+    }
+    /**
+     * A use on a block aboard in vanilla's order, without the item's own use against the face: each hand's item on the block, and for
+     * the main hand the block on its own when the item passes to it. Sneaking with anything in hand skips the block, as in the world.
+     * A hull that cannot be edited gets only the block's own use, so no held item changes it. True when a step claimed the use.
+     */
+    static boolean useAboard(boolean secondary, boolean held, boolean editable,
+                             java.util.function.Function<net.minecraft.world.InteractionHand, net.minecraft.world.ItemInteractionResult> itemUse,
+                             java.util.function.Supplier<net.minecraft.world.InteractionResult> plainUse) {
+        if (!editable) return plainUse.get().consumesAction();
+        if (secondary && held) return false;
+        for (var hand : net.minecraft.world.InteractionHand.values()) {
+            var result = itemUse.apply(hand);
+            if (result.consumesAction()) return true;
+            if (result == net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION && hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                    && plainUse.get().consumesAction()) return true;
+        }
+        return false;
     }
     /** A use that changed the block state bumps the revision and resyncs at once; a use that changed none sends nothing. */
     static boolean resyncAfterUse(Ship ship, BlockState before, BlockState after, Runnable resync) {
