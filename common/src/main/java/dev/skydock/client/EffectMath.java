@@ -48,7 +48,32 @@ public final class EffectMath {
     private static final double PENNANT_FULL = 8, FLUTTER_FULL = 12, REST_DROOP = Math.toRadians(60), SWAY = .08;
     /** Horizontal airflow in b/t: at or below {@code STILL_AIR} the streamer trails along FACING, from {@code FULL_AIR} against the airflow, and between the two its yaw blends. */
     public static final double STILL_AIR = .025, FULL_AIR = .1;
+    /** The most blocks an engine's smoke is carried up its uptake to the mouth. */
+    public static final int UPTAKE_REACH = 32;
     private EffectMath() {}
+
+    /**
+     * How many blocks the smoke of an engine emitter in hull cell {@code cell} rises before it shows: up its open uptake to the mouth. Going
+     * up the shaft from the emitter, open space under the deck is passed through; from the first level walled by a hull block among the
+     * eight cells round the shaft (the deck it opens through, then the funnel), the uptake runs on while every level is walled, and the
+     * mouth is the first level that is not, so the smoke leaves a funnel at its top rather than starting inside it or under the deck. It
+     * never rises past the last open cell of the shaft; 0 when the emitter's own cell is taken or nothing walls the shaft within reach.
+     * {@code solid} says whether a hull cell holds a block.
+     */
+    public static int uptakeRise(Predicate<BlockPos> solid, BlockPos cell) {
+        boolean walled = false;
+        for (int up = 0; up <= UPTAKE_REACH; up++) {
+            BlockPos c = cell.above(up);
+            if (solid.test(c)) return walled ? Math.max(0, up - 1) : 0;
+            boolean round = false;
+            for (int dx = -1; dx <= 1 && !round; dx++)
+                for (int dz = -1; dz <= 1 && !round; dz++)
+                    round = (dx != 0 || dz != 0) && solid.test(c.offset(dx, 0, dz));
+            if (walled && !round) return up;
+            walled |= round;
+        }
+        return walled ? UPTAKE_REACH : 0;
+    }
 
     public enum Smoke { SOOT, STEAM, SPARK }
 

@@ -227,7 +227,8 @@ public final class EngineRenderer implements ShipPartRenderer {
     }
     private static void spawn(Minecraft mc, RandomSource random, PartContext context, ShipPose pose, Engine e, int i, ParticleOptions type, String kind) {
         Vector3f p = e.at[i], d = e.dir[i];
-        Vec3 at = world(context, pose, p.x + (random.nextDouble() - .5) * JITTER, p.y + (random.nextDouble() - .5) * JITTER, p.z + (random.nextDouble() - .5) * JITTER);
+        double rise = kind.equals("smoke") ? e.rise(i, context) : 0;
+        Vec3 at = world(context, pose, p.x + (random.nextDouble() - .5) * JITTER, p.y + rise + (random.nextDouble() - .5) * JITTER, p.z + (random.nextDouble() - .5) * JITTER);
         Vec3 dir = new Vec3(d.x, d.y, d.z);
         if (pose != null) dir = ShipPose.rotate(dir, pose.yaw());
         Vec3 v = switch (kind) {
@@ -279,10 +280,29 @@ public final class EngineRenderer implements ShipPartRenderer {
         long tick = Long.MIN_VALUE, nextValve = -1;
         int chuffs, clanks;
         boolean powered, known;
+        /** Aboard, each emitter's lift up its uptake to the funnel mouth (EffectMath.uptakeRise), for the hull revision it was read at. */
+        int[] rises;
+        Ship riseShip;
+        int riseRevision;
+
+        /** Blocks emitter {@code i}'s smoke rises up its uptake before it shows: aboard, to the funnel mouth; in the world, none. */
+        int rise(int i, PartContext context) {
+            Ship ship = context.ship();
+            if (ship == null) return 0;
+            if (rises == null || riseShip != ship || riseRevision != ship.revision) {
+                rises = new int[at.length]; riseShip = ship; riseRevision = ship.revision;
+                java.util.Arrays.fill(rises, -1);
+            }
+            if (rises[i] < 0) {
+                BlockPos cell = context.cell().offset((int) Math.floor(at[i].x), (int) Math.floor(at[i].y), (int) Math.floor(at[i].z));
+                rises[i] = EffectMath.uptakeRise(q -> !ship.state(q).isAir(), cell);
+            }
+            return rises[i];
+        }
 
         void ensure(EngineDesign design, Direction facing) {
             if (design == this.design && facing == this.facing) return;
-            this.design = design; this.facing = facing;
+            this.design = design; this.facing = facing; rises = null;
             rig = EngineMotion.rig(design.id());
             List<EngineMotion.Piece> pieces = rig.pieces();
             bodies = new BlockState[pieces.size()]; glows = new BlockState[pieces.size()];

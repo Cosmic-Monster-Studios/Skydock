@@ -2303,16 +2303,20 @@ def gun_port(ship, x, y, z, facing, trim=None):
                     ship.put(x + s * ax, y + dy, z + s * az, trim, replace=True)
 
 
-def funnels(ship, stacks, deck):
-    """Each steam engine's uptake: a short square funnel of black plating, three courses high, round its opening in the deck, so nobody
-    steps in and the stack shows, then its smoke cell and everything above it open to the sky. A funnel never shares a cell with
-    anything else on deck (put raises), and the builder keeps a clear cell all round it."""
+def funnels(ship, stacks, deck, courses=7):
+    """Each steam engine's uptake: a smokestack of plating `courses` high round its opening in the deck, so nobody steps in and the stack
+    shows: a brass mounting collar on the deck, a black stack with a brass band under the mouth, and a black cap whose lip flares out a
+    cell along every side (its corners left open); then its smoke cell and everything above it open to the sky. The engine renderer lifts
+    the smoke up the open shaft to the mouth (EffectMath.uptakeRise). A funnel never shares a cell with anything else on deck (put raises),
+    and the builder keeps a clear cell all round it."""
     for sx, sy, sz in stacks:
-        for y in range(deck + 1, deck + 4):
-            for dx in (-1, 0, 1):
-                for dz in (-1, 0, 1):
-                    if dx or dz:
-                        ship.put(sx + dx, y, sz + dz, "black")
+        for k in range(1, courses + 1):
+            colour = "brass" if k in (1, courses - 1) else "black"
+            for dx in range(-2, 3):
+                for dz in range(-2, 3):
+                    ring = max(abs(dx), abs(dz))
+                    if ring == 1 or (k == courses and ring == 2 and abs(dx) != abs(dz)):
+                        ship.put(sx + dx, deck + k, sz + dz, colour)
     for sx, sy, sz in stacks:
         for y in range(sy, ship.box[1] + 1):
             ship.remove(sx, y, sz)

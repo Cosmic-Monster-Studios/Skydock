@@ -236,4 +236,24 @@ class EffectMathTest {
                 assertTrue(p.x >= -1 && p.x <= 2 && p.y >= -1 && p.y <= 2 && p.z >= -1 && p.z <= 2, p.toString());
         });
     }
+
+    /** A deck at y 0 with an opening at the origin, a funnel round it from y 1 to y {@code top}, and whatever else {@code extra} names. */
+    private static java.util.function.Predicate<BlockPos> funnel(int top, Set<BlockPos> extra) {
+        return p -> extra.contains(p) || p.equals(BlockPos.ZERO) ? extra.contains(p)
+                : p.getY() == 0 ? Math.abs(p.getX()) <= 3 && Math.abs(p.getZ()) <= 3
+                : p.getY() >= 1 && p.getY() <= top && Math.max(Math.abs(p.getX()), Math.abs(p.getZ())) == 1;
+    }
+
+    @Test void smokeRisesUpItsUptakeToTheFunnelMouth() {
+        // From under the deck (y -4, open engine room below the deck) and from the opening itself, the smoke shows at the mouth, y 7.
+        assertEquals(7, EffectMath.uptakeRise(funnel(6, Set.of()), BlockPos.ZERO));
+        assertEquals(11, EffectMath.uptakeRise(funnel(6, Set.of()), new BlockPos(0, -4, 0)));
+        // A flush opening in a bare deck: just over the deck.
+        assertEquals(1, EffectMath.uptakeRise(funnel(0, Set.of()), BlockPos.ZERO));
+        // Out in the open, or with its own cell taken, it stays where it is.
+        assertEquals(0, EffectMath.uptakeRise(p -> false, BlockPos.ZERO));
+        assertEquals(0, EffectMath.uptakeRise(funnel(6, Set.of(BlockPos.ZERO)), BlockPos.ZERO));
+        // A capped shaft: never past the last open cell under the cap.
+        assertEquals(3, EffectMath.uptakeRise(funnel(6, Set.of(new BlockPos(0, 4, 0))), BlockPos.ZERO));
+    }
 }

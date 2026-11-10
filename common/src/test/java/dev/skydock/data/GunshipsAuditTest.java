@@ -1,5 +1,6 @@
 package dev.skydock.data;
 
+import dev.skydock.client.EffectMath;
 import dev.skydock.engine.EngineDesign;
 import dev.skydock.ship.FlightDynamics;
 import dev.skydock.ship.HullStats;
@@ -308,9 +309,14 @@ class GunshipsAuditTest {
         }
     }
 
+    /** A steam twin's funnel: courses of plating above the deck, a mounting collar at the foot and a flared cap at the mouth. */
+    private static final int FUNNEL = 7;
+
     /**
-     * Each uptake stands in its own short funnel: three courses of plating round the opening above the deck, a clear cell all round the
-     * funnel so no two funnels (or a funnel and anything else on deck) run together, and the shaft open up the middle.
+     * Each uptake stands in its own smokestack: {@value #FUNNEL} courses of plating round the opening above the deck with the shaft open up
+     * the middle, a brass band against black, and a flared cap whose lip reaches out a cell along every side at the mouth (its corners
+     * open); a clear cell all round the stack below the lip and all round the lip (its far corners aside), so no two stacks (or a stack and anything else) run
+     * together.
      */
     @Test void everyUptakeHasItsOwnFunnel() {
         for (Map.Entry<String, Integer> twin : Map.of(MONITOR + "_steam", 7, BASTION + "_steam", 11).entrySet()) {
@@ -319,14 +325,48 @@ class GunshipsAuditTest {
             for (PatternAudit.Engine e : PatternAudit.engines(id))
                 for (BlockPos smoke : CivilShipsAuditTest.smokeCells(e)) {
                     BlockPos opening = new BlockPos(smoke.getX(), twin.getValue(), smoke.getZ());
-                    for (int dy = 1; dy <= 3; dy++)
-                        for (int dx = -2; dx <= 2; dx++)
-                            for (int dz = -2; dz <= 2; dz++) {
+                    Set<String> colours = new HashSet<>();
+                    for (int dy = 1; dy <= FUNNEL; dy++)
+                        for (int dx = -3; dx <= 3; dx++)
+                            for (int dz = -3; dz <= 3; dz++) {
                                 BlockPos q = opening.offset(dx, dy, dz);
                                 int ring = Math.max(Math.abs(dx), Math.abs(dz));
-                                if (ring == 1) assertTrue(cells.containsKey(q), id + ": the funnel over " + opening + " is open at " + q);
-                                else assertFalse(cells.containsKey(q), id + ": " + (ring == 0 ? "the shaft" : "the deck round the funnel") + " over " + opening + " holds " + cells.get(q) + " at " + q);
+                                boolean lip = dy == FUNNEL && ring == 2 && Math.abs(dx) != Math.abs(dz) && Math.min(Math.abs(dx), Math.abs(dz)) <= 1;
+                                if (ring == 1 || lip) {
+                                    assertTrue(cells.containsKey(q), id + ": the funnel over " + opening + " is open at " + q);
+                                    if (ring == 1) colours.add(PatternAudit.property(cells.get(q), "color"));
+                                } else if (ring <= 2 || dy == FUNNEL && ring == 3 && Math.abs(dx) != Math.abs(dz))
+                                    assertFalse(cells.containsKey(q), id + ": " + (ring == 0 ? "the shaft" : "the deck round the funnel") + " over " + opening + " holds " + cells.get(q) + " at " + q);
                             }
+                    assertTrue(colours.contains("brass") && colours.contains("black"), id + ": the funnel over " + opening + " has no brass band on black: " + colours);
+                }
+        }
+    }
+
+    /**
+     * Each funnel stands clear of the ship round it: its top is at least two blocks over the highest armour within six blocks of the uptake
+     * and over the gun deck roof above any cannon crew (the Monitor's citadel), so it shows from broadside; and an engine's smoke rises
+     * up its open uptake to the funnel mouth (EffectMath.uptakeRise, as the engine renderer places it) with clear sky above.
+     */
+    @Test void everyFunnelTopsItsArmourAndSmokesAtTheMouth() {
+        for (Map.Entry<String, Integer> twin : Map.of(MONITOR + "_steam", 7, BASTION + "_steam", 11).entrySet()) {
+            String id = twin.getKey();
+            Map<BlockPos, String> cells = PatternAudit.cells(id);
+            int roof = Integer.MIN_VALUE;
+            for (BlockPos gun : PatternAudit.find(id, "skydock:aether_cannon")) {
+                BlockPos crew = gun.relative(Direction.byName(PatternAudit.property(cells.get(gun), "facing")).getOpposite());
+                for (int up = 1; up <= 6; up++) if (cells.containsKey(crew.above(up))) { roof = Math.max(roof, crew.getY() + up); break; }
+            }
+            for (PatternAudit.Engine e : PatternAudit.engines(id))
+                for (BlockPos smoke : CivilShipsAuditTest.smokeCells(e)) {
+                    int top = twin.getValue() + FUNNEL, line = roof;
+                    for (BlockPos a : PatternAudit.find(id, "skydock:armour_plate"))
+                        if (Math.max(Math.abs(a.getX() - smoke.getX()), Math.abs(a.getZ() - smoke.getZ())) <= 6) line = Math.max(line, a.getY());
+                    assertTrue(top >= line + 2, id + ": the funnel over " + smoke + " tops out at y " + top + ", not two over the armour and roof at y " + line);
+                    BlockPos mouth = smoke.above(EffectMath.uptakeRise(cells::containsKey, smoke));
+                    assertEquals(top + 1, mouth.getY(), id + ": the smoke from " + smoke + " shows at " + mouth + ", not at the funnel mouth");
+                    for (int y = mouth.getY(); y <= mouth.getY() + 48; y++)
+                        assertFalse(cells.containsKey(new BlockPos(mouth.getX(), y, mouth.getZ())), id + ": the sky over the funnel mouth at " + mouth + " is closed");
                 }
         }
     }
