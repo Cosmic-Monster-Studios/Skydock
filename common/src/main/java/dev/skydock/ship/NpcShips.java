@@ -85,6 +85,7 @@ public final class NpcShips {
         ShipSavedData data = ShipSavedData.get(server);
         Ship ship = prototype(pattern, level.dimension(), pose);
         if (!ShipManager.roomFor(level, ship, pose)) return null;
+        boolean reused = !data.npcFree.isEmpty();
         int region = data.takeNpcRegion();
         if (region < 0) return null;
         ship.yard = ShipSavedData.yardOf(region);
@@ -92,7 +93,7 @@ public final class NpcShips {
         try {
             // the region is on disk as taken before a block goes into it, so a crash from here on still wipes it at the next start
             ShipTransfer.flush(server);
-            wipe(yard, ship.yard, ship.tier);
+            wipe(yard, ship.yard, wipeEnvelope(reused, ship.tier));
             ShipTransfer.pasteStates(ship, yard);
             presetEngines(yard, ship);
             ResourceKey<net.minecraft.world.level.storage.loot.LootTable> table = ResourceKey.create(Registries.LOOT_TABLE, Skydock.id("pirate/" + ship.tier.key()));
@@ -125,18 +126,54 @@ public final class NpcShips {
         }
     }
 
-    /** Removes a live NPC ship and wipes and frees its region. The caller settles or releases its stolen pods first. */
+    /**
+     * The whole envelope a region can hold: the largest tier's box. A region off the free list is wiped with it before a new hull goes
+     * in, so a larger hull whose wipe failed or never reached disk leaves nothing behind.
+     */
+    static final DockTier ENVELOPE = DockTier.DREADNOUGHT;
+    /** The envelope to wipe before pasting a {@code tier} hull: the whole region when it was reused, else the tier's own (a new region is empty). */
+    static DockTier wipeEnvelope(boolean reused, DockTier tier) { return reused ? ENVELOPE : tier; }
+
+    /**
+     * The live entry {@code ship} still holds: null unless it is an NPC ship whose entry is live and names the region its yard is in. A
+     * ship removed once has no entry, so a later pirate given the same region is never reached through it.
+     */
+    static ShipSavedData.NpcRegion liveEntry(ShipSavedData data, Ship ship) {
+        if (ship.kind != ShipKind.PIRATE || ship.yard == null) return null;
+        ShipSavedData.NpcRegion entry = data.npcLive.get(ship.id);
+        return entry == null || entry.region() != ShipSavedData.regionOf(ship.yard) ? null : entry;
+    }
+
+    /**
+     * Removes a live NPC ship and wipes and frees its region. The caller settles or releases its stolen pods first. A no-op, with a
+     * warning, for a player's ship or one that no longer holds its live region: a repeat call never wipes a region another pirate took.
+     */
     public static void remove(MinecraftServer server, Ship ship) {
         ShipSavedData data = ShipSavedData.get(server);
+        if (liveEntry(data, ship) == null) {
+            Skydock.LOGGER.warn("Not removing ship {}: it is not an NPC ship holding a live shipyard region", ship.id);
+            return;
+        }
         ShipManager.closeMenus(server, ship);
         ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
-        if (yard != null && ship.yard != null) wipe(yard, ship.yard, ship.tier);
-        data.ships.remove(ship.id); ShipManager.fleetChanged();
+        remove(data, ship, (corner, tier) -> { if (yard != null) wipe(yard, corner, tier); });
+        ShipManager.fleetChanged();
         ShipManager.releaseTickets(server, ship);
-        ShipSavedData.NpcRegion entry = data.npcLive.remove(ship.id);
-        if (entry != null) data.freeNpcRegion(entry.region());
-        data.setDirty();
         ShipNetwork.syncPlayers(server);
+    }
+    /**
+     * The saved-data side of {@link #remove(MinecraftServer, Ship)}: when {@code ship} holds its live entry, {@code wipe} clears that
+     * entry's region at its tier, and the ship, its entry and its region go. False, and nothing touched, otherwise.
+     */
+    static boolean remove(ShipSavedData data, Ship ship, java.util.function.BiConsumer<BlockPos, DockTier> wipe) {
+        ShipSavedData.NpcRegion entry = liveEntry(data, ship);
+        if (entry == null) return false;
+        wipe.accept(ShipSavedData.yardOf(entry.region()), entry.tier());
+        data.ships.remove(ship.id);
+        data.npcLive.remove(ship.id);
+        data.freeNpcRegion(entry.region());
+        data.setDirty();
+        return true;
     }
 
     /** At server start: every NPC ship left from the last run is gone, so its stolen pods are settled and its region wiped and freed. */
@@ -245,7 +282,26 @@ public final class NpcShips {
         });
     }
 
-    /** The pods {@code ship} holds, which it gives up: its list is emptied. Empty, and nothing changed, for a ship with no entry. */
+    /**
+     * Adds {@code cargo} to the pods NPC ship {@code ship} holds and writes the list to disk before returning, as a taken region is,
+     * so a crash after the theft still settles the pod at the next start. False, and nothing written, for a ship with no live entry.
+     */
+    public static boolean steal(MinecraftServer server, UUID ship, PodCargo cargo) { return steal(ShipSavedData.get(server), ship, cargo, () -> ShipTransfer.flush(server)); }
+    /** The same, with the durable write {@code flush}. When it throws, the pod is taken off the list again and the failure passes on. */
+    static boolean steal(ShipSavedData data, UUID ship, PodCargo cargo, Runnable flush) {
+        ShipSavedData.NpcRegion entry = data.npcLive.get(ship);
+        if (entry == null) return false;
+        entry.stolen().add(cargo); data.setDirty();
+        try { flush.run(); }
+        catch (RuntimeException e) { entry.stolen().remove(entry.stolen().size() - 1); throw e; }
+        return true;
+    }
+
+    /**
+     * The pods {@code ship} holds, which it gives up: its list is emptied. Empty, and nothing changed, for a ship with no entry. The
+     * emptied list is not written at once: it reaches disk with the next save, together with the settlement that follows it, so a crash
+     * between them leaves the pods listed and the next start settles them (settling is idempotent).
+     */
     public static List<PodCargo> takeStolen(ShipSavedData data, UUID ship) {
         ShipSavedData.NpcRegion entry = data.npcLive.get(ship);
         if (entry == null) return List.of();

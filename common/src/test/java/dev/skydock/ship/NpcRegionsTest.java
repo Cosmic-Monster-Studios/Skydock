@@ -171,4 +171,55 @@ class NpcRegionsTest {
         assertEquals(8, back.nextRegion); assertEquals(region, back.npcLive.get(id).region());
         assertTrue(back.releaseLive().stream().anyMatch(e -> e.region() == region), "the next start wipes and frees it");
     }
+
+    @Test void aRepeatRemoveNeverWipesTheRegionAnotherPirateTook() {
+        ShipSavedData data = new ShipSavedData(); data.nextRegion = 5;
+        Ship a = ship(ShipKind.PIRATE, 3); a.tier = DockTier.BRIG; data.ships.put(a.id, a);
+        data.npcLive.put(a.id, new ShipSavedData.NpcRegion(a.id, 3, DockTier.BRIG, new ArrayList<>()));
+        List<String> wiped = new ArrayList<>();
+        assertTrue(NpcShips.remove(data, a, (corner, tier) -> wiped.add(corner + " " + tier)));
+        assertEquals(List.of(ShipSavedData.yardOf(3) + " BRIG"), wiped, "its own region, at its entry's tier");
+        assertFalse(data.ships.containsKey(a.id)); assertFalse(data.npcLive.containsKey(a.id)); assertEquals(List.of(3), List.copyOf(data.npcFree));
+
+        Ship b = ship(ShipKind.PIRATE, data.takeNpcRegion()); data.ships.put(b.id, b);
+        data.npcLive.put(b.id, new ShipSavedData.NpcRegion(b.id, 3, DockTier.SCOUT, new ArrayList<>()));
+        assertFalse(NpcShips.remove(data, a, (corner, tier) -> wiped.add(corner + " " + tier)), "the second remove of the first pirate");
+        assertEquals(1, wiped.size(), "the region the second pirate holds is not wiped");
+        assertTrue(data.ships.containsKey(b.id)); assertEquals(3, data.npcLive.get(b.id).region()); assertTrue(data.npcFree.isEmpty());
+    }
+    @Test void removingAPlayerShipOrAStrayPirateChangesNothing() {
+        ShipSavedData data = new ShipSavedData(); data.nextRegion = 9;
+        Ship player = ship(ShipKind.PLAYER, 2); data.ships.put(player.id, player);
+        // even an entry filed under its id does not make a player's ship removable
+        data.npcLive.put(player.id, new ShipSavedData.NpcRegion(player.id, 2, DockTier.SCOUT, new ArrayList<>()));
+        Ship stray = ship(ShipKind.PIRATE, 6); data.ships.put(stray.id, stray);
+        data.npcLive.put(stray.id, new ShipSavedData.NpcRegion(stray.id, 7, DockTier.SCOUT, new ArrayList<>()));
+        Ship gone = ship(ShipKind.PIRATE, 8);
+        List<BlockPos> wiped = new ArrayList<>();
+        assertFalse(NpcShips.remove(data, player, (corner, tier) -> wiped.add(corner)), "a player's ship");
+        assertFalse(NpcShips.remove(data, stray, (corner, tier) -> wiped.add(corner)), "an entry naming another region");
+        assertFalse(NpcShips.remove(data, gone, (corner, tier) -> wiped.add(corner)), "no live entry");
+        assertTrue(wiped.isEmpty()); assertEquals(2, data.ships.size()); assertEquals(2, data.npcLive.size()); assertTrue(data.npcFree.isEmpty());
+        assertNull(NpcShips.liveEntry(data, player)); assertNull(NpcShips.liveEntry(data, stray)); assertNull(NpcShips.liveEntry(data, gone));
+    }
+    @Test void aReusedRegionIsWipedWithTheWholeRegionEnvelope() {
+        for (DockTier tier : DockTier.values()) {
+            assertTrue(NpcShips.ENVELOPE.width >= tier.width && NpcShips.ENVELOPE.height >= tier.height && NpcShips.ENVELOPE.length >= tier.length, tier + " fits the envelope");
+            assertEquals(NpcShips.ENVELOPE, NpcShips.wipeEnvelope(true, tier), "a reused region may hold an older, larger hull");
+            assertEquals(tier, NpcShips.wipeEnvelope(false, tier), "a new region is empty");
+        }
+        assertTrue(NpcShips.ENVELOPE.width <= 256 && NpcShips.ENVELOPE.length <= 256, "the envelope stays inside its 256-block region");
+    }
+    @Test void aStolenPodIsOnDiskBeforeTheTheftReturns() {
+        ShipSavedData data = new ShipSavedData(); UUID id = new UUID(6, 6); data.nextRegion = 4;
+        data.npcLive.put(id, new ShipSavedData.NpcRegion(id, 3, DockTier.SCOUT, new ArrayList<>()));
+        List<CompoundTag> written = new ArrayList<>();
+        assertTrue(NpcShips.steal(data, id, pod(41, 2), () -> written.add(data.save(new CompoundTag(), registries))));
+        assertEquals(1, written.size(), "written at once, as a taken region is");
+        assertEquals(List.of(pod(41, 2)), ShipSavedData.load(written.get(0), registries).npcLive.get(id).stolen(), "the pod is in what was written");
+        assertFalse(NpcShips.steal(data, new UUID(7, 7), pod(41, 3), () -> written.add(new CompoundTag())), "no live entry: nothing to hold it");
+        assertEquals(1, written.size());
+        assertThrows(RuntimeException.class, () -> NpcShips.steal(data, id, pod(41, 4), () -> { throw new IllegalStateException("disk full"); }));
+        assertEquals(List.of(pod(41, 2)), data.npcLive.get(id).stolen(), "a theft that could not be written is not kept");
+    }
 }
