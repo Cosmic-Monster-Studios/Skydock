@@ -89,6 +89,15 @@ class HarbourServicesTest {
         assertEquals("message.skydock.gantry_failed", HarbourServices.afterRepair(0, false), "every placement failed: blocks are still missing");
         assertEquals("", HarbourServices.afterRepair(3, false), "the restored line says it all");
     }
+    @Test void theUnusedFeeIsRefundedEvenWhenTheRestoreThrows() {
+        CargoProfile p = new CargoProfile(); p.reputation = 100;
+        assertTrue(HarbourServices.charge(p, 10));
+        assertEquals(4, HarbourServices.refunding(p, 10, () -> 4, n -> n), "the work's own result comes back");
+        assertEquals(96, p.balance(), "only the labour for what was done stays spent");
+        assertTrue(HarbourServices.charge(p, 10));
+        assertThrows(IllegalStateException.class, () -> HarbourServices.refunding(p, 10, () -> { throw new IllegalStateException("onPlace"); }, (Integer n) -> n));
+        assertEquals(96, p.balance(), "a restore that throws costs nothing");
+    }
     @Test void aQuoteSurvivesTheWire() {
         CompoundTag data = new CompoundTag(); data.putInt("Service", HarbourServices.GANTRY); data.putInt("Fee", 7); data.putString("Refusal", "");
         var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);

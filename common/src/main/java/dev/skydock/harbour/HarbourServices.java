@@ -189,6 +189,19 @@ public final class HarbourServices {
         return true;
     }
 
+    /**
+     * Runs paid work and refunds the part of {@code quoted} it did not use: {@code cost} of its result, or all of it when the work throws.
+     */
+    static <T> T refunding(CargoProfile profile, int quoted, java.util.function.Supplier<T> work, java.util.function.ToIntFunction<T> cost) {
+        T result = null;
+        try {
+            result = work.get();
+            return result;
+        } finally {
+            profile.spent -= quoted - (result == null ? 0 : cost.applyAsInt(result));
+        }
+    }
+
     /** One store a Fill can top up: its level and limit in full-load ticks, and how to bring it to a target level. */
     private record Store(double level, double limit, DoubleConsumer fillTo) {}
 
@@ -413,10 +426,9 @@ public final class HarbourServices {
             default -> { ShipManager.tell(player, refusal); return false; }
         }
         if (!charge(profile, quoted)) { ShipManager.tell(player, "message.skydock.harbour_fee_short", quoted, profile.balance()); return false; }
-        // Never more blocks than were paid for; what did not come back is refunded below.
-        ShipRepair.Result result = ShipRepair.restoreAll(player, ship, needs.restorable());
+        // Never more blocks than were paid for; what did not come back is refunded, all of it if the restore throws.
+        ShipRepair.Result result = refunding(profile, quoted, () -> ShipRepair.restoreAll(player, ship, needs.restorable()), r -> labourFor(r.restored()));
         int fee = labourFor(result.restored());
-        profile.spent -= quoted - fee;
         CargoService.syncInventory(player);
         data.keep(player.getUUID(), profile);
         data.setDirty();
