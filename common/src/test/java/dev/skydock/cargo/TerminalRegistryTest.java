@@ -37,11 +37,11 @@ class TerminalRegistryTest {
         CargoSavedData data = new CargoSavedData(); data.registerTerminal(at(292, -598), new BlockPos(292, 71, -591));
         GlobalPos site = at(296, -600), otherDimension = GlobalPos.of(Level.NETHER, new BlockPos(296, 64, -600));
         data.terminals.put(at(5000, 0), new CargoSavedData.Terminal(at(5000, 0), new BlockPos(5000, 64, 0), false));
-        assertTrue(TerminalSites.shadowed(data.terminals.values(), site));
-        assertTrue(TerminalSites.shadowed(data.terminals.values(), at(292 + 64, -598)));
-        assertFalse(TerminalSites.shadowed(data.terminals.values(), at(292 + 65, -598)));
-        assertFalse(TerminalSites.shadowed(data.terminals.values(), otherDimension));
-        assertFalse(TerminalSites.shadowed(data.terminals.values(), at(5010, 0)), "only generated terminals shadow a site");
+        assertTrue(TerminalSites.shadowed(data.terminals.values(), site, CargoSavedData.TerminalKind.OUTPOST));
+        assertTrue(TerminalSites.shadowed(data.terminals.values(), at(292 + 64, -598), CargoSavedData.TerminalKind.OUTPOST));
+        assertFalse(TerminalSites.shadowed(data.terminals.values(), at(292 + 65, -598), CargoSavedData.TerminalKind.OUTPOST));
+        assertFalse(TerminalSites.shadowed(data.terminals.values(), otherDimension, CargoSavedData.TerminalKind.OUTPOST));
+        assertFalse(TerminalSites.shadowed(data.terminals.values(), at(5010, 0), CargoSavedData.TerminalKind.OUTPOST), "only generated terminals shadow a site");
     }
     @Test void padOffsetTurnsWithTheBlock() {
         BlockPos pos = new BlockPos(10, 70, 10), offset = new BlockPos(0, 0, -7);
@@ -104,11 +104,11 @@ class TerminalRegistryTest {
         data.terminals.put(predictedNear, new CargoSavedData.Terminal(predictedNear, predictedNear.pos(), false));
         data.terminals.put(far, new CargoSavedData.Terminal(far, far.pos(), false));
         data.removeTerminal(terminal, true);
-        assertEquals(java.util.Set.of(terminal), data.retired);
+        assertEquals(java.util.Set.of(new CargoSavedData.RetiredSite(terminal, CargoSavedData.TerminalKind.OUTPOST)), data.retired);
         assertEquals(java.util.Set.of(far), data.terminals.keySet(), "a predicted site at the destroyed outpost goes with it");
-        assertTrue(TerminalSites.retired(data.retired, site));
-        assertFalse(TerminalSites.retired(data.retired, at(-1020 + 65, -950)));
-        assertFalse(TerminalSites.retired(data.retired, GlobalPos.of(Level.NETHER, site.pos())));
+        assertTrue(TerminalSites.retired(data.retired, site, CargoSavedData.TerminalKind.OUTPOST));
+        assertFalse(TerminalSites.retired(data.retired, at(-1020 + 65, -950), CargoSavedData.TerminalKind.OUTPOST));
+        assertFalse(TerminalSites.retired(data.retired, GlobalPos.of(Level.NETHER, site.pos()), CargoSavedData.TerminalKind.OUTPOST));
         assertEquals(data.retired, CargoSavedData.load(data.save(new CompoundTag(), null), null).retired, "retired positions are saved");
         CargoProfile p = new CargoProfile(); Contract c = new Contract(1, far, terminal, 1, CrateRank.TIN, "cargo.skydock.grain", 1, 0); p.contracts.put(1L, c);
         assertEquals(java.util.List.of(c), CargoService.failGone(data, p), "a contract bound for it fails");
@@ -140,16 +140,16 @@ class TerminalRegistryTest {
         data.removeTerminal(terminal, false);
         assertTrue(data.retired.isEmpty(), "a command-placed terminal has no outpost to retire");
         assertTrue(data.terminals.isEmpty());
-        assertFalse(TerminalSites.retired(data.retired, outpost), "a real outpost near it can still be predicted");
+        assertFalse(TerminalSites.retired(data.retired, outpost, CargoSavedData.TerminalKind.OUTPOST), "a real outpost near it can still be predicted");
     }
     @Test void aLevelWithoutOutpostsForgetsItsPredictions() {
         GlobalPos site = at(1000, 1000), generated = at(-500, 0), nether = GlobalPos.of(Level.NETHER, new BlockPos(1000, 64, 1000));
         CargoSavedData data = withSite(site); data.registerTerminal(generated, generated.pos());
         data.terminals.put(nether, new CargoSavedData.Terminal(nether, nether.pos(), false)); data.setDirty(false);
-        assertTrue(TerminalSites.dropPredicted(data, Level.OVERWORLD));
+        assertTrue(TerminalSites.dropPredicted(data, Level.OVERWORLD, CargoSavedData.TerminalKind.OUTPOST));
         assertEquals(java.util.Set.of(generated, nether), data.terminals.keySet(), "only predictions in that dimension go");
         assertTrue(data.isDirty());
         data.setDirty(false);
-        assertFalse(TerminalSites.dropPredicted(data, Level.OVERWORLD)); assertFalse(data.isDirty());
+        assertFalse(TerminalSites.dropPredicted(data, Level.OVERWORLD, CargoSavedData.TerminalKind.OUTPOST)); assertFalse(data.isDirty());
     }
 }

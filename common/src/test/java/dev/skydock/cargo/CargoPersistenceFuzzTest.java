@@ -102,8 +102,8 @@ class CargoPersistenceFuzzTest {
     static CargoSavedData savedData(Random r) {
         CargoSavedData data = new CargoSavedData();
         List<GlobalPos> terminals = new ArrayList<>();
-        for (int i = r.nextInt(6); i > 0; i--) { GlobalPos t = pos(r); terminals.add(t); data.terminals.put(t, new CargoSavedData.Terminal(t, BlockPos.of(Fuzz.edgyLong(r)), r.nextBoolean())); }
-        for (int i = r.nextInt(3); i > 0; i--) data.retired.add(pos(r));
+        for (int i = r.nextInt(6); i > 0; i--) { GlobalPos t = pos(r); terminals.add(t); data.terminals.put(t, new CargoSavedData.Terminal(t, BlockPos.of(Fuzz.edgyLong(r)), r.nextBoolean(), Fuzz.pick(r, List.of(CargoSavedData.TerminalKind.values())))); }
+        for (int i = r.nextInt(3); i > 0; i--) data.retired.add(new CargoSavedData.RetiredSite(pos(r), Fuzz.pick(r, List.of(CargoSavedData.TerminalKind.values()))));
         for (int i = r.nextInt(4); i > 0; i--) data.profiles.put(new UUID(r.nextLong(), r.nextLong()), profile(r, terminals));
         data.wind = new CargoSavedData.Wind(r.nextDouble() * Math.PI * 2, r.nextDouble() * 2, Fuzz.edgyLong(r));
         for (int i = r.nextInt(6); i > 0; i--) data.voided.add(Fuzz.edgyLong(r));

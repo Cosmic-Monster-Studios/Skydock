@@ -45,16 +45,16 @@ public final class TerminalSites {
         RandomSpreadStructurePlacement placement = structure.isEmpty() ? null
                 : placement(level.getServer().getWorldData().worldGenOptions().generateStructures(), level.getChunkSource().getGeneratorState().getPlacementsForStructure(structure.get()));
         // Predictions recorded before (another generator, or structures since turned off) name outposts that will never generate here.
-        if (placement == null) dropPredicted(data, level.dimension());
+        if (placement == null) dropPredicted(data, level.dimension(), CargoSavedData.TerminalKind.OUTPOST);
         Map<GlobalPos, CargoSavedData.Terminal> found = new LinkedHashMap<>();
         for (CargoSavedData.Terminal t : data.terminals.values())
-            if (t.pos().dimension().equals(level.dimension()) && inBand(from, t.pos().pos(), min, max) && (t.generated() || !shadowed(data.terminals.values(), t.pos()) && !retired(data.retired, t.pos()))) found.put(t.pos(), t);
+            if (t.pos().dimension().equals(level.dimension()) && inBand(from, t.pos().pos(), min, max) && (t.generated() || !shadowed(data.terminals.values(), t.pos(), t.kind()) && !retired(data.retired, t.pos(), t.kind()))) found.put(t.pos(), t);
         if (placement != null) {
             boolean added = false;
             for (ChunkPos chunk : predicted(level, placement, from, min, max)) {
                 BlockPos centre = middle(chunk, level.getSeaLevel());
                 GlobalPos pos = GlobalPos.of(level.dimension(), centre);
-                if (found.containsKey(pos) || data.terminals.containsKey(pos) || !inBand(from, centre, min, max) || shadowed(data.terminals.values(), pos) || retired(data.retired, pos)) continue;
+                if (found.containsKey(pos) || data.terminals.containsKey(pos) || !inBand(from, centre, min, max) || shadowed(data.terminals.values(), pos, CargoSavedData.TerminalKind.OUTPOST) || retired(data.retired, pos, CargoSavedData.TerminalKind.OUTPOST)) continue;
                 if (level.structureManager().checkStructurePresence(chunk, structure.get().value(), placement, false) == StructureCheckResult.START_NOT_PRESENT) continue;
                 CargoSavedData.Terminal site = new CargoSavedData.Terminal(pos, centre, false);
                 data.terminals.put(pos, site); found.put(pos, site); added = true;
@@ -64,9 +64,9 @@ public final class TerminalSites {
         return new ArrayList<>(found.keySet());
     }
 
-    /** Drops every recorded ungenerated (predicted) terminal in {@code dimension}, dirtying the data if any went; returns whether any did. */
-    static boolean dropPredicted(CargoSavedData data, ResourceKey<Level> dimension) {
-        boolean dropped = data.terminals.values().removeIf(t -> !t.generated() && t.pos().dimension().equals(dimension));
+    /** Drops every recorded ungenerated (predicted) terminal of this kind in {@code dimension}, dirtying the data if any went; returns whether any did. */
+    static boolean dropPredicted(CargoSavedData data, ResourceKey<Level> dimension, CargoSavedData.TerminalKind kind) {
+        boolean dropped = data.terminals.values().removeIf(t -> !t.generated() && t.kind() == kind && t.pos().dimension().equals(dimension));
         if (dropped) data.setDirty();
         return dropped;
     }
@@ -106,15 +106,16 @@ public final class TerminalSites {
     }
     private static BlockPos middle(ChunkPos chunk, int y) { return new BlockPos(chunk.getMiddleBlockX(), y, chunk.getMiddleBlockZ()); }
 
-    /** Whether a generated terminal stands within {@link CargoService#SITE_MATCH} blocks horizontally of {@code site} in its dimension. */
-    static boolean shadowed(Collection<CargoSavedData.Terminal> terminals, GlobalPos site) {
-        for (CargoSavedData.Terminal t : terminals) if (t.generated() && t.pos().dimension().equals(site.dimension()) && Offers.distance(t.pos().pos(), site.pos()) <= CargoService.SITE_MATCH) return true;
+    /** Whether a generated terminal of this kind stands within {@link CargoService#SITE_MATCH} blocks horizontally of {@code site} in its dimension. */
+    public static boolean shadowed(Collection<CargoSavedData.Terminal> terminals, GlobalPos site, CargoSavedData.TerminalKind kind) {
+        for (CargoSavedData.Terminal t : terminals) if (t.generated() && t.kind() == kind && t.pos().dimension().equals(site.dimension()) && Offers.distance(t.pos().pos(), site.pos()) <= CargoService.SITE_MATCH) return true;
         return false;
     }
 
-    /** Whether {@code site} lies within {@link CargoService#SITE_MATCH} blocks horizontally of a retired terminal in its dimension. */
-    static boolean retired(Collection<GlobalPos> retired, GlobalPos site) {
-        for (GlobalPos r : retired) if (r.dimension().equals(site.dimension()) && Offers.distance(r.pos(), site.pos()) <= CargoService.SITE_MATCH) return true;
+    /** Whether {@code site} lies within {@link CargoService#SITE_MATCH} blocks horizontally of a retired terminal of this kind in its dimension. */
+    public static boolean retired(Collection<CargoSavedData.RetiredSite> retired, GlobalPos site, CargoSavedData.TerminalKind kind) {
+        for (CargoSavedData.RetiredSite r : retired)
+            if (r.kind() == kind && r.pos().dimension().equals(site.dimension()) && Offers.distance(r.pos().pos(), site.pos()) <= CargoService.SITE_MATCH) return true;
         return false;
     }
 

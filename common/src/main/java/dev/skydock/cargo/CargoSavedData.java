@@ -8,9 +8,26 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 import java.util.*;
 
-/** World-wide cargo state: terminals, retired terminal positions, every player's profile, the shared wind and abandoned contract ids. */
+/**
+ * World-wide cargo state: terminals, retired terminal sites, every player's profile, the shared wind and abandoned contract ids.
+ * Every terminal is an outpost or a harbour, and predictions, retired sites and contract destinations match only terminals of
+ * their own kind.
+ */
 public final class CargoSavedData extends SavedData {
-    public record Terminal(GlobalPos pos, BlockPos pad, boolean generated) {}
+    /** What a terminal stands at: a cargo outpost or a sky harbour. Saves from before kinds read as outposts. */
+    public enum TerminalKind {
+        OUTPOST, HARBOUR;
+        /** The lower-case name saved as {@code Kind}. */
+        public String key() { return name().toLowerCase(Locale.ROOT); }
+        /** HARBOUR for {@code "harbour"}, OUTPOST for anything else (an old save without the key, or an unknown one); never throws. */
+        public static TerminalKind parse(String key) { return HARBOUR.key().equals(key) ? HARBOUR : OUTPOST; }
+    }
+    public record Terminal(GlobalPos pos, BlockPos pad, boolean generated, TerminalKind kind) {
+        /** An outpost terminal. */
+        public Terminal(GlobalPos pos, BlockPos pad, boolean generated) { this(pos, pad, generated, TerminalKind.OUTPOST); }
+    }
+    /** Where a generated terminal of this kind was destroyed. */
+    public record RetiredSite(GlobalPos pos, TerminalKind kind) {}
     public record Wind(double angle, double speed, long changedAt) {}
 
     public static final long WIND_PERIOD = 6_000;
@@ -19,30 +36,40 @@ public final class CargoSavedData extends SavedData {
     public final Map<UUID, CargoProfile> profiles = new LinkedHashMap<>();
     public Wind wind = new Wind(0, 0, 0);
     public final Set<Long> voided = new TreeSet<>();
-    /** Where terminals that generated with an outpost were destroyed; their outposts' structure starts remain, so no site is predicted near one again. */
-    public final Set<GlobalPos> retired = new LinkedHashSet<>();
+    /** Where terminals that generated with an outpost or harbour were destroyed; their structure starts remain, so no site of that kind is predicted near one again. */
+    public final Set<RetiredSite> retired = new LinkedHashSet<>();
 
     public static CargoSavedData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(CargoSavedData::new, CargoSavedData::load, null), "skydock_cargo");
     }
-    /** Records a generated terminal, dropping any predicted site within 64 blocks horizontally in the same dimension; site walks are walked afresh. */
-    public void registerTerminal(GlobalPos pos, BlockPos pad) {
-        terminals.values().removeIf(t -> !t.generated() && t.pos().dimension().equals(pos.dimension()) && Offers.distance(t.pos().pos(), pos.pos()) <= 64);
-        terminals.put(pos, new Terminal(pos, pad, true)); setDirty(); TerminalSites.CACHE.clear();
+    /** Records a generated outpost terminal; see {@link #registerTerminal(GlobalPos, BlockPos, TerminalKind)}. */
+    public void registerTerminal(GlobalPos pos, BlockPos pad) { registerTerminal(pos, pad, TerminalKind.OUTPOST); }
+    /**
+     * Records a generated terminal of this kind, dropping any predicted site of the same kind within 64 blocks horizontally in the same
+     * dimension; site walks are walked afresh.
+     */
+    public void registerTerminal(GlobalPos pos, BlockPos pad, TerminalKind kind) {
+        terminals.values().removeIf(t -> !t.generated() && t.kind() == kind && t.pos().dimension().equals(pos.dimension()) && Offers.distance(t.pos().pos(), pos.pos()) <= 64);
+        terminals.put(pos, new Terminal(pos, pad, true, kind)); setDirty(); TerminalSites.CACHE.clear();
     }
-    /** Registers a generated terminal that is missing from the registry (or recorded only as a predicted site), un-retiring its position; true when it did. */
-    public boolean ensureTerminal(GlobalPos pos, BlockPos pad) {
+    /** Ensures a generated outpost terminal; see {@link #ensureTerminal(GlobalPos, BlockPos, TerminalKind)}. */
+    public boolean ensureTerminal(GlobalPos pos, BlockPos pad) { return ensureTerminal(pos, pad, TerminalKind.OUTPOST); }
+    /** Registers a generated terminal that is missing from the registry (or recorded only as a predicted site), un-retiring its site; true when it did. */
+    public boolean ensureTerminal(GlobalPos pos, BlockPos pad, TerminalKind kind) {
         Terminal known = terminals.get(pos); if (known != null && known.generated()) return false;
-        retired.remove(pos); registerTerminal(pos, pad); return true;
+        retired.remove(new RetiredSite(pos, kind)); registerTerminal(pos, pad, kind); return true;
     }
     /**
-     * Drops the terminal and every board shown at it. One that generated with an outpost ({@code outpost}) is retired, taking any predicted
-     * site near it along, so contracts bound for it fail rather than follow a prediction of the outpost that is already there. A terminal
-     * placed by hand is not retired, so a real outpost near it is still predicted.
+     * Drops the terminal and every board shown at it. One that generated with its outpost or harbour ({@code fromStructure}) is retired as
+     * its kind, taking any predicted site of that kind near it along, so contracts bound for it fail rather than follow a prediction of the
+     * structure that is already there. A terminal placed by hand is not retired, so a real structure near it is still predicted.
      */
-    public void removeTerminal(GlobalPos pos, boolean outpost) {
+    public void removeTerminal(GlobalPos pos, boolean fromStructure) {
         Terminal removed = terminals.remove(pos); if (removed == null) return;
-        if (removed.generated() && outpost) { retired.add(pos); terminals.values().removeIf(t -> !t.generated() && TerminalSites.retired(List.of(pos), t.pos())); }
+        if (removed.generated() && fromStructure) {
+            RetiredSite site = new RetiredSite(pos, removed.kind()); retired.add(site);
+            terminals.values().removeIf(t -> !t.generated() && TerminalSites.retired(List.of(site), t.pos(), t.kind()));
+        }
         for (CargoProfile p : profiles.values()) { p.offers.remove(pos); p.offersRefreshed.remove(pos); }
         setDirty(); TerminalSites.CACHE.clear();
     }
@@ -89,9 +116,9 @@ public final class CargoSavedData extends SavedData {
         CargoSavedData data = new CargoSavedData();
         each(tag.getList("Terminals", Tag.TAG_COMPOUND), "terminal", saved -> {
             GlobalPos pos = Contract.loadPos(saved.get("Pos"));
-            data.terminals.put(pos, new Terminal(pos, BlockPos.of(saved.getLong("Pad")), saved.getBoolean("Generated")));
+            data.terminals.put(pos, new Terminal(pos, BlockPos.of(saved.getLong("Pad")), saved.getBoolean("Generated"), TerminalKind.parse(saved.getString("Kind"))));
         });
-        each(tag.getList("Retired", Tag.TAG_COMPOUND), "retired terminal", saved -> data.retired.add(Contract.loadPos(saved)));
+        each(tag.getList("Retired", Tag.TAG_COMPOUND), "retired terminal", saved -> data.retired.add(new RetiredSite(Contract.loadPos(saved), TerminalKind.parse(saved.getString("Kind")))));
         each(tag.getList("Profiles", Tag.TAG_COMPOUND), "profile", saved -> data.profiles.put(saved.getUUID("Player"), CargoProfile.load(saved.getCompound("Profile"))));
         // Boards at terminals that are gone would only be synced for nothing.
         for (CargoProfile p : data.profiles.values()) { p.offers.keySet().retainAll(data.terminals.keySet()); p.offersRefreshed.keySet().retainAll(data.terminals.keySet()); }
@@ -108,9 +135,9 @@ public final class CargoSavedData extends SavedData {
     }
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag terms = new ListTag();
-        terminals.values().forEach(t -> { CompoundTag c = new CompoundTag(); c.put("Pos", Contract.savePos(t.pos())); c.putLong("Pad", t.pad().asLong()); c.putBoolean("Generated", t.generated()); terms.add(c); });
+        terminals.values().forEach(t -> { CompoundTag c = new CompoundTag(); c.put("Pos", Contract.savePos(t.pos())); c.putLong("Pad", t.pad().asLong()); c.putBoolean("Generated", t.generated()); kind(c, t.kind()); terms.add(c); });
         tag.put("Terminals", terms);
-        ListTag gone = new ListTag(); retired.forEach(r -> gone.add(Contract.savePos(r))); tag.put("Retired", gone);
+        ListTag gone = new ListTag(); retired.forEach(r -> { CompoundTag c = Contract.savePos(r.pos()); kind(c, r.kind()); gone.add(c); }); tag.put("Retired", gone);
         ListTag profs = new ListTag();
         profiles.forEach((id, p) -> { CompoundTag c = new CompoundTag(); c.putUUID("Player", id); c.put("Profile", p.save()); profs.add(c); });
         tag.put("Profiles", profs);
@@ -118,4 +145,6 @@ public final class CargoSavedData extends SavedData {
         tag.putLongArray("Voided", voided.stream().mapToLong(Long::longValue).toArray());
         return tag;
     }
+    /** Writes {@code Kind} only for a harbour, so outposts save as they did before kinds. */
+    private static void kind(CompoundTag tag, TerminalKind kind) { if (kind != TerminalKind.OUTPOST) tag.putString("Kind", kind.key()); }
 }

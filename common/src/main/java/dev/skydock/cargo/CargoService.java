@@ -54,13 +54,25 @@ public final class CargoService {
 
     /**
      * The registered terminal a contract delivers to: its destination when that is still registered, else the first real (generated or
-     * command-placed) terminal in the same dimension within {@link #SITE_MATCH} blocks of it horizontally; null when there is none.
+     * command-placed) terminal of the destination's {@linkplain #kindOf kind} in the same dimension within {@link #SITE_MATCH} blocks of
+     * it horizontally; null when there is none.
      */
     public static GlobalPos resolveDestination(Map<GlobalPos, CargoSavedData.Terminal> terminals, GlobalPos destination) {
         if (terminals.containsKey(destination)) return destination;
+        CargoSavedData.TerminalKind kind = kindOf(terminals, destination);
         for (CargoSavedData.Terminal t : terminals.values())
-            if (t.generated() && t.pos().dimension().equals(destination.dimension()) && Offers.distance(t.pos().pos(), destination.pos()) <= SITE_MATCH) return t.pos();
+            if (t.generated() && t.kind() == kind && t.pos().dimension().equals(destination.dimension()) && Offers.distance(t.pos().pos(), destination.pos()) <= SITE_MATCH) return t.pos();
         return null;
+    }
+
+    /**
+     * The kind of terminal a contract destination names: the registered terminal's own kind, else (a prediction since dropped) a harbour
+     * exactly when it stands at a harbour deck's height, else an outpost.
+     */
+    static CargoSavedData.TerminalKind kindOf(Map<GlobalPos, CargoSavedData.Terminal> terminals, GlobalPos destination) {
+        CargoSavedData.Terminal known = terminals.get(destination);
+        if (known != null) return known.kind();
+        return destination.pos().getY() == dev.skydock.harbour.HarbourStructure.STAND_Y ? CargoSavedData.TerminalKind.HARBOUR : CargoSavedData.TerminalKind.OUTPOST;
     }
 
     /**
