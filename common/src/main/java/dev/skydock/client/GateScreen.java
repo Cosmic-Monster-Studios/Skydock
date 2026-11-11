@@ -30,6 +30,12 @@ public final class GateScreen extends AbstractContainerScreen<GateMenu> {
     private static final int DARK = 0xFF132C31, TEAL = 0xFF4FA89C, CANVAS = 0xFFE7D6AA, BRASS = 0xFFC69852, PANEL = 0xFF1C3A3F, DIM = 0xFF8FA9A6;
     private static final String[] TIERS = {"scout", "brig", "cruiser", "dreadnought"};
     private static final int COLUMN = 12, COLUMN_WIDTH = 120, BOARD = 144, ROW = 10;
+    /**
+     * The start gate's layout, from the screen's top: the tier tabs, then ten board rows at a tighter pitch, the panel's end, and the Reset
+     * button below it. The height keeps the whole screen (with its border) inside 240 scaled pixels, a small window at GUI scale 2.
+     */
+    static final int START_HEIGHT = 232, TABS_Y = 88, TAB_HEIGHT = 16, ROWS_Y = 107, BOARD_ROW = 9, PANEL_END = START_HEIGHT - 28,
+            RESET_Y = START_HEIGHT - 24, RESET_HEIGHT = 18;
     private final boolean start;
     private int number = 1, channel, radius = RaceGeometry.DEFAULT_RADIUS, laps = 1;
     private String name = "";
@@ -45,7 +51,7 @@ public final class GateScreen extends AbstractContainerScreen<GateMenu> {
         start = gate != null && gate.start();
         if (gate != null) { number = gate.number; channel = gate.channel; radius = gate.radius; laps = gate.laps; name = gate.courseName; }
         imageWidth = start ? 330 : COLUMN_WIDTH + 2 * COLUMN;
-        imageHeight = start ? 222 : 150;
+        imageHeight = start ? START_HEIGHT : 150;
     }
 
     private Optional<RaceNetwork.BoardView> board() { return ClientRace.board().filter(b -> b.gate().equals(menu.gate)); }
@@ -72,11 +78,11 @@ public final class GateScreen extends AbstractContainerScreen<GateMenu> {
             for (int i = 0; i < TIERS.length; i++) {
                 int index = i;
                 tabs.add(addRenderableWidget(Button.builder(Component.translatable(tierKey(TIERS[i])), b -> tier = index)
-                        .bounds(leftPos + BOARD + i * 44, topPos + 88, 42, 16).build()));
+                        .bounds(leftPos + BOARD + i * 44, topPos + TABS_Y, 42, TAB_HEIGHT).build()));
             }
             reset = addRenderableWidget(Button.builder(Component.translatable("gui.skydock.race_reset"), b -> {
                 if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
-            }).bounds(leftPos + imageWidth - 12 - 80, topPos + imageHeight - 26, 80, 18).build());
+            }).bounds(leftPos + imageWidth - 12 - 80, topPos + RESET_Y, 80, RESET_HEIGHT).build());
         }
         save = addRenderableWidget(Button.builder(Component.translatable("gui.skydock.gate_save"),
                 b -> RaceNetwork.configure(menu.containerId, menu.gate, number, channel, radius, start ? name : "", laps)).bounds(x, saveY, COLUMN_WIDTH, 20).build());
@@ -121,7 +127,7 @@ public final class GateScreen extends AbstractContainerScreen<GateMenu> {
         g.fill(leftPos - 2, topPos - 2, leftPos + imageWidth + 2, topPos + imageHeight + 2, BRASS);
         g.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, DARK);
         g.fill(leftPos, topPos, leftPos + imageWidth, topPos + 5, TEAL);
-        if (start) g.fill(leftPos + BOARD - 4, topPos + 18, leftPos + imageWidth - 8, topPos + imageHeight - 30, PANEL);
+        if (start) g.fill(leftPos + BOARD - 4, topPos + 18, leftPos + imageWidth - 8, topPos + PANEL_END, PANEL);
         // The channel's swatch on its button.
         int swatch = 0xFF000000 | DyeColor.byId(channel).getTextureDiffuseColor() & 0xFFFFFF;
         g.fill(leftPos + COLUMN + 4, topPos + 20 + 24 + 5, leftPos + COLUMN + 14, topPos + 20 + 24 + 15, swatch);
@@ -160,14 +166,14 @@ public final class GateScreen extends AbstractContainerScreen<GateMenu> {
                 g.drawString(font, line, BOARD, y, i == 0 ? BRASS : 0xFFFFFFFF, false); y += ROW;
             }
         List<RaceSavedData.Row> rows = view.boards().getOrDefault(TIERS[tier], List.of());
-        y = 110;
+        y = ROWS_Y;
         if (rows.isEmpty()) { g.drawString(font, I18n.get("gui.skydock.race_no_runs"), BOARD, y, DIM, false); return; }
         for (int i = 0; i < rows.size() && i < RaceSavedData.BOARD_ROWS; i++) {
             RaceSavedData.Row row = rows.get(i);
             String ship = row.ship().isEmpty() ? I18n.get("gui.skydock.race_unnamed") : row.ship();
             String text = I18n.get("gui.skydock.race_row", i + 1, row.playerName(), ship, Medals.time(row.time()), Medals.time(row.bestLap()), row.day());
             g.drawString(font, font.plainSubstrByWidth(text, width), BOARD, y, i == 0 ? CANVAS : 0xFFFFFFFF, false);
-            y += ROW;
+            y += BOARD_ROW;
         }
     }
 
