@@ -23,6 +23,10 @@ class PremiumOffersTest {
         Offer base = new Offer(7, THERE, 2, CrateRank.COPPER, "cargo.skydock.name.silk", 2, 3, 25);
         assertEquals(new Offer(7, THERE, 2, CrateRank.BRASS, "cargo.skydock.name.silk", 3, 4, 38, true), Offers.premium(base));
     }
+    @Test void aPremiumOfferIsNotMadePremiumTwice() {
+        Offer once = Offers.premium(new Offer(7, THERE, 2, CrateRank.COPPER, "cargo.skydock.name.silk", 2, 3, 25));
+        assertSame(once, Offers.premium(once));
+    }
     @Test void premiumStopsAtAetherAndFourPodsAndNeverOverflows() {
         Offer p = Offers.premium(new Offer(1, THERE, 5, CrateRank.AETHER, "x", 4, 5, Integer.MAX_VALUE));
         assertEquals(CrateRank.AETHER, p.crate()); assertEquals(4, p.pods()); assertEquals(Integer.MAX_VALUE, p.reputationPerPod());

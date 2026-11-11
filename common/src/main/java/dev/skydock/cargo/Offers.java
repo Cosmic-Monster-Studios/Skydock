@@ -37,8 +37,9 @@ public final class Offers {
         return board(at, playerRank, harbours, outposts, wider, random, ids, cargoNames).stream().map(Offers::premium).toList();
     }
 
-    /** A premium copy of the offer: a crate one rank up (at most Aether), one more pod (at most {@link #PREMIUM_MAX_PODS}), one more day and half again the reputation. */
+    /** A premium copy of the offer: a crate one rank up (at most Aether), one more pod (at most {@link #PREMIUM_MAX_PODS}), one more day and half again the reputation. An offer already premium is returned as it is. */
     public static Offer premium(Offer offer) {
+        if (offer.premium()) return offer;
         CrateRank crate = CrateRank.values()[Math.min(offer.crate().ordinal() + 1, CrateRank.AETHER.ordinal())];
         int reputation = (int) Math.min(Integer.MAX_VALUE, Math.round(offer.reputationPerPod() * 1.5));
         return new Offer(offer.id(), offer.destination(), offer.rankLevel(), crate, offer.cargoKey(), Math.min(PREMIUM_MAX_PODS, offer.pods() + 1),
