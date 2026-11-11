@@ -228,7 +228,7 @@ public final class SkydockCommands {
         if (!(hit instanceof BlockHitResult block) || hit.getType() != HitResult.Type.BLOCK || !(player.level().getBlockEntity(block.getBlockPos()) instanceof CargoTerminalBlockEntity terminal)) {
             source.sendFailure(Component.translatable("message.skydock.cargo_cmd_no_terminal")); return 0;
         }
-        CargoSavedData.get(source.getServer()).registerTerminal(GlobalPos.of(player.level().dimension(), terminal.getBlockPos()), terminal.pad());
+        CargoSavedData.get(source.getServer()).registerTerminal(GlobalPos.of(player.level().dimension(), terminal.getBlockPos()), terminal.pad(), terminal.kind());
         source.sendSuccess(() -> Component.translatable("message.skydock.cargo_cmd_placed", terminal.getBlockPos().toShortString(), terminal.pad().toShortString()), true);
         return 1;
     }

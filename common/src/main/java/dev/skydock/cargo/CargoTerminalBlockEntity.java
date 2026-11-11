@@ -21,12 +21,16 @@ import net.minecraft.world.level.block.state.BlockState;
  * A terminal generated with an outpost carries {@code PadOffset}, the pad centre relative to the block for a terminal facing north,
  * rotated here with the block. On its first server tick after every load it checks that it is registered, registering itself if not
  * (a crash can save its chunk but not the cargo file), and it spawns two villagers on the pad, once. A hand-placed terminal has its
- * pad 5 blocks in front and joins the network only through {@code /skydock cargo terminal place}.
+ * pad 5 blocks in front and joins the network only through {@code /skydock cargo terminal place}. A harbour master is the same block
+ * entity: one generated with a harbour carries {@code Harbour} and never spawns villagers (they would walk off the platform), and any
+ * harbour master block, generated or placed by hand, registers as a harbour.
  */
 public final class CargoTerminalBlockEntity extends BlockEntity {
     static final BlockPos HAND_PLACED_OFFSET = new BlockPos(0, 0, -5);
     private BlockPos padOffset;
     private boolean spawnedVillagers;
+    /** Whether this terminal generated with a sky harbour (NBT {@code Harbour}, written when true). */
+    private boolean harbour;
     /** Transient: whether the registry was checked since this terminal loaded. */
     private boolean checked;
     public CargoTerminalBlockEntity(BlockPos pos, BlockState state) { super(SkydockBlocks.CARGO_TERMINAL_ENTITY.get(), pos, state); }
@@ -43,13 +47,22 @@ public final class CargoTerminalBlockEntity extends BlockEntity {
     }
 
     /** Only a generated terminal (one with a pad offset) ticks: to check its registration once per load, and to spawn its villagers once ever. */
+    /** The kind this terminal registers as: a harbour when it generated with one or is a harbour master block. */
+    public CargoSavedData.TerminalKind kind() { return kindOf(harbour, getBlockState().is(SkydockBlocks.HARBOUR_MASTER.get())); }
+    static CargoSavedData.TerminalKind kindOf(boolean harbourFlag, boolean harbourBlock) {
+        return harbourFlag || harbourBlock ? CargoSavedData.TerminalKind.HARBOUR : CargoSavedData.TerminalKind.OUTPOST;
+    }
+    /** Only an outpost terminal that has not yet spawned its two villagers wants them. */
+    static boolean wantsVillagers(boolean harbour, boolean spawned) { return !harbour && !spawned; }
+
     static boolean needsTick(boolean checked, boolean spawnedVillagers, BlockPos padOffset) { return padOffset != null && !(checked && spawnedVillagers); }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, CargoTerminalBlockEntity terminal) {
-        if (!needsTick(terminal.checked, terminal.spawnedVillagers, terminal.padOffset) || !(level instanceof ServerLevel server)) return;
+        boolean wantsVillagers = wantsVillagers(terminal.harbour, terminal.spawnedVillagers);
+        if (!needsTick(terminal.checked, !wantsVillagers, terminal.padOffset) || !(level instanceof ServerLevel server)) return;
         BlockPos pad = terminal.pad();
-        if (!terminal.checked) { CargoSavedData.get(server.getServer()).ensureTerminal(GlobalPos.of(level.dimension(), pos), pad); terminal.checked = true; }
-        if (!terminal.spawnedVillagers) { terminal.spawnVillagers(server, pad, state.getValue(HorizontalDirectionalBlock.FACING)); terminal.spawnedVillagers = true; terminal.setChanged(); }
+        if (!terminal.checked) { CargoSavedData.get(server.getServer()).ensureTerminal(GlobalPos.of(level.dimension(), pos), pad, terminal.kind()); terminal.checked = true; }
+        if (wantsVillagers) { terminal.spawnVillagers(server, pad, state.getValue(HorizontalDirectionalBlock.FACING)); terminal.spawnedVillagers = true; terminal.setChanged(); }
     }
 
     private void spawnVillagers(ServerLevel level, BlockPos pad, Direction facing) {
@@ -69,11 +82,13 @@ public final class CargoTerminalBlockEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         if (padOffset != null) tag.putIntArray("PadOffset", new int[] {padOffset.getX(), padOffset.getY(), padOffset.getZ()});
         tag.putBoolean("SpawnedVillagers", spawnedVillagers);
+        if (harbour) tag.putBoolean("Harbour", true);
     }
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         int[] offset = tag.contains("PadOffset", Tag.TAG_INT_ARRAY) ? tag.getIntArray("PadOffset") : new int[0];
         padOffset = offset.length == 3 ? new BlockPos(offset[0], offset[1], offset[2]) : null;
         spawnedVillagers = tag.getBoolean("SpawnedVillagers");
+        harbour = tag.getBoolean("Harbour");
     }
 }

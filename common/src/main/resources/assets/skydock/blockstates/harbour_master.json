@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "skydock:block/harbour_master"
+    },
+    "facing=east": {
+      "model": "skydock:block/harbour_master",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "skydock:block/harbour_master",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "skydock:block/harbour_master",
+      "y": 270
+    }
+  }
+}

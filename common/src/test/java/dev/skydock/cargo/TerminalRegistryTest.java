@@ -152,4 +152,13 @@ class TerminalRegistryTest {
         data.setDirty(false);
         assertFalse(TerminalSites.dropPredicted(data, Level.OVERWORLD, CargoSavedData.TerminalKind.OUTPOST)); assertFalse(data.isDirty());
     }
+    @Test void aHarbourMasterNeverSpawnsVillagers() {
+        assertFalse(CargoTerminalBlockEntity.wantsVillagers(true, false), "villagers would walk off a platform at y 232");
+        assertTrue(CargoTerminalBlockEntity.wantsVillagers(false, false)); assertFalse(CargoTerminalBlockEntity.wantsVillagers(false, true));
+    }
+    @Test void aHarbourMasterIsAHarbourWhetherGeneratedOrPlacedByHand() {
+        assertEquals(CargoSavedData.TerminalKind.HARBOUR, CargoTerminalBlockEntity.kindOf(true, false));
+        assertEquals(CargoSavedData.TerminalKind.HARBOUR, CargoTerminalBlockEntity.kindOf(false, true));
+        assertEquals(CargoSavedData.TerminalKind.OUTPOST, CargoTerminalBlockEntity.kindOf(false, false));
+    }
 }

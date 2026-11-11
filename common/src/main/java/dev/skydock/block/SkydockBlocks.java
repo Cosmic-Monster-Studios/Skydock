@@ -264,8 +264,18 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<BlockEntityType<dev.skydock.cargo.CargoPodBlockEntity>> CARGO_POD_ENTITY = ENTITIES.register("cargo_pod", () ->
             BlockEntityType.Builder.of(dev.skydock.cargo.CargoPodBlockEntity::new, CARGO_POD.get()).build(null));
     public static final RegistrySupplier<dev.skydock.cargo.CargoTerminalBlock> CARGO_TERMINAL = register("cargo_terminal", () -> new dev.skydock.cargo.CargoTerminalBlock(BlockBehaviour.Properties.of().strength(3.5f).sound(SoundType.METAL)));
+    /** A sky harbour's terminal: a cargo terminal that cannot be broken in survival and registers as a harbour. */
+    public static final RegistrySupplier<dev.skydock.cargo.CargoTerminalBlock> HARBOUR_MASTER = register("harbour_master", () -> new dev.skydock.cargo.CargoTerminalBlock(BlockBehaviour.Properties.of().strength(-1, 3600000).sound(SoundType.METAL)));
     public static final RegistrySupplier<BlockEntityType<dev.skydock.cargo.CargoTerminalBlockEntity>> CARGO_TERMINAL_ENTITY = ENTITIES.register("cargo_terminal", () ->
-            BlockEntityType.Builder.of(dev.skydock.cargo.CargoTerminalBlockEntity::new, CARGO_TERMINAL.get()).build(null));
+            BlockEntityType.Builder.of(dev.skydock.cargo.CargoTerminalBlockEntity::new, CARGO_TERMINAL.get(), HARBOUR_MASTER.get()).build(null));
+    /** A harbour's fuel pump, repair gantry, beacon and balloon: furniture survival players cannot break, which drops nothing and has no recipe. */
+    public static final RegistrySupplier<dev.skydock.harbour.FuelPumpBlock> FUEL_PUMP = register("fuel_pump", () ->
+            new dev.skydock.harbour.FuelPumpBlock(BlockBehaviour.Properties.of().strength(-1, 3600000).sound(SoundType.METAL).noOcclusion()));
+    public static final RegistrySupplier<dev.skydock.harbour.RepairGantryBlock> REPAIR_GANTRY = register("repair_gantry", () ->
+            new dev.skydock.harbour.RepairGantryBlock(BlockBehaviour.Properties.of().strength(-1, 3600000).sound(SoundType.METAL).noOcclusion()));
+    public static final RegistrySupplier<dev.skydock.harbour.HarbourBeaconBlock> HARBOUR_BEACON = part("harbour_beacon", () ->
+            new dev.skydock.harbour.HarbourBeaconBlock(BlockBehaviour.Properties.of().strength(-1, 3600000).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 15)));
+    public static final RegistrySupplier<Block> HARBOUR_BALLOON = register("harbour_balloon", () -> new Block(BlockBehaviour.Properties.of().strength(-1, 3600000).sound(SoundType.WOOL)));
     public static final Map<dev.skydock.cargo.CrateRank, RegistrySupplier<dev.skydock.cargo.CrateBlock>> CRATES = new EnumMap<>(dev.skydock.cargo.CrateRank.class);
     static { for (dev.skydock.cargo.CrateRank rank : dev.skydock.cargo.CrateRank.values()) CRATES.put(rank, register(rank.name().toLowerCase(Locale.ROOT) + "_crate", () -> new dev.skydock.cargo.CrateBlock(rank))); }
     public static final RegistrySupplier<BlockEntityType<dev.skydock.cargo.CrateBlockEntity>> CRATE_ENTITY = ENTITIES.register("crate", () ->

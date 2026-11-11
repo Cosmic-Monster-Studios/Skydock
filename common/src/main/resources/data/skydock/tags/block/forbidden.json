@@ -19,6 +19,11 @@
     "skydock:aether_crate",
     "skydock:mooring_post",
     "skydock:harbour_mooring_post",
+    "skydock:harbour_master",
+    "skydock:fuel_pump",
+    "skydock:repair_gantry",
+    "skydock:harbour_beacon",
+    "skydock:harbour_balloon",
     "skydock:budding_aether",
     "skydock:start_gate",
     "skydock:ring_gate"

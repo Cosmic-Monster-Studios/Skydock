@@ -15,6 +15,7 @@ public final class TerminalMenu extends AbstractContainerMenu {
     public TerminalMenu(int id, Inventory inventory, BlockPos pos) { super(SkydockBlocks.TERMINAL_MENU.get(), id); this.pos = pos.immutable(); }
     @Override public ItemStack quickMoveStack(Player player, int slot) { return ItemStack.EMPTY; }
     @Override public boolean stillValid(Player player) {
-        return player.level().getBlockState(pos).is(SkydockBlocks.CARGO_TERMINAL.get()) && player.distanceToSqr(pos.getCenter()) <= 64;
+        var state = player.level().getBlockState(pos);
+        return (state.is(SkydockBlocks.CARGO_TERMINAL.get()) || state.is(SkydockBlocks.HARBOUR_MASTER.get())) && player.distanceToSqr(pos.getCenter()) <= 64;
     }
 }

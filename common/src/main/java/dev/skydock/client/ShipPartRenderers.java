@@ -10,6 +10,7 @@ import dev.skydock.client.part.BrassConduitRenderer;
 import dev.skydock.client.part.EngineRenderer;
 import dev.skydock.client.part.EngineTelegraphRenderer;
 import dev.skydock.client.part.FuelBunkerRenderer;
+import dev.skydock.client.part.HarbourBeaconRenderer;
 import dev.skydock.client.part.InstrumentPanelRenderer;
 import dev.skydock.client.part.NameplateRenderer;
 import dev.skydock.client.part.NozzleRenderer;
@@ -91,6 +92,7 @@ public final class ShipPartRenderers {
         SkydockBlocks.NAMEPLATE.listen(block -> register(block, new NameplateRenderer()));
         SkydockBlocks.SHIPS_BELL.listen(block -> register(block, new ShipsBellRenderer()));
         SkydockBlocks.AETHER_CANNON.listen(block -> register(block, new AetherCannonRenderer()));
+        SkydockBlocks.HARBOUR_BEACON.listen(block -> register(block, new HarbourBeaconRenderer()));
         SkydockBlocks.PART_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.FUEL_BUNKER_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.ENGINE_CONTROLLER_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
