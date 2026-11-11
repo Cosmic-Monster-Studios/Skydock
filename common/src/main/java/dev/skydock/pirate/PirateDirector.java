@@ -174,7 +174,11 @@ public final class PirateDirector {
         }
         if (now % 20 == 0) for (PirateEncounter e : List.copyOf(ENCOUNTERS.values())) if (e.phase == PirateEncounter.Phase.PENDING) {
             try { pendingStep(server, e, now); }
-            catch (RuntimeException ex) { Skydock.LOGGER.error("Pirate spawn for ship {} failed; giving it up", e.target, ex); dropPending(server, e, now); }
+            catch (RuntimeException ex) {
+                // once the pirate is in the sky only the guarded ending removes it; dropping it as a spawn would leave it flying for ever
+                if (failsAsSpawn(e)) { Skydock.LOGGER.error("Pirate spawn for ship {} failed; giving it up", e.target, ex); dropPending(server, e, now); }
+                else { Skydock.LOGGER.error("Pirate encounter {} with ship {} failed as it began; removing it", e.id, e.pirate, ex); endBroken(server, e, now); }
+            }
         }
         for (Ship ship : List.copyOf(ShipManager.ships(overworld))) {
             if (ship.kind != ShipKind.PLAYER || (now + Math.floorMod(ship.id.hashCode(), CHECK_TICKS)) % CHECK_TICKS != 0) continue;
@@ -182,6 +186,9 @@ public final class PirateDirector {
             catch (RuntimeException e) { Skydock.LOGGER.error("Could not roll for pirates on ship {}", ship.id, e); }
         }
     }
+
+    /** Whether a pending step that threw is given up as a spawn: only while no ship is in the sky, else the encounter ends as a broken one. */
+    static boolean failsAsSpawn(PirateEncounter e) { return e.phase == PirateEncounter.Phase.PENDING && e.pirate == null; }
 
     /**
      * One second of a live or wrecked encounter. One whose pirate ship is gone (removed some other way) is dropped, its stolen pods
@@ -221,20 +228,25 @@ public final class PirateDirector {
         NpcShips.settleAndTell(server, stolen);
         if (target != null) for (ServerPlayer player : crew(server, target))
             ShipManager.tell(player, stolen.isEmpty() ? "message.skydock.pirate_broke_off" : "message.skydock.pirate_escaped", Component.translatable(pirate.name));
-        if (!NpcShips.remove(server, pirate)) Skydock.LOGGER.warn("Pirate ship {} could not be removed as its encounter ended", pirate.id);
+        if (!NpcShips.remove(server, pirate)) {
+            Skydock.LOGGER.warn("Pirate ship {} could not be removed as its encounter ended", pirate.id);
+            Autopilot.end(server, pirate, null);
+        }
         LAST.put(e.target, now);
         ENCOUNTERS.remove(e.id);
     }
     /** An encounter whose step threw: its pods settle, its ship and wreck go, so it never holds a place in the cap for ever. */
     private static void endBroken(MinecraftServer server, PirateEncounter e, long now) {
         ENCOUNTERS.remove(e.id);
+        try { releaseTickets(server, e); }
+        catch (RuntimeException ex) { Skydock.LOGGER.error("Could not release the spawn tickets of pirate encounter {}", e.id, ex); }
         LAST.put(e.target, now);
         if (e.pirate == null) return;
         Wrecks.forget(e.pirate);
         try {
             NpcShips.settleAndTell(server, NpcShips.takeStolen(ShipSavedData.get(server), e.pirate));
             Ship pirate = ShipManager.get(server, e.pirate);
-            if (pirate != null) NpcShips.remove(server, pirate);
+            if (pirate != null && !NpcShips.remove(server, pirate)) Autopilot.end(server, pirate, null);
         } catch (RuntimeException ex) { Skydock.LOGGER.error("Could not remove pirate ship {}", e.pirate, ex); }
     }
 
@@ -321,6 +333,8 @@ public final class PirateDirector {
         }
         Vec3 at = e.pending.at;
         Ship pirate = NpcShips.spawn(server, level, e.pattern, new ShipPose(at.x, at.y, at.z, PirateBrain.bearing(at, aim)));
+        // known at once, so a failure from here on removes the ship with the encounter
+        if (pirate != null) e.pirate = pirate.id;
         PirateEncounter.Pending.Step step = e.pending.step(pirate != null);
         if (step != PirateEncounter.Pending.Step.RETRY) releaseTickets(server, e);
         switch (step) {
@@ -349,12 +363,15 @@ public final class PirateDirector {
         CargoSavedData cargo = CargoSavedData.get(server);
         String direction = directionKey(centre(target), centre(pirate));
         for (ServerPlayer player : crew(server, target)) {
-            player.playNotifySound(SkydockSounds.PIRATE_KLAXON.get(), SoundSource.HOSTILE, 1, 1);
-            ShipManager.tell(player, "message.skydock.pirate_sighted", Component.translatable(pirate.name), Component.translatable(direction));
-            CargoProfile profile = cargo.peek(player.getUUID());
-            profile.pirateEncounters++;
-            cargo.keep(player.getUUID(), profile); cargo.setDirty();
-            CargoService.sync(player);
+            // a warning that fails costs that player the klaxon, never the encounter
+            try {
+                player.playNotifySound(SkydockSounds.PIRATE_KLAXON.get(), SoundSource.HOSTILE, 1, 1);
+                ShipManager.tell(player, "message.skydock.pirate_sighted", Component.translatable(pirate.name), Component.translatable(direction));
+                CargoProfile profile = cargo.peek(player.getUUID());
+                profile.pirateEncounters++;
+                cargo.keep(player.getUUID(), profile); cargo.setDirty();
+                CargoService.sync(player);
+            } catch (RuntimeException ex) { Skydock.LOGGER.error("Could not warn {} of pirate ship {}", player.getGameProfile().getName(), pirate.id, ex); }
         }
     }
     /** The hull's non-air cells. */
