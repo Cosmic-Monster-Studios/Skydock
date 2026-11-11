@@ -87,6 +87,9 @@ Each dock offers three patterns appropriate to its tier: a cutter, twin-hull shi
 - **Ironclad Monitor** (Cruiser, shop: Commodore, 1,800): a low gunship in full armour with four cannons.
 - **Bastion** (Dreadnought, shop: Admiral, 5,000): a flagship in full armour with twelve cannons in four batteries.
 - **Dragonfly** (Scout, race prize): a slim turbine racer, the prize for a first gold race medal and never sold.
+- **Corsair** (Brig, pirate prize): a sleek steam pirate hunter with a cannon on each beam, the prize for the first pirate you help sink and never sold.
+
+The pirate hulls (the Magpie, Black Kestrel, Grim Albatross and Leviathan) are never buildable: no dock lists them, no crate or shop unlocks them, and only the server spawns them.
 
 The Nomad Ark's crops grow in flight under the `skydockShipGardens` gamerule. Its build takes over five minutes, and snow or a fire from lightning inside the berth stops it as any stray block would, so build it in clear weather, where it does not snow. A datapack change to `#skydock:ship_garden` reaches a flying ship's garden at its next hull change.
 
