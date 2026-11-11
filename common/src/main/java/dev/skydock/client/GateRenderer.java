@@ -30,13 +30,18 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import java.util.Arrays;
 
 /**
- * Draws a gate's ring: brass segments lit in the channel colour within 96 blocks, a thin glow band out to 256, pulsing chevrons through
+ * Draws a gate's ring: brass segments lit in the channel colour within 96 blocks (baked once per radius and facing, their pins and studs
+ * left out beyond 48), a thin glow band out to 256, pulsing chevrons through
  * the next gate of the viewer's run and dimmed passed gates; a start gate within 32 blocks also shows its course and record on the board.
  */
 public final class GateRenderer implements BlockEntityRenderer<GateBlockEntity> {
     static final int VIEW_DISTANCE = 256, SEGMENT_RANGE = 96, PLINTH_RANGE = 32;
+    /** Beyond this the segments' one-pixel pins and studs are under a screen pixel, so they are left out. */
+    static final int DETAIL_RANGE = 48;
     static final double PASSED = .35, OTHER = .7;
     /** The segment model's length along the ring, in blocks. */
     static final float SEGMENT_LENGTH = 1.5f;
@@ -49,6 +54,12 @@ public final class GateRenderer implements BlockEntityRenderer<GateBlockEntity> 
     private final BlockRenderDispatcher blocks;
     private final BlockEntityRenderDispatcher dispatcher;
     private final Font font;
+    /**
+     * Each ring's segments baked once per radius and facing ({@link #meshKey}). The game makes new block entity renderers on a resource
+     * reload, which drops this cache with the old atlas; a different segment model empties it too.
+     */
+    private final RingMesh[] meshes = new RingMesh[(RaceGeometry.MAX_RADIUS + 1) * 4];
+    private BakedModel meshModel;
 
     public GateRenderer(BlockEntityRendererProvider.Context context) {
         blocks = context.getBlockRenderDispatcher(); dispatcher = context.getBlockEntityRenderDispatcher(); font = context.getFont();
@@ -85,7 +96,9 @@ public final class GateRenderer implements BlockEntityRenderer<GateBlockEntity> 
         int argb = tint(DyeColor.byId(gate.channel).getTextureDiffuseColor() & 0xFFFFFF, next, passed);
         Vec3 centre = RaceGeometry.centre(pos, radius), eye = camera.getPosition();
         Ring ring = new Ring(centre.subtract(Vec3.atLowerCornerOf(pos)), radius, facing);
-        if (eye.distanceToSqr(centre) <= (double) SEGMENT_RANGE * SEGMENT_RANGE) drawSegments(poses, buffers, ring, argb);
+        double distance = eye.distanceToSqr(centre);
+        if (distance <= (double) SEGMENT_RANGE * SEGMENT_RANGE)
+            drawSegments(poses, buffers, ring, argb, distance <= (double) DETAIL_RANGE * DETAIL_RANGE);
         float time = gate.getLevel() == null ? 0 : gate.getLevel().getGameTime() % 24000L + partialTick;
         VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
         Matrix4f matrix = poses.last().pose();
@@ -103,14 +116,44 @@ public final class GateRenderer implements BlockEntityRenderer<GateBlockEntity> 
         int segments() { return RaceGeometry.segments(radius); }
     }
 
-    /** One segment model per piece, framed +x along the ring, +y outward and +z along FACING, stretched so the copper collars meet. */
-    private void drawSegments(PoseStack poses, MultiBufferSource buffers, Ring ring, int argb) {
+    /** The cache slot of a ring of this radius and horizontal facing. */
+    static int meshKey(int radius, Direction facing) { return radius * 4 + facing.get2DDataValue(); }
+
+    /**
+     * Where the eye is in the frame of {@code pose}: block entity poses map into camera-relative space, whose origin is the eye whether or
+     * not the view's rotation is in the pose too, so this holds however the block entity is placed.
+     */
+    static Vector3f eyeIn(Matrix4f pose) { return new Matrix4f(pose).invert().transformPosition(new Vector3f()); }
+
+    /**
+     * The ring's segments from its baked mesh, tinted; the quads facing away from the eye are skipped, and the detail quads too unless
+     * {@code details}.
+     */
+    private void drawSegments(PoseStack poses, MultiBufferSource buffers, Ring ring, int argb, boolean details) {
         BlockState state = SkydockBlocks.RING_GATE_SEGMENT.get().defaultBlockState();
         BakedModel model = blocks.getBlockModel(state);
-        VertexConsumer consumer = buffers.getBuffer(Sheets.solidBlockSheet());
+        if (model != meshModel) { Arrays.fill(meshes, null); meshModel = model; }
+        int key = meshKey(ring.radius(), ring.facing());
+        RingMesh mesh = meshes[key];
+        if (mesh == null) {
+            RingMesh.Recorder white = new RingMesh.Recorder(), black = new RingMesh.Recorder();
+            bakeSegments(white, state, model, ring, 1);
+            bakeSegments(black, state, model, ring, 0);
+            mesh = meshes[key] = RingMesh.of(white, black);
+        }
+        float r = (argb >> 16 & 0xFF) / 255f, g = (argb >> 8 & 0xFF) / 255f, b = (argb & 0xFF) / 255f;
+        Vector3f eye = eyeIn(poses.last().pose());
+        mesh.emit(buffers.getBuffer(Sheets.solidBlockSheet()), poses.last(), r, g, b, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, eye.x, eye.y, eye.z, details);
+    }
+
+    /**
+     * One segment model per piece, framed +x along the ring, +y outward and +z along FACING, stretched so the copper collars meet, written
+     * in the block's frame with a grey tint {@code tint}.
+     */
+    private void bakeSegments(VertexConsumer consumer, BlockState state, BakedModel model, Ring ring, float tint) {
+        PoseStack poses = new PoseStack();
         int n = ring.segments();
         float stretch = (float) (2 * Math.PI * ring.radius() / n / SEGMENT_LENGTH);
-        float r = (argb >> 16 & 0xFF) / 255f, g = (argb >> 8 & 0xFF) / 255f, b = (argb & 0xFF) / 255f;
         float ux = (float) ring.ux(), uz = (float) ring.uz(), nx = (float) ring.nx(), nz = (float) ring.nz();
         Quaternionf rotation = new Quaternionf();
         Matrix3f frame = new Matrix3f();
@@ -124,7 +167,7 @@ public final class GateRenderer implements BlockEntityRenderer<GateBlockEntity> 
             poses.mulPose(rotation.setFromNormalized(frame));
             poses.scale(stretch, 1, 1);
             poses.translate(-.5f, -.5f, -.5f);
-            blocks.getModelRenderer().renderModel(poses.last(), consumer, state, model, r, g, b, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            blocks.getModelRenderer().renderModel(poses.last(), consumer, state, model, tint, tint, tint, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
             poses.popPose();
         }
     }
