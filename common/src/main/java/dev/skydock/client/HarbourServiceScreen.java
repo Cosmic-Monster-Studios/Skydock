@@ -75,7 +75,7 @@ public final class HarbourServiceScreen extends AbstractContainerScreen<HarbourS
                 if (notSold) { String label = I18n.get("gui.skydock.pump_not_sold"); g.drawString(font, label, right - font.width(label), y, GREY, false); }
             } else {
                 g.drawString(font, I18n.get("gui.skydock.gantry_row", row.getInt("Count"), itemName(row.getString("Item"))), 24, y, 0xFFFFFFFF, false);
-                if (row.getBoolean("Missing")) { String label = I18n.get("gui.skydock.gantry_needs", row.getInt("Count")); g.drawString(font, label, right - font.width(label), y, AMBER, false); }
+                if (row.getBoolean("Missing")) { String label = I18n.get("gui.skydock.gantry_needs", row.getInt("Short")); g.drawString(font, label, right - font.width(label), y, AMBER, false); }
             }
             y += 12;
         }

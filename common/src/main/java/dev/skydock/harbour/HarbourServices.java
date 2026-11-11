@@ -343,7 +343,7 @@ public final class HarbourServices {
         data.setDirty();
         CargoService.sync(player);
         ShipManager.refresh(server, ship);
-        ShipManager.tell(player, "message.skydock.pump_filled", filled, Math.round(plan.added() / 1200), plan.fee());
+        ShipManager.tell(player, filled == 1 ? "message.skydock.pump_filled_one" : "message.skydock.pump_filled", filled, Math.round(plan.added() / 1200), plan.fee());
         return true;
     }
 
@@ -454,8 +454,11 @@ public final class HarbourServices {
         data.setDirty();
         CargoService.sync(player);
         if (result.restored() > 0) ShipManager.tell(player, "message.skydock.gantry_repaired", result.restored(), fee);
-        switch (afterRepair(result.restored(), !result.lacking().isEmpty())) {
-            case "message.skydock.gantry_needs" -> ShipManager.tell(player, "message.skydock.gantry_needs", result.lacking().get(0).getDescription());
+        // Only what was at hand is attempted, so blocks left for want of materials are counted from the quote, not the restore.
+        boolean lacking = !result.lacking().isEmpty() || needs.restorable() < needs.missing();
+        switch (afterRepair(result.restored(), lacking)) {
+            case "message.skydock.gantry_needs" -> ShipManager.tell(player, "message.skydock.gantry_needs",
+                    (result.lacking().isEmpty() ? firstShort(needs) : result.lacking().get(0)).getDescription());
             case "message.skydock.gantry_failed" -> ShipManager.tell(player, "message.skydock.gantry_failed");
             default -> {}
         }
@@ -473,7 +476,7 @@ public final class HarbourServices {
 
     /**
      * The gantry screen's quote (§9.9): {@code Service} {@link #GANTRY}; {@code Rows}, one per needed item ({@code Item} its id,
-     * {@code Count} the items needed, a double slab adding two, {@code Missing} when fewer are at hand); {@code Restorable}, {@code Missing} (the blocks
+     * {@code Count} the items needed, a double slab adding two, {@code Missing} when fewer are at hand, {@code Short} how many fewer); {@code Restorable}, {@code Missing} (the blocks
      * gone from the hull), {@code Fee} (the labour for those blocks), {@code Balance} and {@code Refusal} ({@code ""} when Repair all would go ahead).
      */
     static CompoundTag gantryQuote(ServerPlayer player, BlockPos gantry) {
@@ -498,6 +501,7 @@ public final class HarbourServices {
             row.putString("Item", BuiltInRegistries.ITEM.getKey(item).toString());
             row.putInt("Count", count);
             row.putBoolean("Missing", needs.atHand().getOrDefault(item, 0) < count);
+            row.putInt("Short", Math.max(0, count - needs.atHand().getOrDefault(item, 0)));
             rows.add(row);
         });
         int fee = labourFor(needs.restorable());
