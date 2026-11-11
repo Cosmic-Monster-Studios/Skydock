@@ -10,8 +10,11 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.ToIntFunction;
 
 /** The helm's gauges: telegraph dial, speed, altitude, climb, fuel and a compass tape, in a 96 by 128 cluster. */
 public final class GaugeCluster {
@@ -104,6 +107,51 @@ public final class GaugeCluster {
         text = mc.font.plainSubstrByWidth(text, TEXT_WIDTH);
         g.drawString(mc.font, text, cx - mc.font.width(text) / 2, y, colour, false);
     }
+    /** The scale of an alert too wide for one full-size line, drawn on one or two lines in the one line's slot under the dial. */
+    static final float ALERT_SCALE = .75f;
+    /** Pixels between the tops of the two small alert lines, in GUI pixels. */
+    private static final int ALERT_STEP = 6;
+    /**
+     * An alert as it is drawn: one line at full size when it fits {@link #TEXT_WIDTH} and asks for no break, else (see {@link #small}) at
+     * {@link #ALERT_SCALE} on at most two lines: its own, split at its line break, or wrapped at spaces when it has none. Whatever a line
+     * still cannot hold is cut.
+     */
+    static List<String> alertLines(String text, ToIntFunction<String> width) {
+        if (!small(text, width)) return List.of(text);
+        int wide = (int) (TEXT_WIDTH / ALERT_SCALE);
+        List<String> lines = new ArrayList<>();
+        int brk = text.indexOf('\n');
+        if (brk >= 0) { lines.add(text.substring(0, brk)); lines.add(text.substring(brk + 1).replace('\n', ' ')); }
+        else {
+            String[] words = text.split(" ");
+            StringBuilder first = new StringBuilder(words[0]);
+            int i = 1;
+            while (i < words.length && width.applyAsInt(first + " " + words[i]) <= wide) first.append(' ').append(words[i++]);
+            lines.add(first.toString());
+            if (i < words.length) lines.add(String.join(" ", java.util.Arrays.copyOfRange(words, i, words.length)));
+        }
+        lines.replaceAll(line -> cut(line, width, wide));
+        return lines;
+    }
+    /** Whether an alert is drawn at {@link #ALERT_SCALE}: it asks for a line break, or is too wide for one full-size line. */
+    static boolean small(String text, ToIntFunction<String> width) { return text.indexOf('\n') >= 0 || width.applyAsInt(text) > TEXT_WIDTH; }
+    private static String cut(String text, ToIntFunction<String> width, int max) {
+        while (!text.isEmpty() && width.applyAsInt(text) > max) text = text.substring(0, text.length() - 1);
+        return text;
+    }
+    private static void alert(GuiGraphics g, Minecraft mc, HudStatus.Alert alert, int cx, int y) {
+        List<String> lines = alertLines(alert.text(), mc.font::width);
+        if (!small(alert.text(), mc.font::width)) { centred(g, mc, lines.get(0), cx, y + 51, alert.colour()); return; }
+        int top = lines.size() == 1 ? y + 52 : y + 50;
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            g.pose().pushPose();
+            g.pose().translate(cx, top + i * ALERT_STEP, 0);
+            g.pose().scale(ALERT_SCALE, ALERT_SCALE, 1);
+            g.drawString(mc.font, line, -mc.font.width(line) / 2, 0, alert.colour(), false);
+            g.pose().popPose();
+        }
+    }
     /** Draws the telegraph dial, its label, the set step and the alert. */
     private static void dial(GuiGraphics g, Minecraft mc, Ship ship, Optional<HudStatus.Alert> alert, int x, int y) {
         String label = dialLabel(ship);
@@ -119,7 +167,7 @@ public final class GaugeCluster {
         line(g, cx, cy, cx + Math.cos(live) * (radius - 2), cy - Math.sin(live) * (radius - 2), 1, HudStatus.TEAL);
         g.fill(cx - 2, cy - 2, cx + 3, cy + 3, BRASS);
         centred(g, mc, I18n.get(Telegraph.key(ship.telegraph)), cx, y + 42, HudStatus.TEAL);
-        alert.ifPresent(a -> centred(g, mc, a.text(), cx, y + 51, a.colour()));
+        alert.ifPresent(a -> alert(g, mc, a, cx, y));
     }
     /** A label, a value and a thin bar; a centred bar for signed readings. */
     private static void reading(GuiGraphics g, Minecraft mc, int x, int y, String labelKey, String value, double share, boolean signed) {
