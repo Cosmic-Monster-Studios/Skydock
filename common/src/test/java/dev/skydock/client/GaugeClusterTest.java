@@ -83,6 +83,21 @@ class GaugeClusterTest {
             for (String line : lines) assertTrue(width(advances, line) * GaugeCluster.ALERT_SCALE <= GaugeCluster.TEXT_WIDTH, line + " is too wide");
         }
     }
+    @Test void theLowFuelAlertShowsWholeOnTwoSmallLines() throws java.io.IOException {
+        int[] advances = asciiAdvances();
+        com.google.gson.JsonObject lang = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/resources/assets/skydock/lang/en_us.json"))).getAsJsonObject();
+        String format = lang.get("hud.skydock.alert_low_fuel").getAsString();
+        // the dot, degree sign and delta are not on the ASCII page: each is measured as a wide '@'
+        java.util.function.ToIntFunction<String> w = t -> width(advances, t.replace('·', '@').replace('°', '@').replace('Δ', '@'));
+        for (long metres : new long[] {0, 9, 99, 999, 9_999, 99_999}) for (int bearing : new int[] {0, 45, 188, 359}) for (long dy : new long[] {0, -9, 99, -320}) {
+            String text = String.format(java.util.Locale.ROOT, format, metres, bearing, dev.skydock.ship.Navigation.compass(bearing), String.format(java.util.Locale.ROOT, "%+d", dy));
+            java.util.List<String> lines = GaugeCluster.alertLines(text, w);
+            assertEquals(2, lines.size(), text);
+            assertEquals(text.replace("\n", "|"), String.join("|", lines), "distance, bearing and height, nothing cut");
+            for (String line : lines) assertTrue(w.applyAsInt(line) * GaugeCluster.ALERT_SCALE <= GaugeCluster.TEXT_WIDTH, line + " is too wide");
+        }
+    }
     @Test void anAlertWithoutABreakWrapsAtSpacesWhenTooWide() {
         assertEquals(java.util.List.of("a".repeat(60) + " " + "b".repeat(50), "c".repeat(20)),
                 GaugeCluster.alertLines("a".repeat(60) + " " + "b".repeat(50) + " " + "c".repeat(20), String::length));
