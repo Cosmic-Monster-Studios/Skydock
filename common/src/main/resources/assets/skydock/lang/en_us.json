@@ -827,6 +827,7 @@
   "message.skydock.race_finished": "%s finished in %s",
   "message.skydock.race_best": "A new best on %s",
   "message.skydock.race_board_cleared": "The course has changed, so its board starts again",
+  "message.skydock.race_layout_stale": "The course changed during your run, so this time is not recorded",
   "message.skydock.race_assisted": "Cruise, heading lock or an autopilot was on: this run will not count for boards or medals",
   "message.skydock.race_void_summoned": "Run void: the ship was summoned",
   "subtitles.skydock.race_gate": "Race gate passed",

@@ -35,7 +35,7 @@ class RaceFinishTest {
     @Test void aCleanFinishPostsARowAndKeepsTheGhost() {
         RaceSavedData data = new RaceSavedData(); Course c = data.openCourse(START, A, "").course(); RaceGhosts ghosts = new RaceGhosts();
         RaceRun run = finishedRun(c.id, true); data.setDirty(false);
-        Races.Settled s = Races.settle(data, ghosts, run, PILOT, "Ann", "Swift", 12);
+        Races.Settled s = Races.settle(data, ghosts, run, run.fingerprint, 300, PILOT, "Ann", "Swift", 12);
         assertTrue(s.newBest()); assertTrue(s.ghostKept()); assertFalse(s.boardCleared()); assertTrue(data.isDirty(), "the new row reaches the file");
         Row top = c.boards.get("scout").getFirst();
         assertEquals(List.of(600, 297, 12L), List.of(top.time(), top.bestLap(), top.day())); assertEquals("Swift", top.ship());
@@ -44,20 +44,58 @@ class RaceFinishTest {
     }
     @Test void anAssistedFinishCountsForNothing() {
         RaceSavedData data = new RaceSavedData(); Course c = data.openCourse(START, A, "").course(); RaceGhosts ghosts = new RaceGhosts();
-        Races.Settled s = Races.settle(data, ghosts, finishedRun(c.id, false), PILOT, "Ann", "Swift", 12);
+        Races.Settled s = Races.settle(data, ghosts, finishedRun(c.id, false), live(), 300, PILOT, "Ann", "Swift", 12);
         assertFalse(s.newBest()); assertFalse(s.ghostKept()); assertTrue(c.boards.values().stream().allMatch(List::isEmpty)); assertTrue(ghosts.ghosts().isEmpty());
     }
     @Test void aFinishOnANewLayoutClearsTheOldBoardAndGhosts() {
         RaceSavedData data = new RaceSavedData(); Course c = data.openCourse(START, A, "").course(); c.adopt(42, 2); c.submit("brig", row("bo", 100));
         RaceGhosts ghosts = new RaceGhosts(); ghosts.offer(new RaceGhosts.Ghost(OTHER, "brig", 100, new int[0], new int[0]));
-        Races.Settled s = Races.settle(data, ghosts, finishedRun(c.id, true), PILOT, "Ann", "", 12);
+        Races.Settled s = Races.settle(data, ghosts, finishedRun(c.id, true), live(), 300, PILOT, "Ann", "", 12);
         assertTrue(s.boardCleared()); assertTrue(c.boards.getOrDefault("brig", List.of()).isEmpty());
         assertEquals(List.of(PILOT), ghosts.ghosts().stream().map(RaceGhosts.Ghost::player).toList());
     }
     @Test void aFinishOnADroppedCourseRecordsNothing() {
         RaceSavedData data = new RaceSavedData(); RaceGhosts ghosts = new RaceGhosts();
-        assertEquals(new Races.Settled(false, false, false), Races.settle(data, ghosts, finishedRun(UUID.randomUUID(), true), PILOT, "Ann", "Swift", 12));
+        assertEquals(new Races.Settled(false, false, false, false), Races.settle(data, ghosts, finishedRun(UUID.randomUUID(), true), live(), 300, PILOT, "Ann", "Swift", 12));
         assertTrue(ghosts.ghosts().isEmpty());
+    }
+    /** The fingerprint of {@link #finishedRun}'s layout, as the live gates would assemble it. */
+    static long live() { return Courses.fingerprint(RaceRunTest.lap3(), 2); }
+
+    @Test void aFinishOnALayoutChangedSinceItsStartRecordsNothing() {
+        RaceSavedData data = new RaceSavedData(); Course c = data.openCourse(START, A, "").course(); c.adopt(42, 2); c.submit("brig", row("bo", 100));
+        RaceGhosts ghosts = new RaceGhosts(); ghosts.offer(new RaceGhosts.Ghost(OTHER, "brig", 100, new int[0], new int[0]));
+        RaceRun run = finishedRun(c.id, true);
+        Races.Settled s = Races.settle(data, ghosts, run, 42, 300, PILOT, "Ann", "Swift", 12);
+        assertEquals(new Races.Settled(false, false, false, true), s, "the live gates no longer make the run's layout");
+        assertEquals(42, c.fingerprint); assertEquals(List.of(100), c.boards.get("brig").stream().map(Row::time).toList());
+        assertEquals(List.of(OTHER), ghosts.ghosts().stream().map(RaceGhosts.Ghost::player).toList());
+    }
+    @Test void aStaleFinishDoesNotWipeANewerLayoutsBoard() {
+        RaceSavedData data = new RaceSavedData(); Course c = data.openCourse(START, A, "").course(); RaceGhosts ghosts = new RaceGhosts();
+        RaceRun old = finishedRun(c.id, true); // started at game time 100 on its layout
+        // A newer layout was adopted at 200, after the old run started; the owner then put the old layout back.
+        c.adopt(42, 2); c.adoptedAt = 200; c.submit("brig", row("bo", 100));
+        Races.Settled s = Races.settle(data, ghosts, old, old.fingerprint, 300, PILOT, "Ann", "Swift", 12);
+        assertTrue(s.stale()); assertFalse(s.boardCleared()); assertEquals(42, c.fingerprint); assertEquals(1, c.boards.get("brig").size());
+        assertTrue(ghosts.ghosts().isEmpty());
+    }
+    @Test void aLayoutAdoptedBeforeTheRunStartedIsReplaced() {
+        RaceSavedData data = new RaceSavedData(); Course c = data.openCourse(START, A, "").course(); RaceGhosts ghosts = new RaceGhosts();
+        c.adopt(42, 2); c.adoptedAt = 100; c.submit("brig", row("bo", 100));
+        RaceRun run = finishedRun(c.id, true);
+        Races.Settled s = Races.settle(data, ghosts, run, run.fingerprint, 300, PILOT, "Ann", "Swift", 12);
+        assertFalse(s.stale()); assertTrue(s.boardCleared()); assertEquals(run.fingerprint, c.fingerprint); assertEquals(300, c.adoptedAt);
+    }
+    @Test void theGhostAndSplitsGoOnlyWithTheirOwnLayout() {
+        RaceSavedData data = new RaceSavedData(); Course c = data.openCourse(START, A, "").course(); RaceGhosts ghosts = new RaceGhosts();
+        ghosts.offer(new RaceGhosts.Ghost(PILOT, "scout", 600, new int[0], new int[]{20, 40}));
+        RaceRun run = new RaceRun(SHIP, PILOT, c.id, Level.OVERWORLD, RaceRunTest.lap3(), 2, "scout", .48, 99.4, 100);
+        c.adopt(42, 2);
+        assertTrue(Races.ghostFor(c, ghosts, run).isEmpty(), "a ghost from another layout is not sent");
+        c.adopt(run.fingerprint, 2);
+        assertArrayEquals(new int[]{20, 40}, Races.ghostFor(c, ghosts, run).orElseThrow().splits());
+        assertTrue(Races.ghostFor(c, null, run).isEmpty());
     }
     @Test void aFinishCrossingDoesNotStartTheNextRun() {
         Races.CheckIn in = new Races.CheckIn(START, 1000);

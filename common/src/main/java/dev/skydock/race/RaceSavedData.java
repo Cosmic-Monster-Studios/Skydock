@@ -45,6 +45,8 @@ public final class RaceSavedData extends SavedData {
         public long fingerprint;
         public int gates;
         public final Map<String, List<Row>> boards = new LinkedHashMap<>();
+        /** The overworld game time a finish last adopted a new layout; never saved, as no run outlives the server. */
+        public long adoptedAt = Long.MIN_VALUE;
 
         public Course(UUID id, UUID owner, String team, GlobalPos start) {
             this.id = id; this.owner = owner; this.team = team; this.start = start;

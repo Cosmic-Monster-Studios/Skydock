@@ -47,8 +47,11 @@ public final class Races {
     /** The run of each ship mid-race, by ship id; never saved. */
     static final Map<UUID, RaceRun> RUNS = new HashMap<>();
 
-    /** What a finish changed: the board started again on a new layout, the row is the pilot's new best, the ghost was kept. */
-    record Settled(boolean boardCleared, boolean newBest, boolean ghostKept) {}
+    /**
+     * What a finish changed: the board started again on a new layout, the row is the pilot's new best, the ghost was kept, or the run's layout
+     * went stale during it and nothing was recorded.
+     */
+    record Settled(boolean boardCleared, boolean newBest, boolean ghostKept, boolean stale) {}
     /** What a finish won: the medal (null when none), whether it is the player's first gold, and whether a crate medal waits for tomorrow. */
     record Award(String medal, boolean firstGold, boolean waitsForTomorrow) {}
 
@@ -211,8 +214,7 @@ public final class Races {
         RaceRun run = new RaceRun(ship.id, ship.pilot, course.id, ship.dimension, assembly.lap(), course.laps, ship.tier.key(), topSpeed, startTick, now);
         run.sample(ship.pose, gate.pos().pos());
         if (RaceRun.assisted(ship.cruise, ship.headingLock, ship.autopilotMode)) run.clean = false;
-        RaceGhosts ghosts = RaceGhosts.peek(server, course.id);
-        Optional<RaceGhosts.Ghost> ghost = ghosts == null ? Optional.empty() : ghosts.best(ship.pilot, run.tier);
+        Optional<RaceGhosts.Ghost> ghost = ghostFor(course, RaceGhosts.peek(server, course.id), run);
         ghost.ifPresent(g -> run.bestSplits = g.splits());
         RUNS.put(ship.id, run);
         if (pilot == null) return;
@@ -223,6 +225,12 @@ public final class Races {
         ShipManager.tell(pilot, "message.skydock.race_started", courseName(course.name), course.laps);
         if (!run.clean) ShipManager.tell(pilot, "message.skydock.race_assisted");
         play(pilot, SkydockSounds.RACE_GATE.get());
+    }
+
+    /** The pilot's best ghost for the run's tier, only when the course's board is on the run's own layout, so splits compare like passages. */
+    static Optional<RaceGhosts.Ghost> ghostFor(RaceSavedData.Course course, RaceGhosts ghosts, RaceRun run) {
+        if (ghosts == null || course.fingerprint != run.fingerprint) return Optional.empty();
+        return ghosts.best(run.pilot, run.tier);
     }
 
     /** Voids a run: tells the pilot why and clears their race display. */
@@ -246,17 +254,20 @@ public final class Races {
         }
         String playerName = pilot != null ? pilot.getGameProfile().getName() : ownerName(server, run.pilot);
         long day = server.overworld().getDayTime() / Offers.DAY_TICKS;
-        Settled settled = settle(data, run.clean ? RaceGhosts.get(server, course.id) : RaceGhosts.peek(server, course.id), run, run.pilot, playerName, ship.name, day);
+        long now = server.overworld().getGameTime();
+        Settled settled = settle(data, run.clean ? RaceGhosts.get(server, course.id) : RaceGhosts.peek(server, course.id), run, liveFingerprint(data, course),
+                now, run.pilot, playerName, ship.name, day);
         if (pilot != null) {
             Object name = courseName(course.name);
             ShipManager.tell(pilot, "message.skydock.race_finished", name, Medals.time(run.total()));
             if (settled.newBest()) ShipManager.tell(pilot, "message.skydock.race_best", name);
             if (settled.boardCleared()) ShipManager.tell(pilot, "message.skydock.race_board_cleared");
+            if (settled.stale()) ShipManager.tell(pilot, "message.skydock.race_layout_stale");
             RaceNetwork.send(pilot, state("end", run, course.name, run.total(), false).save());
             play(pilot, SkydockSounds.RACE_FINISH.get());
         }
         // The game time, which sleeping does not move, decides the crate day; the day time is only for the board row.
-        Award award = award(data, run, run.pilot, server.overworld().getGameTime());
+        Award award = award(data, run, run.pilot, now);
         if (award.medal() != null) {
             Rewards.Grant grant = Medals.grant(award.medal(), award.firstGold() ? RacePrizes.firstGold() : null, new ItemStack(SkydockBlocks.SPEED_PENNANT.get(), 4));
             Rewards.grant(server, run.pilot, grant, medalKey(award.medal(), award.firstGold()), courseName(course.name));
@@ -265,13 +276,33 @@ public final class Races {
         if (level != null && level.isLoaded(course.start.pos())) updated(level, course.start.pos());
     }
 
+    /** The fingerprint the course's gates make now, or 0 when they make no raceable course. */
+    private static long liveFingerprint(RaceSavedData data, RaceSavedData.Course course) {
+        Courses.Gate start = data.gates.get(course.start);
+        if (start == null) return 0;
+        Courses.Assembly assembly = Courses.assemble(start, data.gates.values(), course.gates);
+        return assembly.raceable() ? Courses.fingerprint(assembly.lap(), course.laps) : 0;
+    }
+
     /**
-     * Records a finished run on its course: adopts the run's layout (a changed one starts the board and the ghosts again), and for a clean run
-     * submits the pilot's row to the tier's board and offers the ghost. A course record dropped mid-run takes nothing.
+     * Whether a finish is on a stale layout: the live gates ({@code liveFingerprint}) no longer make the run's layout, or a finish adopted
+     * another layout after the run started. A stale finish must not adopt its layout, or it would wipe the newer board.
      */
-    static Settled settle(RaceSavedData data, RaceGhosts ghosts, RaceRun run, UUID player, String playerName, String shipName, long day) {
+    static boolean stale(RaceSavedData.Course course, RaceRun run, long liveFingerprint) {
+        return liveFingerprint != run.fingerprint || (course.fingerprint != run.fingerprint && course.adoptedAt > run.startedAt);
+    }
+
+    /**
+     * Records a finished run on its course at game time {@code now}: adopts the run's layout (a changed one starts the board and the ghosts
+     * again), and for a clean run submits the pilot's row to the tier's board and offers the ghost. A course record dropped mid-run, or a
+     * layout gone {@link #stale} during the run, takes nothing.
+     */
+    static Settled settle(RaceSavedData data, RaceGhosts ghosts, RaceRun run, long liveFingerprint, long now, UUID player, String playerName,
+            String shipName, long day) {
         RaceSavedData.Course course = data.courses.get(run.course);
-        if (course == null) return new Settled(false, false, false);
+        if (course == null) return new Settled(false, false, false, false);
+        if (stale(course, run, liveFingerprint)) return new Settled(false, false, false, true);
+        if (course.fingerprint != run.fingerprint) course.adoptedAt = now;
         boolean cleared = course.adopt(run.fingerprint, run.ringGates());
         if (cleared && ghosts != null) ghosts.clear();
         boolean best = false, kept = false;
@@ -281,7 +312,7 @@ public final class Races {
             if (ghosts != null) kept = ghosts.offer(new RaceGhosts.Ghost(player, run.tier, total, GhostTrack.pack(run.samples), run.splits()));
         }
         data.setDirty();
-        return new Settled(cleared, best, kept);
+        return new Settled(cleared, best, kept, false);
     }
 
     /**
