@@ -107,7 +107,7 @@ public final class ShipDamage {
                 (float) Math.min(2, .4 + (speed - rules.minSpeed()) * .15), .7f + world.random.nextFloat() * .2f);
         boolean[] ejected = {false};
         int broken = damageHull(server, world, ship, pose, contacts, speed - rules.minSpeed(), velocity, rules, ejected);
-        if (rules.damageOtherShips()) for (Ship other : struck) {
+        if (damagesOthers(rules, ship)) for (Ship other : struck) {
             double relative = impactSpeed(velocity.subtract(other.velocity), turn, radius);
             ShipManager.wake(server, other);
             int rammed = damageHull(server, world, other, other.pose, cellsTouching(other, ship, pose), relative - rules.minSpeed(), velocity.reverse(), rules, ejected);
@@ -121,6 +121,8 @@ public final class ShipDamage {
         if (flyer != null && broken > 0)
             flyer.displayClientMessage(broken == 1 ? Component.translatable("message.skydock.hull_breached_one") : Component.translatable("message.skydock.hull_breached", broken), true);
     }
+    /** Whether {@code ship}'s impact breaks the ships it strikes: never a sinking wreck's, so one landing on a bystander's ship leaves it whole. */
+    static boolean damagesOthers(CollisionRules rules, Ship ship) { return rules.damageOtherShips() && !ship.wrecked; }
     /** The neighbours a collision can break: not the ship's race rivals, so two ships mid-run cannot ram each other apart. */
     static List<Ship> breakableNeighbours(Ship ship, List<Ship> neighbors, java.util.function.BiPredicate<Ship, Ship> rivals) {
         return neighbors.stream().filter(other -> !rivals.test(ship, other)).toList();

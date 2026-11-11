@@ -77,6 +77,12 @@ class NpcPermissionTest {
         assertFalse(ShipPhysics.fluidIsTerrain(mine)); assertTrue(ShipPhysics.fluidIsTerrain(pirate()));
         assertTrue(ShipDamage.drops(mine)); assertFalse(ShipDamage.drops(pirate()), "pirates cannot be farmed for blocks");
     }
+    @Test void aSinkingWreckBreaksNoShipItLandsOn() {
+        dev.skydock.data.CollisionRules rules = dev.skydock.data.CollisionRules.DEFAULT;
+        Ship wreck = pirate(); wreck.wrecked = true;
+        assertFalse(ShipDamage.damagesOthers(rules, wreck));
+        wreck.wrecked = false; assertTrue(ShipDamage.damagesOthers(rules, wreck), "a live pirate rams as before");
+    }
     @Test void aWreckSinksAsIfItHadNoLift() {
         Ship wreck = pirate(); wreck.lift = 40_000; wreck.mass = 26_000; wreck.wrecked = true;
         assertEquals(0, ShipPhysics.buoyantLift(wreck));
