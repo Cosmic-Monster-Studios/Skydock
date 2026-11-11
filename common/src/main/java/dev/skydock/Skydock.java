@@ -30,6 +30,7 @@ public final class Skydock {
     public static void init() {
         SkydockBlocks.init();
         dev.skydock.ship.ShipDamage.init();
+        dev.skydock.pirate.PirateDirector.init();
         dev.skydock.gun.GunRules.init();
         dev.skydock.engine.AetherGrowth.init();
         dev.skydock.ship.Gardens.init();
@@ -68,8 +69,10 @@ public final class Skydock {
         LifecycleEvent.SERVER_STOPPED.register(AssemblyManager::stop);
         LifecycleEvent.SERVER_STOPPED.register(dev.skydock.gun.AetherShot::stopped);
         LifecycleEvent.SERVER_STOPPED.register(dev.skydock.gun.PilotFire::stopped);
+        LifecycleEvent.SERVER_STOPPED.register(dev.skydock.pirate.PirateDirector::stop);
         TickEvent.SERVER_PRE.register(server -> dev.skydock.engine.FuelOils.newTick());
         TickEvent.SERVER_PRE.register(ShipManager::tick);
+        TickEvent.SERVER_PRE.register(dev.skydock.pirate.PirateDirector::tick);
         TickEvent.SERVER_PRE.register(dev.skydock.race.Races::tick);
         TickEvent.SERVER_PRE.register(dev.skydock.part.EnvelopePops::tick);
         TickEvent.SERVER_PRE.register(dev.skydock.ship.Ramps::tick);

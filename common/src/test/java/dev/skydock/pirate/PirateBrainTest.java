@@ -106,4 +106,10 @@ class PirateBrainTest {
         assertTrue(PirateBrain.crippled(1000, 900, 25_000, 26_000, 2)); assertTrue(PirateBrain.crippled(1000, 900, 40_000, 26_000, 0));
         assertEquals(.25, PirateBrain.lostFraction(1000, 750), 1e-9); assertEquals(0, PirateBrain.lostFraction(0, 0), 1e-9);
     }
+    @Test void itSlowsOnlyWhenItCannotClimbOverTheGroundAheadInTime() {
+        // .4 b/t at a .1 b/t climb: 22 blocks to climb take 228 ticks, and it runs 91 blocks in them
+        assertTrue(PirateBrain.mustSlow(.4, .1, List.of(new double[] {36, 22})), "a ridge 36 blocks ahead and 22 above the keel");
+        assertFalse(PirateBrain.mustSlow(.4, .1, List.of(new double[] {36, -3}, new double[] {92, 22})), "ground below the keel, and the ridge far enough out");
+        assertFalse(PirateBrain.mustSlow(.4, .1, List.of()), "nothing known ahead");
+    }
 }

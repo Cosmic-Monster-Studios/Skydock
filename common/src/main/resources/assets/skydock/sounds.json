@@ -348,5 +348,14 @@
         "type": "event"
       }
     ]
+  },
+  "pirate_klaxon": {
+    "subtitle": "subtitles.skydock.pirate_klaxon",
+    "sounds": [
+      {
+        "name": "minecraft:event.raid.horn",
+        "type": "event"
+      }
+    ]
   }
 }

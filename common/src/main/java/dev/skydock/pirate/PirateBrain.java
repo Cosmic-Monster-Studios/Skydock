@@ -1,17 +1,37 @@
 package dev.skydock.pirate;
 
+import dev.skydock.Skydock;
+import dev.skydock.cargo.CargoSavedData;
+import dev.skydock.cargo.Contract;
+import dev.skydock.cargo.PodCargo;
+import dev.skydock.cargo.PodEntity;
+import dev.skydock.chart.Route;
+import dev.skydock.ship.Autopilot;
+import dev.skydock.ship.NpcShips;
 import dev.skydock.ship.Ship;
+import dev.skydock.ship.ShipManager;
+import dev.skydock.ship.ShipPhysics;
 import dev.skydock.ship.ShipPose;
 import dev.skydock.ship.Telegraph;
+import dev.skydock.ship.TerrainProbe;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * What a pirate decides: it closes on its target, holds station beside and above it, swings in for a drifting pod, and flees when
  * hurt, hooked or when its target reaches safety. It flies only through the holds a pilot has (heading lock, altitude hold, cruise and
  * the telegraph), so it never has thrust a player's ship could not have.
  */
-public final class PirateBrain {
+public final class PirateBrain implements Autopilot.Controller {
     public enum State { APPROACH, ENGAGE, GRAB, FLEE, CRIPPLED }
 
     /** A target this close to a harbour is safe: the pirate breaks off. */
@@ -48,9 +68,17 @@ public final class PirateBrain {
     /** The holds to fly: a heading in [0, 360) (0 north, 90 east), an altitude, and a cruise speed, or NaN when the telegraph drives. */
     public record Command(double heading, double altitude, double cruiseSpeed, int telegraph) {}
 
+    /** The encounter it flies for; null for a brain that only holds commands. */
+    private final PirateEncounter encounter;
     private Command last;
+    private int ticks;
+    /** From the last second's look ahead: the altitude that clears the ground, and the speed factor. */
+    private double probeAltitude = Double.NEGATIVE_INFINITY, slowFactor = 1;
+    /** The drifting pod it swings in for, from the last second's scan. */
+    private PodEntity pod;
 
-    PirateBrain() {}
+    PirateBrain() { this(null); }
+    PirateBrain(PirateEncounter encounter) { this.encounter = encounter; }
 
     /** The state after {@code state}, given {@code f}. */
     static State next(State state, Facts f) {
@@ -102,6 +130,17 @@ public final class PirateBrain {
     static Command flee(Vec3 pirate, Vec3 threat, double startY) {
         return new Command(bearing(threat, pirate), startY + FLEE_CLIMB, Double.NaN, Telegraph.FLANK);
     }
+    /**
+     * Whether the ground ahead is too steep to climb over in time at {@code speed}, climbing at {@code rate} b/t. Each entry of
+     * {@code ahead} is {distance to it less one probe spacing, its height plus the margin less the keel's}.
+     */
+    static boolean mustSlow(double speed, double rate, List<double[]> ahead) {
+        for (double[] a : ahead) {
+            double climb = TerrainProbe.climbTicks(a[1], rate);
+            if (climb > 0 && TerrainProbe.run(speed, speed, 0, climb) >= a[0]) return true;
+        }
+        return false;
+    }
     static Command clearTerrain(Command c, double probeAltitude) {
         return new Command(c.heading(), Math.max(c.altitude(), probeAltitude), c.cruiseSpeed(), c.telegraph());
     }
@@ -124,4 +163,94 @@ public final class PirateBrain {
     void issue(Ship ship, Command c) { apply(ship, c); last = c; }
     /** After a collision or fluid pause, which cleared its holds, cruise and telegraph: the last command again, telegraph included. */
     public void resumed(Ship ship) { if (last != null) apply(ship, last); }
+
+    @Override public Autopilot.Mode mode() { return Autopilot.Mode.NPC; }
+
+    @Override public void tick(MinecraftServer server, ServerLevel level, Ship ship) {
+        if (encounter == null) return;
+        Ship target = ShipManager.get(server, encounter.target);
+        if (target != null && (!target.phase.equals("active") || !target.dimension.equals(ship.dimension))) target = null;
+        Vec3 me = PirateDirector.centre(ship);
+        if (ticks++ % TerrainProbe.INTERVAL == 0) second(server, level, ship, target, me);
+        if (encounter.state == State.GRAB) hook(server, level, ship);
+        Command c = command(level, ship, target, me);
+        if (c == null) return;
+        c = slowed(clearTerrain(c, probeAltitude), slowFactor);
+        // a hold outside the build height would stop the hull against the ceiling over and over
+        int hullHeight = (int) Math.ceil(ship.hullBounds().getYsize());
+        double altitude = Route.clampAltitude((int) Math.ceil(c.altitude()), level.getMinBuildHeight(), level.getMaxBuildHeight(), hullHeight);
+        issue(ship, new Command(c.heading(), altitude, c.cruiseSpeed(), c.telegraph()));
+    }
+
+    /** The command for the encounter's state, or null when there is none to give this tick. */
+    private Command command(ServerLevel level, Ship ship, Ship target, Vec3 me) {
+        return switch (encounter.state) {
+            case APPROACH -> target == null ? null : approach(me, PirateDirector.centre(target), speedCap(ShipPhysics.installedMaxSpeed(target)));
+            case ENGAGE -> {
+                if (target == null) yield null;
+                Vec3 forward = ShipPose.rotate(new Vec3(0, 0, -1), target.pose.yaw());
+                yield engage(me, PirateDirector.centre(target), target.pose.yaw(), target.velocity.dot(forward), speedCap(ShipPhysics.installedMaxSpeed(target)));
+            }
+            case GRAB -> pod != null && !pod.isRemoved() ? grab(me, pod.position(), ShipPhysics.installedMaxSpeed(ship))
+                    : target == null ? null : approach(me, PirateDirector.centre(target), speedCap(ShipPhysics.installedMaxSpeed(target)));
+            case FLEE -> {
+                ServerPlayer nearest = nearestPlayer(level, me);
+                Vec3 threat = nearest != null ? nearest.position() : target != null ? PirateDirector.centre(target)
+                        : me.subtract(ShipPose.rotate(new Vec3(0, 0, -1), ship.pose.yaw()));
+                yield flee(me, threat, encounter.fleeY);
+            }
+            case CRIPPLED -> null;
+        };
+    }
+    private static ServerPlayer nearestPlayer(ServerLevel level, Vec3 at) {
+        ServerPlayer best = null; double bestSq = Double.POSITIVE_INFINITY;
+        for (ServerPlayer player : level.players()) { double d = player.position().distanceToSqr(at); if (d < bestSq) { bestSq = d; best = player; } }
+        return best;
+    }
+
+    /** Once a second: what it sees, its next state, the ground ahead and the pods adrift near it. */
+    private void second(MinecraftServer server, ServerLevel level, Ship ship, Ship target, Vec3 me) {
+        AABB hull = ship.hullWorldBounds();
+        List<PodEntity> pods = level.getEntitiesOfClass(PodEntity.class, hull.inflate(GRAB_RANGE), p -> p.drifting() && p.cargo() != null);
+        pod = null; double best = Double.POSITIVE_INFINITY;
+        for (PodEntity p : pods) { double d = p.position().distanceToSqr(me); if (d < best) { best = d; pod = p; } }
+        boolean present = target != null;
+        Vec3 aim = present ? PirateDirector.centre(target) : null;
+        encounter.facts = new Facts(present, present ? me.distanceTo(aim) : Double.POSITIVE_INFINITY, present && target.moored, present && target.landed,
+                present ? aim.distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(target.dock)) : Double.POSITIVE_INFINITY,
+                present && PirateDirector.harbourWithin.within(level, aim, BREAK_OFF_HARBOUR),
+                lostFraction(encounter.launchBlocks, PirateDirector.cells(ship)), pod != null, encounter.hooked);
+        State was = encounter.state;
+        encounter.state = next(was, encounter.facts);
+        if (encounter.state == State.FLEE && was != State.FLEE) encounter.fleeY = ship.pose.y();
+        // the ground ahead, read from loaded columns only: an unloaded one counts as nothing, as a route's look ahead does
+        if (level.dimensionType().hasCeiling()) { probeAltitude = Double.NEGATIVE_INFINITY; slowFactor = 1; return; }
+        double buoyancy = ship.mass <= 0 ? 0 : (ship.lift - ship.mass) / ship.mass;
+        double rate = TerrainProbe.climbRate(buoyancy, ship.nozzles.lift(), ship.powered), speed = ship.velocity.horizontalDistance();
+        double keel = ship.pose.y() + ship.hullBounds().minY;
+        List<TerrainProbe.Probe> probes = TerrainProbe.probe(level, ship, TerrainProbe.reach(speed, ship.appliedThrottle, rate));
+        List<Integer> heights = new ArrayList<>(); List<double[]> ahead = new ArrayList<>();
+        for (TerrainProbe.Probe p : probes) if (p.height() != TerrainProbe.UNKNOWN) {
+            heights.add(p.height());
+            ahead.add(new double[] {p.distance() - TerrainProbe.SPACING, p.height() + TerrainProbe.MARGIN - keel});
+        }
+        probeAltitude = TerrainProbe.target(Double.NEGATIVE_INFINITY, ship.hullBounds().minY, heights.stream().mapToInt(Integer::intValue).toArray());
+        slowFactor = slowing(slowFactor, mustSlow(speed, rate, ahead));
+    }
+
+    /** In GRAB, every tick: a drifting pod within reach of the hull is taken aboard, and the pirate runs with it. */
+    private void hook(MinecraftServer server, ServerLevel level, Ship ship) {
+        if (encounter.hooked) return;
+        for (PodEntity p : level.getEntitiesOfClass(PodEntity.class, ship.hullWorldBounds().inflate(HOOK_RANGE), p -> p.drifting() && p.cargo() != null)) {
+            PodCargo cargo = p.cargo();
+            try { if (!NpcShips.steal(server, ship.id, cargo)) return; }
+            catch (RuntimeException e) { Skydock.LOGGER.error("Pirate ship {} could not hold a stolen pod; it stays adrift", ship.id, e); return; }
+            p.discard();
+            Map.Entry<UUID, Contract> holder = CargoSavedData.get(server).findContract(cargo.tag().contract());
+            ServerPlayer online = holder == null ? null : server.getPlayerList().getPlayer(holder.getKey());
+            if (online != null) ShipManager.tell(online, "message.skydock.pirate_took_cargo");
+            encounter.hooked = true;
+            return;
+        }
+    }
 }
