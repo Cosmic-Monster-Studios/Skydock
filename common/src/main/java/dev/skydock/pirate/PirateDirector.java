@@ -383,9 +383,17 @@ public final class PirateDirector {
             if (hullPods < 0) hullPods = PirateBrain.podCells(ship).size();
             if (!PirateBrain.knocksPod(Math.sqrt(distance), slot >= 0, hullPods)) continue;
             ItemStack stack = inventory.removeItem(slot, 1);
-            CargoPodItem.cargo(stack).ifPresent(cargo -> PodEntity.throwOut(world, cargo, player.position(), ship.velocity.add(0, .4, 0)));
+            Knock knock = knock(ship, player.position());
+            CargoPodItem.cargo(stack).ifPresent(cargo -> PodEntity.throwOut(world, cargo, knock.position(), knock.velocity(), knock.ejectedFrom()));
         }
     }
+    /** How a knocked pod leaves a crew member: from where they stand, with the ship's motion and a lift. */
+    record Knock(Vec3 position, Vec3 velocity, UUID ejectedFrom) {}
+    /**
+     * The knock for a crew member of {@code hunted} standing at {@code at}. It counts as ejected by the hunted ship, so that ship's own
+     * nets leave it alone for the ejection grace, as for a pod thrown out in a crash, rather than catching it straight back.
+     */
+    static Knock knock(Ship hunted, Vec3 at) { return new Knock(at, hunted.velocity.add(0, .4, 0), hunted.id); }
 
     /** The cargo rank an operator's spawn of a {@code tier} pirate stands for: Scout 2 to Dreadnought 5. */
     static int operatorRank(dev.skydock.data.DockTier tier) { return tier.ordinal() + 2; }

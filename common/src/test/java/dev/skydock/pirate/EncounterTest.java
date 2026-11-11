@@ -124,4 +124,13 @@ class EncounterTest {
         List<PirateEncounter> four = new ArrayList<>(three); four.add(encounter(UUID.randomUUID(), WRECK, Level.OVERWORLD));
         assertTrue(PirateDirector.busy(four, Level.OVERWORLD, T4), "four per level");
     }
+    @Test void aPodKnockedFromCrewIsNotCaughtStraightBackByTheHuntedShip() {
+        dev.skydock.ship.Ship hunted = new dev.skydock.ship.Ship(); hunted.velocity = new Vec3(.3, 0, -.2);
+        PirateDirector.Knock knock = PirateDirector.knock(hunted, new Vec3(10, 90, 20));
+        assertEquals(new Vec3(10, 90, 20), knock.position(), "it leaves from where the crew member stands");
+        assertEquals(new Vec3(.3, .4, -.2), knock.velocity(), "with the ship's motion and a lift");
+        assertEquals(hunted.id, knock.ejectedFrom(), "it counts as ejected by the hunted ship");
+        assertFalse(dev.skydock.cargo.PodEntity.mayCatch(hunted.id, knock.ejectedFrom(), 0), "the hunted ship's own nets leave it alone at first");
+        assertTrue(dev.skydock.cargo.PodEntity.mayCatch(UUID.randomUUID(), knock.ejectedFrom(), 0), "any other ship's net may catch it at once");
+    }
 }

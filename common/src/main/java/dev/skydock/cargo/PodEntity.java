@@ -63,15 +63,17 @@ public final class PodEntity extends Entity {
         Vec3 center = pose.toWorld(Vec3.atCenterOf(cell).subtract(ship.center()));
         // an empty pod cell still pops; a stored pod's pop comes from throwOut
         if (stored == null) { world.playSound(null, center.x, center.y, center.z, SoundEvents.CHICKEN_EGG, SoundSource.BLOCKS, 2, .5f); return; }
-        PodEntity entity = throwOut(world, stored, center, ship.velocity.add(0, .4, 0).add(away(impactDirection)));
-        entity.ejectedFrom = ship.id;
+        throwOut(world, stored, center, ship.velocity.add(0, .4, 0).add(away(impactDirection)), ship.id);
     }
     /**
      * Throws {@code cargo} out as a drifting pod centred on {@code position}, tagged ejected so a recovered pod pays as an ejected one,
      * with the egg sound. Returns the new entity.
      */
-    public static PodEntity throwOut(ServerLevel world, PodCargo cargo, Vec3 position, Vec3 velocity) {
+    public static PodEntity throwOut(ServerLevel world, PodCargo cargo, Vec3 position, Vec3 velocity) { return throwOut(world, cargo, position, velocity, null); }
+    /** {@link #throwOut(ServerLevel, PodCargo, Vec3, Vec3)}, from {@code ship}, whose own nets leave it alone for {@link #EJECT_GRACE} ticks; null for none. */
+    public static PodEntity throwOut(ServerLevel world, PodCargo cargo, Vec3 position, Vec3 velocity, UUID ship) {
         PodEntity entity = new PodEntity(SkydockBlocks.POD.get(), world);
+        entity.ejectedFrom = ship;
         PodTag tag = cargo.tag();
         entity.cargo = new PodCargo(new PodTag(tag.contract(), tag.index(), true), cargo.cargoKey(), cargo.destination());
         entity.setPos(position.x, position.y - entity.getBbHeight() / 2, position.z);
@@ -119,7 +121,7 @@ public final class PodEntity extends Entity {
         return Optional.of(hangPoint(ship, ship.pose, net.cell(), height));
     }
     /** A ship's net may catch a pod unless that ship ejected it fewer than {@link #EJECT_GRACE} ticks ago. */
-    static boolean mayCatch(UUID ship, UUID ejectedFrom, int age) { return !ship.equals(ejectedFrom) || age >= EJECT_GRACE; }
+    public static boolean mayCatch(UUID ship, UUID ejectedFrom, int age) { return !ship.equals(ejectedFrom) || age >= EJECT_GRACE; }
     /** Lets go of the net: the pod drifts again under its balloon from where it hung. */
     public void release() {
         entityData.set(NET_SHIP, Optional.empty()); entityData.set(NET_CELL, BlockPos.ZERO); netGeneration = 0;
