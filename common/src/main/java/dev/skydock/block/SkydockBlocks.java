@@ -73,6 +73,10 @@ public final class SkydockBlocks {
     private static final DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES = DeferredRegister.create(Skydock.ID, Registries.FEATURE);
     private static final DeferredRegister<net.minecraft.world.level.storage.loot.predicates.LootItemConditionType> LOOT_CONDITIONS =
             DeferredRegister.create(Skydock.ID, Registries.LOOT_CONDITION_TYPE);
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.StructureType<?>> STRUCTURE_TYPES =
+            DeferredRegister.create(Skydock.ID, Registries.STRUCTURE_TYPE);
+    public static final RegistrySupplier<net.minecraft.world.level.levelgen.structure.StructureType<dev.skydock.harbour.HarbourStructure>> SKY_HARBOUR =
+            STRUCTURE_TYPES.register("sky_harbour", () -> () -> dev.skydock.harbour.HarbourStructure.CODEC);
     public static final TagKey<Block> NOT_SHIP = TagKey.create(Registries.BLOCK, Skydock.id("not_ship"));
     public static final TagKey<Block> FORBIDDEN = TagKey.create(Registries.BLOCK, Skydock.id("forbidden"));
     public static final TagKey<Block> ENGINES = TagKey.create(Registries.BLOCK, Skydock.id("engines"));
@@ -318,7 +322,7 @@ public final class SkydockBlocks {
     public static void init() {
         SkydockSounds.init(); SkydockParticles.init(); EnginePieces.init();
         LOOT_CONDITIONS.register("fuel_oil_available", () -> FuelOilCondition.TYPE);
-        BLOCKS.register(); ITEMS.register(); ENTITIES.register(); ENTITY_TYPES.register(); MENUS.register(); TABS.register(); LOOT_CONDITIONS.register(); FEATURES.register();
+        BLOCKS.register(); ITEMS.register(); ENTITIES.register(); ENTITY_TYPES.register(); MENUS.register(); TABS.register(); LOOT_CONDITIONS.register(); FEATURES.register(); STRUCTURE_TYPES.register();
         CreativeTabRegistry.appendStack(TAB, ALL_ITEMS.stream().filter(i -> inTab(i.getId().getPath())).map(i -> (Supplier<ItemStack>) () -> new ItemStack(i.get())));
         CreativeTabRegistry.appendStack(TAB, () -> new ItemStack(SHIPWRIGHT_HAMMER.get()));
         CreativeTabRegistry.appendStack(TAB, () -> new ItemStack(WARP_ANCHOR.get()));
