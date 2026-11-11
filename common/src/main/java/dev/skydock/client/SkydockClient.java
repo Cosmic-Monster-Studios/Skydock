@@ -63,9 +63,11 @@ public final class SkydockClient {
         SkydockBlocks.CRYSTAL_RACK_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, CrystalRackScreen::new));
         SkydockBlocks.TERMINAL_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, TerminalScreen::new));
         SkydockBlocks.CHART_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, ChartScreen::new));
+        SkydockBlocks.GATE_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, GateScreen::new));
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(SkydockBlocks.POD, PodEntityRenderer::new);
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(SkydockBlocks.AETHER_SHOT, AetherShotRenderer::new);
         SkydockBlocks.CRATE_ENTITY.listen(type -> dev.architectury.registry.client.rendering.BlockEntityRendererRegistry.register(type, CrateRenderer::new));
+        SkydockBlocks.GATE_ENTITY.listen(type -> dev.architectury.registry.client.rendering.BlockEntityRendererRegistry.register(type, GateRenderer::new));
         ShipPartRenderers.init();
         ClientLifecycleEvent.CLIENT_SETUP.register(mc -> ShipRenderLayers.install());
         KeyMappingRegistry.register(RELEASE);
