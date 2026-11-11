@@ -57,6 +57,13 @@ public final class PirateBrain implements Autopilot.Controller {
     public static final double LANE_MARGIN = 8;
     /** It swings in for a drifting pod within 96 blocks and hooks one within 6 of its hull. */
     public static final double GRAB_RANGE = 96, HOOK_RANGE = 6;
+    /**
+     * Blocks its grapnel line reaches below that, for a pod falling faster than the pirate can sink: a pod under its balloon falls about
+     * 1 b/s, a buoyant pirate holding altitude sinks about .5-.7.
+     */
+    public static final double HOOK_LINE = 10;
+    /** Blocks of open air it keeps between its hull and its target's while it swings in for a pod. */
+    public static final double GRAB_CLEARANCE = 4;
     /** A target this close to its own berth is home: the pirate breaks off. */
     public static final double BREAK_OFF_BERTH = 192;
     /** Blocks it climbs above where it started to flee. */
@@ -75,8 +82,14 @@ public final class PirateBrain implements Autopilot.Controller {
     public static final int FLEE_TICKS = 3_600;
     /** Station keeping: degrees of heading per block abeam, at most {@link #MAX_BEAR}; b/t of speed per block along. */
     public static final double LATERAL_GAIN = 1.5, MAX_BEAR = 30, ALONG_GAIN = .01;
-    /** Closing on a pod: b/t of cruise per block away, never below {@link #GRAB_MIN}. */
-    public static final double GRAB_GAIN = .015, GRAB_MIN = .05;
+    /** Closing on a pod: b/t of cruise per block it still has to close before the pod is in hook reach, never below {@link #GRAB_MIN}. */
+    public static final double GRAB_GAIN = .03, GRAB_MIN = .05;
+    /** The furthest ahead, in ticks, it leads a drifting pod. */
+    public static final int GRAB_LEAD = 100;
+    /** Degrees between the headings it tries when the straight one would close on its target, and between the yaws a turn sweeps. */
+    private static final double STEER_STEP = 10;
+    /** Ticks ahead its course is checked for the open air it keeps from its target. */
+    private static final int[] LOOK_AHEAD = {10, 20, 40};
     /** Ticks between one cannon's shots: five seconds against Mate cargo, else three. */
     public static final int FIRE_MATE = 100, FIRE_OTHER = 60;
     /** Degrees of jitter on each shot's yaw and pitch: a Scout's crew shoots wider. */
@@ -130,6 +143,23 @@ public final class PirateBrain implements Autopilot.Controller {
     static double gap(Vec3 a, double yawA, Hull hullA, Vec3 b, double yawB, Hull hullB) {
         Vec3 d = new Vec3(b.x - a.x, 0, b.z - a.z);
         return d.length() - hullA.reach(yawA, d) - hullB.reach(yawB, d.scale(-1));
+    }
+
+    /** A ship as a grab sees it: its pivot, yaw, hull and velocity in b/t. */
+    public record Body(Vec3 pivot, double yaw, Hull hull, Vec3 velocity) {}
+
+    /**
+     * The open air between two hull boxes, horizontally, by separating axes: the widest gap their shadows leave along either hull's beam
+     * or length. Never more than the true distance between the boxes; at or below 0 they overlap. Unlike {@link #gap}, which measures
+     * only along the line between the pivots, it reads two hulls side by side but out of line as apart.
+     */
+    static double clearance(Vec3 a, double yawA, Hull hullA, Vec3 b, double yawB, Hull hullB) {
+        Vec3 d = new Vec3(b.x - a.x, 0, b.z - a.z);
+        double best = Double.NEGATIVE_INFINITY;
+        for (double yaw : new double[] {yawA, yawB})
+            for (Vec3 axis : new Vec3[] {ShipPose.rotate(new Vec3(1, 0, 0), yaw), ShipPose.rotate(new Vec3(0, 0, 1), yaw)})
+                best = Math.max(best, Math.abs(d.dot(axis)) - hullA.reach(yawA, axis) - hullB.reach(yawB, axis));
+        return best;
     }
 
     /** The holds to fly: a heading in [0, 360) (0 north, 90 east), an altitude, and a cruise speed, or NaN when the telegraph drives. */
@@ -224,9 +254,57 @@ public final class PirateBrain implements Autopilot.Controller {
         double speed = Math.clamp(targetSpeed + e.dot(f) * ALONG_GAIN, 0, cap);
         return new Command(heading, target.y + STATION_RISE, speed, Telegraph.STOP);
     }
-    static Command grab(Vec3 pirate, Vec3 pod, double ownMax) {
-        double distance = pirate.distanceTo(pod);
-        return new Command(bearing(pirate, pod), pod.y, Math.clamp(distance * GRAB_GAIN, GRAB_MIN, Math.max(GRAB_MIN, ownMax)), Telegraph.STOP);
+    /** The box a pirate hooks a drifting pod in: {@link #HOOK_RANGE} round its hull, and its grapnel line {@link #HOOK_LINE} further down. */
+    static AABB hookBox(AABB hull) { return hull.inflate(HOOK_RANGE).expandTowards(0, -HOOK_LINE, 0); }
+    /** Where a pod drifting at {@code velocity} b/t will be once a pirate at {@code speed} has closed the horizontal distance, at most {@link #GRAB_LEAD} ticks on. */
+    static Vec3 lead(Vec3 pirate, Vec3 pod, Vec3 velocity, double speed) {
+        double ticks = Math.min(GRAB_LEAD, Math.hypot(pod.x - pirate.x, pod.z - pirate.z) / Math.max(GRAB_MIN, speed));
+        return pod.add(velocity.scale(ticks));
+    }
+    /**
+     * Swinging in for a pod: it steers for where the pod will be, its keel ({@code keelDepth} below its pivot) at the pod's height, fast
+     * until the pod is nearly in hook reach. Against a {@code target} (null for none) it keeps {@link #GRAB_CLEARANCE} of open air
+     * between the hulls, see {@link #clearHeading}, so it never runs into the ship it robs.
+     */
+    static Command grab(Body pirate, double keelDepth, Vec3 pod, Vec3 podVelocity, double ownMax, Body target) {
+        double fast = Math.max(GRAB_MIN, ownMax);
+        Vec3 aim = lead(pirate.pivot(), pod, podVelocity, fast), to = new Vec3(aim.x - pirate.pivot().x, 0, aim.z - pirate.pivot().z);
+        double closing = Math.max(0, to.length() - pirate.hull().reach(pirate.yaw(), to) - HOOK_RANGE);
+        double speed = Math.clamp(closing * GRAB_GAIN + podVelocity.horizontalDistance(), GRAB_MIN, fast);
+        double heading = to.lengthSqr() < 1e-6 ? Mth.positiveModulo(pirate.yaw(), 360) : bearing(pirate.pivot(), aim);
+        if (target != null) heading = clearHeading(pirate, heading, speed, target);
+        return new Command(heading, aim.y + keelDepth, speed, Telegraph.STOP);
+    }
+    /**
+     * The heading nearest {@code wanted} that keeps {@link #GRAB_CLEARANCE} of open air ({@link #clearance}) from {@code target} (or, already closer, loses none
+     * of what is left): the turn onto it sweeps no part of the hull nearer, and the course stays clear for {@link #LOOK_AHEAD} ticks at
+     * the faster of its speed and {@code speed}, the target held to its own course. With none, it turns straight away from the target.
+     */
+    static double clearHeading(Body pirate, double wanted, double speed, Body target) {
+        double now = clearance(pirate.pivot(), pirate.yaw(), pirate.hull(), target.pivot(), target.yaw(), target.hull());
+        double run = Math.max(speed, pirate.velocity().horizontalDistance()), drift = target.velocity().horizontalDistance();
+        double horizon = LOOK_AHEAD[LOOK_AHEAD.length - 1];
+        // far off, no turn or run can bring the hulls this close
+        if (now > GRAB_CLEARANCE + pirate.hull().halfBeam() + pirate.hull().halfLength() + (run + drift) * horizon) return Mth.positiveModulo(wanted, 360);
+        double need = Math.min(GRAB_CLEARANCE, now) - 1e-6;
+        double away = Mth.wrapDegrees(wanted - bearing(pirate.pivot(), target.pivot())) >= 0 ? 1 : -1;
+        for (int k = 0; k * STEER_STEP <= 180; k++)
+            for (double side : k == 0 ? new double[] {1} : new double[] {away, -away}) {
+                double heading = Mth.positiveModulo(wanted + side * k * STEER_STEP, 360);
+                if (clearCourse(pirate, heading, run, target, need)) return heading;
+            }
+        return bearing(target.pivot(), pirate.pivot());
+    }
+    private static boolean clearCourse(Body pirate, double heading, double run, Body target, double need) {
+        double turn = Mth.wrapDegrees(heading - pirate.yaw());
+        int sweeps = (int) Math.ceil(Math.abs(turn) / STEER_STEP);
+        for (int i = 1; i <= sweeps; i++)
+            if (clearance(pirate.pivot(), pirate.yaw() + turn * i / sweeps, pirate.hull(), target.pivot(), target.yaw(), target.hull()) < need) return false;
+        Vec3 dir = ShipPose.rotate(new Vec3(0, 0, -1), heading);
+        for (int ticks : LOOK_AHEAD)
+            if (clearance(pirate.pivot().add(dir.scale(run * ticks)), heading, pirate.hull(), target.pivot().add(target.velocity().scale(ticks)), target.yaw(), target.hull()) < need)
+                return false;
+        return true;
     }
     static Command flee(Vec3 pirate, Vec3 threat, double startY) {
         return new Command(bearing(threat, pirate), startY + FLEE_CLIMB, Double.NaN, Telegraph.FLANK);
@@ -325,7 +403,9 @@ public final class PirateBrain implements Autopilot.Controller {
                 yield engage(me, Hull.of(ship), PirateDirector.centre(target), Hull.of(target), target.pose.yaw(), target.velocity.dot(forward),
                         speedCap(ShipPhysics.installedMaxSpeed(target)));
             }
-            case GRAB -> pod != null && !pod.isRemoved() ? grab(me, pod.position(), ShipPhysics.installedMaxSpeed(ship))
+            case GRAB -> pod != null && !pod.isRemoved()
+                    ? grab(new Body(me, ship.pose.yaw(), Hull.of(ship), ship.velocity), -ship.hullBounds().minY, pod.position(), pod.getDeltaMovement(),
+                            ShipPhysics.installedMaxSpeed(ship), target == null ? null : new Body(PirateDirector.centre(target), target.pose.yaw(), Hull.of(target), target.velocity))
                     : target == null ? null : approach(me, PirateDirector.centre(target), speedCap(ShipPhysics.installedMaxSpeed(target)));
             case FLEE -> {
                 ServerPlayer nearest = PirateDirector.nearestPlayer(level, me);
@@ -435,11 +515,11 @@ public final class PirateBrain implements Autopilot.Controller {
         slowFactor = slowing(slowFactor, mustSlow(speed, rate, ahead));
     }
 
-    /** In GRAB, every tick: a drifting pod within reach of the hull is taken aboard, and the pirate runs with it. */
+    /** In GRAB, every tick: a drifting pod in its {@link #hookBox} is taken aboard, and the pirate runs with it. */
     private void hook(MinecraftServer server, ServerLevel level, Ship ship) {
         long now = level.getGameTime();
         if (encounter.hooked || !mayHook(now, hookAgainAt)) return;
-        for (PodEntity p : level.getEntitiesOfClass(PodEntity.class, ship.hullWorldBounds().inflate(HOOK_RANGE), p -> p.drifting() && p.cargo() != null)) {
+        for (PodEntity p : level.getEntitiesOfClass(PodEntity.class, hookBox(ship.hullWorldBounds()), p -> p.drifting() && p.cargo() != null)) {
             PodCargo cargo = p.cargo();
             try { if (!NpcShips.steal(server, ship.id, cargo)) return; }
             catch (RuntimeException e) {
