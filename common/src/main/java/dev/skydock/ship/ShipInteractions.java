@@ -116,6 +116,7 @@ public final class ShipInteractions {
         // A boarding-ramp tread stops the click and does nothing.
         if (hit.localHit.getType() == HitResult.Type.MISS) return;
         Ship ship = hit.ship; BlockPos local = hit.localHit.getBlockPos();
+        if (ship.kind != ShipKind.PLAYER) { useNpc(player, ship, local, hit.localHit); return; }
         if (!ShipManager.permitted(player, ship)) { ShipManager.tell(player, "message.skydock.device_not_permitted"); return; }
         ShipManager.wake(player.getServer(), ship);
         BlockState state = ship.state(local);
@@ -149,6 +150,24 @@ public final class ShipInteractions {
         if (activate(player, ship, local, kind, hit.localHit.getLocation())) return;
         openRemoteBlockMenu(player, ship, local, state, hit.localHit);
     }
+    /**
+     * Nobody uses an NPC ship. Its loot container opens, through the real block in the shipyard, to whoever {@link ShipManager#mayLoot}
+     * allows; everything else aboard says whose ship it is, or that the crews who sank the wreck have first claim on it.
+     */
+    private static void useNpc(ServerPlayer player, Ship ship, BlockPos local, BlockHitResult localHit) {
+        ServerLevel yard = player.getServer().getLevel(ShipManager.SHIPYARD);
+        if (yard != null && opensAsLoot(yard.getBlockEntity(ship.yard.offset(local)))) {
+            if (ShipManager.mayLoot(player, ship)) { ShipManager.wake(player.getServer(), ship); openRemoteBlockMenu(player, ship, local, ship.state(local), localHit); return; }
+            if (ship.wrecked && dev.skydock.pirate.Wrecks.creditedOnly(ship.id, player.getServer().overworld().getGameTime())) {
+                ShipManager.tell(player, "message.skydock.pirate_loot_credited"); return;
+            }
+        }
+        ShipManager.tell(player, "message.skydock.pirate_hull");
+    }
+    /** Only a loot container opens on an NPC ship: not a cannon, an engine controller, a bunker or a rack, which are containers too. */
+    static boolean opensAsLoot(net.minecraft.world.level.block.entity.BlockEntity entity) {
+        return entity instanceof net.minecraft.world.RandomizableContainer;
+    }
     private static DeviceBlock.Kind deviceKind(BlockState state) {
         if (state.is(SkydockBlocks.HELM.get())) return DeviceBlock.Kind.HELM;
         if (state.is(SkydockBlocks.CLAMP.get())) return DeviceBlock.Kind.CLAMP;
@@ -162,6 +181,7 @@ public final class ShipInteractions {
     }
     /** {@code hitLocation} is where the use struck the block in the ship's frame; null for a use from a menu. */
     private static boolean activate(ServerPlayer player, Ship ship, BlockPos local, DeviceBlock.Kind kind, Vec3 hitLocation) {
+        if (ship.kind != ShipKind.PLAYER) return true;           // nobody works an NPC ship's devices
         if (kind == DeviceBlock.Kind.TELEGRAPH) return ringTelegraph(player, ship, local, hitLocation);
         if (kind == DeviceBlock.Kind.BELL) { dev.skydock.part.ShipsBell.ringAboard(player.getServer(), ship, local); return true; }
         if (kind == DeviceBlock.Kind.CANNON) { if (!loadCannon(player, ship, local, hitLocation)) manCannon(player, ship, local); return true; }
@@ -283,7 +303,7 @@ public final class ShipInteractions {
         RemoteMenu remote = menus.get(player.getUUID());
         if (remote == null || remote.menu != menu || player.getServer() == null) return false;
         Ship ship = ShipManager.get(player.getServer(), remote.ship);
-        if (ship == null || !ship.phase.equals("active") || !ship.dimension.equals(player.level().dimension()) || !ShipManager.permitted(player, ship)) return false;
+        if (ship == null || !ship.phase.equals("active") || !ship.dimension.equals(player.level().dimension()) || !(ship.kind == ShipKind.PLAYER ? ShipManager.permitted(player, ship) : ShipManager.mayLoot(player, ship))) return false;
         ShipManager.wake(player.getServer(), ship);
         ServerLevel yard = player.getServer().getLevel(ShipManager.SHIPYARD);
         return yard != null && yard.getBlockState(ship.yard.offset(remote.pos)).is(remote.state.getBlock()) && player.isAlive()

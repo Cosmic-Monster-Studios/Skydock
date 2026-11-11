@@ -183,6 +183,8 @@
   "message.skydock.cannon_empty": "No charges loaded.",
   "message.skydock.repair_too_far": "Stand on or within 8 blocks of the hull to repair it.",
   "message.skydock.device_not_permitted": "Only the ship owner and their team can operate devices or open storage.",
+  "message.skydock.pirate_hull": "That is a pirate ship. Only its wreck can be looted.",
+  "message.skydock.pirate_loot_credited": "The crews who sank this wreck have first claim on it for two minutes.",
   "message.skydock.helm_occupied": "Another crew member is at the helm.",
   "message.skydock.clamp_too_far": "Mooring clamps hold within 5 blocks of the reserved berth, on landing skids, or within 4 blocks of a Mooring Post below 1.6 blocks/second.",
   "message.skydock.seat_stand": "You stand up.",

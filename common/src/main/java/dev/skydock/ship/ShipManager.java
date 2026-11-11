@@ -78,7 +78,7 @@ public final class ShipManager {
     public static void start(MinecraftServer server) {
         ShipSavedData data = ShipSavedData.get(server); SERVERS.put(server, data); fleetChanged();
         for (Ship ship : List.copyOf(data.ships.values())) {
-            if (ship.phase.equals("active")) continue;
+            if (ship.phase.equals("active") || ship.kind != ShipKind.PLAYER) continue;
             if (ship.transferHeld) { logHeld(ship); continue; }
             try { retry(server, ship); }
             catch (Exception e) { Skydock.LOGGER.error("Ship {} transfer remains in its recovery journal", ship.id, e); failed(server, ship); }
@@ -112,7 +112,7 @@ public final class ShipManager {
     private static void resume(MinecraftServer server, ShipSavedData data) {
         boolean finished = false;
         for (Ship ship : List.copyOf(data.ships.values())) {
-            if (ship.phase.equals("active") || ship.transferHeld) continue;
+            if (ship.phase.equals("active") || ship.transferHeld || ship.kind != ShipKind.PLAYER) continue;
             try { retry(server, ship); }
             catch (Exception e) { Skydock.LOGGER.error("Ship {} transfer is still paused; retrying in {} ticks", ship.id, RESUME_TICKS, e); failed(server, ship); continue; }
             finished = true; Skydock.LOGGER.info("Ship {} paused transfer resumed and finished", ship.id);
@@ -316,7 +316,16 @@ public final class ShipManager {
         if (!dock.canManage(player)) { tell(player, "message.skydock.dock_not_owner"); return null; }
         return dock;
     }
-    public static boolean permitted(Player player, Ship ship) { return shares(player, ship.owner, ship.team); }
+    /** Nobody may use an NPC ship; the kind is checked before the player is touched. */
+    public static boolean permitted(Player player, Ship ship) { return ship.kind == ShipKind.PLAYER && shares(player, ship.owner, ship.team); }
+    /**
+     * Whether {@code player} may open the containers of {@code ship}: only an NPC wreck, by the crews credited with sinking it at first
+     * and then by anyone, while its loot window lasts. The kind and wreck checks come first, so a live or player ship never touches the player.
+     */
+    public static boolean mayLoot(Player player, Ship ship) {
+        return ship.kind != ShipKind.PLAYER && ship.wrecked
+                && dev.skydock.pirate.Wrecks.mayLoot(player.getUUID(), ship.id, player.getServer().overworld().getGameTime());
+    }
     /**
      * Whether {@code player} may use what {@code owner} owns: the owner, or a member of the owner's scoreboard team as it is now.
      * {@code storedTeam}, recorded at claim time, is used only where the owner's name cannot be looked up (on a client).
@@ -408,7 +417,7 @@ public final class ShipManager {
     }
     public static void redockNearest(ServerPlayer player, BlockPos pos) {
         DockBlockEntity dock = dock(player, pos); if (dock == null) return;
-        Ship ship = ships(player.level()).stream().filter(s -> permitted(player, s))
+        Ship ship = ships(player.level()).stream().filter(s -> s.kind == ShipKind.PLAYER && permitted(player, s))
                 .min(Comparator.comparingDouble(s -> s.bounds().getCenter().distanceToSqr(Vec3.atCenterOf(pos)))).orElse(null);
         if (ship == null) { tell(player, "message.skydock.no_owned_ship"); return; }
         redock(player, ship, dock, true);
@@ -483,7 +492,7 @@ public final class ShipManager {
     }
     /** The launched ship whose home berth is {@code dock} in {@code dimension}: the one an anchor bound to that dock summons. */
     static boolean summonable(Ship ship, ResourceKey<Level> dimension, BlockPos dock) {
-        return ship.phase.equals("active") && ship.dimension.equals(dimension) && dock.equals(ship.dock);
+        return ship.kind == ShipKind.PLAYER && ship.phase.equals("active") && ship.dimension.equals(dimension) && dock.equals(ship.dock);
     }
     /** Brings the ship launched from {@code dock} to hover beside the player, stopped and moored; true when it came. */
     public static boolean summon(ServerPlayer player, ResourceKey<Level> dimension, BlockPos dock) {

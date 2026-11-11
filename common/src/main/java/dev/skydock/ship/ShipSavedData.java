@@ -44,7 +44,8 @@ public final class ShipSavedData extends SavedData {
     }
     /** Whether the berth of {@code dock} in {@code dimension} is held by a ship other than {@code except}, or by a quarantined record, which keeps it until an operator restores the ship. */
     public boolean reserves(ResourceKey<Level> dimension, BlockPos dock, UUID except) {
-        for (Ship ship : ships.values()) if (!ship.id.equals(except) && ship.dimension.equals(dimension) && dock.equals(ship.dock)) return true;
+        // An NPC ship's dock is inert: it was never launched from a berth.
+        for (Ship ship : ships.values()) if (ship.kind == ShipKind.PLAYER && !ship.id.equals(except) && ship.dimension.equals(dimension) && dock.equals(ship.dock)) return true;
         for (CompoundTag saved : quarantined) { Berth berth = berthOf(saved); if (berth != null && berth.is(dimension, dock)) return true; }
         return false;
     }
