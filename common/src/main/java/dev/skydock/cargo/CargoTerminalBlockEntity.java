@@ -58,7 +58,7 @@ public final class CargoTerminalBlockEntity extends BlockEntity {
     static boolean needsTick(boolean checked, boolean spawnedVillagers, BlockPos padOffset) { return padOffset != null && !(checked && spawnedVillagers); }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, CargoTerminalBlockEntity terminal) {
-        boolean wantsVillagers = wantsVillagers(terminal.harbour, terminal.spawnedVillagers);
+        boolean wantsVillagers = wantsVillagers(terminal.kind() == CargoSavedData.TerminalKind.HARBOUR, terminal.spawnedVillagers);
         if (!needsTick(terminal.checked, !wantsVillagers, terminal.padOffset) || !(level instanceof ServerLevel server)) return;
         BlockPos pad = terminal.pad();
         if (!terminal.checked) { CargoSavedData.get(server.getServer()).ensureTerminal(GlobalPos.of(level.dimension(), pos), pad, terminal.kind()); terminal.checked = true; }
