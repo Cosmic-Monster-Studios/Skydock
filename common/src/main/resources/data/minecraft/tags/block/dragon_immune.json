@@ -1,6 +1,12 @@
 {
   "replace": false,
   "values": [
-    "skydock:cargo_pod"
+    "skydock:cargo_pod",
+    "skydock:harbour_master",
+    "skydock:fuel_pump",
+    "skydock:repair_gantry",
+    "skydock:harbour_beacon",
+    "skydock:harbour_balloon",
+    "skydock:harbour_mooring_post"
   ]
 }
