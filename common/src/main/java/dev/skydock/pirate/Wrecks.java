@@ -7,6 +7,7 @@ import dev.skydock.cargo.Rewards;
 import dev.skydock.cargo.Shop;
 import dev.skydock.network.ShipNetwork;
 import dev.skydock.ship.Autopilot;
+import dev.skydock.ship.DriveTelemetry;
 import dev.skydock.ship.NpcShips;
 import dev.skydock.ship.Ship;
 import dev.skydock.ship.ShipEdits;
@@ -103,6 +104,8 @@ public final class Wrecks {
         e.state = PirateBrain.State.CRIPPLED;
         pirate.wrecked = true;
         pirate.telegraph = Telegraph.STOP; pirate.cruise = false; pirate.appliedThrottle = 0;
+        // its engines go dark at once: no fuel, no power and no output reach clients, so no glow, plume or smoke
+        pirate.endurance = DriveTelemetry.reported(pirate.endurance, true); pirate.powered = false; pirate.output = 0;
         pirate.holdAltitude = pirate.headingLock = Double.NaN;
         Map<BlockPos, BlockState> doused = new LinkedHashMap<>();
         for (Map.Entry<BlockPos, BlockState> cell : pirate.blocks.entrySet()) {

@@ -1079,10 +1079,10 @@ public final class ShipManager {
         ship.mass = stats.mass(); ship.lift = stats.lift(); ship.cells = stats.liftSources(); ship.engines = stats.engines();
         if (ship.engines == 0) ship.telegraph = Telegraph.STOP;
         // Until the last engine runs dry: each burns its own fuel, then the bunkers, Oil Tanks or Crystal Racks it draws on, at its own rate.
-        ship.endurance = DriveTelemetry.endurance(ship.engines,
+        ship.endurance = DriveTelemetry.reported(DriveTelemetry.endurance(ship.engines,
                 new DriveTelemetry.Store(solidOwn.build().toArray(), solidRates.build().toArray(), bunkerTicks),
                 new DriveTelemetry.Store(oilOwn.build().toArray(), oilRates.build().toArray(), oilTicks),
-                new DriveTelemetry.Store(crystalOwn.build().toArray(), crystalRates.build().toArray(), crystalTicks));
+                new DriveTelemetry.Store(crystalOwn.build().toArray(), crystalRates.build().toArray(), crystalTicks)), ship.wrecked);
         ServerLevel shipWorld = server.getLevel(ship.dimension);
         if (shipWorld != null) dev.skydock.part.EnvelopePops.fireCheck(server, shipWorld, ship);
         // syncPlayers later this tick resends only hulls whose revision moved; resync would resend every hull.

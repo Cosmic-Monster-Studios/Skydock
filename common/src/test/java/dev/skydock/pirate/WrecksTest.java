@@ -23,4 +23,10 @@ class WrecksTest {
         Vec3 q = Wrecks.releasePoint(hull, new Vec3(-50, 65, 30));
         assertEquals(-2, q.x, 1e-9, "it leaves through the side facing the player, outside the hull"); assertTrue(q.z > 10 && q.z <= 22);
     }
+    @Test void aWrecksEnginesReportNoFuelSoTheyGoDark() {
+        assertEquals(0, dev.skydock.ship.DriveTelemetry.reported(600, true), "a wreck with 12,000 full-load ticks aboard reports none");
+        assertFalse(dev.skydock.ship.DriveTelemetry.fuelled(dev.skydock.ship.DriveTelemetry.reported(600, true)), "so its engines neither glow nor smoke");
+        assertEquals(600, dev.skydock.ship.DriveTelemetry.reported(600, false), "a live ship reports its fuel");
+        assertEquals(dev.skydock.ship.DriveTelemetry.NO_ENGINES, dev.skydock.ship.DriveTelemetry.reported(dev.skydock.ship.DriveTelemetry.NO_ENGINES, false));
+    }
 }

@@ -9,6 +9,9 @@ public final class DriveTelemetry {
     public static final int NO_ENGINES = 65535;
     private DriveTelemetry() {}
 
+    /** The endurance a ship reports: a wreck's engines are dead, so it reports none, and nothing aboard shows fuelled or glows. */
+    public static int reported(int endurance, boolean wrecked) { return wrecked ? 0 : endurance; }
+
     /** True when the ship has engines and fuel for at least a second at full load. */
     public static boolean fuelled(int endurance) { return endurance > 0 && endurance != NO_ENGINES; }
 
