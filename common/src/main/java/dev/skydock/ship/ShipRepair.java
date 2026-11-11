@@ -88,7 +88,20 @@ public final class ShipRepair {
         return tally(cells, p -> ShipPattern.itemFor(ship.blueprint.get(p)), p -> ShipPattern.itemCount(ship.blueprint.get(p)), atHand);
     }
     private static void count(Map<Item, Integer> atHand, ItemStack stack) {
-        if (!stack.isEmpty() && atHand.containsKey(stack.getItem())) atHand.merge(stack.getItem(), stack.getCount(), Integer::sum);
+        if (!stack.isEmpty() && atHand.containsKey(stack.getItem()) && usable(stack, stack.getItem())) atHand.merge(stack.getItem(), stack.getCount(), Integer::sum);
+    }
+
+    /**
+     * Whether {@code stack} may pay for a block of {@code item}: it is that item and holds nothing. A loaded shulker box, a filled bundle
+     * or a container item carrying its block entity's data is never spent on a hull, so its contents are never lost.
+     */
+    static boolean usable(ItemStack stack, Item item) {
+        if (!stack.is(item)) return false;
+        var contents = stack.get(net.minecraft.core.component.DataComponents.CONTAINER);
+        if (contents != null && contents.nonEmptyItems().iterator().hasNext()) return false;
+        var bundle = stack.get(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS);
+        if (bundle != null && !bundle.isEmpty()) return false;
+        return !stack.has(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA);
     }
 
     /**
@@ -232,13 +245,13 @@ public final class ShipRepair {
     private static boolean take(List<Container> stores, ServerPlayer player, Item item) {
         for (Container store : stores) if (take(store, item)) return true;
         var items = player.getInventory().items;
-        for (ItemStack stack : items) if (stack.is(item)) { stack.shrink(1); player.getInventory().setChanged(); return true; }
+        for (ItemStack stack : items) if (usable(stack, item)) { stack.shrink(1); player.getInventory().setChanged(); return true; }
         return false;
     }
     private static boolean take(Container store, Item item) {
         for (int i = 0; i < store.getContainerSize(); i++) {
             ItemStack stack = store.getItem(i);
-            if (stack.is(item)) { stack.shrink(1); store.setChanged(); return true; }
+            if (usable(stack, item)) { stack.shrink(1); store.setChanged(); return true; }
         }
         return false;
     }
