@@ -38,4 +38,11 @@ class HarboursTest {
         assertFalse(Harbours.resyncDue(at(0), GlobalPos.of(Level.OVERWORLD, new BlockPos(0, 64, 999))), "height does not count");
         assertTrue(Harbours.resyncDue(at(0), GlobalPos.of(Level.NETHER, BlockPos.ZERO))); assertTrue(Harbours.resyncDue(null, at(0)), "never listed");
     }
+    @Test void safeWaterReachesExactly512BlocksFromAKnownHarbour() {
+        List<CargoSavedData.Terminal> t = List.of(harbour(512, false), new CargoSavedData.Terminal(at(10), BlockPos.ZERO, true));
+        assertTrue(Harbours.within(t, at(0), 512), "a predicted harbour is known too");
+        assertFalse(Harbours.within(t, at(-1), 512)); assertFalse(Harbours.within(t, GlobalPos.of(Level.NETHER, new BlockPos(512, 64, 0)), 512));
+        assertTrue(Harbours.within(t, GlobalPos.of(Level.OVERWORLD, new BlockPos(0, 64, 0)), 512), "measured horizontally: a pirate far below is still in safe water");
+        assertFalse(Harbours.within(List.of(new CargoSavedData.Terminal(at(10), BlockPos.ZERO, true)), at(0), 512), "an outpost is not safe water");
+    }
 }
