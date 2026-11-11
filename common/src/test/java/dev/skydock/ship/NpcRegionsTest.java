@@ -144,6 +144,14 @@ class NpcRegionsTest {
         assertEquals(Optional.of(chest), NpcShips.lootCell(blocks, Set.of(chest, barrel)::contains), "the engine on layer 0 comes first but is passed over");
         assertEquals(Optional.empty(), NpcShips.lootCell(blocks, p -> false));
     }
+    @Test void theLootChestBeatsEveryBarrelBeforeIt() {
+        BlockPos barrel = new BlockPos(0, 0, 0), covered = new BlockPos(1, 0, 0), chest = new BlockPos(2, 0, 0);
+        List<ShipPattern.Block> blocks = List.of(new ShipPattern.Block(barrel, Blocks.BARREL.defaultBlockState(), false),
+                new ShipPattern.Block(covered, Blocks.CHEST.defaultBlockState(), false), new ShipPattern.Block(chest, Blocks.CHEST.defaultBlockState(), false),
+                new ShipPattern.Block(covered.above(), Blocks.OAK_PLANKS.defaultBlockState(), false));
+        assertEquals(Optional.of(chest), NpcShips.lootCell(blocks, Set.of(barrel, covered, chest)::contains), "the chest with an empty cell above it");
+        assertEquals(Optional.of(barrel), NpcShips.lootCell(blocks, Set.of(barrel, covered)::contains), "no open chest: the first container");
+    }
 
     @Test void aRegionIsFreedOnlyOnceAndOnlyWhenNothingHoldsIt() {
         ShipSavedData data = new ShipSavedData(); data.nextRegion = 10;

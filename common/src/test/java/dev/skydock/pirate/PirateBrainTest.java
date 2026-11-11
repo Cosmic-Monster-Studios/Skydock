@@ -50,13 +50,39 @@ class PirateBrainTest {
         Facts gone = new Facts(false, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, false, false, Double.POSITIVE_INFINITY, false, 0, false, false);
         for (State s : List.of(APPROACH, ENGAGE, GRAB)) assertEquals(FLEE, next(s, gone));
         int ticks = 0; for (int second = 0; second < 30; second++) ticks = PirateBrain.count(PirateBrain.lostContact(gone), ticks);
-        assertTrue(PirateBrain.ends(ticks, 0, 0), "30 s without a target ends the encounter");
+        assertTrue(PirateBrain.ends(ticks, 0, 0, 0), "30 s without a target ends the encounter");
     }
     @Test void anEncounterEndsAfterThirtySecondsOutOfContactOrAlone() {
         assertEquals(600, PirateBrain.count(true, 580)); assertEquals(0, PirateBrain.count(false, 580));
-        assertFalse(PirateBrain.ends(580, 580, 580)); assertTrue(PirateBrain.ends(600, 0, 0)); assertTrue(PirateBrain.ends(0, 600, 0)); assertTrue(PirateBrain.ends(0, 0, 600));
+        assertFalse(PirateBrain.ends(580, 580, 580, 0)); assertTrue(PirateBrain.ends(600, 0, 0, 0)); assertTrue(PirateBrain.ends(0, 600, 0, 0)); assertTrue(PirateBrain.ends(0, 0, 600, 0));
         assertFalse(PirateBrain.lostContact(facts(288))); assertTrue(PirateBrain.lostContact(facts(289)));
         assertFalse(PirateBrain.abandoned(false, 288)); assertTrue(PirateBrain.abandoned(false, 289)); assertFalse(PirateBrain.abandoned(true, 1_000));
+    }
+    @Test void jitterNeverTakesAShotOutsideThePlayerArc() {
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            float f = facing.toYRot();
+            // aims on the arc's edges and corners, each jittered three degrees further out
+            for (double edge : new double[] {-dev.skydock.gun.CannonAim.ARC_YAW, dev.skydock.gun.CannonAim.ARC_YAW})
+                for (double pitch : new double[] {-dev.skydock.gun.CannonAim.PITCH_MAX, -dev.skydock.gun.CannonAim.PITCH_MIN}) {
+                    Vec3 local = Vec3.directionFromRotation((float) pitch, (float) (f + edge));
+                    float[] look = PirateBrain.jittered(facing, local, Math.signum(edge) * 3, Math.signum(pitch) * 3);
+                    assertTrue(dev.skydock.gun.CannonAim.inArc(facing, look[0], look[1]), facing + " " + edge + " " + pitch + ": " + look[0] + ", " + look[1]);
+                }
+            Vec3 ahead = Vec3.directionFromRotation(0, f);
+            float[] look = PirateBrain.jittered(facing, ahead, 1.5, -1.5);
+            assertEquals(1.5, net.minecraft.util.Mth.wrapDegrees(look[0] - f), 1e-3, "jitter inside the arc is kept"); assertEquals(-1.5, look[1], 1e-3);
+        }
+    }
+    @Test void aStealWhoseWriteFailsWaitsTenSecondsBeforeTheNextTry() {
+        assertTrue(PirateBrain.mayHook(0, Long.MIN_VALUE), "no failure yet");
+        long again = PirateBrain.hookBackoff(1_000);
+        assertFalse(PirateBrain.mayHook(1_001, again), "not the next tick"); assertFalse(PirateBrain.mayHook(1_199, again));
+        assertTrue(PirateBrain.mayHook(1_200, again));
+    }
+    @Test void aPirateFleesForThreeMinutesAtMostWhoeverStaysNearIt() {
+        int ticks = 0; for (int second = 0; second < 179; second++) ticks = PirateBrain.count(true, ticks);
+        assertFalse(PirateBrain.ends(0, 0, 0, ticks), "still fleeing at 2 min 59 s");
+        assertTrue(PirateBrain.ends(0, 0, 0, PirateBrain.count(true, ticks)), "gone at 3 min, a player pinned on it or not");
     }
     @Test void itNeverRunsFasterThanNinetyPercentOfItsTargetsTopSpeed() {
         assertEquals(.378, PirateBrain.speedCap(.42), 1e-9); assertEquals(.5616, PirateBrain.speedCap(.624), 1e-9);

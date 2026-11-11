@@ -22,9 +22,13 @@ public final class GunRules {
     /** Forces the class (and so the gamerule) to load at mod start. */
     public static void init() {}
 
-    /** Whether a shot may break a hull block of the ship it hit. */
+    /**
+     * Whether a shot may break a hull block of the ship it hit. A wreck is never broken, by anyone's cannon, so nobody can shoot its
+     * loot chest away from the crews it is held for.
+     */
     public static boolean mayBreak(boolean collisionDamage, boolean serverPvp, boolean shipPvp, boolean targetNpc,
-                                   boolean ownOrTeam, boolean shooterNpc, boolean targetHunted) {
+                                   boolean ownOrTeam, boolean shooterNpc, boolean targetHunted, boolean targetWrecked) {
+        if (targetWrecked) return false;
         if (shooterNpc) return targetHunted && !targetNpc && collisionDamage;
         return targetNpc || !ownOrTeam && collisionDamage && serverPvp && shipPvp;
     }

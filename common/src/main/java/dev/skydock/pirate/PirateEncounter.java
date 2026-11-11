@@ -28,7 +28,7 @@ public final class PirateEncounter {
     PirateBrain.Facts facts;
     /** The altitude it started to flee from. */
     double fleeY;
-    int launchBlocks, blocks, lostContactTicks, abandonedTicks, escapeTicks;
+    int launchBlocks, blocks, lostContactTicks, abandonedTicks, escapeTicks, fleeTicks;
     /** Whether it has hooked a pod: it then runs for home. */
     boolean hooked;
     /** Who broke its cells, for the credit when it sinks. */

@@ -107,7 +107,7 @@ public final class ShipDamage {
                 (float) Math.min(2, .4 + (speed - rules.minSpeed()) * .15), .7f + world.random.nextFloat() * .2f);
         boolean[] ejected = {false};
         int broken = damageHull(server, world, ship, pose, contacts, speed - rules.minSpeed(), velocity, rules, ejected);
-        if (rules.damageOtherShips()) for (Ship other : struck) {
+        if (damagesOthers(rules, ship)) for (Ship other : struck) {
             double relative = impactSpeed(velocity.subtract(other.velocity), turn, radius);
             ShipManager.wake(server, other);
             int rammed = damageHull(server, world, other, other.pose, cellsTouching(other, ship, pose), relative - rules.minSpeed(), velocity.reverse(), rules, ejected);
@@ -121,6 +121,8 @@ public final class ShipDamage {
         if (flyer != null && broken > 0)
             flyer.displayClientMessage(broken == 1 ? Component.translatable("message.skydock.hull_breached_one") : Component.translatable("message.skydock.hull_breached", broken), true);
     }
+    /** Whether {@code ship}'s impact breaks the ships it strikes: never a sinking wreck's, so one landing on a bystander's ship leaves it whole. */
+    static boolean damagesOthers(CollisionRules rules, Ship ship) { return rules.damageOtherShips() && !ship.wrecked; }
     /** The neighbours a collision can break: not the ship's race rivals, so two ships mid-run cannot ram each other apart. */
     static List<Ship> breakableNeighbours(Ship ship, List<Ship> neighbors, java.util.function.BiPredicate<Ship, Ship> rivals) {
         return neighbors.stream().filter(other -> !rivals.test(ship, other)).toList();
@@ -166,8 +168,8 @@ public final class ShipDamage {
         for (BlockPos cell : order) {
             if (broken >= budget) break;
             BlockState state = ship.state(cell);
-            // The helm stays, so a damaged ship can always be flown home.
-            if (state.isAir() || state.is(SkydockBlocks.HELM.get())) continue;
+            // The helm stays, so a damaged ship can always be flown home; an NPC hull's loot chest stays, so a hard landing keeps the loot.
+            if (state.isAir() || spared(ship.kind).test(state)) continue;
             BlockPos at = ship.yard.offset(cell);
             if (!breaks(rules, excessSpeed, state.getDestroySpeed(yard, at))) continue;
             breakCell(server, world, yard, ship, pose, cell, state, direction, drops(ship), ejected);
@@ -187,6 +189,15 @@ public final class ShipDamage {
         boolean envelope = state.is(SkydockBlocks.ENVELOPES);
         shatter(world, yard, ship, pose, cell, state, drops);
         if (envelope) dev.skydock.part.EnvelopePops.trigger(server, world, ship, cell);
+    }
+
+    /**
+     * The cells no strike or crash breaks: the helm, and on an NPC hull its chest, the loot chest (every NPC hull has exactly one), so
+     * the loot is never shot or crashed away before the crews who sank it can open it.
+     */
+    static Predicate<BlockState> spared(ShipKind kind) { return spared(kind, s -> s.is(SkydockBlocks.HELM.get())); }
+    static Predicate<BlockState> spared(ShipKind kind, Predicate<BlockState> helm) {
+        return kind == ShipKind.PLAYER ? helm : helm.or(s -> s.is(net.minecraft.world.level.block.Blocks.CHEST));
     }
 
     /** How hard a cannon strikes a ship: at most {@code maxCells} cells within {@code radius} of the hit, none harder than {@code maxHardness}. */
@@ -255,7 +266,7 @@ public final class ShipDamage {
         if (yard == null) return 0;
         ShipPose pose = ship.pose;
         List<BlockPos> cells = strikeCells(ship.blocks, cell, ShipPose.rotate(direction, -pose.yaw()), rules.radius(), rules.maxCells(),
-                s -> strikeHardness(s, h -> h.is(SkydockBlocks.HELM.get())), rules.maxHardness(),
+                s -> strikeHardness(s, spared(ship.kind)), rules.maxHardness(),
                 ShipDamage::dentable);
         int struck = 0;
         boolean[] ejected = {false};

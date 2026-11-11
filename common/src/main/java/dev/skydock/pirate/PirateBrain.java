@@ -69,6 +69,8 @@ public final class PirateBrain implements Autopilot.Controller {
     public static final double CONTACT_RANGE = 288;
     /** Ticks a lost-contact, abandoned or escape counter runs before the encounter ends. */
     public static final int END_TICKS = 600;
+    /** Ticks a pirate may flee, three minutes, before it is gone whoever is still near it, so it never holds a place in the cap for ever. */
+    public static final int FLEE_TICKS = 3_600;
     /** Station keeping: degrees of heading per block abeam, at most {@link #MAX_BEAR}; b/t of speed per block along. */
     public static final double LATERAL_GAIN = 1.5, MAX_BEAR = 30, ALONG_GAIN = .01;
     /** Closing on a pod: b/t of cruise per block away, never below {@link #GRAB_MIN}. */
@@ -85,6 +87,8 @@ public final class PirateBrain implements Autopilot.Controller {
     public static final double KNOCK_RANGE = 2;
     /** Ticks a due cannon waits before trying again when it cannot bear, is out of range or is held by the shot cap; its clock stays. */
     public static final int RETRY = 10;
+    /** Ticks a pirate waits to hook again after a stolen pod could not be written to disk, rather than a full write every tick. */
+    public static final int STEAL_BACKOFF = 200;
     /** How far out of its cell a pirate cannon's shot leaves, along the aim. */
     private static final double MUZZLE = 1;
     /** Pod cells tried for a line of sight before a cannon settles for the hull centre. */
@@ -145,6 +149,8 @@ public final class PirateBrain implements Autopilot.Controller {
     private long engagedAt = -1;
     /** Whether, at the last second's look, someone was aboard the target or near it. */
     private boolean witnessed;
+    /** The game time before which it does not try to hook a pod again, after a steal whose write failed. */
+    private long hookAgainAt = Long.MIN_VALUE;
 
     PirateBrain() { this(null); }
     PirateBrain(PirateEncounter encounter) { this.encounter = encounter; }
@@ -170,7 +176,9 @@ public final class PirateBrain implements Autopilot.Controller {
     static boolean abandoned(boolean crewAboardTarget, double nearestPlayerToPirate) { return !crewAboardTarget && nearestPlayerToPirate > CONTACT_RANGE; }
     /** A once-a-second counter: twenty ticks more while {@code condition} holds, back to 0 when it does not. */
     static int count(boolean condition, int ticks) { return condition ? ticks + 20 : 0; }
-    static boolean ends(int lostContact, int abandoned, int escape) { return lostContact >= END_TICKS || abandoned >= END_TICKS || escape >= END_TICKS; }
+    static boolean ends(int lostContact, int abandoned, int escape, int fleeing) {
+        return lostContact >= END_TICKS || abandoned >= END_TICKS || escape >= END_TICKS || fleeing >= FLEE_TICKS;
+    }
     static double speedCap(double targetInstalledMax) { return SPEED_CAP * targetInstalledMax; }
     static double lostFraction(int launchBlocks, int blocks) { return launchBlocks <= 0 ? 0 : 1 - (double) blocks / launchBlocks; }
     static boolean crippled(int launchBlocks, int blocks, double lift, double mass, int engines) {
@@ -236,6 +244,13 @@ public final class PirateBrain implements Autopilot.Controller {
     /** Whether it may fire on its target: only with crew aboard it or a player within {@link #WITNESS_RANGE}, never on an empty hull. */
     static boolean mayFire(boolean crewAboardTarget, boolean playerNearTarget) { return crewAboardTarget || playerNearTarget; }
     static boolean prefersPod(RandomSource random) { return random.nextFloat() < POD_CHANCE; }
+    /**
+     * The look {yaw, pitch} a shot at the ship-local {@code local} leaves on, with its crew's jitter, held to a player cannon's arc, so a
+     * shot at the arc's edge never leaves it.
+     */
+    static float[] jittered(Direction facing, Vec3 local, double yawJitter, double pitchJitter) {
+        return new float[] {CannonAim.holdYaw(facing, (float) (CannonAim.yawOf(local) + yawJitter)), CannonAim.holdPitch((float) (CannonAim.pitchOf(local) + pitchJitter))};
+    }
     /** Whether a cannon facing {@code facing} can bear on the ship-local (north-frame) aim, by a player cannon's arc. */
     static boolean bears(Direction facing, Vec3 localAim) { return CannonAim.inArc(facing, CannonAim.yawOf(localAim), CannonAim.pitchOf(localAim)); }
     /** Whether a shot {@code distance} from a crew member holding a pod knocks it loose: only when the hull holds no pod of its own to aim at. */
@@ -247,6 +262,10 @@ public final class PirateBrain implements Autopilot.Controller {
     static boolean due(long now, long last, int interval, long retryAt) { return now >= retryAt && reloaded(now, last, interval); }
     /** When a cannon that could not fire at {@code now} tries again: a short wait, never sooner than its reload. */
     static long retryAt(long now, long last, int interval) { return Math.max(now + RETRY, last + gap(interval)); }
+    /** Whether it may try to hook a pod at {@code now}, past any wait from a steal whose write failed. */
+    static boolean mayHook(long now, long hookAgainAt) { return now >= hookAgainAt; }
+    /** When it tries to hook again after a steal whose write failed at {@code now}. */
+    static long hookBackoff(long now) { return now + STEAL_BACKOFF; }
     /** Whether an aim point lies within a shot's flight. */
     static boolean inRange(double distance) { return distance <= CannonAim.RANGE; }
 
@@ -347,9 +366,8 @@ public final class PirateBrain implements Autopilot.Controller {
                 Vec3 atPod = pod == null ? null : localAim(ship, from, pod, relative, facing);
                 if (atPod != null) local = atPod;
             }
-            float yaw = (float) (CannonAim.yawOf(local) + (random.nextDouble() * 2 - 1) * spread);
-            float pitch = (float) (CannonAim.pitchOf(local) + (random.nextDouble() * 2 - 1) * spread);
-            Vec3 dir = ShipPose.rotate(Vec3.directionFromRotation(pitch, yaw), ship.pose.yaw());
+            float[] look = jittered(facing, local, (random.nextDouble() * 2 - 1) * spread, (random.nextDouble() * 2 - 1) * spread);
+            Vec3 dir = ShipPose.rotate(Vec3.directionFromRotation(look[1], look[0]), ship.pose.yaw());
             Vec3 muzzle = from.add(dir.scale(MUZZLE));
             if (AetherShot.fire(level, muzzle, dir, ship.velocity, ship.id, null, target.id) == null) { retry.put(cell, retryAt(now, last, interval)); continue; }
             fired.put(cell, now);
@@ -416,11 +434,16 @@ public final class PirateBrain implements Autopilot.Controller {
 
     /** In GRAB, every tick: a drifting pod within reach of the hull is taken aboard, and the pirate runs with it. */
     private void hook(MinecraftServer server, ServerLevel level, Ship ship) {
-        if (encounter.hooked) return;
+        long now = level.getGameTime();
+        if (encounter.hooked || !mayHook(now, hookAgainAt)) return;
         for (PodEntity p : level.getEntitiesOfClass(PodEntity.class, ship.hullWorldBounds().inflate(HOOK_RANGE), p -> p.drifting() && p.cargo() != null)) {
             PodCargo cargo = p.cargo();
             try { if (!NpcShips.steal(server, ship.id, cargo)) return; }
-            catch (RuntimeException e) { Skydock.LOGGER.error("Pirate ship {} could not hold a stolen pod; it stays adrift", ship.id, e); return; }
+            catch (RuntimeException e) {
+                Skydock.LOGGER.error("Pirate ship {} could not hold a stolen pod; it stays adrift and the pirate waits before trying again", ship.id, e);
+                hookAgainAt = hookBackoff(now);
+                return;
+            }
             p.discard();
             Map.Entry<UUID, Contract> holder = CargoSavedData.get(server).findContract(cargo.tag().contract());
             ServerPlayer online = holder == null ? null : server.getPlayerList().getPlayer(holder.getKey());

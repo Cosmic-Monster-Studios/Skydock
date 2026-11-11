@@ -52,6 +52,16 @@ class StrikeTest {
         hull.put(HIT, Blocks.BARRIER.defaultBlockState());
         assertEquals(List.of(), strike(hull, HIT, 3), "an unbreakable hit cell breaks nothing");
     }
+    @Test void anNpcHullsLootChestIsPassedOverLikeTheHelm() {
+        Map<BlockPos, BlockState> hull = cube(); hull.put(HIT, Blocks.CHEST.defaultBlockState());
+        ToDoubleFunction<BlockState> npc = s -> ShipDamage.strikeHardness(s, ShipDamage.spared(ShipKind.PIRATE, h -> h.is(Blocks.LECTERN)));
+        List<BlockPos> cells = ShipDamage.strikeCells(hull, HIT, new Vec3(0, 0, 1), 1.5, 3, npc, 4, s -> false);
+        assertFalse(cells.contains(HIT), "the loot chest stays"); assertEquals(3, cells.size(), "the shot takes the cells round it instead");
+        ToDoubleFunction<BlockState> player = s -> ShipDamage.strikeHardness(s, ShipDamage.spared(ShipKind.PLAYER, h -> h.is(Blocks.LECTERN)));
+        assertTrue(ShipDamage.strikeCells(hull, HIT, new Vec3(0, 0, 1), 1.5, 3, player, 4, s -> false).contains(HIT), "a player's chest breaks as before");
+        assertTrue(ShipDamage.spared(ShipKind.PIRATE, h -> h.is(Blocks.LECTERN)).test(HELM), "the helm stays on both");
+        assertFalse(ShipDamage.spared(ShipKind.PIRATE, h -> h.is(Blocks.LECTERN)).test(Blocks.BARREL.defaultBlockState()), "a barrel is no loot chest");
+    }
     @Test void armourAbsorbsTheShotAndIsLast() {
         Map<BlockPos, BlockState> hull = cube(); hull.put(HIT, ARMOUR);
         assertEquals(List.of(HIT), strike(hull, HIT, 3));

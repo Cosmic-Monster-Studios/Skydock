@@ -68,8 +68,15 @@ public final class NpcShips {
         return ship;
     }
 
-    /** The first cell, in pattern order, that {@code container} accepts. */
-    static Optional<BlockPos> lootCell(List<ShipPattern.Block> blocks, Predicate<BlockPos> container) {
+    /**
+     * The hull's loot chest: the chest with an empty cell directly above it, as every pirate hull has exactly one, whatever barrels come
+     * before it in pattern order. A hull without one falls back to the first cell, in pattern order, that {@code container} accepts.
+     */
+    public static Optional<BlockPos> lootCell(List<ShipPattern.Block> blocks, Predicate<BlockPos> container) {
+        Set<BlockPos> filled = new HashSet<>();
+        for (ShipPattern.Block block : blocks) if (!block.state().isAir()) filled.add(block.pos());
+        for (ShipPattern.Block block : blocks)
+            if (block.state().is(Blocks.CHEST) && !filled.contains(block.pos().above()) && container.test(block.pos())) return Optional.of(block.pos());
         for (ShipPattern.Block block : blocks) if (container.test(block.pos())) return Optional.of(block.pos());
         return Optional.empty();
     }
