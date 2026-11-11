@@ -12,6 +12,7 @@ import dev.skydock.engine.FuelStores;
 import dev.skydock.menu.EngineMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.function.IntSupplier;
 
@@ -19,6 +20,8 @@ public final class EngineBlockEntity extends BlockEntity implements Burner, Cont
     private NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
     private FuelBurner fuel = new FuelBurner();
     public EngineBlockEntity(BlockPos pos, BlockState state) { super(SkydockBlocks.ENGINE_ENTITY.get(), pos, state); }
+    /** For tests: an engine on another block entity type, so no registry is needed. */
+    EngineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) { super(type, pos, state); }
     /** Burns fuel in proportion to {@code load} (0..1); false when there is nothing to burn. */
     public boolean burn(double load) { return burn(load, () -> 0); }
     /** As {@link #burn(double)}, drawing raw ticks from {@code bunkers} when this engine's own slots hold no fuel. */
@@ -36,6 +39,17 @@ public final class EngineBlockEntity extends BlockEntity implements Burner, Cont
     /** An old engine pushes the hull directly. */
     @Override public boolean direct() { return true; }
     public int burnTicks() { return fuel.remainingTicks(); }
+    /** Full-load ticks of lit fuel, not counting the slots. */
+    public double burnStore() { return fuel.remaining; }
+    /**
+     * Tops the lit fuel up to {@code fillTo} full-load ticks, as a harbour pump does, and returns the ticks added (0 when it already holds
+     * that much). The slots are never touched, so pumped fuel cannot be taken back out as items.
+     */
+    public double topUp(double fillTo) {
+        double added = Math.max(0, fillTo - fuel.remaining);
+        if (added > 0) { fuel.remaining += added; setChanged(); }
+        return added;
+    }
     /** Sets the lit fuel, in furnace ticks, as for a ship spawned ready to fly. */
     public void presetBurn(double furnaceTicks) { fuel.remaining = Double.isFinite(furnaceTicks) && furnaceTicks > 0 ? furnaceTicks : 0; setChanged(); }
     /** Ticks of full-load burning left: the lit fuel plus every fuel item in the slots, at this engine's efficiency. */

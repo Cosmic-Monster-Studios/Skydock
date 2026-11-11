@@ -166,6 +166,31 @@ public final class EngineControllerBlockEntity extends BlockEntity implements Bu
         setChanged();
     }
 
+    /** Full-load ticks of energy drawn into a formed steam engine and not yet burned; 0 for a turbine, an aether drive or an unformed controller. */
+    public double burnStore() {
+        EngineDesign design = design();
+        return design == null || design.era() != Era.STEAM ? 0 : fuel.burner.remaining / burnPerTick(1, design);
+    }
+
+    /**
+     * Tops a formed steam engine's drawn energy up to {@code fillTo} full-load ticks, as a harbour pump does, and returns the full-load ticks
+     * added. The slots are never touched. A turbine takes oil through its {@link #oilStore()} instead; an aether drive takes nothing.
+     */
+    public double topUp(double fillTo) {
+        EngineDesign design = design();
+        if (design == null || design.era() != Era.STEAM) return 0;
+        double perTick = burnPerTick(1, design), before = fuel.burner.remaining;
+        fuel.burner.remaining = topUpBurn(before, fillTo, perTick);
+        if (fuel.burner.remaining == before) return 0;
+        setChanged();
+        return (fuel.burner.remaining - before) / perTick;
+    }
+
+    /** The {@code Burn} (furnace ticks) after topping {@code burn} up to {@code fillTo} full-load ticks at {@code burnPerTick}; never lower. */
+    static double topUpBurn(double burn, double fillTo, double burnPerTick) {
+        return burn + Math.max(0, fillTo - burn / burnPerTick) * burnPerTick;
+    }
+
     /** Furnace ticks a formed {@code design} burns in one tick at {@code load} (1 = full): its thrust over its efficiency. */
     public static double burnPerTick(double load, EngineDesign design) {
         return load * design.thrust() / design.fuelEfficiency();
