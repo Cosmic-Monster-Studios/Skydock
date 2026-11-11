@@ -276,7 +276,7 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<MenuType<dev.skydock.harbour.HarbourServiceMenu>> HARBOUR_MENU = MENUS.register("harbour_service", () -> MenuRegistry.ofExtended(dev.skydock.harbour.HarbourServiceMenu::new));
     public static final RegistrySupplier<dev.skydock.harbour.HarbourBeaconBlock> HARBOUR_BEACON = part("harbour_beacon", () ->
             new dev.skydock.harbour.HarbourBeaconBlock(BlockBehaviour.Properties.of().strength(-1, 3600000).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 15)));
-    public static final RegistrySupplier<Block> HARBOUR_BALLOON = register("harbour_balloon", () -> new Block(BlockBehaviour.Properties.of().strength(-1, 3600000).sound(SoundType.WOOL)));
+    public static final RegistrySupplier<Block> HARBOUR_BALLOON = register("harbour_balloon", () -> new Block(dev.skydock.harbour.HarbourBalloons.properties()));
     public static final Map<dev.skydock.cargo.CrateRank, RegistrySupplier<dev.skydock.cargo.CrateBlock>> CRATES = new EnumMap<>(dev.skydock.cargo.CrateRank.class);
     static { for (dev.skydock.cargo.CrateRank rank : dev.skydock.cargo.CrateRank.values()) CRATES.put(rank, register(rank.name().toLowerCase(Locale.ROOT) + "_crate", () -> new dev.skydock.cargo.CrateBlock(rank))); }
     public static final RegistrySupplier<BlockEntityType<dev.skydock.cargo.CrateBlockEntity>> CRATE_ENTITY = ENTITIES.register("crate", () ->

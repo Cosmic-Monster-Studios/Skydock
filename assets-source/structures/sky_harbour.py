@@ -363,13 +363,15 @@ def check(cells):
             continue
         for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
             q = (p[0] + d[0], p[1] + d[1], p[2] + d[2])
-            if not all(0 <= q[i] < SIZE[i] for i in range(3)):
+            # The sky above the template is open air in the world, so light spreads up out of it too.
+            if not (0 <= q[0] < SIZE[0] and 0 <= q[1] < SIZE[1] + 2 and 0 <= q[2] < SIZE[2]):
                 continue
             if not (name(q) == "minecraft:air" or name(q) in SOURCES) or light.get(q, 0) >= nxt:
                 continue
             light[q] = nxt; queue.append(q)
     for (x, y, z), (n, _) in cells.items():
-        if n == "minecraft:air" or n in SOURCES or y + 2 >= SIZE[1]:
+        # Cells above the template count as air; no mob spawns on a balloon (HarbourBalloons).
+        if n == "minecraft:air" or n in SOURCES or n == "skydock:harbour_balloon":
             continue
         if name((x, y + 1, z)) != "minecraft:air" or name((x, y + 2, z)) != "minecraft:air":
             continue

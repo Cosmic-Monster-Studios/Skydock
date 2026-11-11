@@ -2,6 +2,12 @@ package dev.skydock.harbour;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -55,5 +61,14 @@ class HarbourBlocksTest {
             Set<String> variants = TURNED.contains(id) ? Set.of("facing=north", "facing=east", "facing=south", "facing=west") : Set.of("");
             assertEquals(variants, json("assets/skydock/blockstates/" + id + ".json").getAsJsonObject("variants").keySet(), id + " variants");
         }
+    }
+    @SuppressWarnings("unchecked")
+    @Test void noMonsterSpawnsOnABalloon() throws ReflectiveOperationException {
+        SharedConstants.tryDetectVersion(); Bootstrap.bootStrap();
+        // The corner balloons' tops are open sky the deck lamps do not reach, so the balloon itself refuses spawns.
+        var field = BlockBehaviour.Properties.class.getDeclaredField("isValidSpawn"); field.setAccessible(true);
+        var spawns = (BlockBehaviour.StateArgumentPredicate<EntityType<?>>) field.get(HarbourBalloons.properties());
+        for (EntityType<?> type : List.of(EntityType.ZOMBIE, EntityType.SKELETON, EntityType.CREEPER, EntityType.SPIDER))
+            assertFalse(spawns.test(Blocks.WHITE_WOOL.defaultBlockState(), null, BlockPos.ZERO, type), type.toShortString());
     }
 }

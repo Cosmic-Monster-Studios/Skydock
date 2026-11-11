@@ -118,13 +118,15 @@ class HarbourTemplateTest {
             BlockPos p = queue.poll(); int next = light.get(p) - 1; if (next <= 0) continue;
             for (Direction d : Direction.values()) {
                 BlockPos q = p.relative(d);
-                boolean inside = q.getX() >= 0 && q.getY() >= 0 && q.getZ() >= 0 && q.getX() < size[0] && q.getY() < size[1] && q.getZ() < size[2];
+                // The sky above the template is open air in the world, so light spreads up out of it too.
+                boolean inside = q.getX() >= 0 && q.getY() >= 0 && q.getZ() >= 0 && q.getX() < size[0] && q.getY() < size[1] + 2 && q.getZ() < size[2];
                 if (!inside || !(at(q).equals("minecraft:air") || sources.containsKey(at(q))) || light.getOrDefault(q, 0) >= next) continue;
                 light.put(q, next); queue.add(q);
             }
         }
         for (BlockPos c : names.keySet()) {
-            if (at(c).equals("minecraft:air") || sources.containsKey(at(c)) || c.getY() + 2 >= size[1] || !at(c.above()).equals("minecraft:air") || !at(c.above(2)).equals("minecraft:air")) continue;
+            // Cells above the template count as air; balloons never let a monster spawn on them (HarbourBlocksTest).
+            if (at(c).equals("minecraft:air") || sources.containsKey(at(c)) || at(c).equals("skydock:harbour_balloon") || !at(c.above()).equals("minecraft:air") || !at(c.above(2)).equals("minecraft:air")) continue;
             assertTrue(light.getOrDefault(c.above(), 0) >= 1, "dark spot above " + c);
         }
     }
