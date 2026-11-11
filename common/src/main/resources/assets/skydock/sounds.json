@@ -357,5 +357,23 @@
         "type": "event"
       }
     ]
+  },
+  "harbour_pump": {
+    "subtitle": "subtitles.skydock.harbour_pump",
+    "sounds": [
+      {
+        "name": "minecraft:item.bucket.fill",
+        "type": "event"
+      }
+    ]
+  },
+  "harbour_repair": {
+    "subtitle": "subtitles.skydock.harbour_repair",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.use",
+        "type": "event"
+      }
+    ]
   }
 }

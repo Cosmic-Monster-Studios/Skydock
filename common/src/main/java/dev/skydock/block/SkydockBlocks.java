@@ -273,6 +273,7 @@ public final class SkydockBlocks {
             new dev.skydock.harbour.FuelPumpBlock(BlockBehaviour.Properties.of().strength(-1, 3600000).sound(SoundType.METAL).noOcclusion()));
     public static final RegistrySupplier<dev.skydock.harbour.RepairGantryBlock> REPAIR_GANTRY = register("repair_gantry", () ->
             new dev.skydock.harbour.RepairGantryBlock(BlockBehaviour.Properties.of().strength(-1, 3600000).sound(SoundType.METAL).noOcclusion()));
+    public static final RegistrySupplier<MenuType<dev.skydock.harbour.HarbourServiceMenu>> HARBOUR_MENU = MENUS.register("harbour_service", () -> MenuRegistry.ofExtended(dev.skydock.harbour.HarbourServiceMenu::new));
     public static final RegistrySupplier<dev.skydock.harbour.HarbourBeaconBlock> HARBOUR_BEACON = part("harbour_beacon", () ->
             new dev.skydock.harbour.HarbourBeaconBlock(BlockBehaviour.Properties.of().strength(-1, 3600000).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 15)));
     public static final RegistrySupplier<Block> HARBOUR_BALLOON = register("harbour_balloon", () -> new Block(BlockBehaviour.Properties.of().strength(-1, 3600000).sound(SoundType.WOOL)));

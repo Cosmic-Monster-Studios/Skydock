@@ -5,7 +5,13 @@ import dev.skydock.data.DockTier;
 import dev.skydock.ship.Ship;
 import dev.skydock.ship.ShipPose;
 import net.minecraft.SharedConstants;
+import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.level.Level;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -76,5 +82,42 @@ class HarbourServicesTest {
         assertEquals("message.skydock.gantry_needs", HarbourServices.gantryRefusal(4, 0, 0, 100));
         assertEquals("message.skydock.harbour_fee_short", HarbourServices.gantryRefusal(4, 4, 4, 3));
         assertEquals("", HarbourServices.gantryRefusal(4, 2, 2, 2));
+    }
+    @Test void aQuoteSurvivesTheWire() {
+        CompoundTag data = new CompoundTag(); data.putInt("Service", HarbourServices.GANTRY); data.putInt("Fee", 7); data.putString("Refusal", "");
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        HarbourNetwork.Quote.CODEC.encode(buffer, new HarbourNetwork.Quote(12, data));
+        assertEquals(new HarbourNetwork.Quote(12, data), HarbourNetwork.Quote.CODEC.decode(buffer)); assertEquals(0, buffer.readableBytes());
+    }
+    @Test void aRefusalCarriesItsArguments() {
+        CompoundTag pump = new CompoundTag(); pump.putString("Refusal", "message.skydock.harbour_fee_short"); pump.putInt("Fee", 5); pump.putInt("Balance", 4);
+        assertArrayEquals(new Object[]{5, 4}, HarbourServices.refusalArgs(pump, id -> id));
+        CompoundTag gantry = new CompoundTag(); gantry.putString("Refusal", "message.skydock.gantry_needs"); ListTag rows = new ListTag();
+        for (String[] row : new String[][]{{"minecraft:oak_planks", "false"}, {"minecraft:glass", "true"}, {"minecraft:stone", "true"}}) {
+            CompoundTag r = new CompoundTag(); r.putString("Item", row[0]); r.putInt("Count", 1); r.putBoolean("Missing", Boolean.parseBoolean(row[1])); rows.add(r);
+        }
+        gantry.put("Rows", rows);
+        assertArrayEquals(new Object[]{"minecraft:glass"}, HarbourServices.refusalArgs(gantry, id -> id));
+        CompoundTag full = new CompoundTag(); full.putString("Refusal", "message.skydock.pump_full");
+        assertEquals(0, HarbourServices.refusalArgs(full, id -> id).length);
+    }
+    @Test void onlyTheServicesOwnBlockInThePlayersLevelAndReachServesIt() {
+        // Stand-ins for the pump and gantry blocks, which cannot be built outside the mod's registration.
+        net.minecraft.world.level.block.Block PUMP = Blocks.FURNACE, GANTRY = Blocks.ANVIL;
+        var pump = PUMP.defaultBlockState(); var gantry = GANTRY.defaultBlockState();
+        assertTrue(HarbourServices.mayUse(HarbourServices.PUMP, Level.OVERWORLD, Level.OVERWORLD, pump, PUMP, GANTRY, true));
+        assertTrue(HarbourServices.mayUse(HarbourServices.GANTRY, Level.OVERWORLD, Level.OVERWORLD, gantry, PUMP, GANTRY, true));
+        assertFalse(HarbourServices.mayUse(HarbourServices.GANTRY, Level.OVERWORLD, Level.OVERWORLD, pump, PUMP, GANTRY, true), "a pump never does the gantry's work");
+        assertFalse(HarbourServices.mayUse(HarbourServices.PUMP, Level.OVERWORLD, Level.OVERWORLD, Blocks.STONE.defaultBlockState(), PUMP, GANTRY, true), "the pump has gone");
+        assertFalse(HarbourServices.mayUse(HarbourServices.PUMP, Level.OVERWORLD, Level.NETHER, pump, PUMP, GANTRY, true), "the player has changed level");
+        assertFalse(HarbourServices.mayUse(HarbourServices.PUMP, Level.OVERWORLD, Level.OVERWORLD, pump, PUMP, GANTRY, false), "out of reach");
+        assertFalse(HarbourServices.mayUse(2, Level.OVERWORLD, Level.OVERWORLD, gantry, PUMP, GANTRY, true), "no third service");
+        assertFalse(HarbourServices.mayUse(-1, Level.OVERWORLD, Level.OVERWORLD, pump, PUMP, GANTRY, true));
+    }
+    @Test void aServiceAndItsClicksAreBounded() {
+        assertEquals(HarbourServices.PUMP, HarbourServices.bounded(-7)); assertEquals(HarbourServices.GANTRY, HarbourServices.bounded(9)); assertEquals(HarbourServices.GANTRY, HarbourServices.bounded(1));
+        assertTrue(HarbourServices.ready(0, -HarbourServices.ACT_COOLDOWN), "a fresh screen may act at once");
+        assertFalse(HarbourServices.ready(105, 100), "a second click within the cooldown does nothing");
+        assertTrue(HarbourServices.ready(100 + HarbourServices.ACT_COOLDOWN, 100));
     }
 }

@@ -18,9 +18,23 @@ import dev.skydock.ship.Ship;
 import dev.skydock.ship.ShipManager;
 import dev.skydock.ship.ShipRepair;
 import net.minecraft.core.registries.BuiltInRegistries;
+import dev.architectury.registry.menu.MenuRegistry;
+import dev.skydock.block.SkydockBlocks;
+import dev.skydock.block.SkydockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,6 +50,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.DoubleConsumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -50,6 +65,80 @@ public final class HarbourServices {
     private HarbourServices() {}
     /** The quote's {@code Service}: which screen it is for. */
     public static final int PUMP = 0, GANTRY = 1;
+    /** Ticks between two acts from one screen, so a held or scripted button cannot run the services every tick. */
+    public static final int ACT_COOLDOWN = 10;
+
+    /** A service number read from the client, held to {@link #PUMP}..{@link #GANTRY}. */
+    static int bounded(int service) { return Mth.clamp(service, PUMP, GANTRY); }
+
+    /** Whether a screen that last acted at {@code lastAct} may act again at {@code now}. */
+    static boolean ready(long now, long lastAct) { return now - lastAct >= ACT_COOLDOWN; }
+
+    /**
+     * Whether {@code service} may be done at a block: the service is one of the two, the player stands in the level it was opened in, the
+     * block there ({@code there}) is that service's ({@code pump} or {@code gantry}), and it is within reach.
+     */
+    static boolean mayUse(int service, ResourceKey<Level> opened, ResourceKey<Level> standing, BlockState there, Block pump, Block gantry, boolean inReach) {
+        if (!opened.equals(standing) || !inReach) return false;
+        return service == PUMP ? there.is(pump) : service == GANTRY && there.is(gantry);
+    }
+
+    /**
+     * {@link #mayUse(int, ResourceKey, ResourceKey, BlockState, Block, Block, boolean)} for {@code player} at {@code pos}, opened in
+     * {@code opened}: a living, non-spectating player, a loaded block, and the vanilla menu distance
+     * ({@link Container#DEFAULT_DISTANCE_BUFFER} beyond the player's block reach).
+     */
+    public static boolean mayUse(Player player, ResourceKey<Level> opened, BlockPos pos, int service) {
+        Level level = player.level();
+        return player.isAlive() && !player.isSpectator() && level.isLoaded(pos)
+                && mayUse(service, opened, level.dimension(), level.getBlockState(pos), SkydockBlocks.FUEL_PUMP.get(), SkydockBlocks.REPAIR_GANTRY.get(),
+                        player.canInteractWithBlock(pos, Container.DEFAULT_DISTANCE_BUFFER));
+    }
+
+    /** {@link #mayUse(Player, ResourceKey, BlockPos, int)} in the level the player stands in. */
+    private static boolean mayUseHere(ServerPlayer player, BlockPos pos, int service) { return mayUse(player, player.level().dimension(), pos, service); }
+
+    /** Opens the screen for {@code service} at {@code pos}, titled with the block's name, and sends it the quote; nothing when out of reach. */
+    public static void open(ServerPlayer player, BlockPos pos, int service) {
+        if (!mayUseHere(player, pos, service)) return;
+        BlockPos at = pos.immutable();
+        Component title = player.level().getBlockState(at).getBlock().getName();
+        MenuRegistry.openExtendedMenu(player, new SimpleMenuProvider((id, inventory, ignored) -> new HarbourServiceMenu(id, inventory, at, service), title),
+                buffer -> { buffer.writeBlockPos(at); buffer.writeVarInt(service); });
+        if (player.containerMenu instanceof HarbourServiceMenu menu) HarbourNetwork.send(player, menu.containerId, quote(player, at, service));
+    }
+
+    /** The quote for {@code service}'s screen: {@link #pumpQuote} or {@link #gantryQuote}. */
+    public static CompoundTag quote(ServerPlayer player, BlockPos pos, int service) {
+        return service == GANTRY ? gantryQuote(player, pos) : pumpQuote(player, pos);
+    }
+
+    /** The screen's button: a Fill or a Repair all, with the service's sound at the block when it did something. */
+    static void act(ServerPlayer player, BlockPos pos, int service) {
+        boolean done = switch (service) {
+            case PUMP -> fill(player, pos);
+            case GANTRY -> repairAll(player, pos);
+            default -> false;
+        };
+        if (done) player.level().playSound(null, pos, (service == PUMP ? SkydockSounds.HARBOUR_PUMP : SkydockSounds.HARBOUR_REPAIR).get(), SoundSource.BLOCKS, 1, 1);
+    }
+
+    /**
+     * The arguments of {@code quote}'s {@code Refusal}: the fee and balance for {@code message.skydock.harbour_fee_short}; for
+     * {@code message.skydock.gantry_needs} the name ({@code itemName} of its id) of the first row's item marked {@code Missing}, or of the
+     * first row when none is; none for any other key.
+     */
+    public static Object[] refusalArgs(CompoundTag quote, Function<String, String> itemName) {
+        switch (quote.getString("Refusal")) {
+            case "message.skydock.harbour_fee_short" -> { return new Object[]{quote.getInt("Fee"), quote.getInt("Balance")}; }
+            case "message.skydock.gantry_needs" -> {
+                ListTag rows = quote.getList("Rows", Tag.TAG_COMPOUND);
+                for (int i = 0; i < rows.size(); i++) if (rows.getCompound(i).getBoolean("Missing")) return new Object[]{itemName.apply(rows.getCompound(i).getString("Item"))};
+                return new Object[]{rows.isEmpty() ? "" : itemName.apply(rows.getCompound(0).getString("Item"))};
+            }
+            default -> { return new Object[0]; }
+        }
+    }
 
     /**
      * A planned Fill: each store's level afterwards (in full-load ticks), the ticks added, the fee, and the refusal key ({@code ""} when
@@ -194,6 +283,7 @@ public final class HarbourServices {
      * charged. Every refusal (no ship, no engines, nothing to add, short of balance) is told and changes nothing.
      */
     public static boolean fill(ServerPlayer player, BlockPos pump) {
+        if (!mayUseHere(player, pump, PUMP)) return false;
         MinecraftServer server = player.server;
         ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
         Optional<Ship> found = yard == null ? Optional.empty() : shipAt(player, pump);
@@ -238,7 +328,7 @@ public final class HarbourServices {
         ListTag rows = new ListTag();
         quote.put("Rows", rows);
         ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
-        Optional<Ship> found = yard == null ? Optional.empty() : shipAt(player, pump);
+        Optional<Ship> found = yard == null || !mayUseHere(player, pump, PUMP) ? Optional.empty() : shipAt(player, pump);
         if (found.isEmpty()) {
             quote.putDouble("Added", 0); quote.putInt("Fee", 0); quote.putString("Refusal", "message.skydock.harbour_no_ship");
             return quote;
@@ -304,6 +394,7 @@ public final class HarbourServices {
      * no block is restored unpaid; true when any block came back. Every refusal is told and changes nothing.
      */
     public static boolean repairAll(ServerPlayer player, BlockPos gantry) {
+        if (!mayUseHere(player, gantry, GANTRY)) return false;
         MinecraftServer server = player.server;
         ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
         Optional<Ship> found = yard == null ? Optional.empty() : shipAt(player, gantry);
@@ -338,8 +429,8 @@ public final class HarbourServices {
 
     /**
      * The gantry screen's quote (§9.9): {@code Service} {@link #GANTRY}; {@code Rows}, one per needed item ({@code Item} its id,
-     * {@code Count} the items needed, a double slab adding two, {@code Missing} when fewer are at hand); {@code Restorable}, {@code Fee}
-     * (the labour for those blocks), {@code Balance} and {@code Refusal} ({@code ""} when Repair all would go ahead).
+     * {@code Count} the items needed, a double slab adding two, {@code Missing} when fewer are at hand); {@code Restorable}, {@code Missing} (the blocks
+     * gone from the hull), {@code Fee} (the labour for those blocks), {@code Balance} and {@code Refusal} ({@code ""} when Repair all would go ahead).
      */
     static CompoundTag gantryQuote(ServerPlayer player, BlockPos gantry) {
         CompoundTag quote = new CompoundTag();
@@ -350,9 +441,9 @@ public final class HarbourServices {
         ListTag rows = new ListTag();
         quote.put("Rows", rows);
         ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
-        Optional<Ship> found = yard == null ? Optional.empty() : shipAt(player, gantry);
+        Optional<Ship> found = yard == null || !mayUseHere(player, gantry, GANTRY) ? Optional.empty() : shipAt(player, gantry);
         if (found.isEmpty()) {
-            quote.putInt("Restorable", 0); quote.putInt("Fee", 0); quote.putString("Refusal", "message.skydock.harbour_no_ship");
+            quote.putInt("Restorable", 0); quote.putInt("Missing", 0); quote.putInt("Fee", 0); quote.putString("Refusal", "message.skydock.harbour_no_ship");
             return quote;
         }
         Ship ship = found.get();
@@ -367,6 +458,7 @@ public final class HarbourServices {
         });
         int fee = labourFor(needs.restorable());
         quote.putInt("Restorable", needs.restorable());
+        quote.putInt("Missing", needs.missing());
         quote.putInt("Fee", fee);
         quote.putString("Refusal", gantryRefusal(needs.missing(), needs.restorable(), fee, balance));
         return quote;

@@ -38,6 +38,7 @@ public final class Skydock {
         DockNetwork.init();
         PartNetwork.init();
         dev.skydock.cargo.CargoNetwork.init();
+        dev.skydock.harbour.HarbourNetwork.init();
         dev.skydock.race.RaceNetwork.init();
         dev.skydock.chart.ChartNetwork.init();
         dev.skydock.gun.GunNetwork.init();

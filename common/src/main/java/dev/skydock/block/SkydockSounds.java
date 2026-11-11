@@ -57,6 +57,8 @@ public final class SkydockSounds {
     public static final RegistrySupplier<SoundEvent> RACE_LAP = sound("race_lap");
     public static final RegistrySupplier<SoundEvent> RACE_FINISH = sound("race_finish");
     public static final RegistrySupplier<SoundEvent> PIRATE_KLAXON = sound("pirate_klaxon");
+    public static final RegistrySupplier<SoundEvent> HARBOUR_PUMP = sound("harbour_pump");
+    public static final RegistrySupplier<SoundEvent> HARBOUR_REPAIR = sound("harbour_repair");
 
     public static void init() { SOUNDS.register(); }
 

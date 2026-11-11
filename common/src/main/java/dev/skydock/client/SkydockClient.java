@@ -43,6 +43,7 @@ public final class SkydockClient {
         DockNetwork.clientReceiver = DockView::receive;
         PartNetwork.clientReceiver = ClientPartEvents::receive;
         dev.skydock.cargo.CargoNetwork.clientReceiver = ClientCargo::receive;
+        dev.skydock.harbour.HarbourNetwork.clientReceiver = HarbourServiceScreen::receive;
         dev.skydock.chart.ChartNetwork.tilesReceiver = ClientCharts::receiveTiles;
         dev.skydock.chart.ChartNetwork.stateReceiver = ClientCharts::receiveState;
         dev.skydock.gun.GunNetwork.clientReceiver = ShotImpacts::receive;
@@ -62,6 +63,7 @@ public final class SkydockClient {
         SkydockBlocks.FUEL_BUNKER_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, FuelBunkerScreen::new));
         SkydockBlocks.CRYSTAL_RACK_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, CrystalRackScreen::new));
         SkydockBlocks.TERMINAL_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, TerminalScreen::new));
+        SkydockBlocks.HARBOUR_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, HarbourServiceScreen::new));
         SkydockBlocks.CHART_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, ChartScreen::new));
         SkydockBlocks.GATE_MENU.listen(type -> MenuRegistry.registerScreenFactory(type, GateScreen::new));
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(SkydockBlocks.POD, PodEntityRenderer::new);
