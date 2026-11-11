@@ -87,6 +87,8 @@ public final class PirateBrain implements Autopilot.Controller {
     public static final int FLEE_TICKS = 3_600;
     /** Station keeping: degrees of heading per block abeam, at most {@link #MAX_BEAR}; b/t of speed per block along. */
     public static final double LATERAL_GAIN = 1.5, MAX_BEAR = 30, ALONG_GAIN = .01;
+    /** Blocks its station may lie astern of it while it holds still; further, and with no speed along to fall back on, it turns for it. */
+    public static final double STATION_SLACK = 8;
     /** Closing on a pod: b/t of cruise per block it still has to close before the pod is in hook reach, never below {@link #GRAB_MIN}. */
     public static final double GRAB_GAIN = .03, GRAB_MIN = .05;
     /** The furthest ahead, in ticks, it leads a drifting pod. */
@@ -102,6 +104,8 @@ public final class PirateBrain implements Autopilot.Controller {
     /** Ticks it spends backing straight out after touching its target, before it steers again; blocks it eases up or down meanwhile. */
     static final int BACK_OUT_TICKS = 200;
     private static final double BACK_OUT_RISE = 3;
+    /** Ticks it backs from a touch on something that is not a ship (a block or the ground), climbing, before it steers again. */
+    static final int TERRAIN_BACK_OUT_TICKS = 60;
     /** Blocks of air a course inside the grab clearance may give up, and the air below which it may give up none. */
     static final double CLOSE_SLACK = .3, CLOSE_FLOOR = 1.5;
     /** Ticks between one cannon's shots: five seconds against Mate cargo, else three. */
@@ -228,6 +232,8 @@ public final class PirateBrain implements Autopilot.Controller {
     private boolean witnessed;
     /** Ticks left backing out after a touch, and the way it backs (0 not chosen yet). */
     private int backOutTicks, backOutSign;
+    /** Touches in a row while backing out, so a wedged hull climbs or sinks further each time. */
+    private int touches;
     /** The game time before which it does not try to hook a pod again, after a steal whose write failed. */
     private long hookAgainAt = Long.MIN_VALUE;
 
@@ -302,6 +308,11 @@ public final class PirateBrain implements Autopilot.Controller {
         Vec3 e = target.add(r.scale(side * station(pirateHull, targetHull))).add(0, STATION_RISE, 0).subtract(pirate);
         double heading = Mth.positiveModulo(targetYaw + Math.clamp(e.dot(r) * LATERAL_GAIN, -MAX_BEAR, MAX_BEAR), 360);
         double speed = Math.clamp(targetSpeed + e.dot(f) * ALONG_GAIN, 0, cap);
+        // its station well astern and nothing to fall back with (cruise only goes ahead): it turns and flies to it
+        if (speed <= 0 && e.dot(f) < -STATION_SLACK) {
+            Vec3 at = pirate.add(e);
+            return new Command(bearing(pirate, at), at.y, Math.clamp(Math.hypot(e.x, e.z) * ALONG_GAIN, GRAB_MIN, cap), Telegraph.STOP);
+        }
         return new Command(heading, target.y + STATION_RISE, speed, Telegraph.STOP);
     }
     /**
@@ -423,10 +434,12 @@ public final class PirateBrain implements Autopilot.Controller {
      * length away from the target ({@code sign} 1 ahead, -1 astern, 0 to choose by which end is nearer the target), easing up or down
      * away from it. Null once it has {@link #grabClearance} of open air again.
      */
-    static Command backOut(Body pirate, Body target, int sign) {
+    static Command backOut(Body pirate, Body target, int sign) { return backOut(pirate, target, sign, 0); }
+    /** The same after {@code touches} touches in a row while backing out: each eases it a further {@link #BACK_OUT_RISE} up or down. */
+    static Command backOut(Body pirate, Body target, int sign, int touches) {
         if (clearance(pirate.pivot(), pirate.yaw(), pirate.hull(), target.pivot(), target.yaw(), target.hull()) >= grabClearance(pirate.hull())) return null;
         int way = sign != 0 ? sign : backOutSign(pirate, target);
-        double rise = pirate.pivot().y >= target.pivot().y ? BACK_OUT_RISE : -BACK_OUT_RISE;
+        double rise = (pirate.pivot().y >= target.pivot().y ? BACK_OUT_RISE : -BACK_OUT_RISE) * (1 + touches);
         return new Command(Mth.positiveModulo(pirate.yaw(), 360), pirate.pivot().y + rise, Double.NaN, way > 0 ? Telegraph.HALF : Telegraph.ASTERN);
     }
     /** Of {@code ships}, the one whose hull is nearest the pirate's, or null for none. */
@@ -448,6 +461,13 @@ public final class PirateBrain implements Autopilot.Controller {
         return ships;
     }
     /** Ahead (1) when the target lies astern of the pirate's pivot, else astern (-1). */
+    /**
+     * Backing from a touch on no ship (a block or the ground): its heading held, astern unless it touched backing that way ({@code sign}
+     * -1 or 0 astern, 1 ahead), climbing {@link #BACK_OUT_RISE} more for each touch in a row.
+     */
+    static Command terrainBackOut(Body pirate, int sign, int touches) {
+        return new Command(Mth.positiveModulo(pirate.yaw(), 360), pirate.pivot().y + BACK_OUT_RISE * (1 + touches), Double.NaN, sign > 0 ? Telegraph.HALF : Telegraph.ASTERN);
+    }
     static int backOutSign(Body pirate, Body target) {
         double a = Math.toRadians(pirate.yaw());
         double along = (pirate.pivot().x - target.pivot().x) * Math.sin(a) - (pirate.pivot().z - target.pivot().z) * Math.cos(a);
@@ -521,6 +541,7 @@ public final class PirateBrain implements Autopilot.Controller {
     public void resumed(Ship ship) {
         if (last != null) apply(ship, last);
         // a stop is a touch (a hull or the ground): it backs out before it steers again, the other way if it touched while backing
+        touches = backOutTicks > 0 ? touches + 1 : 0;
         backOutSign = backOutTicks > 0 ? -backOutSign : 0;
         backOutTicks = BACK_OUT_TICKS;
     }
@@ -540,9 +561,10 @@ public final class PirateBrain implements Autopilot.Controller {
             backOutTicks--;
             // away from whichever hull it touched: its target or any other ship
             Body self = Body.of(ship), touched = nearest(self, touching(level, ship, target));
-            Command out = touched == null ? null : backOut(self, touched, backOutSign);
+            Command out = touched != null ? backOut(self, touched, backOutSign, touches)
+                    : BACK_OUT_TICKS - backOutTicks <= TERRAIN_BACK_OUT_TICKS ? terrainBackOut(self, backOutSign, touches) : null;
             if (out != null) {
-                if (backOutSign == 0) backOutSign = backOutSign(self, touched);
+                if (backOutSign == 0) backOutSign = touched != null ? backOutSign(self, touched) : -1;
                 issue(ship, new Command(out.heading(), Math.max(out.altitude(), probeAltitude), out.cruiseSpeed(), out.telegraph()));
                 return;
             }
