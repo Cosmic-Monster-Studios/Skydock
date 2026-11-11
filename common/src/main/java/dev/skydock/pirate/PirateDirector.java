@@ -194,7 +194,7 @@ public final class PirateDirector {
 
     /**
      * One second of a live or wrecked encounter. One whose pirate ship is gone (removed some other way) is dropped, its stolen pods
-     * settled. A live pirate is counted, and wrecked when crippled; otherwise its end counters run (all but abandonment once its brain
+     * settled. A live pirate is counted, and wrecked when crippled or after a minute with no engine; otherwise its end counters run (all but abandonment once its brain
      * has looked round), and it leaves when one runs out, or after three minutes of fleeing. A wreck takes its own step.
      */
     private static void lifecycle(MinecraftServer server, PirateEncounter e, long now) {
@@ -211,7 +211,11 @@ public final class PirateDirector {
         int count = cells(pirate);
         e.credit.lost(now, e.blocks - count);
         e.blocks = count;
-        if (PirateBrain.crippled(e.launchBlocks, count, pirate.lift, pirate.mass, pirate.engines)) { Wrecks.wreck(server, e, pirate); return; }
+        e.powerlessTicks = PirateBrain.count(pirate.engines == 0, e.powerlessTicks);
+        if (PirateBrain.crippled(e.launchBlocks, count, pirate.lift, pirate.mass, pirate.engines) || PirateBrain.beatenPowerless(e.powerlessTicks)) {
+            Wrecks.wreck(server, e, pirate);
+            return;
+        }
         Ship target = ShipManager.get(server, e.target);
         ServerLevel level = server.getLevel(pirate.dimension);
         Vec3 me = centre(pirate);

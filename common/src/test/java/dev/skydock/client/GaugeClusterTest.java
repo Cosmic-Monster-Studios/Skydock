@@ -59,6 +59,41 @@ class GaugeClusterTest {
             }
     }
 
+    @Test void everyPirateAlertShowsWholeOnTwoSmallLines() throws java.io.IOException {
+        int[] advances = asciiAdvances();
+        com.google.gson.JsonObject lang = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/resources/assets/skydock/lang/en_us.json"))).getAsJsonObject();
+        // every name a pirate flies under: a steam twin flies under its original's (NpcShips.prototype)
+        java.util.List<String> names = new java.util.ArrayList<>();
+        try (var patterns = java.nio.file.Files.list(java.nio.file.Path.of("src/main/resources/data/skydock/skydock_patterns"))) {
+            for (java.nio.file.Path file : patterns.filter(f -> f.getFileName().toString().startsWith("pirate_")).toList()) {
+                com.google.gson.JsonObject pattern = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(file)).getAsJsonObject();
+                if (!pattern.has("steam_twin_of")) names.add(lang.get(pattern.get("name").getAsString()).getAsString());
+            }
+        }
+        assertTrue(names.containsAll(java.util.List.of("Magpie", "Black Kestrel", "Grim Albatross", "Leviathan")), names.toString());
+        String format = lang.get("hud.skydock.alert_pirate").getAsString();
+        java.util.function.ToIntFunction<String> w = t -> width(advances, t);
+        for (String name : names) for (long metres = 0; metres <= PirateHud.RANGE; metres++) for (int yaw = 0; yaw < 360; yaw += 45) {
+            String point = dev.skydock.ship.Navigation.compass(yaw);
+            String text = String.format(java.util.Locale.ROOT, format, name, metres, point);
+            assertTrue(GaugeCluster.small(text, w));
+            java.util.List<String> lines = GaugeCluster.alertLines(text, w);
+            assertEquals(java.util.List.of("PIRATE " + name, metres + "m " + point), lines, "name, distance and compass point, nothing cut");
+            for (String line : lines) assertTrue(width(advances, line) * GaugeCluster.ALERT_SCALE <= GaugeCluster.TEXT_WIDTH, line + " is too wide");
+        }
+    }
+    @Test void anAlertWithoutABreakWrapsAtSpacesWhenTooWide() {
+        assertEquals(java.util.List.of("a".repeat(60) + " " + "b".repeat(50), "c".repeat(20)),
+                GaugeCluster.alertLines("a".repeat(60) + " " + "b".repeat(50) + " " + "c".repeat(20), String::length));
+    }
+    @Test void anAlertThatFitsStaysOneFullSizeLine() {
+        assertEquals(java.util.List.of("SHIP 1.2s"), GaugeCluster.alertLines("SHIP 1.2s", String::length)); assertFalse(GaugeCluster.small("SHIP 1.2s", String::length));
+        java.util.List<String> cut = GaugeCluster.alertLines("x".repeat(300), String::length);
+        assertEquals(1, cut.size()); assertEquals((int) (GaugeCluster.TEXT_WIDTH / GaugeCluster.ALERT_SCALE), cut.get(0).length(), "one word too long is cut, never drawn past the bezel");
+        assertEquals(java.util.List.of("SHIP", "1.2s"), GaugeCluster.alertLines("SHIP\n1.2s", String::length), "a break asks for two small lines");
+    }
+
     @Test void theClusterSitsCentredAtTheRightEdge() { assertArrayEquals(new int[] {750, 176}, GaugeCluster.origin(854, 480, false, 60)); }
     @Test void aSidebarMovesItLeftBelowThePanel() {
         assertArrayEquals(new int[] {8, 64}, GaugeCluster.origin(854, 480, true, 60));
