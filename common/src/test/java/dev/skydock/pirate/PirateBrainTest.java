@@ -467,6 +467,29 @@ class PirateBrainTest {
         brain.resumed(ship);
         assertEquals(-1, sign.getInt(brain), "touched while backing ahead: astern now"); assertEquals(PirateBrain.BACK_OUT_TICKS, ticks.getInt(brain));
     }
+    @Test void itAheadOfAStoppedTargetItTurnsBackForItsStation() {
+        Vec3 target = new Vec3(0, 100, 0);
+        // R7 B1: abeam on station but 80 blocks ahead of a stopped target, cruise clamped at 0, it never moved again
+        Command c = PirateBrain.engage(new Vec3(32, 104, -80), Hull.POINT, target, Hull.POINT, 0, 0, .4);
+        assertEquals(180, c.heading(), 1e-9, "turned round for its station astern"); assertTrue(c.cruiseSpeed() >= PirateBrain.GRAB_MIN, "and flying");
+        assertEquals(0, PirateBrain.engage(new Vec3(32, 104, -5), Hull.POINT, target, Hull.POINT, 0, 0, .4).cruiseSpeed(), 1e-9, "a few blocks ahead it holds still");
+        assertEquals(.3, PirateBrain.engage(new Vec3(32, 104, -20), Hull.POINT, target, Hull.POINT, 0, .5, 1).cruiseSpeed(), 1e-9, "ahead of a moving target it eases off");
+    }
+    @Test void aTouchOnNoShipBacksItAsternAndUpAndHigherEachTouch() throws Exception {
+        PirateBrain.Body self = new Flier(LEVIATHAN_SHIP, new Vec3(0, 100, 0), 90, Vec3.ZERO).body();
+        Command out = PirateBrain.terrainBackOut(self, 0, 0);
+        assertEquals(Telegraph.ASTERN, out.telegraph()); assertEquals(90, out.heading(), 1e-9); assertEquals(103, out.altitude(), 1e-9);
+        assertEquals(Telegraph.HALF, PirateBrain.terrainBackOut(self, 1, 1).telegraph(), "touched backing astern: ahead");
+        assertEquals(106, PirateBrain.terrainBackOut(self, 1, 1).altitude(), 1e-9, "a second touch in a row: higher");
+        PirateBrain.Body them = new PirateBrain.Body(new Vec3(0, 110, 0), 0, PEREGRINE, Vec3.ZERO);
+        assertEquals(91, PirateBrain.backOut(self, them, 0, 2).altitude(), 1e-9, "wedged under a hull a third time: 9 down");
+        PirateBrain brain = new PirateBrain(); Ship ship = new Ship();
+        java.lang.reflect.Field ticks = PirateBrain.class.getDeclaredField("backOutTicks"), touches = PirateBrain.class.getDeclaredField("touches");
+        ticks.setAccessible(true); touches.setAccessible(true);
+        brain.resumed(ship); assertEquals(0, touches.getInt(brain));
+        brain.resumed(ship); assertEquals(1, touches.getInt(brain), "touched while backing");
+        ticks.setInt(brain, 0); brain.resumed(ship); assertEquals(0, touches.getInt(brain), "a fresh touch after a clean back-out starts again");
+    }
     @Test void aGrabNeverSteersIntoTheTarget() {
         PirateBrain.Body them = new PirateBrain.Body(new Vec3(0, 100, 0), 0, PEREGRINE, Vec3.ZERO);
         // abeam, parallel and 6 blocks of open air off; the pod is on the far side: the straight bearing runs through the target
