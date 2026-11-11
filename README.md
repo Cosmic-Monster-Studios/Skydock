@@ -14,7 +14,7 @@ Set `JAVA_HOME` to a Java 21 JDK for the invocation, then run:
 ./gradlew :neoforge:runServer
 ```
 
-The installable mod is `neoforge/build/libs/skydock-neoforge-0.4.0-alpha.14.jar`. Do not install the `dev-shadow` or `sources` jars. Both client and server need Skydock and Architectury API. The development runs use `run/client` and `run/server`.
+The installable mod is `neoforge/build/libs/skydock-neoforge-0.4.0-alpha.15.jar`. Do not install the `dev-shadow` or `sources` jars. Both client and server need Skydock and Architectury API. The development runs use `run/client` and `run/server`.
 
 ## Build your first airship
 
@@ -159,15 +159,15 @@ Sky harbours are stations above the clouds, with the deck at y = 232. They gener
 
 A sky harbour's own blocks are the harbour master (its cargo terminal), Fuel Pumps, a Repair Gantry, the Harbour Beacon, harbour Mooring Posts and harbour balloons. None of them can be broken in survival, whether by hand, by an explosion or by the wither, and none has a recipe or drops anything. Operators can place them from the creative tab to build stations of their own. A harbour's deck, walls and lamps are ordinary blocks.
 
-A harbour's Fuel Pump serves a ship moored with its hull within 32 blocks of the pump, if you are permitted on that ship. Fill tops up every steam engine's and old-style engine's burn store and, in packs with fuel oil, every turbine's tank and every Oil Tank, each to 20 minutes of flight at full load. Oil is bought at the pump, not given. The pump never sells aether crystals and never fills item slots or Fuel Bunkers, so pumped fuel cannot be taken back out as items. It costs 1 reputation per 4,800 ticks (4 minutes) of fuel added, rounded up, paid from your balance as shop purchases are, so your rank is never lowered. If your balance is short, the pump refuses and names the amount. Refuelling by hand always works.
+A harbour's Fuel Pump serves a ship moored with its hull within 32 blocks of the pump, if you are permitted on that ship. Fill tops up every steam engine's and old-style engine's burn store and, in packs with fuel oil, every turbine's tank and every Oil Tank, each to 20 minutes (24,000 ticks) of flight at full load. Oil is bought at the pump, not given. The pump never sells aether crystals and never fills item slots or Fuel Bunkers; pumped fuel goes into the ship's stores like any other fuel, so an Oil Tank drains it as usual. It costs 1 reputation per 4,800 ticks (4 minutes) of fuel added, rounded up, paid from your balance as shop purchases are, so your rank is never lowered. If your balance is short, the pump refuses and names the amount. Refuelling by hand always works.
 
 A harbour's Repair Gantry serves a ship moored with its hull within 32 blocks of the gantry, if you are permitted on that ship. It counts the hull blocks missing against the hull recorded at launch, and Repair all restores them at once. It takes what the Shipwright's Hammer takes, one of each block's item (two for a double slab), from containers aboard first and then from your inventory, plus 1 reputation per block restored, at least 2. Blocks whose items are not all at hand are listed as needs and skipped; they take nothing and are not charged. Engines come back as the hammer brings them back, and re-form once their shape is whole. Restored containers are empty.
+
+Using a Fuel Pump or the Repair Gantry opens its screen before anything is done. The pump's screen lists the engines and bunkers aboard with their minutes of fuel, the stores it does not sell marked so; the gantry's lists the missing blocks and the items they need. Both show the fee and your balance, and the one button says why it will not go ahead when it will not.
 
 At a harbour master, Mates and above see only premium offers, tagged Premium: 1.5× the reputation per pod, a crate one rank higher up to Aether, one more pod up to four, and one more day before the deadline. A premium offer is bound for another harbour where the rank's band holds one, else an outpost. Deckhands see an ordinary board there. Any board, at a harbour or an outpost, may send cargo to a harbour. A harbour takes pods aboard your moored ships whose hull comes within 64 blocks of its pad, so a long ship moored at an arm's post still delivers; an outpost needs the hull's centre within 32 blocks of its pad.
 
 A harbour becomes known when a terminal board's search predicts it or its harbour master loads. Your client keeps the 16 nearest known harbours within 6,000 blocks, refreshed as you travel, and the chart table marks them. With under five minutes of fuel, the helm's alert slot names the nearest known harbour's distance, bearing and height difference; with none known it shows nothing.
-
-Using a Fuel Pump or the Repair Gantry opens its screen before anything is done. The pump's screen lists the engines and bunkers aboard with their minutes of fuel, the stores it does not sell marked so; the gantry's lists the missing blocks and the items they need. Both show the fee and your balance, and the one button says why it will not go ahead when it will not.
 
 Harbours are safe water. No pirate encounter starts within 512 blocks of a known harbour, measured horizontally, and a pirate breaks off its hunt once its target comes within 192 blocks of one.
 

@@ -27,7 +27,7 @@ Place the controller and right-click it to open the engine screen and show a gho
 
 Steam engines burn furnace fuel in five slots, and Fuel Bunkers feed them. Turbines burn fuel oil from other mods: each holds 8,000 mB in its own tank and draws from **Oil Tanks** (32,000 mB of one oil each) aboard the ship; pipes fill an Oil Tank from any side, and a turbine or its formed body on any face but the engine's south face. Packs add oils with `#skydock:fuel_oil` and `skydock_fuel_oils`. A pack with no fuel oil never burns a turbine, and a design with turbine engine controls is hidden and replaced by its steam twin where a pattern names one. An aether drive burns aether crystals in six breech slots, and a **Crystal Rack** (18 slots) feeds it. Hoppers and item pipes feed a steam engine's or aether drive's slots through its controller or formed body on any face but the engine's south face, and a Crystal Rack from any side. Crystals grow on Budding Aether, found in outcrops on high ground, at Y 192 or above under open sky; the `skydockAetherGrowth` game rule sets the rate. Fuel is covered in more detail in the [README](../README.md#engines).
 
-A harbour Fuel Pump tops steam and turbine engines up for reputation, but aether crystals must be mined.
+A sky harbour's Fuel Pump tops steam engines, turbines and Oil Tanks up for reputation, each to 20 minutes at full load. Pumped fuel goes into the ship's stores like any other, so an Oil Tank drains it as usual. The pump never sells aether crystals; they must be mined.
 
 Aboard a ship an engine's glow follows the ship's fuel state, and its smoke rises up an open uptake or funnel and leaves from the mouth.
 
@@ -160,6 +160,8 @@ When a ship launches, it starts at its dock's heading and the controller reserve
 ## Cargo
 
 Cargo terminals, pods, crates and the reputation shop are described in the [Cargo contracts](../README.md#cargo-contracts) section of the main README. Pods load onto a moored ship like any hull block, count toward the tier's block cap and weigh 40 kg each. The five shop patterns (the Brig, Cruiser and Dreadnought Freighters, the Ironclad Monitor and the Bastion) are shop-only and appear on a dock screen once its user has bought them; once sold, they join the patterns a Gold or Aether crate can unlock. Each freighter carries a mooring clamp beside its helm. The Cruiser has a second pattern, Clipper Freighter (Steam), for packs without fuel oil; it unlocks with the original, as do the Ironclad Monitor (Steam) and the Bastion (Steam).
+
+Sky harbours, stations at y = 232 about 1,300 blocks apart, serve the cargo trade. Moor at one to refuel at its Fuel Pumps and repair at its Repair Gantry, paying in reputation; Mates and above find premium offers on its harbour master's board, and a harbour takes pods from your moored ships whose hull comes within 64 blocks of its pad. No pirate encounter starts near one. The [Sky harbours](../README.md#sky-harbours) section of the main README gives every rule.
 
 ## Pirates
 
