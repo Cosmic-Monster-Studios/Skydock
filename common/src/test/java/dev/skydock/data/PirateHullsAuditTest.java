@@ -89,6 +89,29 @@ class PirateHullsAuditTest {
         CivilShipsAuditTest.assertTwin("pirate_grim_albatross", 2, 4, 2, 0);
     }
 
+    /** The vanilla blocks whose block entity takes a loot table, as a wreck's loot goes into one. */
+    static final List<String> LOOT_CONTAINERS = List.of("minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel", "minecraft:dispenser", "minecraft:dropper", "minecraft:hopper");
+    static boolean lootContainer(String state) { return LOOT_CONTAINERS.stream().anyMatch(b -> is(b).test(state)) || state.startsWith("minecraft:") && state.contains("shulker_box"); }
+
+    /** The wreck's loot goes into the hull's one chest, never a barrel that comes before it in pattern order (the Leviathan has 36). */
+    @Test void theLootGoesIntoTheLootChest() {
+        for (Hull h : HULLS) {
+            Map<BlockPos, String> cells = PatternAudit.cells(h.id());
+            List<BlockPos> order = new ArrayList<>(cells.keySet());
+            order.sort(java.util.Comparator.<BlockPos>comparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ).thenComparingInt(BlockPos::getX));
+            List<ShipPattern.Block> blocks = new ArrayList<>();
+            for (BlockPos p : order) {
+                String s = cells.get(p);
+                net.minecraft.world.level.block.state.BlockState state = is("minecraft:chest").test(s) ? net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState()
+                        : is("minecraft:barrel").test(s) ? net.minecraft.world.level.block.Blocks.BARREL.defaultBlockState() : net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+                blocks.add(new ShipPattern.Block(p, state, false));
+            }
+            List<BlockPos> chests = PatternAudit.find(h.id(), "minecraft:chest");
+            assertEquals(1, chests.size(), h.id());
+            assertEquals(java.util.Optional.of(chests.get(0)), dev.skydock.ship.NpcShips.lootCell(blocks, p -> lootContainer(cells.get(p))), h.id() + ": the loot goes into the loot chest");
+        }
+    }
+
     @Test void theCorsairIsTheBrigPrize() throws IOException {
         PatternAudit.Audit a = PatternAudit.audit("corsair"); PatternAudit.assertValid(a, 0, ShipPattern.Unlock.PRIZE);
         assertEquals(DockTier.BRIG, a.tier());
