@@ -156,10 +156,13 @@ public final class PirateDirector {
         return crew;
     }
 
-    /** The nearest player in {@code level} to {@code at}, spectators included as the pirate cannot tell; null when there is none. */
+    /**
+     * The nearest player in {@code level} to {@code at}, never a spectator, so an operator watching neither keeps an encounter or wreck
+     * from ending nor puts a pirate to flight; null when there is none.
+     */
     static ServerPlayer nearestPlayer(ServerLevel level, Vec3 at) {
         ServerPlayer best = null; double bestSq = Double.POSITIVE_INFINITY;
-        for (ServerPlayer player : level.players()) { double d = player.position().distanceToSqr(at); if (d < bestSq) { bestSq = d; best = player; } }
+        for (ServerPlayer player : level.players()) { if (player.isSpectator()) continue; double d = player.position().distanceToSqr(at); if (d < bestSq) { bestSq = d; best = player; } }
         return best;
     }
 
