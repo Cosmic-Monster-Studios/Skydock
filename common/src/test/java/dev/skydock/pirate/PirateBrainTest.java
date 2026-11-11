@@ -188,9 +188,13 @@ class PirateBrainTest {
         Ship fresh = new Ship(); new PirateBrain().resumed(fresh);
         assertTrue(Double.isNaN(fresh.headingLock) && Double.isNaN(fresh.holdAltitude) && !fresh.cruise, "nothing issued yet: nothing to put back");
     }
-    @Test void itIsCrippledAtFortyPercentLostOrWithoutLiftOrEngines() {
+    @Test void itIsCrippledAtFortyPercentLostOrWithoutLiftOrEnginesOnceBeaten() {
         assertFalse(PirateBrain.crippled(1000, 601, 40_000, 26_000, 2)); assertTrue(PirateBrain.crippled(1000, 600, 40_000, 26_000, 2));
-        assertTrue(PirateBrain.crippled(1000, 900, 25_000, 26_000, 2)); assertTrue(PirateBrain.crippled(1000, 900, 40_000, 26_000, 0));
+        assertTrue(PirateBrain.crippled(1000, 990, 25_000, 26_000, 2), "lift short of its mass cripples it on its own");
+        assertTrue(PirateBrain.crippled(1000, 900, 40_000, 26_000, 0), "no engines and a tenth of its blocks gone");
+        assertFalse(PirateBrain.crippled(1000, 901, 40_000, 26_000, 0), "no engines but barely scratched: powerless, not sunk");
+        assertFalse(PirateBrain.crippled(7238, 7234, 40_000, 26_000, 0), "four blocks of a Leviathan through its crystal rack");
+        assertTrue(PirateBrain.crippled(1000, 600, 40_000, 26_000, 0));
         assertEquals(.25, PirateBrain.lostFraction(1000, 750), 1e-9); assertEquals(0, PirateBrain.lostFraction(0, 0), 1e-9);
     }
     @Test void itSlowsOnlyWhenItCannotClimbOverTheGroundAheadInTime() {

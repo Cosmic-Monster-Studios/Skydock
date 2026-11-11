@@ -65,6 +65,8 @@ public final class PirateBrain implements Autopilot.Controller {
     public static final double SPEED_CAP = .9;
     /** The share of its launch blocks lost that sends it fleeing, and that cripples it. */
     public static final double FLEE_LOSS = .25, CRIPPLE_LOSS = .40;
+    /** The share of its launch blocks it must also have lost before having no engine left cripples it: a lone shot into its fuel store leaves it powerless, not sunk. */
+    public static final double ENGINE_CRIPPLE_LOSS = .10;
     /** Blocks past which it has lost contact with its target, or with every player. */
     public static final double CONTACT_RANGE = 288;
     /** Ticks a lost-contact, abandoned or escape counter runs before the encounter ends. */
@@ -181,8 +183,9 @@ public final class PirateBrain implements Autopilot.Controller {
     }
     static double speedCap(double targetInstalledMax) { return SPEED_CAP * targetInstalledMax; }
     static double lostFraction(int launchBlocks, int blocks) { return launchBlocks <= 0 ? 0 : 1 - (double) blocks / launchBlocks; }
+    /** Crippled: 40% of its launch blocks lost, its lift short of its mass, or no engine left once it has also lost 10% of them. */
     static boolean crippled(int launchBlocks, int blocks, double lift, double mass, int engines) {
-        return blocks <= (1 - CRIPPLE_LOSS) * launchBlocks || lift < mass || engines == 0;
+        return blocks <= (1 - CRIPPLE_LOSS) * launchBlocks || lift < mass || engines == 0 && blocks <= (1 - ENGINE_CRIPPLE_LOSS) * launchBlocks;
     }
 
     /** The compass bearing from {@code from} to {@code to}, in [0, 360). */
