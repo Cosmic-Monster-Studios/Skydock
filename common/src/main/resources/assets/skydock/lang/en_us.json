@@ -816,5 +816,16 @@
   "message.skydock.race_no_course": "No race course starts at %s",
   "message.skydock.race_renamed": "Course renamed to %s",
   "gui.skydock.race_status_ready": "Ready: %s ring gates",
-  "gui.skydock.race_status_limit": "This start gate forms no course: its owner has 16"
+  "gui.skydock.race_status_limit": "This start gate forms no course: its owner has 16",
+  "message.skydock.race_started": "%s: %s laps. Go!",
+  "message.skydock.race_not_ready": "This course cannot be raced yet: %s",
+  "message.skydock.race_lap": "Lap %s: %s",
+  "message.skydock.race_finished": "%s finished in %s",
+  "message.skydock.race_best": "A new best on %s",
+  "message.skydock.race_board_cleared": "The course has changed, so its board starts again",
+  "message.skydock.race_assisted": "Cruise, heading lock or an autopilot was on: this run will not count for boards or medals",
+  "message.skydock.race_void_summoned": "Run void: the ship was summoned",
+  "subtitles.skydock.race_gate": "Race gate passed",
+  "subtitles.skydock.race_lap": "Race lap completed",
+  "subtitles.skydock.race_finish": "Race finished"
 }

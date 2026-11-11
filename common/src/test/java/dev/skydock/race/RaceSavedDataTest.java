@@ -157,6 +157,16 @@ class RaceSavedDataTest {
         assertTrue(back.medal(PILOT, c.id).isEmpty(), "an unknown medal is skipped");
     }
 
+    @Test void aRowOrGhostWithNoTimeIsSkippedNotMadeUnbeatable() {
+        CompoundTag tag = handWrittenTag();
+        tag.getList("Courses", Tag.TAG_COMPOUND).getCompound(0).getList("Boards", Tag.TAG_COMPOUND).getCompound(0).getList("Rows", Tag.TAG_COMPOUND).getCompound(1).remove("Time");
+        List<Row> rows = RaceSavedData.load(tag, RegistryAccess.EMPTY).courses.values().iterator().next().boards.get("scout");
+        assertTrue(rows.stream().noneMatch(r -> r.player().equals(new UUID(1, 1))), "a row with no time is dropped");
+        assertEquals(10, rows.size(), "and the next row takes its place");
+        CompoundTag timeless = ghost(2, 2, 1); timeless.remove("Time");
+        assertEquals(List.of(new UUID(0, 1)), RaceGhosts.load(ghostFile(ghost(1, 2, 1), timeless), RegistryAccess.EMPTY).ghosts().stream().map(Ghost::player).toList());
+    }
+
     // ---- helpers ----
 
     static String word(Random r, int max) {

@@ -69,6 +69,7 @@ public final class RaceGhosts extends SavedData {
         RaceGhosts data = new RaceGhosts();
         RaceSavedData.each(tag.getList("Ghosts", Tag.TAG_COMPOUND), "ghost", saved -> {
             int[] samples = saved.getIntArray("Samples"), splits = saved.getIntArray("Splits");
+            if (!saved.contains("Time", Tag.TAG_INT)) throw new IllegalArgumentException("no time");
             if (samples.length % 2 != 0 || samples.length > MAX_SAMPLE_INTS || splits.length > MAX_SPLITS) throw new IllegalArgumentException("track too long or odd");
             Ghost g = new Ghost(saved.getUUID("Player"), saved.getString("Tier"), Math.max(1, saved.getInt("Time")), samples, splits);
             data.best(g.player(), g.tier()).ifPresent(data.ghosts::remove);

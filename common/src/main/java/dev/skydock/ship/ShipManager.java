@@ -517,6 +517,7 @@ public final class ShipManager {
         ship.throttle = ship.steering = ship.climb = 0; ship.cruise = false; ship.cruiseSpeed = 0; ship.telegraph = Telegraph.STOP;
         ship.holdAltitude = Double.NaN; ship.headingLock = Double.NaN; ship.moored = true; ship.landed = false; ship.blocked = false; ship.idleTicks = 0;
         Autopilot.lapse(server, ship);
+        dev.skydock.race.Races.summoned(server, ship);
         // The stale state is cleared above; the skids are probed where the ship now rests, before its ramps lower.
         ship.landed = Touchdown.restsOnSkids(!ship.skidSurfaces().isEmpty(), () -> ShipPhysics.skidClearances(level, ship, ship.pose));
         long tick = server.overworld().getGameTime();

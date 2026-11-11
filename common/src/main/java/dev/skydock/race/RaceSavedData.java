@@ -239,6 +239,8 @@ public final class RaceSavedData extends SavedData {
                 List<Row> rows = new ArrayList<>();
                 each(board.getList("Rows", Tag.TAG_COMPOUND), "board row", r -> {
                     if (rows.size() >= BOARD_ROWS) return;
+                    // A row with no time would read as 1 and stand as an unbeatable record.
+                    if (!r.contains("Time", Tag.TAG_INT)) throw new IllegalArgumentException("no time");
                     int time = Math.max(1, r.getInt("Time"));
                     rows.add(new Row(r.getUUID("Player"), r.getString("PlayerName"), r.getString("Ship"), time, Mth.clamp(r.getInt("BestLap"), 1, time), r.getLong("Day")));
                 });

@@ -53,6 +53,9 @@ public final class SkydockSounds {
     public static final RegistrySupplier<SoundEvent> ARMOUR_DENT = sound("armour_dent");
     public static final RegistrySupplier<SoundEvent> SHOT_IMPACT = sound("shot_impact");
     public static final RegistrySupplier<SoundEvent> CANNON_FIRE = sound("cannon_fire");
+    public static final RegistrySupplier<SoundEvent> RACE_GATE = sound("race_gate");
+    public static final RegistrySupplier<SoundEvent> RACE_LAP = sound("race_lap");
+    public static final RegistrySupplier<SoundEvent> RACE_FINISH = sound("race_finish");
 
     public static void init() { SOUNDS.register(); }
 

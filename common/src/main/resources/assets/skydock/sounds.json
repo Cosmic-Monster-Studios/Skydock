@@ -321,5 +321,32 @@
         "type": "event"
       }
     ]
+  },
+  "race_gate": {
+    "subtitle": "subtitles.skydock.race_gate",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.pling",
+        "type": "event"
+      }
+    ]
+  },
+  "race_lap": {
+    "subtitle": "subtitles.skydock.race_lap",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bell",
+        "type": "event"
+      }
+    ]
+  },
+  "race_finish": {
+    "subtitle": "subtitles.skydock.race_finish",
+    "sounds": [
+      {
+        "name": "minecraft:ui.toast.challenge_complete",
+        "type": "event"
+      }
+    ]
   }
 }

@@ -1,7 +1,11 @@
 package dev.skydock.race;
 
 import dev.architectury.registry.menu.MenuRegistry;
+import dev.skydock.block.SkydockSounds;
+import dev.skydock.cargo.Offers;
+import dev.skydock.ship.Ship;
 import dev.skydock.ship.ShipManager;
+import dev.skydock.ship.ShipPhysics;
 import dev.skydock.ship.ShipNames;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -11,16 +15,23 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
+import java.util.Set;
 import java.util.UUID;
 
 /** The race server: keeps the gate registry and course records in step with the gate blocks, serves the gate screen and the race commands. */
@@ -28,8 +39,13 @@ public final class Races {
     /** A pilot checked in at a start gate, at that overworld game time. */
     record CheckIn(GlobalPos start, long tick) {}
 
-    /** The latest check-in of each player; never saved. */
+    /** The latest check-in of each player; never saved, and dropped once older than {@link RaceRun#CHECK_IN}. */
     static final Map<UUID, CheckIn> CHECK_INS = new HashMap<>();
+    /** The run of each ship mid-race, by ship id; never saved. */
+    static final Map<UUID, RaceRun> RUNS = new HashMap<>();
+
+    /** What a finish changed: the board started again on a new layout, the row is the pilot's new best, the ghost was kept. */
+    record Settled(boolean boardCleared, boolean newBest, boolean ghostKept) {}
 
     private Races() {}
 
@@ -91,6 +107,193 @@ public final class Races {
         return Math.sqrt(dx * dx + dz * dz);
     }
 
+    // ---- the race loop ----
+
+    /** Runs every race a tick, after {@code ShipManager.tick} has moved the ships: voids, assists, ghost samples, gate passages and starts. */
+    public static void tick(MinecraftServer server) {
+        if (RUNS.isEmpty() && CHECK_INS.isEmpty()) return;
+        long now = server.overworld().getGameTime();
+        expire(now);
+        Set<UUID> ended = new HashSet<>();
+        for (RaceRun run : List.copyOf(RUNS.values())) {
+            Ship ship = ShipManager.get(server, run.ship);
+            boolean active = ship != null && ship.phase.equals("active") && ship.pilotHelm != null && ship.previousPose != null && ship.pose != null;
+            Vec3 from = active ? RaceRun.helm(ship.previousPose, ship.center(), ship.pilotHelm) : null;
+            Vec3 to = active ? RaceRun.helm(ship.pose, ship.center(), ship.pilotHelm) : null;
+            String reason = RaceRun.voidReason(active, active && run.pilot.equals(ship.pilot), active && ship.dimension.equals(run.dimension),
+                    active ? from.distanceTo(to) : 0, now - run.lastGateTick);
+            if (reason != null) { end(server, run, reason); ended.add(run.ship); continue; }
+            ServerPlayer pilot = server.getPlayerList().getPlayer(run.pilot);
+            if (run.clean && RaceRun.assisted(ship.cruise, ship.headingLock, ship.autopilotMode)) {
+                run.clean = false;
+                if (pilot != null) ShipManager.tell(pilot, "message.skydock.race_assisted");
+            }
+            if (RaceRun.sampleDue(run.startedAt, now)) run.sample(ship.pose, run.lap.getFirst().pos().pos());
+            Courses.Gate gate = run.nextGate();
+            OptionalDouble t = RaceGeometry.crossing(from, to, gate.centre(), RaceGeometry.normal(gate.facing()), gate.radius());
+            if (t.isEmpty()) continue;
+            double tick = now - 1 + t.getAsDouble();
+            switch (run.pass(tick)) {
+                case GATE -> {
+                    play(pilot, SkydockSounds.RACE_GATE.get());
+                    if (pilot != null) RaceNetwork.send(pilot, state("run", run, courseName(server, run), run.total(), false).save());
+                }
+                case LAP -> {
+                    play(pilot, SkydockSounds.RACE_LAP.get());
+                    if (pilot != null) {
+                        ShipManager.tell(pilot, "message.skydock.race_lap", run.lapTimes().size(), Medals.time(run.lastLap().orElse(0)));
+                        RaceNetwork.send(pilot, state("run", run, courseName(server, run), run.total(), false).save());
+                    }
+                }
+                case FINISH -> { finish(server, run, ship); ended.add(run.ship); }
+            }
+        }
+        if (CHECK_INS.isEmpty()) return;
+        RaceSavedData data = RaceSavedData.get(server);
+        for (ServerLevel level : server.getAllLevels()) for (Ship ship : ShipManager.ships(level)) {
+            if (ship.pilot == null || ship.pilotHelm == null || ship.previousPose == null || ship.pose == null || ship.tier == null) continue;
+            CheckIn in = CHECK_INS.get(ship.pilot);
+            if (in == null || !in.start().dimension().equals(level.dimension())) continue;
+            Vec3 from = RaceRun.helm(ship.previousPose, ship.center(), ship.pilotHelm), to = RaceRun.helm(ship.pose, ship.center(), ship.pilotHelm);
+            for (Courses.Gate gate : data.near(level.dimension(), to, RaceRun.GATE_RANGE)) {
+                if (gate.role() != Courses.Role.START || !mayStart(RUNS.containsKey(ship.id), ended.contains(ship.id), in, gate.pos(), now)) continue;
+                OptionalDouble t = RaceGeometry.crossing(from, to, gate.centre(), RaceGeometry.normal(gate.facing()), gate.radius());
+                if (t.isPresent()) start(server, data, ship, gate, now - 1 + t.getAsDouble(), now);
+            }
+        }
+    }
+
+    /** Drops the check-ins older than {@link RaceRun#CHECK_IN} ticks at game time {@code now}. */
+    static void expire(long now) { CHECK_INS.values().removeIf(c -> now - c.tick() > RaceRun.CHECK_IN); }
+
+    /**
+     * Whether a start-ring crossing opens a run: none running, none ended this tick (a finish is itself a start-ring crossing), and a live
+     * check-in at this gate. Starting does not use the check-in up, so a pilot may go round again within its five minutes.
+     */
+    static boolean mayStart(boolean running, boolean endedThisTick, CheckIn in, GlobalPos start, long now) {
+        return !running && !endedThisTick && in != null && RaceRun.checkedIn(in.start(), in.tick(), start, now);
+    }
+
+    /** A summoned ship's run is void. */
+    public static void summoned(MinecraftServer server, Ship ship) {
+        RaceRun run = RUNS.get(ship.id);
+        if (run != null) end(server, run, "message.skydock.race_void_summoned");
+    }
+
+    /** Whether both ships are mid-run, so a collision between them breaks nothing. */
+    public static boolean rivals(Ship a, Ship b) { return a != null && b != null && RUNS.containsKey(a.id) && RUNS.containsKey(b.id); }
+
+    /** Forgets every run and check-in when the server stops. */
+    public static void stopped(MinecraftServer server) {
+        RUNS.clear();
+        CHECK_INS.clear();
+    }
+
+    private static void start(MinecraftServer server, RaceSavedData data, Ship ship, Courses.Gate gate, double startTick, long now) {
+        ServerPlayer pilot = server.getPlayerList().getPlayer(ship.pilot);
+        Optional<RaceSavedData.Course> found = data.courseAt(gate.pos());
+        Courses.Assembly assembly = found.map(c -> Courses.assemble(gate, data.gates.values(), c.gates)).orElse(null);
+        if (assembly == null || !assembly.raceable()) {
+            Component status = assembly == null ? Component.translatable("gui.skydock.race_status_limit")
+                    : Component.translatable(assembly.problem(), assembly.problemArg());
+            if (pilot != null) ShipManager.tell(pilot, "message.skydock.race_not_ready", status);
+            CHECK_INS.remove(ship.pilot);
+            return;
+        }
+        RaceSavedData.Course course = found.get();
+        // An engineless ship has no top speed: its par is infinite and it earns no medal.
+        double topSpeed = ship.enginePositions().isEmpty() ? 0 : ShipPhysics.installedMaxSpeed(ship);
+        RaceRun run = new RaceRun(ship.id, ship.pilot, course.id, ship.dimension, assembly.lap(), course.laps, ship.tier.key(), topSpeed, startTick, now);
+        run.sample(ship.pose, gate.pos().pos());
+        if (RaceRun.assisted(ship.cruise, ship.headingLock, ship.autopilotMode)) run.clean = false;
+        RaceGhosts ghosts = RaceGhosts.peek(server, course.id);
+        Optional<RaceGhosts.Ghost> ghost = ghosts == null ? Optional.empty() : ghosts.best(ship.pilot, run.tier);
+        ghost.ifPresent(g -> run.bestSplits = g.splits());
+        RUNS.put(ship.id, run);
+        if (pilot == null) return;
+        RaceNetwork.RunState state = state("run", run, course.name, run.elapsed(now), true);
+        RaceNetwork.send(pilot, new RaceNetwork.RunState(state.kind(), state.course(), state.name(), state.lap(), state.laps(), state.elapsed(), state.last(),
+                state.best(), state.split(), state.next(), state.gates(), ghost.map(RaceGhosts.Ghost::samples).orElse(new int[0]),
+                ghost.map(RaceGhosts.Ghost::tier).orElse("")).save());
+        ShipManager.tell(pilot, "message.skydock.race_started", courseName(course.name), course.laps);
+        if (!run.clean) ShipManager.tell(pilot, "message.skydock.race_assisted");
+        play(pilot, SkydockSounds.RACE_GATE.get());
+    }
+
+    /** Voids a run: tells the pilot why and clears their race display. */
+    private static void end(MinecraftServer server, RaceRun run, String reason) {
+        RUNS.remove(run.ship);
+        ServerPlayer pilot = server.getPlayerList().getPlayer(run.pilot);
+        if (pilot == null) return;
+        ShipManager.tell(pilot, reason);
+        RaceNetwork.send(pilot, clear(run));
+    }
+
+    /** A finished run: posts its row and ghost, tells the pilot their time and refreshes the start gate's plinth. */
+    private static void finish(MinecraftServer server, RaceRun run, Ship ship) {
+        RUNS.remove(run.ship);
+        ServerPlayer pilot = server.getPlayerList().getPlayer(run.pilot);
+        RaceSavedData data = RaceSavedData.get(server);
+        RaceSavedData.Course course = data.courses.get(run.course);
+        if (course == null) {
+            if (pilot != null) RaceNetwork.send(pilot, clear(run));
+            return;
+        }
+        String playerName = pilot != null ? pilot.getGameProfile().getName() : ownerName(server, run.pilot);
+        long day = server.overworld().getDayTime() / Offers.DAY_TICKS;
+        Settled settled = settle(data, run.clean ? RaceGhosts.get(server, course.id) : RaceGhosts.peek(server, course.id), run, run.pilot, playerName, ship.name, day);
+        if (pilot != null) {
+            Object name = courseName(course.name);
+            ShipManager.tell(pilot, "message.skydock.race_finished", name, Medals.time(run.total()));
+            if (settled.newBest()) ShipManager.tell(pilot, "message.skydock.race_best", name);
+            if (settled.boardCleared()) ShipManager.tell(pilot, "message.skydock.race_board_cleared");
+            RaceNetwork.send(pilot, state("end", run, course.name, run.total(), false).save());
+            play(pilot, SkydockSounds.RACE_FINISH.get());
+        }
+        ServerLevel level = server.getLevel(course.start.dimension());
+        if (level != null && level.isLoaded(course.start.pos())) updated(level, course.start.pos());
+    }
+
+    /**
+     * Records a finished run on its course: adopts the run's layout (a changed one starts the board and the ghosts again), and for a clean run
+     * submits the pilot's row to the tier's board and offers the ghost. A course record dropped mid-run takes nothing.
+     */
+    static Settled settle(RaceSavedData data, RaceGhosts ghosts, RaceRun run, UUID player, String playerName, String shipName, long day) {
+        RaceSavedData.Course course = data.courses.get(run.course);
+        if (course == null) return new Settled(false, false, false);
+        boolean cleared = course.adopt(run.fingerprint, run.ringGates());
+        if (cleared && ghosts != null) ghosts.clear();
+        boolean best = false, kept = false;
+        if (run.clean) {
+            int total = run.total();
+            best = course.submit(run.tier, new RaceSavedData.Row(player, playerName, shipName, total, run.bestLap().orElse(total), day));
+            if (ghosts != null) kept = ghosts.offer(new RaceGhosts.Ghost(player, run.tier, total, GhostTrack.pack(run.samples), run.splits()));
+        }
+        data.setDirty();
+        return new Settled(cleared, best, kept);
+    }
+
+    /** The run's state for its pilot's display; the gates go only with the first {@code run} of a run, the ghost is added by {@code start}. */
+    private static RaceNetwork.RunState state(String kind, RaceRun run, String name, int elapsed, boolean withGates) {
+        List<RaceNetwork.GateView> gates = withGates
+                ? run.lap.stream().map(g -> new RaceNetwork.GateView(g.pos().pos(), g.radius(), g.facing(), g.number())).toList() : List.of();
+        return new RaceNetwork.RunState(kind, run.course, name, run.lapNumber(), run.laps, elapsed, run.lastLap().orElse(-1), run.bestLap().orElse(-1),
+                run.split(), run.next(), gates, new int[0], "");
+    }
+
+    private static net.minecraft.nbt.CompoundTag clear(RaceRun run) {
+        return new RaceNetwork.RunState("clear", run.course, "", 0, 0, 0, -1, -1, OptionalInt.empty(), 0, List.of(), new int[0], "").save();
+    }
+
+    private static String courseName(MinecraftServer server, RaceRun run) {
+        RaceSavedData.Course course = RaceSavedData.get(server).courses.get(run.course);
+        return course == null ? "" : course.name;
+    }
+
+    private static void play(ServerPlayer pilot, SoundEvent sound) {
+        if (pilot != null) pilot.playNotifySound(sound, SoundSource.PLAYERS, 1, 1);
+    }
+
     // ---- the gate screen ----
 
     /** A start gate opens for anyone, shows its board and checks the player in; a ring gate opens only for its owner or their team. */
@@ -109,8 +312,11 @@ public final class Races {
                     data.setDirty();
                 }
             }
-            CHECK_INS.put(player.getUUID(), new CheckIn(at, server.overworld().getGameTime()));
-            ShipManager.tell(player, "message.skydock.race_checked_in", courseName(gate.courseName));
+            // A start gate with no course record (placed by a dispenser, or at its owner's course limit) checks nobody in.
+            if (data.courseAt(at).isPresent()) {
+                CHECK_INS.put(player.getUUID(), new CheckIn(at, server.overworld().getGameTime()));
+                ShipManager.tell(player, "message.skydock.race_checked_in", courseName(gate.courseName));
+            }
         } else if (!ShipManager.shares(player, gate.owner, gate.team)) {
             ShipManager.tell(player, "message.skydock.race_not_owner");
             return;
@@ -169,8 +375,9 @@ public final class Races {
         if (gate.start() && !cleaned.equals(gate.courseName)) ShipNames.filter(player, cleaned, filtered -> {
             // A filter that hides the name or fails hands on empty text: refuse it rather than clear the name.
             if (filtered.isEmpty() && !cleaned.isEmpty()) ShipManager.tell(player, "message.skydock.race_name_refused");
-            else if (level.getBlockEntity(pos) instanceof GateBlockEntity current && current.start()) {
-                applyName(data, current, dimension, filtered);
+            // The filter answers later: name the gate only if it is still the same start gate and the player may still change it.
+            else if (level.getBlockEntity(pos) == gate && !gate.isRemoved() && gate.start() && ShipManager.shares(player, gate.owner, gate.team)) {
+                applyName(data, gate, dimension, filtered);
                 updated(level, pos);
                 sendBoard(player, pos);
             }
