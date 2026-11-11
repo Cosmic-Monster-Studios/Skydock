@@ -57,16 +57,16 @@ public final class PirateBrain implements Autopilot.Controller {
     public static final double STATION = 32, STATION_RISE = 4;
     /** Blocks of open air its station keeps beyond the widest it swings when steering at {@link #MAX_BEAR}. */
     public static final double LANE_MARGIN = 8;
-    /** It swings in for a drifting pod within 96 blocks and hooks one within 6 of its hull (more for a big hull, see {@link #hookReach}). */
+    /** It swings in for a drifting pod within 96 blocks; its grapnel reaches 6 above its hull. */
     public static final double GRAB_RANGE = 96, HOOK_RANGE = 6;
     /**
-     * Blocks its grapnel line reaches below that, for a pod falling faster than the pirate can sink: a pod under its balloon falls about
-     * 1 b/s, a buoyant pirate holding altitude sinks about .5-.7.
+     * Its grapnel's reach out from its hull, and down below its keel (beyond {@link #HOOK_RANGE}), the same for every tier: a pod under its
+     * balloon falls about 1 b/s, a buoyant pirate holding altitude sinks about .5-.7, so the line does the reaching down.
      */
-    public static final double HOOK_LINE = 10;
+    public static final double GRAPNEL_REACH = 16, GRAPNEL_DROP = 24;
     /** Blocks of open air it keeps between its hull and its target's while it swings in for a pod. */
     public static final double GRAB_CLEARANCE = 4;
-    /** A Scout's grapnel reach and clearance; a bigger hull's grow with its length, see {@link #sizeAllowance}. */
+    /** A Scout's clearance; a bigger hull's grows with its length, see {@link #sizeAllowance}. */
     /** A target this close to its own berth is home: the pirate breaks off. */
     public static final double BREAK_OFF_BERTH = 192;
     /** Blocks it climbs above where it started to flee. */
@@ -305,15 +305,30 @@ public final class PirateBrain implements Autopilot.Controller {
         return new Command(heading, target.y + STATION_RISE, speed, Telegraph.STOP);
     }
     /**
-     * How far round its hull a pirate's grapnel reaches for a pod, and how much open air it keeps from its target while grabbing: both grow
-     * by {@link #REACH_PER_LENGTH} for each block of half-length past {@link #SMALL_HALF_LENGTH}. A big hull, slow to turn and to stop,
-     * stands further off and throws further, so its hook reaches as far into the target's side as a Scout's does.
+     * How much open air a pirate keeps from its target while grabbing: it grows by {@link #REACH_PER_LENGTH} for each block of half-length
+     * past {@link #SMALL_HALF_LENGTH}, so a big hull, slow to turn and to stop, stands further off.
      */
     static double sizeAllowance(Hull hull) { return Math.max(0, hull.halfLength() - SMALL_HALF_LENGTH) * REACH_PER_LENGTH; }
-    static double hookReach(Hull hull) { return HOOK_RANGE + sizeAllowance(hull); }
     static double grabClearance(Hull hull) { return GRAB_CLEARANCE + sizeAllowance(hull); }
-    /** The box a pirate hooks a drifting pod in: {@code reach} round its hull, and its grapnel line {@link #HOOK_LINE} further down. */
-    static AABB hookBox(AABB hull, double reach) { return hull.inflate(reach, HOOK_RANGE, reach).expandTowards(0, -HOOK_LINE, 0); }
+    /**
+     * The box its grapnel reaches round a hull box: {@link #GRAPNEL_REACH} out, {@link #HOOK_RANGE} up and that plus {@link #GRAPNEL_DROP}
+     * down. Round the ship-local hull box it is the grapnel's true reach; round the world box of a turned hull, only the broad search.
+     */
+    static AABB grapnelBox(AABB hull) { return hull.inflate(GRAPNEL_REACH, HOOK_RANGE, GRAPNEL_REACH).expandTowards(0, -GRAPNEL_DROP, 0); }
+    /**
+     * Whether a ship at {@code pose}, its pivot-local hull box {@code hull}, can hook a pod at {@code pod}: the pod lies in its
+     * {@link #grapnelBox} measured in the ship's own frame, and the line to it from the nearest point of its hull does not pass through its
+     * target's hull box ({@code targetHull} in the frame of {@code targetPose}; both null for no target), so it never hooks through the
+     * ship it robs.
+     */
+    static boolean hooks(ShipPose pose, AABB hull, Vec3 pod, ShipPose targetPose, AABB targetHull) {
+        Vec3 local = pose.toLocal(pod);
+        if (!grapnelBox(hull).contains(local)) return false;
+        if (targetPose == null || targetHull == null) return true;
+        Vec3 from = pose.toWorld(new Vec3(Math.clamp(local.x, hull.minX, hull.maxX), Math.clamp(local.y, hull.minY, hull.maxY), Math.clamp(local.z, hull.minZ, hull.maxZ)));
+        Vec3 a = targetPose.toLocal(from), b = targetPose.toLocal(pod);
+        return !targetHull.contains(a) && !targetHull.contains(b) && targetHull.clip(a, b).isEmpty();
+    }
     /** Where a pod drifting at {@code velocity} b/t will be once a pirate at {@code speed} has closed the horizontal distance, at most {@link #GRAB_LEAD} ticks on. */
     static Vec3 lead(Vec3 pirate, Vec3 pod, Vec3 velocity, double speed) {
         double ticks = Math.min(GRAB_LEAD, Math.hypot(pod.x - pirate.x, pod.z - pirate.z) / Math.max(GRAB_MIN, speed));
@@ -327,7 +342,9 @@ public final class PirateBrain implements Autopilot.Controller {
     static Command grab(Body pirate, double keelDepth, Vec3 pod, Vec3 podVelocity, double ownMax, Body target) {
         double fast = Math.max(GRAB_MIN, ownMax);
         Vec3 aim = lead(pirate.pivot(), pod, podVelocity, fast), to = new Vec3(aim.x - pirate.pivot().x, 0, aim.z - pirate.pivot().z);
-        double closing = Math.max(0, to.length() - pirate.hull().reach(pirate.yaw(), to) - hookReach(pirate.hull()));
+        // how far the pod lies outside its hull box, measured in its own frame, less the grapnel's reach
+        Vec3 local = ShipPose.rotate(to, -pirate.yaw());
+        double closing = Math.max(0, Math.hypot(Math.max(0, Math.abs(local.x) - pirate.hull().halfBeam()), Math.max(0, Math.abs(local.z) - pirate.hull().halfLength())) - GRAPNEL_REACH);
         double speed = Math.clamp(closing * GRAB_GAIN + podVelocity.horizontalDistance(), GRAB_MIN, fast);
         double heading = to.lengthSqr() < 1e-6 ? Mth.positiveModulo(pirate.yaw(), 360) : bearing(pirate.pivot(), aim);
         if (target == null) return new Command(heading, aim.y + keelDepth, speed, Telegraph.STOP);
@@ -411,6 +428,24 @@ public final class PirateBrain implements Autopilot.Controller {
         int way = sign != 0 ? sign : backOutSign(pirate, target);
         double rise = pirate.pivot().y >= target.pivot().y ? BACK_OUT_RISE : -BACK_OUT_RISE;
         return new Command(Mth.positiveModulo(pirate.yaw(), 360), pirate.pivot().y + rise, Double.NaN, way > 0 ? Telegraph.HALF : Telegraph.ASTERN);
+    }
+    /** Of {@code ships}, the one whose hull is nearest the pirate's, or null for none. */
+    static Body nearest(Body pirate, List<Body> ships) {
+        Body best = null; double air = Double.POSITIVE_INFINITY;
+        for (Body b : ships) {
+            double c = clearance(pirate.pivot(), pirate.yaw(), pirate.hull(), b.pivot(), b.yaw(), b.hull());
+            if (c < air) { air = c; best = b; }
+        }
+        return best;
+    }
+    /** Its target and every other ship whose hull box lies within its grab clearance (and a block) of its own: what it may have touched. */
+    private static List<Body> touching(ServerLevel level, Ship ship, Ship target) {
+        AABB near = ship.hullWorldBounds().inflate(grabClearance(Hull.of(ship)) + 1);
+        List<Body> ships = new ArrayList<>();
+        if (target != null) ships.add(Body.of(target));
+        for (Ship other : ShipManager.ships(level))
+            if (other != ship && other != target && other.dimension.equals(ship.dimension) && near.intersects(other.hullWorldBounds())) ships.add(Body.of(other));
+        return ships;
     }
     /** Ahead (1) when the target lies astern of the pirate's pivot, else astern (-1). */
     static int backOutSign(Body pirate, Body target) {
@@ -503,9 +538,11 @@ public final class PirateBrain implements Autopilot.Controller {
         else { engagedAt = -1; fired.clear(); retry.clear(); }
         if (backOutTicks > 0) {
             backOutTicks--;
-            Command out = target == null ? null : backOut(Body.of(ship), Body.of(target), backOutSign);
+            // away from whichever hull it touched: its target or any other ship
+            Body self = Body.of(ship), touched = nearest(self, touching(level, ship, target));
+            Command out = touched == null ? null : backOut(self, touched, backOutSign);
             if (out != null) {
-                if (backOutSign == 0) backOutSign = backOutSign(Body.of(ship), Body.of(target));
+                if (backOutSign == 0) backOutSign = backOutSign(self, touched);
                 issue(ship, new Command(out.heading(), Math.max(out.altitude(), probeAltitude), out.cruiseSpeed(), out.telegraph()));
                 return;
             }
@@ -648,11 +685,15 @@ public final class PirateBrain implements Autopilot.Controller {
         slowFactor = slowing(slowFactor, mustSlow(speed, rate, ahead));
     }
 
-    /** In GRAB, every tick: a drifting pod in its {@link #hookBox} is taken aboard, and the pirate runs with it. */
+    /** In GRAB, every tick: a drifting pod its grapnel reaches ({@link #hooks}) is taken aboard, and the pirate runs with it. */
     private void hook(MinecraftServer server, ServerLevel level, Ship ship) {
         long now = level.getGameTime();
         if (encounter.hooked || !mayHook(now, hookAgainAt)) return;
-        for (PodEntity p : level.getEntitiesOfClass(PodEntity.class, hookBox(ship.hullWorldBounds(), hookReach(Hull.of(ship))), p -> p.drifting() && p.cargo() != null)) {
+        Ship target = ShipManager.get(server, encounter.target);
+        ShipPose targetPose = target == null ? null : target.pose;
+        AABB hull = ship.hullBounds(), targetHull = target == null ? null : target.hullBounds();
+        for (PodEntity p : level.getEntitiesOfClass(PodEntity.class, grapnelBox(ship.hullWorldBounds()),
+                p -> p.drifting() && p.cargo() != null && hooks(ship.pose, hull, p.position(), targetPose, targetHull))) {
             PodCargo cargo = p.cargo();
             try { if (!NpcShips.steal(server, ship.id, cargo)) return; }
             catch (RuntimeException e) {

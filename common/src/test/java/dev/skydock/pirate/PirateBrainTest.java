@@ -157,6 +157,8 @@ class PirateBrainTest {
     }
     /** A Magpie-sized pirate (7 by 20) and a Peregrine-sized target (8 by 24). */
     private static final Hull MAGPIE = new Hull(3.5, 10), PEREGRINE = new Hull(4, 12);
+    /** The Peregrine stand-in's pivot-local hull box: its beam and length, 4 below and above its pivot. */
+    private static final net.minecraft.world.phys.AABB TARGET_BOX = new net.minecraft.world.phys.AABB(-4, -4, -12, 4, 4, 12);
 
     @Test void itLeadsADriftingPodAndSetsItsKeelAtThePodsHeight() {
         Vec3 led = PirateBrain.lead(new Vec3(20, 104, 0), new Vec3(0, 100, 0), new Vec3(0, -.05, .1), .4);
@@ -169,15 +171,29 @@ class PirateBrainTest {
         Command near = PirateBrain.grab(new PirateBrain.Body(new Vec3(14, 104, 0), 270, MAGPIE, Vec3.ZERO), 3, new Vec3(0, 100, 0), Vec3.ZERO, .4, null);
         assertEquals(PirateBrain.GRAB_MIN, near.cruiseSpeed(), 1e-9, "the pod within 6 of its bow: it eases in");
     }
-    @Test void itsGrapnelLineReachesBelowItsHookRange() {
-        net.minecraft.world.phys.AABB box = PirateBrain.hookBox(new net.minecraft.world.phys.AABB(0, 100, 0, 7, 108, 20), 6);
-        assertEquals(new net.minecraft.world.phys.AABB(-6, 84, -6, 13, 114, 26), box);
-        assertEquals(6, PirateBrain.hookReach(MAGPIE), 1e-9); assertEquals(PirateBrain.GRAB_CLEARANCE, PirateBrain.grabClearance(MAGPIE), 1e-9);
-        assertEquals(6 + 8.5 * .3, PirateBrain.hookReach(ALBATROSS.hull()), 1e-9, "a big hull throws further");
-        assertEquals(4 + 17.5 * .3, PirateBrain.grabClearance(LEVIATHAN), 1e-9, "and stands further off");
-        for (Hull h : List.of(MAGPIE, ALBATROSS.hull(), LEVIATHAN))
-            assertEquals(2, PirateBrain.hookReach(h) - PirateBrain.grabClearance(h), 1e-9, "every hull reaches 2 blocks past the air it keeps");
+    @Test void itsGrapnelReaches16OutAnd24DownWhateverItsSize() {
+        net.minecraft.world.phys.AABB box = PirateBrain.grapnelBox(new net.minecraft.world.phys.AABB(0, 100, 0, 7, 108, 20));
+        assertEquals(new net.minecraft.world.phys.AABB(-16, 70, -16, 23, 114, 36), box);
+        assertEquals(PirateBrain.GRAB_CLEARANCE, PirateBrain.grabClearance(MAGPIE), 1e-9);
+        assertEquals(4 + 17.5 * .3, PirateBrain.grabClearance(LEVIATHAN), 1e-9, "a big hull stands further off");
+        Flier square = new Flier(ALBATROSS, new Vec3(30, 100, 0), 0, Vec3.ZERO);
+        assertTrue(square.hooks(new Vec3(30 + 10.5 + 15.9, 95, 0), null) && !square.hooks(new Vec3(30 + 10.5 + 16.1, 95, 0), null), "16 off its side");
+        assertTrue(square.hooks(new Vec3(30, 100 - 6 - 6 - 24 + .1, 0), null) && !square.hooks(new Vec3(30, 100 - 6 - 6 - 24 - .1, 0), null), "6 and 24 below its keel");
     }
+    @Test void itNeverHooksThroughItsTarget() {
+        // R3 of the review: an Albatross and a Peregrine both heading north-east, the Albatross 6.55 blocks off the Peregrine's port side
+        Vec3 left = dev.skydock.ship.ShipPose.rotate(new Vec3(-1, 0, 0), 45);
+        Vec3 target = new Vec3(0, 100, 0), pirate = target.add(left.scale(PEREGRINE.halfBeam() + PirateBrain.grabClearance(ALBATROSS.hull()) + ALBATROSS.hull().halfBeam())).add(0, 4, 0);
+        Flier f = new Flier(ALBATROSS, pirate, 45, Vec3.ZERO);
+        Vec3 beyond = target.add(left.scale(-(PEREGRINE.halfBeam() + 1))).add(0, -1, 0);
+        assertTrue(PirateBrain.grapnelBox(f.localBox()).contains(new dev.skydock.ship.ShipPose(pirate.x, pirate.y, pirate.z, 45).toLocal(beyond)), "in the grapnel's reach");
+        assertFalse(f.hooks(beyond, target45(target)), "but the target's hull lies between: refused");
+        assertTrue(f.hooks(beyond, null), "with no target in the way it would have hooked it");
+        assertTrue(f.hooks(target.add(left.scale(PEREGRINE.halfBeam() + 1)).add(0, -1, 0), target45(target)), "a pod just off the near side is hooked");
+        assertTrue(f.hooks(target.add(left.scale(-(PEREGRINE.halfBeam() + 1))).add(0, -12, 0), target45(target)), "and one past the far side but well below the keel, clear of the hull");
+    }
+    /** The Peregrine stand-in's pose turned to 45°, and its pivot-local hull box. */
+    private static dev.skydock.ship.ShipPose target45(Vec3 at) { return new dev.skydock.ship.ShipPose(at.x, at.y, at.z, 45); }
     /**
      * A ship's make, as ShipPhysics flies it: its hull box, mass, length (for its turn rate), engine thrust, top speed (b/t), side jets
      * (for the turn factor), and its keel depth and top above the pivot. Pirate figures are their patterns' (PatternAudit); the Peregrine
@@ -225,6 +241,13 @@ class PirateBrainTest {
             yaw += rate;
             pos = pos.add(vel);
         }
+        /** The hull's pivot-local box, and whether its grapnel takes {@code pod} past a target at {@code target} (null for none), as the game decides. */
+        net.minecraft.world.phys.AABB localBox() {
+            return new net.minecraft.world.phys.AABB(-make.hull().halfBeam(), -make.keel(), -make.hull().halfLength(), make.hull().halfBeam(), make.height(), make.hull().halfLength());
+        }
+        boolean hooks(Vec3 pod, dev.skydock.ship.ShipPose target) {
+            return PirateBrain.hooks(new dev.skydock.ship.ShipPose(pos.x, pos.y, pos.z, yaw), localBox(), pod, target, target == null ? null : TARGET_BOX);
+        }
         net.minecraft.world.phys.AABB box() {
             double hx = extent(make.hull(), yaw, new Vec3(1, 0, 0)), hz = extent(make.hull(), yaw, new Vec3(0, 0, 1));
             return new net.minecraft.world.phys.AABB(pos.x - hx, pos.y - make.keel(), pos.z - hz, pos.x + hx, pos.y + make.height(), pos.z + hz);
@@ -251,6 +274,10 @@ class PirateBrainTest {
      * flies on 600 ticks once it reaches the pod: it keeps its last holds until its next look, then flees (hooked) or engages (landed).
      */
     private static int theft(Make make, Vec3 podStart, Vec3 podVelocity, double targetSpeed, String label, After after) {
+        return theft(make, podStart, podVelocity, targetSpeed, label, after, true);
+    }
+    /** With {@code mustHook} false a pod that lands first is a miss (-1), and the run goes on as if it had landed: no contact either way. */
+    private static int theft(Make make, Vec3 podStart, Vec3 podVelocity, double targetSpeed, String label, After after, boolean mustHook) {
         Vec3 target = new Vec3(0, 100, 0), targetVelocity = new Vec3(0, 0, -targetSpeed);
         double ground = target.y - 36, cap = PirateBrain.speedCap(.5);
         Flier pirate = new Flier(make, new Vec3(PirateBrain.station(make.hull(), PEREGRINE), target.y + PirateBrain.STATION_RISE, 0), 0, targetVelocity);
@@ -282,22 +309,32 @@ class PirateBrainTest {
             assertFalse(overlap(pirate.pos, pirate.yaw, make.hull(), target, 0, PEREGRINE), label + ": the hulls touched, " + when);
             assertTrue(PirateBrain.clearance(pirate.pos, pirate.yaw, make.hull(), target, 0, PEREGRINE) > 1, label + ": open air stays between the hulls, " + when);
             if (hookedAt >= 0) { if (tick - hookedAt >= 600) return hookedAt; continue; }
-            if (PirateBrain.hookBox(pirate.box(), PirateBrain.hookReach(make.hull())).contains(pod)) {
+            if (pirate.hooks(pod, new dev.skydock.ship.ShipPose(target.x, target.y, target.z, 0))) {
                 if (after == After.NONE) return tick;
                 hookedAt = tick;
+                continue;
+            }
+            if (!mustHook && pod.y <= ground) {
+                if (after == After.NONE) return -1;
+                after = After.LANDED; hookedAt = tick;
                 continue;
             }
             assertTrue(pod.y > ground, label + ": the pod landed first, " + (pirate.box().minY - pod.y) + " below the keel and " + pirate.pos + " vs " + pod);
         }
         return fail(label + ": never hooked");
     }
-    /** Pods thrown from beside, across, under the stern of and off the side of a target, stopped or under way. */
+    /**
+     * Pods thrown from beside, across, under the stern of and off the side of a target, stopped or under way. The Leviathan, which turns
+     * at .58°/t, is not held to hook a pod falling 36 blocks beside, across or under the stern of a stopped target (its grab heads
+     * straight for the pod and is turned aside round the target); it must still never touch the target.
+     */
     private static void everyTheft(Make make, After after) {
         Vec3 fall = new Vec3(0, -.05, 0);
         String label = make.name() + (after == After.NONE ? "" : ", then " + after);
-        theft(make, new Vec3(5.5, -1, 0), fall, 0, label + ", pod beside a stopped target", after);
-        theft(make, new Vec3(-6, -1, 4), fall, 0, label + ", pod on the far side of a stopped target", after);
-        theft(make, new Vec3(0, -3, 13), fall, 0, label + ", pod under the stern of a stopped target", after);
+        boolean nimble = make != LEVIATHAN_SHIP;
+        theft(make, new Vec3(5.5, -1, 0), fall, 0, label + ", pod beside a stopped target", after, nimble);
+        theft(make, new Vec3(-6, -1, 4), fall, 0, label + ", pod on the far side of a stopped target", after, nimble);
+        theft(make, new Vec3(0, -3, 13), fall, 0, label + ", pod under the stern of a stopped target", after, nimble);
         theft(make, new Vec3(-5, -2, -10), fall, 0, label + ", pod by the bow on the far side of a stopped target", after);
         theft(make, new Vec3(5.5, -1, 0), new Vec3(.02, -.05, .03), .2, label + ", pod drifting off a target under way", after);
         theft(make, new Vec3(-6, -1, 0), fall, .2, label + ", pod off the far side of a target under way", after);
@@ -407,6 +444,18 @@ class PirateBrainTest {
             air = now;
         }
         assertTrue(ticks < PirateBrain.BACK_OUT_TICKS, "clear within the back-out time: " + ticks);
+    }
+    @Test void aTouchOnAShipOtherThanItsTargetBacksItOutFromThatShip() {
+        PirateBrain.Body target = new PirateBrain.Body(new Vec3(0, 100, 0), 0, PEREGRINE, Vec3.ZERO);
+        // R5 B1: bow against a parked Brig's stern, 67 blocks from its target
+        PirateBrain.Body brig = new PirateBrain.Body(new Vec3(70, 100, 0), 0, new Hull(7.5, 15.5), Vec3.ZERO);
+        PirateBrain.Body self = new Flier(ALBATROSS, new Vec3(70 + 7.5 + 20.5 - .5, 104, 0), 270, Vec3.ZERO).body();
+        assertSame(brig, PirateBrain.nearest(self, List.of(target, brig)), "the ship it touched is the nearest");
+        Command out = PirateBrain.backOut(self, brig, 0);
+        assertNotNull(out, "inside its clearance of the Brig: it backs out");
+        assertEquals(Telegraph.ASTERN, out.telegraph(), "the Brig is off its bow"); assertEquals(270, out.heading(), 1e-9);
+        assertNull(PirateBrain.backOut(self, target, 0), "by its target alone it would never have backed out");
+        assertNull(PirateBrain.nearest(self, List.of()));
     }
     @Test void aTouchStartsABackOutAndATouchWhileBackingTurnsItRound() throws Exception {
         PirateBrain brain = new PirateBrain(); Ship ship = new Ship();
