@@ -145,34 +145,35 @@ class GunshipsAuditTest {
         assertEquals(1, PatternAudit.count(BASTION + "_steam", "skydock:aether_engine_breech[formed=1]"), "the aether drive stays");
     }
 
-    @Test void everyCannonCanBeManned() {
-        for (String id : ALL) {
-            Map<BlockPos, String> cells = PatternAudit.cells(id);
-            Set<BlockPos> decorations = new HashSet<>(PatternAudit.find(id, "#skydock:decorations"));
-            for (BlockPos gun : PatternAudit.find(id, "skydock:aether_cannon")) {
-                Direction facing = Direction.byName(PatternAudit.property(cells.get(gun), "facing"));
-                BlockPos crew = gun.relative(facing.getOpposite());
-                assertFalse(cells.containsKey(crew) || cells.containsKey(crew.above()), id + ": cannon at " + gun + " has no room for its crew");
-                assertTrue(cells.containsKey(crew.below()) && !decorations.contains(crew.below()), id + ": the crew of the cannon at " + gun + " has no floor");
-                assertFalse(cells.containsKey(gun.relative(facing)), id + ": cannon at " + gun + " has no gun port");
-            }
+    @Test void everyCannonCanBeManned() { for (String id : ALL) assertCannonsManned(id); }
+
+    /** Every cannon of {@code id} has an open crew cell behind its breech (head room too) on a floor, and an open gun port before it. */
+    static void assertCannonsManned(String id) {
+        Map<BlockPos, String> cells = PatternAudit.cells(id);
+        Set<BlockPos> decorations = new HashSet<>(PatternAudit.find(id, "#skydock:decorations"));
+        for (BlockPos gun : PatternAudit.find(id, "skydock:aether_cannon")) {
+            Direction facing = Direction.byName(PatternAudit.property(cells.get(gun), "facing"));
+            BlockPos crew = gun.relative(facing.getOpposite());
+            assertFalse(cells.containsKey(crew) || cells.containsKey(crew.above()), id + ": cannon at " + gun + " has no room for its crew");
+            assertTrue(cells.containsKey(crew.below()) && !decorations.contains(crew.below()), id + ": the crew of the cannon at " + gun + " has no floor");
+            assertFalse(cells.containsKey(gun.relative(facing)), id + ": cannon at " + gun + " has no gun port");
         }
     }
 
     /** No gun faces into its own ship: level shots across the whole ±45° arc leave the hull from the muzzle without crossing a cell. */
-    @Test void everyCannonsArcClearsItsHull() {
-        for (String id : ALL) {
-            Map<BlockPos, String> cells = PatternAudit.cells(id);
-            for (BlockPos gun : PatternAudit.find(id, "skydock:aether_cannon")) {
-                Direction facing = Direction.byName(PatternAudit.property(cells.get(gun), "facing"));
-                Vec3 muzzle = Vec3.atCenterOf(gun).add(Vec3.atLowerCornerOf(facing.getNormal()).scale(.5));
-                for (int yaw = -45; yaw <= 45; yaw += 5) {
-                    double angle = Math.toRadians(facing.toYRot() + yaw);
-                    Vec3 step = new Vec3(-Math.sin(angle), 0, Math.cos(angle)).scale(.1);
-                    for (int i = 1; i <= 240; i++) {
-                        BlockPos q = BlockPos.containing(muzzle.add(step.scale(i)));
-                        assertFalse(!q.equals(gun) && cells.containsKey(q), id + ": the cannon at " + gun + " fires into " + cells.get(q) + " at " + q + " at " + yaw + "° off its bore");
-                    }
+    @Test void everyCannonsArcClearsItsHull() { for (String id : ALL) assertArcsClear(id); }
+
+    static void assertArcsClear(String id) {
+        Map<BlockPos, String> cells = PatternAudit.cells(id);
+        for (BlockPos gun : PatternAudit.find(id, "skydock:aether_cannon")) {
+            Direction facing = Direction.byName(PatternAudit.property(cells.get(gun), "facing"));
+            Vec3 muzzle = Vec3.atCenterOf(gun).add(Vec3.atLowerCornerOf(facing.getNormal()).scale(.5));
+            for (int yaw = -45; yaw <= 45; yaw += 5) {
+                double angle = Math.toRadians(facing.toYRot() + yaw);
+                Vec3 step = new Vec3(-Math.sin(angle), 0, Math.cos(angle)).scale(.1);
+                for (int i = 1; i <= 240; i++) {
+                    BlockPos q = BlockPos.containing(muzzle.add(step.scale(i)));
+                    assertFalse(!q.equals(gun) && cells.containsKey(q), id + ": the cannon at " + gun + " fires into " + cells.get(q) + " at " + q + " at " + yaw + "° off its bore");
                 }
             }
         }
@@ -183,27 +184,27 @@ class GunshipsAuditTest {
      * breech (CrewStation: the cell's centre, eyes 1.62 above its floor), looks across the cannon's whole ±45° yaw arc, from 10° up to
      * 20° down, cross no block until they are past the gun's outer face, and level looks leave the ship altogether.
      */
-    @Test void everyGunnerSeesOutOfThePort() {
-        for (String id : ALL) {
-            Map<BlockPos, String> cells = PatternAudit.cells(id);
-            for (BlockPos gun : PatternAudit.find(id, "skydock:aether_cannon")) {
-                Direction facing = Direction.byName(PatternAudit.property(cells.get(gun), "facing"));
-                assertFalse(cells.containsKey(gun.above()), id + ": the port over the cannon at " + gun + " is closed at " + gun.above());
-                assertFalse(cells.containsKey(gun.relative(facing).above()), id + ": the port of the cannon at " + gun + " is one block high outside");
-                BlockPos crew = gun.relative(facing.getOpposite());
-                Vec3 eye = new Vec3(crew.getX() + .5, crew.getY() + 1.62, crew.getZ() + .5), out = Vec3.atLowerCornerOf(facing.getNormal());
-                for (int yaw = -45; yaw <= 45; yaw += 5)
-                    for (int pitch = -10; pitch <= 20; pitch += 5) {
-                        Vec3 step = Vec3.directionFromRotation(pitch, facing.toYRot() + yaw).scale(.05);
-                        for (int i = 1; i <= 480; i++) {
-                            Vec3 at = eye.add(step.scale(i));
-                            if (pitch != 0 && at.subtract(Vec3.atCenterOf(gun)).dot(out) > 1) break;
-                            BlockPos q = BlockPos.containing(at);
-                            assertFalse(cells.containsKey(q), id + ": the gunner of the cannon at " + gun + " looking " + yaw + "° off its bore and "
-                                    + pitch + "° down sees " + cells.get(q) + " at " + q);
-                        }
+    @Test void everyGunnerSeesOutOfThePort() { for (String id : ALL) assertGunnersSeeOut(id); }
+
+    static void assertGunnersSeeOut(String id) {
+        Map<BlockPos, String> cells = PatternAudit.cells(id);
+        for (BlockPos gun : PatternAudit.find(id, "skydock:aether_cannon")) {
+            Direction facing = Direction.byName(PatternAudit.property(cells.get(gun), "facing"));
+            assertFalse(cells.containsKey(gun.above()), id + ": the port over the cannon at " + gun + " is closed at " + gun.above());
+            assertFalse(cells.containsKey(gun.relative(facing).above()), id + ": the port of the cannon at " + gun + " is one block high outside");
+            BlockPos crew = gun.relative(facing.getOpposite());
+            Vec3 eye = new Vec3(crew.getX() + .5, crew.getY() + 1.62, crew.getZ() + .5), out = Vec3.atLowerCornerOf(facing.getNormal());
+            for (int yaw = -45; yaw <= 45; yaw += 5)
+                for (int pitch = -10; pitch <= 20; pitch += 5) {
+                    Vec3 step = Vec3.directionFromRotation(pitch, facing.toYRot() + yaw).scale(.05);
+                    for (int i = 1; i <= 480; i++) {
+                        Vec3 at = eye.add(step.scale(i));
+                        if (pitch != 0 && at.subtract(Vec3.atCenterOf(gun)).dot(out) > 1) break;
+                        BlockPos q = BlockPos.containing(at);
+                        assertFalse(cells.containsKey(q), id + ": the gunner of the cannon at " + gun + " looking " + yaw + "° off its bore and "
+                                + pitch + "° down sees " + cells.get(q) + " at " + q);
                     }
-            }
+                }
         }
     }
 
@@ -248,43 +249,43 @@ class GunshipsAuditTest {
     }
 
     /** Every rope ladder can be climbed out of at the top: the cell over its highest rung is open. */
-    @Test void everyLadderLeadsSomewhere() {
-        for (String id : ALL) {
-            Map<BlockPos, String> cells = PatternAudit.cells(id);
-            Set<BlockPos> ladders = new HashSet<>(PatternAudit.find(id, "skydock:rope_ladder"));
-            for (BlockPos rung : ladders)
-                if (!ladders.contains(rung.above()))
-                    assertFalse(cells.containsKey(rung.above()), id + ": the ladder at " + rung + " ends under " + cells.get(rung.above()));
-        }
+    @Test void everyLadderLeadsSomewhere() { for (String id : ALL) assertLaddersLeadSomewhere(id); }
+
+    static void assertLaddersLeadSomewhere(String id) {
+        Map<BlockPos, String> cells = PatternAudit.cells(id);
+        Set<BlockPos> ladders = new HashSet<>(PatternAudit.find(id, "skydock:rope_ladder"));
+        for (BlockPos rung : ladders)
+            if (!ladders.contains(rung.above()))
+                assertFalse(cells.containsKey(rung.above()), id + ": the ladder at " + rung + " ends under " + cells.get(rung.above()));
     }
 
     /**
      * The crew can get to every gun: walking on one level from where some rope ladder lets them off at its top, over open cells with a
      * floor under them and head room above, they reach the cell behind the cannon's breech.
      */
-    @Test void everyGunCanBeReachedFromALadder() {
-        for (String id : ALL) {
-            Map<BlockPos, String> cells = PatternAudit.cells(id);
-            Set<BlockPos> ladders = new HashSet<>(PatternAudit.find(id, "skydock:rope_ladder"));
-            Set<BlockPos> decorations = new HashSet<>(PatternAudit.find(id, "#skydock:decorations"));
-            java.util.function.Predicate<BlockPos> stand = p -> !cells.containsKey(p) && !cells.containsKey(p.above())
-                    && cells.containsKey(p.below()) && !decorations.contains(p.below());
-            Set<BlockPos> reached = new HashSet<>();
-            java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
-            for (BlockPos rung : ladders) {
-                if (ladders.contains(rung.above())) continue;
-                BlockPos off = rung.above();
-                for (BlockPos p : List.of(off, off.north(), off.south(), off.east(), off.west()))
-                    if (stand.test(p) && reached.add(p)) queue.add(p);
-            }
-            while (!queue.isEmpty()) {
-                BlockPos p = queue.poll();
-                for (Direction d : Direction.Plane.HORIZONTAL) if (stand.test(p.relative(d)) && reached.add(p.relative(d))) queue.add(p.relative(d));
-            }
-            for (BlockPos gun : PatternAudit.find(id, "skydock:aether_cannon")) {
-                Direction facing = Direction.byName(PatternAudit.property(cells.get(gun), "facing"));
-                assertTrue(reached.contains(gun.relative(facing.getOpposite())), id + ": no ladder leads to the crew of the cannon at " + gun);
-            }
+    @Test void everyGunCanBeReachedFromALadder() { for (String id : ALL) assertGunsReachable(id); }
+
+    static void assertGunsReachable(String id) {
+        Map<BlockPos, String> cells = PatternAudit.cells(id);
+        Set<BlockPos> ladders = new HashSet<>(PatternAudit.find(id, "skydock:rope_ladder"));
+        Set<BlockPos> decorations = new HashSet<>(PatternAudit.find(id, "#skydock:decorations"));
+        java.util.function.Predicate<BlockPos> stand = p -> !cells.containsKey(p) && !cells.containsKey(p.above())
+                && cells.containsKey(p.below()) && !decorations.contains(p.below());
+        Set<BlockPos> reached = new HashSet<>();
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        for (BlockPos rung : ladders) {
+            if (ladders.contains(rung.above())) continue;
+            BlockPos off = rung.above();
+            for (BlockPos p : List.of(off, off.north(), off.south(), off.east(), off.west()))
+                if (stand.test(p) && reached.add(p)) queue.add(p);
+        }
+        while (!queue.isEmpty()) {
+            BlockPos p = queue.poll();
+            for (Direction d : Direction.Plane.HORIZONTAL) if (stand.test(p.relative(d)) && reached.add(p.relative(d))) queue.add(p.relative(d));
+        }
+        for (BlockPos gun : PatternAudit.find(id, "skydock:aether_cannon")) {
+            Direction facing = Direction.byName(PatternAudit.property(cells.get(gun), "facing"));
+            assertTrue(reached.contains(gun.relative(facing.getOpposite())), id + ": no ladder leads to the crew of the cannon at " + gun);
         }
     }
 

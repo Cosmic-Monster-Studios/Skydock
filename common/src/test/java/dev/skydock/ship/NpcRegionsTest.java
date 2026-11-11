@@ -120,7 +120,7 @@ class NpcRegionsTest {
         assertEquals(8, walked.size(), "a scout envelope at y 64 spans 2 x 2 x 2 sections, each read once");
     }
     @Test void aPirateIsBuiltFromItsPatternWithAnInertBerth() {
-        ShipPattern pattern = new ShipPattern(Skydock.id("pirate_test"), "pattern.skydock.pirate_black_kestrel.name", "", DockTier.BRIG, List.of(
+        ShipPattern pattern = new ShipPattern(Skydock.id("pirate_black_kestrel"), "pattern.skydock.pirate_black_kestrel.name", "", DockTier.BRIG, List.of(
                 new ShipPattern.Block(new BlockPos(2, 0, 3), Blocks.LODESTONE.defaultBlockState(), false),
                 new ShipPattern.Block(new BlockPos(2, 1, 3), Blocks.LANTERN.defaultBlockState(), true)));
         ShipPose pose = new ShipPose(4000.5, 140, -800.5, 90);
@@ -129,6 +129,12 @@ class NpcRegionsTest {
         assertEquals(BlockPos.containing(4000.5, 140, -800.5), s.dock); assertEquals(Direction.NORTH, s.dockFacing);
         assertEquals(2, s.blocks.size(), "decorations come too"); assertEquals(s.blocks, s.blueprint);
         assertEquals("pattern.skydock.pirate_black_kestrel.name", s.name); assertFalse(s.moored); assertEquals("active", s.phase); assertEquals(pose, s.pose);
+    }
+    @Test void aSteamTwinPirateFliesUnderItsOriginalsName() {
+        ShipPattern twin = new ShipPattern(Skydock.id("pirate_grim_albatross_steam"), "pattern.skydock.pirate_grim_albatross_steam.name", "", DockTier.CRUISER,
+                List.of(new ShipPattern.Block(BlockPos.ZERO, Blocks.LODESTONE.defaultBlockState(), false)), ShipPattern.Unlock.NPC, Skydock.id("pirate_grim_albatross"));
+        Ship s = NpcShips.prototype(twin, Level.OVERWORLD, new ShipPose(0.5, 140, 0.5, 0));
+        assertEquals("pattern.skydock.pirate_grim_albatross.name", s.name, "players meet the Grim Albatross whatever the pack");
     }
     @Test void onlyTheFirstRandomizableContainerGetsTheWreckLoot() {
         BlockPos engine = new BlockPos(3, 0, 5), chest = new BlockPos(1, 2, 0), barrel = new BlockPos(2, 2, 0);

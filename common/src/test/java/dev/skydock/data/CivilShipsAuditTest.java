@@ -63,7 +63,8 @@ class CivilShipsAuditTest {
             Map.entry("brig_freighter", SHOP), Map.entry("cruiser_freighter", SHOP), Map.entry("dreadnought_freighter", SHOP),
             Map.entry("cruiser_freighter_steam", SHOP), Map.entry("ironclad_monitor_steam", SHOP), Map.entry("bastion_steam", SHOP),
             Map.entry("ironclad_monitor", SHOP), Map.entry("bastion", SHOP), Map.entry("dragonfly", PRIZE), Map.entry("dragonfly_steam", PRIZE), Map.entry("corsair", PRIZE),
-            Map.entry("pirate_magpie", NPC), Map.entry("pirate_black_kestrel", NPC), Map.entry("pirate_grim_albatross", NPC), Map.entry("pirate_leviathan", NPC));
+            Map.entry("pirate_magpie", NPC), Map.entry("pirate_black_kestrel", NPC), Map.entry("pirate_grim_albatross", NPC), Map.entry("pirate_leviathan", NPC),
+            Map.entry("pirate_grim_albatross_steam", NPC));
 
     @Test void everyShippedPatternPassesTheAudit() throws IOException {
         List<String> ids = shipped();

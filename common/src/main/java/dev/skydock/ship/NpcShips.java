@@ -51,7 +51,8 @@ public final class NpcShips {
 
     /**
      * A pirate ship built from {@code pattern}, every cell included, at {@code pose} in {@code dimension}. Its berth is inert: a dock at
-     * the pose facing north, which nothing reserves. It has no yard yet.
+     * the pose facing north, which nothing reserves. It has no yard yet. It is named by the name key of the pattern it stands for: its
+     * own, or its original's for a steam twin.
      */
     public static Ship prototype(ShipPattern pattern, ResourceKey<Level> dimension, ShipPose pose) {
         Ship ship = new Ship();
@@ -61,7 +62,9 @@ public final class NpcShips {
         // the pivot first: setting it rebases a pose that is already there
         ship.initializePivot();
         ship.pose = pose; ship.previousPose = pose;
-        ship.moored = false; ship.phase = "active"; ship.name = pattern.name();
+        ship.moored = false; ship.phase = "active";
+        // a steam twin flies under its original's name, so players meet one pirate whatever the pack
+        ship.name = "pattern.skydock." + pattern.unlockId().getPath() + ".name";
         return ship;
     }
 
