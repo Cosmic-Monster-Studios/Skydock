@@ -168,6 +168,9 @@ public final class CargoService {
     /** Whether a kept board (absent or empty counts) holds only offers of the wanted kind, premium or ordinary; else it is replaced. */
     static boolean boardMatches(List<Offer> board, boolean premium) { return board == null || board.stream().allMatch(o -> o.premium() == premium); }
 
+    /** The destinations an ordinary board, at an outpost or a harbour, draws from: every walked site, harbours and outposts alike. */
+    static List<GlobalPos> ordinaryDestinations(List<GlobalPos> walked) { return walked; }
+
     /** The walked {@code sites} whose {@linkplain #kindOf kind} is {@code kind}, in order; a site the registry has since dropped is known by its height. */
     static List<GlobalPos> sitesOfKind(Map<GlobalPos, CargoSavedData.Terminal> terminals, List<GlobalPos> sites, CargoSavedData.TerminalKind kind) {
         return sites.stream().filter(site -> kindOf(terminals, site) == kind).toList();
@@ -207,8 +210,8 @@ public final class CargoService {
     /**
      * Called whenever a terminal screen opens. An unregistered terminal only says so and offers nothing; a registered one fails contracts
      * whose terminal is gone, expires overdue ones, hands out queued crates, drops offers bound for one, and refreshes the board. A harbour
-     * shows Mates and above a {@linkplain #premiumBoard premium} board, preferring other harbours; any other board is ordinary, and an
-     * outpost's names only outposts. A kept board of the wrong kind (premium or not) is replaced.
+     * shows Mates and above a {@linkplain #premiumBoard premium} board, preferring other harbours; any other board is
+     * {@linkplain #ordinaryDestinations ordinary} and may send cargo to a harbour or an outpost. A kept board of the wrong kind (premium or not) is replaced.
      */
     public static void opened(ServerPlayer player, GlobalPos terminal) {
         MinecraftServer server = player.getServer(); CargoSavedData data = CargoSavedData.get(server);
@@ -223,14 +226,12 @@ public final class CargoService {
             changed |= Offers.refreshIfDue(p, terminal, now, () -> {
                 // A cached walk can name a prediction since dropped from the registry, which kindOf then knows by its height.
                 List<GlobalPos> near = TerminalSites.near(level, terminal.pos(), 1, searchRadius(rank));
-                java.util.function.Supplier<List<GlobalPos>> wider = () -> {
-                    List<GlobalPos> far = TerminalSites.near(level, terminal.pos(), CargoRanks.ranks().getFirst().minDistance(), fallbackRadius());
-                    return kind == CargoSavedData.TerminalKind.HARBOUR ? far : sitesOfKind(data.terminals, far, CargoSavedData.TerminalKind.OUTPOST);
-                };
-                List<GlobalPos> outposts = sitesOfKind(data.terminals, near, CargoSavedData.TerminalKind.OUTPOST);
-                if (premium) return Offers.generatePremium(terminal, rank, sitesOfKind(data.terminals, near, CargoSavedData.TerminalKind.HARBOUR), outposts, wider,
+                java.util.function.Supplier<List<GlobalPos>> wider = () ->
+                        ordinaryDestinations(TerminalSites.near(level, terminal.pos(), CargoRanks.ranks().getFirst().minDistance(), fallbackRadius()));
+                if (premium) return Offers.generatePremium(terminal, rank, sitesOfKind(data.terminals, near, CargoSavedData.TerminalKind.HARBOUR),
+                        sitesOfKind(data.terminals, near, CargoSavedData.TerminalKind.OUTPOST), wider,
                         level.getRandom(), () -> data.newId(level.getRandom()::nextLong), CargoNames.names());
-                return Offers.generate(terminal, rank, kind == CargoSavedData.TerminalKind.HARBOUR ? near : outposts, wider,
+                return Offers.generate(terminal, rank, ordinaryDestinations(near), wider,
                         level.getRandom(), () -> data.newId(level.getRandom()::nextLong), CargoNames.names());
             });
         }

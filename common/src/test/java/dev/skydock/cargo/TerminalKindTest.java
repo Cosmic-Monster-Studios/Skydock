@@ -85,7 +85,11 @@ class TerminalKindTest {
         GlobalPos handPlaced = at(1000, 100, 1000);
         assertTrue(CargoService.boundHere(handPlaced, TerminalKind.HARBOUR, handPlaced), "a contract bound for this very terminal, whatever its height");
     }
-    @Test void anOutpostBoardNeverNamesAHarbour() {
+    @Test void anyOrdinaryBoardMaySendCargoToAHarbour() {
+        List<GlobalPos> walked = List.of(OUTPOST_SITE, HARBOUR_SITE);
+        assertEquals(walked, CargoService.ordinaryDestinations(walked), "an outpost's board and a Deckhand's harbour board both name harbours and outposts");
+    }
+    @Test void walkedSitesSplitByKind() {
         CargoSavedData data = predicted();
         GlobalPos lostHarbour = at(3000, HarbourStructure.STAND_Y, 0), lostOutpost = at(3000, 63, 0); // walked, then dropped from the registry
         List<GlobalPos> walked = List.of(OUTPOST_SITE, HARBOUR_SITE, lostHarbour, lostOutpost);
