@@ -431,6 +431,78 @@ class PirateBrainTest {
             handOver(make, air, along, false); handOver(make, air, along, true);
         }
     }
+    /** A Brig-sized parked ship (15 by 31), the size of the one the R5 Albatross ran into. */
+    private static final Hull BRIG = new Hull(7.5, 15.5);
+
+    @Test void approachingItsTargetItGoesRoundAParkedShipOnTheWay() {
+        // R5 B1: the Albatross came in from the east at .43 b/t for its station by a stopped target, a parked Brig on its line
+        for (double offset : new double[] {0, 6, -9}) {
+            Vec3 target = new Vec3(0, 100, 0), brig = new Vec3(70, 100, offset);
+            Flier pirate = new Flier(ALBATROSS, new Vec3(220, 104, 0), 270, new Vec3(-.43, 0, 0));
+            PirateBrain.Body parked = new PirateBrain.Body(brig, 0, BRIG, Vec3.ZERO), them = new PirateBrain.Body(target, 0, PEREGRINE, Vec3.ZERO);
+            boolean passed = false;
+            for (int tick = 0; tick < 1_200; tick++) {
+                Command c = PirateBrain.steered(PirateBrain.approach(pirate.pos, target, .45), pirate.body(), them, List.of(parked));
+                pirate.fly(c, 0);
+                assertFalse(overlap(pirate.pos, pirate.yaw, ALBATROSS.hull(), brig, 0, BRIG), "it ran into the parked ship at tick " + tick + " (offset " + offset + "), " + pirate.pos);
+                assertTrue(PirateBrain.clearance(pirate.pos, pirate.yaw, ALBATROSS.hull(), brig, 0, BRIG) > 1, "open air from the parked ship at tick " + tick + " (offset " + offset + ")");
+                passed |= pirate.pos.x < brig.x - 40;
+            }
+            assertTrue(passed, "it got past the parked ship (offset " + offset + "): " + pirate.pos);
+        }
+    }
+    @Test void aFleeingPirateAndAGrabbingOneCrossWithoutTouching() {
+        // R5 B3: a Leviathan fleeing at FLANK and an Albatross swinging in for a pod, on crossing courses; each keeps clear of the other
+        for (double lateness : new double[] {0, 30, 60}) {
+            Flier leviathan = new Flier(LEVIATHAN_SHIP, new Vec3(0, 104, -90), 180, new Vec3(0, 0, .3));
+            Flier albatross = new Flier(ALBATROSS, new Vec3(90 + lateness * .4, 104, 0), 270, new Vec3(-.4, 0, 0));
+            Vec3 threat = new Vec3(0, 100, -160), pod = new Vec3(-40, 98, 5), fall = new Vec3(0, -.03, 0);
+            PirateBrain.Body victim = new PirateBrain.Body(new Vec3(-40, 100, 40), 0, PEREGRINE, Vec3.ZERO);
+            for (int tick = 0; tick < 700; tick++) {
+                PirateBrain.Body l = leviathan.body(), a = albatross.body();
+                Command flee = PirateBrain.steered(PirateBrain.flee(leviathan.pos, threat, 104), l, null, List.of(a));
+                Command grab = PirateBrain.grab(a, ALBATROSS.keel(), pod, fall, ALBATROSS.top(), victim, List.of(l));
+                leviathan.fly(flee, 0); albatross.fly(grab, 0); pod = pod.add(fall);
+                assertFalse(overlap(leviathan.pos, leviathan.yaw, LEVIATHAN, albatross.pos, albatross.yaw, ALBATROSS.hull()),
+                        "the pirates touched at tick " + tick + " (lateness " + lateness + "): " + leviathan.pos + " / " + albatross.pos);
+                if (albatross.hooks(pod)) break;
+            }
+        }
+    }
+    @Test void aTouchOnAShipOtherThanItsTargetBacksItOutFromThatShip() {
+        PirateBrain.Body target = new PirateBrain.Body(new Vec3(0, 100, 0), 0, PEREGRINE, Vec3.ZERO);
+        // R5: bow against a parked Brig's stern, 67 blocks from its target
+        PirateBrain.Body brig = new PirateBrain.Body(new Vec3(70, 100, 0), 0, BRIG, Vec3.ZERO);
+        PirateBrain.Body self = new Flier(ALBATROSS, new Vec3(70 + 7.5 + 20.5 - .5, 104, 0), 270, Vec3.ZERO).body();
+        assertSame(brig, PirateBrain.nearest(self, List.of(target, brig)));
+        Command out = PirateBrain.backOut(self, brig, 0);
+        assertNotNull(out, "inside its clearance of the Brig: it backs out");
+        assertEquals(Telegraph.ASTERN, out.telegraph(), "the Brig is off its bow"); assertEquals(270, out.heading(), 1e-9);
+        assertNull(PirateBrain.backOut(self, target, 0), "its target is far: by its target alone it would not have backed out");
+    }
+    @Test void theCourseSearchStaysCheapBoxedIn() {
+        // the worst case: boxed in by its target and three ships, every course and the brake tried and failed
+        Flier f = new Flier(LEVIATHAN_SHIP, new Vec3(0, 104, 0), 0, new Vec3(0, 0, -.3));
+        // all four closing on it, so no course and not the brake keeps the air: every heading is flown out twice
+        List<PirateBrain.Body> round = List.of(new PirateBrain.Body(new Vec3(0, 100, -70), 0, ARK, new Vec3(0, 0, .3)),
+                new PirateBrain.Body(new Vec3(-50, 100, 0), 0, ARK, new Vec3(.3, 0, 0)), new PirateBrain.Body(new Vec3(0, 100, 70), 0, ARK, new Vec3(0, 0, -.3)));
+        PirateBrain.Body them = new PirateBrain.Body(new Vec3(50, 100, 0), 0, ARK, new Vec3(-.3, 0, 0));
+        assertEquals(0, PirateBrain.clearHeading(f.body(), 90, .5, them, round).speed(), "boxed in: it brakes");
+        for (int i = 0; i < 200; i++) PirateBrain.clearHeading(f.body(), 90, .5, them, round);   // warm up
+        long start = System.nanoTime();
+        int runs = 200;
+        for (int i = 0; i < runs; i++) PirateBrain.clearHeading(f.body(), 90 + i, .5, them, round);
+        double ms = (System.nanoTime() - start) / 1e6 / runs;
+        assertTrue(ms < 20, "a boxed-in search costs " + ms + " ms");
+        // the ceiling: 74 courses flown out in full against four ships with no early stop
+        PirateBrain.Body[] four = {them, round.get(0), round.get(1), round.get(2)};
+        double[] none = {-1e9, -1e9, -1e9, -1e9};
+        for (int i = 0; i < 2_000; i++) PirateBrain.flies(f.body(), i, .5, four, none, 4);
+        start = System.nanoTime();
+        for (int i = 0; i < 7_400; i++) PirateBrain.flies(f.body(), i, .5, four, none, 4);
+        double ceiling = (System.nanoTime() - start) / 1e6 / 100;
+        assertTrue(ceiling < 20, "the ceiling is " + ceiling + " ms");
+    }
     @Test void afterATouchItBacksStraightOutAlongItsLength() {
         PirateBrain.Body them = new PirateBrain.Body(new Vec3(0, 100, 0), 0, PEREGRINE, Vec3.ZERO);
         // R4: an Albatross ahead of a stopped target and facing back at it, its bow on the target's bow
