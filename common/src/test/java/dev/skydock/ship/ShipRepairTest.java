@@ -12,8 +12,8 @@ import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.Vec3;
@@ -33,6 +33,46 @@ class ShipRepairTest {
         assertEquals(2, ShipPattern.itemCount(Blocks.OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.DOUBLE)));
         assertEquals(1, ShipPattern.itemCount(Blocks.OAK_SLAB.defaultBlockState()));
         assertEquals(1, ShipPattern.itemCount(Blocks.STONE.defaultBlockState()));
+    }
+
+    @Test void aBlockThatDropsSeveralCostsThatMany() {
+        assertEquals(4, ShipPattern.itemCount(Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 4)), "four candles");
+        assertEquals(1, ShipPattern.itemCount(Blocks.CANDLE.defaultBlockState()));
+        assertEquals(4, ShipPattern.itemCount(Blocks.SEA_PICKLE.defaultBlockState().setValue(SeaPickleBlock.PICKLES, 4)), "four sea pickles");
+        assertEquals(3, ShipPattern.itemCount(Blocks.TURTLE_EGG.defaultBlockState().setValue(TurtleEggBlock.EGGS, 3)), "three turtle eggs");
+        assertEquals(8, ShipPattern.itemCount(Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 8)), "eight snow layers");
+        assertEquals(4, ShipPattern.itemCount(Blocks.PINK_PETALS.defaultBlockState().setValue(PinkPetalsBlock.AMOUNT, 4)), "four pink petals");
+        BlockState lichen = Blocks.GLOW_LICHEN.defaultBlockState().setValue(MultifaceBlock.getFaceProperty(Direction.DOWN), true)
+                .setValue(MultifaceBlock.getFaceProperty(Direction.NORTH), true);
+        assertEquals(2, ShipPattern.itemCount(lichen), "glow lichen on two faces");
+        assertEquals(1, ShipPattern.itemCount(Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7)), "a ripe crop costs its one seed");
+    }
+
+    @Test void growthFillAndContentsComeBackAtTheirBase() {
+        assertEquals(Blocks.WHEAT.defaultBlockState(), ShipPattern.restoredState(Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7)), "ripe wheat comes back at age 0");
+        assertEquals(Blocks.BEETROOTS.defaultBlockState(), ShipPattern.restoredState(Blocks.BEETROOTS.defaultBlockState().setValue(BeetrootBlock.AGE, 3)));
+        assertEquals(Blocks.SWEET_BERRY_BUSH.defaultBlockState(), ShipPattern.restoredState(Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, 3)));
+        assertEquals(Blocks.COMPOSTER.defaultBlockState(), ShipPattern.restoredState(Blocks.COMPOSTER.defaultBlockState().setValue(ComposterBlock.LEVEL, 8)), "an empty composter");
+        BlockState hive = Blocks.BEEHIVE.defaultBlockState().setValue(BeehiveBlock.FACING, Direction.EAST);
+        assertEquals(hive, ShipPattern.restoredState(hive.setValue(BeehiveBlock.HONEY_LEVEL, 5)), "a hive with no honey, facing as it was");
+        assertEquals(Blocks.CAULDRON.defaultBlockState(), ShipPattern.restoredState(Blocks.LAVA_CAULDRON.defaultBlockState()), "a lava cauldron comes back empty");
+        assertEquals(Blocks.CAULDRON.defaultBlockState(), ShipPattern.restoredState(Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3)));
+        assertEquals(Blocks.CAULDRON.defaultBlockState(), ShipPattern.restoredState(Blocks.POWDER_SNOW_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 2)));
+        assertEquals(Items.CAULDRON, ShipPattern.itemFor(Blocks.LAVA_CAULDRON.defaultBlockState()), "and is paid for with a cauldron");
+        assertEquals(Blocks.RESPAWN_ANCHOR.defaultBlockState(), ShipPattern.restoredState(Blocks.RESPAWN_ANCHOR.defaultBlockState().setValue(RespawnAnchorBlock.CHARGE, 4)), "an uncharged anchor");
+        assertEquals(Blocks.TURTLE_EGG.defaultBlockState().setValue(TurtleEggBlock.EGGS, 4),
+                ShipPattern.restoredState(Blocks.TURTLE_EGG.defaultBlockState().setValue(TurtleEggBlock.EGGS, 4).setValue(TurtleEggBlock.HATCH, 2)), "unhatched, all four eggs");
+        BlockState candles = Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 4);
+        assertEquals(candles, ShipPattern.restoredState(candles), "the count stays: it is paid for");
+        assertEquals(Blocks.LECTERN.defaultBlockState(), ShipPattern.restoredState(Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.HAS_BOOK, true)), "a lectern comes back with no book");
+        BlockState stairs = Blocks.OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST);
+        assertEquals(stairs, ShipPattern.restoredState(stairs), "an ordinary block comes back as it was");
+    }
+
+    @Test void theRestorePlacesTheBaseStateOfAGrownCell() {
+        BlockState air = Blocks.AIR.defaultBlockState();
+        assertEquals(Blocks.WHEAT.defaultBlockState(), ShipRepair.placedState(Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7), BlockPos.ZERO, p -> air));
+        assertEquals(Blocks.CAULDRON.defaultBlockState(), ShipRepair.placedState(Blocks.LAVA_CAULDRON.defaultBlockState(), BlockPos.ZERO, p -> air));
     }
 
     @Test void aCellIsPaidForInFullOrNotAtAll() {

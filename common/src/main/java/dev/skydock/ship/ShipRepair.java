@@ -48,7 +48,7 @@ public final class ShipRepair {
     public record Result(int restored, List<Item> lacking) {}
 
     /**
-     * What restoring a hull would take: {@code missing} cells (skipped ones excluded), {@code needed} items per kind (two for a double
+     * What restoring a hull would take: {@code missing} cells (skipped ones excluded), {@code needed} items per kind ({@link ShipPattern#itemCount}: two for a double
      * slab), {@code atHand} of each needed item in the stores aboard plus the inventory, and how many cells a restore would bring back
      * with what is at hand ({@code restorable}).
      */
@@ -188,7 +188,7 @@ public final class ShipRepair {
         Result result = restoreEach(cells, p -> ShipPattern.itemFor(ship.blueprint.get(p)), p -> ShipPattern.itemCount(ship.blueprint.get(p)), ready,
                 item -> take(stores, player, item), p -> {
                     BlockPos at = ship.yard.offset(p);
-                    BlockState state = EngineControllerBlockEntity.repairState(ship.blueprint.get(p), at, yard::getBlockState);
+                    BlockState state = placedState(ship.blueprint.get(p), at, yard::getBlockState);
                     // Same flags as ShipTransfer: no drops land in the shipyard, neighbours are updated once the batch is in.
                     if (!yard.setBlock(at, state, FLAGS)) return false;
                     placed.run(); done.put(p, state); return true;
@@ -199,6 +199,13 @@ public final class ShipRepair {
             reform(server, yard, ship, done.keySet());
         }
         return result;
+    }
+    /**
+     * The state a lost cell is restored as: its {@link ShipPattern#restoredState base} (no growth, fill or contents, so one item never
+     * buys a ripe crop or a lava cauldron), then as {@link EngineControllerBlockEntity#repairState} places an engine cell.
+     */
+    static BlockState placedState(BlockState planned, BlockPos at, Function<BlockPos, BlockState> world) {
+        return EngineControllerBlockEntity.repairState(ShipPattern.restoredState(planned), at, world);
     }
     /** Re-forms each engine a restored cell belongs to whose shape is all parts again (deviation 17), one hull edit per engine. */
     private static void reform(net.minecraft.server.MinecraftServer server, ServerLevel yard, Ship ship, Set<BlockPos> restored) {

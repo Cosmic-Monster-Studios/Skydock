@@ -11,13 +11,19 @@ import dev.skydock.ship.FlightDynamics;
 import dev.skydock.ship.Handling;
 import dev.skydock.ship.HullStats;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.AbstractCauldronBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
 
@@ -161,9 +167,50 @@ public record ShipPattern(ResourceLocation id, String name, String description, 
     /** {@link #cost} keyed by whatever {@code item} names each cell's item with: the seam that lets tests charge stand-in cells. */
     static Map<String, Integer> costIds(List<Block> cells, Function<BlockState, String> item) { return tally(cells, item); }
 
-    /** How many of its item a cell costs: two for a double slab, which drops two, else one. The dock and the hammer both charge this. */
+    /** The count properties whose value is how many items a block took to place and drops: candles, sea pickles, turtle eggs, petals, snow layers. */
+    private static final List<IntegerProperty> COUNTS = List.of(BlockStateProperties.CANDLES, BlockStateProperties.PICKLES, BlockStateProperties.EGGS,
+            BlockStateProperties.FLOWER_AMOUNT, BlockStateProperties.LAYERS);
+
+    /**
+     * How many of its item a cell costs: what the block took to place and drops. Two for a double slab, the count of a block of several
+     * (four candles cost four, eight snow layers eight), one per face of glow lichen or a sculk vein, else one. The dock, the hammer and the
+     * gantry all charge this.
+     */
     public static int itemCount(BlockState state) {
-        return state.hasProperty(SlabBlock.TYPE) && state.getValue(SlabBlock.TYPE) == SlabType.DOUBLE ? 2 : 1;
+        if (state.hasProperty(SlabBlock.TYPE) && state.getValue(SlabBlock.TYPE) == SlabType.DOUBLE) return 2;
+        for (IntegerProperty count : COUNTS) if (state.hasProperty(count)) return Math.max(1, state.getValue(count));
+        if (state.getBlock() instanceof MultifaceBlock) {
+            int faces = 0;
+            for (Direction direction : Direction.values()) if (MultifaceBlock.hasFace(state, direction)) faces++;
+            return Math.max(1, faces);
+        }
+        return 1;
+    }
+
+    /** Growth and fill states a restore puts back at their lowest: crops and other ageing plants, hatching eggs, honey, compost and anchor charge. */
+    private static final List<IntegerProperty> GROWTH = List.of(BlockStateProperties.AGE_1, BlockStateProperties.AGE_2, BlockStateProperties.AGE_3,
+            BlockStateProperties.AGE_4, BlockStateProperties.AGE_5, BlockStateProperties.AGE_7, BlockStateProperties.AGE_15, BlockStateProperties.AGE_25,
+            BlockStateProperties.STAGE, BlockStateProperties.HATCH, BlockStateProperties.LEVEL_HONEY, BlockStateProperties.LEVEL_COMPOSTER,
+            BlockStateProperties.RESPAWN_ANCHOR_CHARGES);
+    /** Flags a restore clears: what a block holds (berries, a book, a record, bottles, shelved books), which it never comes back with. */
+    private static final List<BooleanProperty> HOLDS = List.of(BlockStateProperties.BERRIES, BlockStateProperties.HAS_BOOK, BlockStateProperties.HAS_RECORD,
+            BlockStateProperties.HAS_BOTTLE_0, BlockStateProperties.HAS_BOTTLE_1, BlockStateProperties.HAS_BOTTLE_2,
+            BlockStateProperties.CHISELED_BOOKSHELF_SLOT_0_OCCUPIED, BlockStateProperties.CHISELED_BOOKSHELF_SLOT_1_OCCUPIED,
+            BlockStateProperties.CHISELED_BOOKSHELF_SLOT_2_OCCUPIED, BlockStateProperties.CHISELED_BOOKSHELF_SLOT_3_OCCUPIED,
+            BlockStateProperties.CHISELED_BOOKSHELF_SLOT_4_OCCUPIED, BlockStateProperties.CHISELED_BOOKSHELF_SLOT_5_OCCUPIED);
+
+    /**
+     * The state a lost cell comes back as when restored for {@link #itemCount} of {@link #itemFor}: what that item places, so a restore
+     * never makes anything. Growth, fill and contents go back to their base (ripe wheat at age 0, an empty composter, a hive with no honey,
+     * an uncharged anchor, a lectern with no book); any filled cauldron is a plain empty cauldron. Shape, facing and counts stay as recorded.
+     * A block entity is never restored either: the placed block makes a fresh, empty one.
+     */
+    public static BlockState restoredState(BlockState state) {
+        if (state.getBlock() instanceof AbstractCauldronBlock) return Blocks.CAULDRON.defaultBlockState();
+        for (IntegerProperty growth : GROWTH)
+            if (state.hasProperty(growth)) state = state.setValue(growth, Collections.min(growth.getPossibleValues()));
+        for (BooleanProperty holds : HOLDS) if (state.hasProperty(holds)) state = state.setValue(holds, false);
+        return state;
     }
 
     private static <K> Map<K, Integer> tally(List<Block> cells, Function<BlockState, K> item) {
