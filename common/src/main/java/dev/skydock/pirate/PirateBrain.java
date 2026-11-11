@@ -106,6 +106,8 @@ public final class PirateBrain implements Autopilot.Controller {
     private static final double BACK_OUT_RISE = 3;
     /** Ticks it backs from a touch on something that is not a ship (a block or the ground), climbing, before it steers again. */
     static final int TERRAIN_BACK_OUT_TICKS = 60;
+    /** Times a ship in the way may move its station to the other side of its target in one encounter. */
+    static final int SIDE_MOVES = 3;
     /** Blocks of air a course inside the grab clearance may give up, and the air below which it may give up none. */
     static final double CLOSE_SLACK = .3, CLOSE_FLOOR = 1.5;
     /** Ticks between one cannon's shots: five seconds against Mate cargo, else three. */
@@ -236,6 +238,8 @@ public final class PirateBrain implements Autopilot.Controller {
     private int touches;
     /** Whether the touch it is backing from was on no ship within its clearance (a block or the ground). */
     private boolean terrainTouch;
+    /** The side of its target it keeps station on (1 starboard, -1 port, 0 the side it is on), and how often a ship in the way moved it. */
+    private int stationSide, sideMoves;
     /** The game time before which it does not try to hook a pod again, after a steal whose write failed. */
     private long hookAgainAt = Long.MIN_VALUE;
 
@@ -300,9 +304,13 @@ public final class PirateBrain implements Autopilot.Controller {
      * target's course that it keeps pace and never closes on it along.
      */
     static Command engage(Vec3 pirate, Hull pirateHull, Vec3 target, Hull targetHull, double targetYaw, double targetSpeed, double cap) {
+        return engage(pirate, pirateHull, target, targetHull, targetYaw, targetSpeed, cap, 0);
+    }
+    /** The same with its station on side {@code stationSide} of the target (1 starboard, -1 port, 0 the side it is on). */
+    static Command engage(Vec3 pirate, Hull pirateHull, Vec3 target, Hull targetHull, double targetYaw, double targetSpeed, double cap, int stationSide) {
         Vec3 f = ShipPose.rotate(new Vec3(0, 0, -1), targetYaw), r = ShipPose.rotate(new Vec3(1, 0, 0), targetYaw);
         double abeam = pirate.subtract(target).dot(r);
-        double side = abeam >= 0 ? 1 : -1;
+        double side = stationSide != 0 ? stationSide : abeam >= 0 ? 1 : -1;
         if (Math.abs(abeam) < lane(pirateHull, targetHull) && cap > 0) {
             double bear = Math.max(MAX_BEAR, Math.toDegrees(Math.acos(Math.clamp(targetSpeed / cap, 0, 1))));
             return new Command(Mth.positiveModulo(targetYaw + side * bear, 360), target.y + STATION_RISE, cap, Telegraph.STOP);
@@ -470,6 +478,20 @@ public final class PirateBrain implements Autopilot.Controller {
     static Command terrainBackOut(Body pirate, int sign, int touches) {
         return new Command(Mth.positiveModulo(pirate.yaw(), 360), pirate.pivot().y + BACK_OUT_RISE * (1 + touches), Double.NaN, sign > 0 ? Telegraph.HALF : Telegraph.ASTERN);
     }
+    /**
+     * After a touch on a ship other than its target, the side to keep station on: the side of the target away from that ship, so a ship
+     * parked on its station does not draw it back into the same touch. After {@link #SIDE_MOVES} moves (both sides in the way) it keeps
+     * the side it has.
+     */
+    int awayFrom(Vec3 bystander, Ship target) {
+        if (sideMoves >= SIDE_MOVES) return stationSide;
+        sideMoves++;
+        return sideAway(bystander, PirateDirector.centre(target), target.pose.yaw());
+    }
+    /** The side of a target at {@code target}, heading {@code yaw}, away from a ship at {@code bystander}: 1 starboard, -1 port. */
+    static int sideAway(Vec3 bystander, Vec3 target, double yaw) {
+        return bystander.subtract(target).dot(ShipPose.rotate(new Vec3(1, 0, 0), yaw)) >= 0 ? -1 : 1;
+    }
     static int backOutSign(Body pirate, Body target) {
         double a = Math.toRadians(pirate.yaw());
         double along = (pirate.pivot().x - target.pivot().x) * Math.sin(a) - (pirate.pivot().z - target.pivot().z) * Math.cos(a);
@@ -565,7 +587,10 @@ public final class PirateBrain implements Autopilot.Controller {
             // away from whichever hull it touched, its target or any other ship; with none inside its clearance it touched a block
             Body self = Body.of(ship), touched = nearest(self, touching(level, ship, target));
             Command fromShip = touched == null ? null : backOut(self, touched, backOutSign, touches);
-            if (first) terrainTouch = fromShip == null;
+            if (first) {
+                terrainTouch = fromShip == null;
+                if (!terrainTouch && target != null && !touched.pivot().equals(Body.of(target).pivot())) stationSide = awayFrom(touched.pivot(), target);
+            }
             Command out = !terrainTouch ? fromShip
                     : BACK_OUT_TICKS - backOutTicks <= TERRAIN_BACK_OUT_TICKS ? terrainBackOut(self, backOutSign, touches) : null;
             if (out != null) {
@@ -596,7 +621,7 @@ public final class PirateBrain implements Autopilot.Controller {
                 if (target == null) yield null;
                 Vec3 forward = ShipPose.rotate(new Vec3(0, 0, -1), target.pose.yaw());
                 yield engage(me, Hull.of(ship), PirateDirector.centre(target), Hull.of(target), target.pose.yaw(), target.velocity.dot(forward),
-                        speedCap(ShipPhysics.installedMaxSpeed(target)));
+                        speedCap(ShipPhysics.installedMaxSpeed(target)), stationSide);
             }
             // with the pod gone (hooked, landed, netted or caught) it keeps its last holds, which were steered clear of the target, until
             // the next look moves its state on; heading at the target's centre from 4 blocks off would ram it
@@ -641,10 +666,14 @@ public final class PirateBrain implements Autopilot.Controller {
             // the hull centre first: a cannon that cannot bear on it waits without spending a pod search
             Vec3 local = localAim(ship, from, centre, relative, facing);
             if (local == null) { retry.put(cell, retryAt(now, last, interval)); continue; }
-            if (prefersPod(random)) {
-                Vec3 pod = visiblePod(level, ship, target, from, podCells(target), random);
-                Vec3 atPod = pod == null ? null : localAim(ship, from, pod, relative, facing);
-                if (atPod != null) local = atPod;
+            Vec3 pod = prefersPod(random) ? visibleCell(level, ship, target, from, podCells(target), random) : null;
+            Vec3 atPod = pod == null ? null : localAim(ship, from, pod, relative, facing);
+            if (atPod != null) local = atPod;
+            else {
+                // the hull centre may be open air (the rigging under an envelope): a block of the hull it can see instead
+                Vec3 block = visibleBlock(level, ship, target, from, centre, random);
+                Vec3 atBlock = block == null ? null : localAim(ship, from, block, relative, facing);
+                if (atBlock != null) local = atBlock;
             }
             float[] look = jittered(facing, local, (random.nextDouble() * 2 - 1) * spread, (random.nextDouble() * 2 - 1) * spread);
             Vec3 dir = ShipPose.rotate(Vec3.directionFromRotation(look[1], look[0]), ship.pose.yaw());
@@ -665,10 +694,21 @@ public final class PirateBrain implements Autopilot.Controller {
     }
     /** The target's cargo pod cells, cached on its hull revision. */
     static List<BlockPos> podCells(Ship target) { return target.podPositions(); }
-    /** The world centre of a random pod cell of {@code target} the cannon at {@code from} sees first along its line, or null. */
-    private static Vec3 visiblePod(ServerLevel level, Ship ship, Ship target, Vec3 from, List<BlockPos> pods, RandomSource random) {
-        if (pods.isEmpty()) return null;
-        List<BlockPos> order = new ArrayList<>(pods);
+    /**
+     * The world centre of a block of {@code target} the cannon at {@code from} sees: the one its line through the hull centre strikes
+     * first, else a random block it sees first along its line, or null.
+     */
+    private static Vec3 visibleBlock(ServerLevel level, Ship ship, Ship target, Vec3 from, Vec3 centre, RandomSource random) {
+        Vec3 past = centre.add(centre.subtract(from).normalize().scale(target.hullWorldBounds().getSize()));
+        var hit = ShipRaycast.clip(level, from, past, s -> !s.id.equals(ship.id));
+        if (hit.isPresent() && hit.get().ship() == target) return target.blockToWorld(Vec3.atCenterOf(hit.get().cell()));
+        List<BlockPos> solid = target.blocks.entrySet().stream().filter(e -> !e.getValue().isAir()).map(Map.Entry::getKey).toList();
+        return visibleCell(level, ship, target, from, solid, random);
+    }
+    /** The world centre of a random one of {@code cells} of {@code target} the cannon at {@code from} sees first along its line, or null. */
+    private static Vec3 visibleCell(ServerLevel level, Ship ship, Ship target, Vec3 from, List<BlockPos> cells, RandomSource random) {
+        if (cells.isEmpty()) return null;
+        List<BlockPos> order = new ArrayList<>(cells);
         for (int i = 0; i < Math.min(POD_TRIES, order.size()); i++) {
             Collections.swap(order, i, i + random.nextInt(order.size() - i));     // a partial shuffle: only the cells it tries
             BlockPos cell = order.get(i);
