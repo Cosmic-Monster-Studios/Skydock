@@ -94,7 +94,7 @@ public final class ShipDamage {
         double radius = hullRadius(ship), speed = impactSpeed(velocity, turn, radius);
         if (speed <= rules.minSpeed()) return;
         Set<Ship> struck = new LinkedHashSet<>();
-        List<BlockPos> contacts = contacts(world, ship, pose, neighbors, struck);
+        List<BlockPos> contacts = contacts(world, ship, pose, breakableNeighbours(ship, neighbors, dev.skydock.race.Races::rivals), struck);
         if (contacts.isEmpty()) return;
         long now = world.getGameTime();
         struck.removeIf(other -> {
@@ -117,6 +117,10 @@ public final class ShipDamage {
         ServerPlayer flyer = ShipPhysics.flyerOnline(server, ship);
         if (flyer != null && broken > 0)
             flyer.displayClientMessage(broken == 1 ? Component.translatable("message.skydock.hull_breached_one") : Component.translatable("message.skydock.hull_breached", broken), true);
+    }
+    /** The neighbours a collision can break: not the ship's race rivals, so two ships mid-run cannot ram each other apart. */
+    static List<Ship> breakableNeighbours(Ship ship, List<Ship> neighbors, java.util.function.BiPredicate<Ship, Ship> rivals) {
+        return neighbors.stream().filter(other -> !rivals.test(ship, other)).toList();
     }
     /** The hull cells touching terrain or another ship at {@code pose}, in surface order; the ships touched are added to {@code struck}. */
     static List<BlockPos> contacts(ServerLevel world, Ship ship, ShipPose pose, List<Ship> neighbors, Set<Ship> struck) {
