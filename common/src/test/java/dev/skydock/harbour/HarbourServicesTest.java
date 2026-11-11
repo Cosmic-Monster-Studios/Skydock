@@ -98,6 +98,32 @@ class HarbourServicesTest {
         assertThrows(IllegalStateException.class, () -> HarbourServices.refunding(p, 10, () -> { throw new IllegalStateException("onPlace"); }, (Integer n) -> n));
         assertEquals(96, p.balance(), "a restore that throws costs nothing");
     }
+    @Test void thePumpChargesBeforeItFillsAndRefundsAFillThatThrows() {
+        CargoProfile p = new CargoProfile(); p.reputation = 100;
+        HarbourServices.Fill plan = HarbourServices.fillPlan(new double[]{0, 24000, 12000}, HarbourFees.FILL_TO, p.balance());
+        assertEquals(8, plan.fee());
+        double[] levels = {0, 24000, 12000}; List<Double> filled = new java.util.ArrayList<>();
+        java.util.function.DoubleConsumer fill = target -> { assertEquals(92, p.balance(), "paid before any store fills"); filled.add(target); };
+        assertEquals(2, HarbourServices.paidFill(p, plan, levels, List.of(fill, fill, fill)), "the full store is left alone");
+        assertEquals(List.of(24000.0, 24000.0), filled); assertEquals(92, p.balance(), "the fee stays paid");
+
+        CargoProfile poor = new CargoProfile(); poor.reputation = 7; filled.clear();
+        assertEquals(-1, HarbourServices.paidFill(poor, plan, levels, List.of(filled::add, filled::add, filled::add)), "a short balance");
+        assertTrue(filled.isEmpty(), "fills nothing"); assertEquals(7, poor.balance());
+
+        java.util.function.DoubleConsumer broken = target -> { throw new IllegalStateException("a modded tank"); };
+        assertThrows(IllegalStateException.class, () -> HarbourServices.paidFill(p, plan, levels, List.of(t -> {}, t -> {}, broken)));
+        assertEquals(92, p.balance(), "a fill that throws costs nothing");
+    }
+    @Test void aTurbineInAPackWithoutFuelOilIsToldOilIsNotSold() {
+        HarbourServices.Fill none = HarbourServices.fillPlan(new double[0], HarbourFees.FILL_TO, 100);
+        assertEquals("message.skydock.pump_no_engines", HarbourServices.refusal(none, true, false, false), "truly no engines");
+        assertEquals("message.skydock.pump_no_fuel_oil", HarbourServices.refusal(none, true, false, true), "a turbine with no oil to sell, not no engines");
+        assertEquals("message.skydock.pump_no_fuel_oil", HarbourServices.refusal(none, true, true, true));
+        assertEquals("message.skydock.pump_no_crystals", HarbourServices.refusal(none, true, true, false));
+        HarbourServices.Fill some = HarbourServices.fillPlan(new double[]{0}, HarbourFees.FILL_TO, 100);
+        assertEquals("", HarbourServices.refusal(some, false, false, true), "a steam engine aboard is still filled");
+    }
     @Test void aQuoteSurvivesTheWire() {
         CompoundTag data = new CompoundTag(); data.putInt("Service", HarbourServices.GANTRY); data.putInt("Fee", 7); data.putString("Refusal", "");
         var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);

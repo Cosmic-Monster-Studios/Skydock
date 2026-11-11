@@ -639,6 +639,7 @@
   "message.skydock.pump_full": "Every tank is already full.",
   "message.skydock.pump_no_engines": "That ship has no engines.",
   "message.skydock.pump_no_crystals": "Harbours do not sell aether crystals.",
+  "message.skydock.pump_no_fuel_oil": "Harbours have no fuel oil to sell for turbines.",
   "message.skydock.pump_filled": "Filled %s tanks with %s minutes of fuel for %s reputation.",
   "message.skydock.harbour_cmd_list": "%s harbours known; the %s nearest:",
   "message.skydock.harbour_cmd_generated": "%s %s | pad %s | %s blocks",

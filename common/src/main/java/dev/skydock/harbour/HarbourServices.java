@@ -202,11 +202,28 @@ public final class HarbourServices {
         }
     }
 
+    /**
+     * Charges {@code plan}'s fee, then brings each store whose planned level is above {@code levels} up to it with {@code fills}; the
+     * number filled, or -1, filling nothing, when the balance is short. A fill that throws refunds the whole fee, as the gantry does.
+     */
+    static int paidFill(CargoProfile profile, Fill plan, double[] levels, List<DoubleConsumer> fills) {
+        if (!charge(profile, plan.fee())) return -1;
+        return refunding(profile, plan.fee(), () -> {
+            int filled = 0;
+            for (int i = 0; i < fills.size(); i++)
+                if (plan.stores()[i] > levels[i]) { fills.get(i).accept(plan.stores()[i]); filled++; }
+            return filled;
+        }, n -> plan.fee());
+    }
+
     /** One store a Fill can top up: its level and limit in full-load ticks, and how to bring it to a target level. */
     private record Store(double level, double limit, DoubleConsumer fillTo) {}
 
-    /** The stores aboard {@code ship} the pump fills, in a fixed order, and whether an aether drive is aboard. */
-    private record Stores(List<Store> stores, boolean aether) {
+    /**
+     * The stores aboard {@code ship} the pump fills, in a fixed order, whether an aether drive is aboard, and whether a turbine is aboard
+     * in a pack with no fuel oil to fill it with.
+     */
+    private record Stores(List<Store> stores, boolean aether, boolean unfuelled) {
         double[] levels() { return stores.stream().mapToDouble(Store::level).toArray(); }
         double[] limits() { return stores.stream().mapToDouble(Store::limit).toArray(); }
     }
@@ -235,7 +252,7 @@ public final class HarbourServices {
      */
     private static Stores gather(ServerLevel yard, Ship ship) {
         List<Store> stores = new ArrayList<>();
-        boolean aether = false;
+        boolean aether = false, unfuelled = false;
         for (BlockPos p : ship.enginePositions()) {
             BlockEntity be = at(yard, ship, p);
             if (be instanceof EngineBlockEntity engine) stores.add(new Store(engine.burnStore(), HarbourFees.FILL_TO, target -> engine.topUp(HarbourFees.FILL_TO)));
@@ -243,7 +260,7 @@ public final class HarbourServices {
                 switch (design(c).era()) {
                     case STEAM -> stores.add(new Store(c.burnStore(), HarbourFees.FILL_TO, target -> c.topUp(HarbourFees.FILL_TO)));
                     case AETHER -> aether = true;
-                    case TURBINE -> {}
+                    case TURBINE -> unfuelled |= !FuelOils.available();
                 }
             }
         }
@@ -259,7 +276,7 @@ public final class HarbourServices {
                 if (store != null) stores.add(store);
             }
         }
-        return new Stores(stores, aether);
+        return new Stores(stores, aether, unfuelled);
     }
 
     /**
@@ -286,9 +303,16 @@ public final class HarbourServices {
         return servicedShip(ShipManager.ships(player.serverLevel()), s -> ShipManager.permitted(player, s), Vec3.atCenterOf(pump), HarbourFees.SERVICE_RANGE);
     }
 
-    /** The refusal for a ship with no store to fill: an aether-only ship is told crystals are not sold. */
-    private static String refusal(Fill plan, Stores stores) {
-        return stores.stores().isEmpty() && stores.aether() ? "message.skydock.pump_no_crystals" : plan.refusal();
+    private static String refusal(Fill plan, Stores stores) { return refusal(plan, stores.stores().isEmpty(), stores.aether(), stores.unfuelled()); }
+
+    /**
+     * The refusal for a Fill: for a ship with no store to fill but with engines, what the pump cannot sell, rather than that it has no
+     * engines. A turbine in a pack with no fuel oil is told no oil is sold here; an aether drive, that crystals are not sold.
+     */
+    static String refusal(Fill plan, boolean nothingToFill, boolean aether, boolean unfuelled) {
+        if (nothingToFill && unfuelled) return "message.skydock.pump_no_fuel_oil";
+        if (nothingToFill && aether) return "message.skydock.pump_no_crystals";
+        return plan.refusal();
     }
 
     /**
@@ -313,12 +337,8 @@ public final class HarbourServices {
             else ShipManager.tell(player, refusal);
             return false;
         }
-        int filled = 0;
-        for (int i = 0; i < stores.stores().size(); i++) {
-            Store store = stores.stores().get(i);
-            if (plan.stores()[i] > store.level()) { store.fillTo().accept(plan.stores()[i]); filled++; }
-        }
-        charge(profile, plan.fee());
+        int filled = paidFill(profile, plan, stores.levels(), stores.stores().stream().map(Store::fillTo).toList());
+        if (filled < 0) { ShipManager.tell(player, "message.skydock.harbour_fee_short", plan.fee(), profile.balance()); return false; }
         data.keep(player.getUUID(), profile);
         data.setDirty();
         CargoService.sync(player);
