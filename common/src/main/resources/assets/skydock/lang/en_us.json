@@ -313,7 +313,7 @@
   "message.skydock.ready_to_launch": "Ready to launch.",
   "message.skydock.blueprint_saved": "Saved the hull as pattern %s. The first time, run /datapack enable \"file/%s\"; then run /reload to add it to the dock screens.",
   "message.skydock.blueprint_bad_name": "Blueprint names use 1 to 32 lowercase letters, digits and underscores.",
-  "message.skydock.usage": "Skydock: inspect / launch / redock <controller x y z>; use; release; cruise; telegraph <astern|stop|slow|half|full|flank>; control <thrust -1..1> <yaw -1..1> <climb -1..1>; status; blueprint export <controller x y z> <name> (operators); repair-yard <ship id> (operators); resume-transfer <ship id> (operators); cargo reputation / terminal / offer / crate (operators); name <ship id> clear (operators)",
+  "message.skydock.usage": "Skydock: inspect / launch / redock <controller x y z>; use; release; cruise; telegraph <astern|stop|slow|half|full|flank>; control <thrust -1..1> <yaw -1..1> <climb -1..1>; status; blueprint export <controller x y z> <name> (operators); repair-yard <ship id> (operators); resume-transfer <ship id> (operators); cargo reputation / terminal / offer / crate (operators); name <ship id> clear (operators); race list / reset / rename (operators)",
   "message.skydock.blueprint_exists": "A pattern named %s already exists. Choose another name.",
   "message.skydock.blueprint_invalid": "Only a hull that passes inspection can be saved: %s",
   "message.skydock.blueprint_unsupported": "This hull cannot be saved as a pattern: %s",
@@ -804,5 +804,17 @@
   "message.skydock.race_void_dimension": "Run void: the ship left this dimension",
   "message.skydock.race_void_jump": "Run void: the ship jumped",
   "message.skydock.race_void_timeout": "Run void: two minutes without reaching the next gate",
-  "message.skydock.race_course_limit": "You already have %s race courses. Break an old start gate first."
+  "message.skydock.race_course_limit": "You already have %s race courses. Break an old start gate first.",
+  "message.skydock.race_checked_in": "Checked in at %s. Fly your helm through the start ring within five minutes.",
+  "message.skydock.race_not_owner": "Only this gate's owner or their team can change it",
+  "message.skydock.race_name_refused": "That course name is not allowed",
+  "message.skydock.race_reset": "The board is cleared. Medals already won stay won.",
+  "message.skydock.race_unnamed": "an unnamed course",
+  "message.skydock.race_list_header": "Race courses: %s",
+  "message.skydock.race_list_entry": "%s | %s in %s | owner %s | %s | %s board rows",
+  "message.skydock.race_list_start_missing": "Start gate missing",
+  "message.skydock.race_no_course": "No race course starts at %s",
+  "message.skydock.race_renamed": "Course renamed to %s",
+  "gui.skydock.race_status_ready": "Ready: %s ring gates",
+  "gui.skydock.race_status_limit": "This start gate forms no course: its owner has 16"
 }

@@ -273,6 +273,7 @@ public final class SkydockBlocks {
     public static final RegistrySupplier<BlockEntityType<GateBlockEntity>> GATE_ENTITY = ENTITIES.register("race_gate", () ->
             BlockEntityType.Builder.of(GateBlockEntity::new, START_GATE.get(), RING_GATE.get()).build(null));
     public static final RegistrySupplier<Block> RING_GATE_SEGMENT = piece("ring_gate_segment");
+    public static final RegistrySupplier<MenuType<dev.skydock.race.GateMenu>> GATE_MENU = MENUS.register("race_gate", () -> MenuRegistry.ofExtended(dev.skydock.race.GateMenu::new));
     public static final RegistrySupplier<net.minecraft.world.entity.EntityType<dev.skydock.cargo.PodEntity>> POD =ENTITY_TYPES.register("pod", () ->
             net.minecraft.world.entity.EntityType.Builder.<dev.skydock.cargo.PodEntity>of(dev.skydock.cargo.PodEntity::new, net.minecraft.world.entity.MobCategory.MISC)
                     .sized(.9f, .9f).fireImmune().clientTrackingRange(16).updateInterval(2).build("pod"));

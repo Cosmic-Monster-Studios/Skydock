@@ -12,6 +12,7 @@ import dev.skydock.cargo.*;
 import dev.skydock.data.PatternJson;
 import dev.skydock.data.ShipPattern;
 import dev.skydock.data.ShipPatterns;
+import dev.skydock.race.Races;
 import dev.skydock.ship.*;
 import net.minecraft.SharedConstants;
 import net.minecraft.commands.*;
@@ -102,6 +103,7 @@ public final class SkydockCommands {
                 .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(ShipSavedData.get(ctx.getSource().getServer()).ships.values().stream().filter(s -> s.transferHeld).map(s -> s.id.toString()), builder))
                 .executes(ctx -> resumeTransfer(ctx.getSource(), UuidArgument.getUuid(ctx, "ship")))));
         root.then(cargoCommands());
+        root.then(raceCommands());
         dispatcher.register(root);
     }
 
@@ -169,6 +171,16 @@ public final class SkydockCommands {
         }));
         cargo.then(crate);
         return cargo;
+    }
+
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> raceCommands() {
+        var race = literal("race").requires(s -> s.hasPermission(2));
+        race.then(literal("list").executes(ctx -> Races.commandList(ctx.getSource())));
+        race.then(literal("reset").then(argument("start", BlockPosArgument.blockPos()).executes(ctx ->
+                Races.commandReset(ctx.getSource(), BlockPosArgument.getBlockPos(ctx, "start")))));
+        race.then(literal("rename").then(argument("start", BlockPosArgument.blockPos()).then(argument("name", StringArgumentType.greedyString()).executes(ctx ->
+                Races.commandRename(ctx.getSource(), BlockPosArgument.getBlockPos(ctx, "start"), StringArgumentType.getString(ctx, "name"))))));
+        return race;
     }
 
     private static int reputation(CommandSourceStack source, ServerPlayer target, Integer set) {

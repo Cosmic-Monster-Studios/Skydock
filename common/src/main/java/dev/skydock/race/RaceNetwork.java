@@ -139,7 +139,9 @@ public final class RaceNetwork {
         if (Platform.getEnvironment() == Env.CLIENT) {
             NetworkManager.registerReceiver(NetworkManager.Side.S2C, Race.TYPE, Race.CODEC, (packet, context) -> context.queue(() -> clientReceiver.accept(packet)));
         } else NetworkManager.registerS2CPayloadType(Race.TYPE, Race.CODEC);
-        NetworkManager.registerReceiver(NetworkManager.Side.C2S, Configure.TYPE, Configure.CODEC, (packet, context) -> context.queue(() -> {}));
+        NetworkManager.registerReceiver(NetworkManager.Side.C2S, Configure.TYPE, Configure.CODEC, (packet, context) -> context.queue(() -> {
+            if (context.getPlayer() instanceof ServerPlayer player) Races.configure(player, packet);
+        }));
     }
 
     public static void send(ServerPlayer player, CompoundTag data) { NetworkManager.sendToPlayer(player, new Race(data)); }
