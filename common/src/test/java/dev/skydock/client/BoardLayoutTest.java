@@ -89,7 +89,21 @@ class BoardLayoutTest {
     @Test void ellipsizeKeepsWhatFits() {
         assertEquals("abc", BoardLayout.ellipsize("abc", 18, ELLIPSIS, WIDTH));
         assertEquals("ab…", BoardLayout.ellipsize("abcd", 20, ELLIPSIS, WIDTH));
-        assertEquals(ELLIPSIS, BoardLayout.ellipsize("abcd", 3, ELLIPSIS, WIDTH));
+        assertEquals(ELLIPSIS, BoardLayout.ellipsize("abcd", 8, ELLIPSIS, WIDTH));
+        assertEquals("", BoardLayout.ellipsize("abcd", 3, ELLIPSIS, WIDTH), "not even the ellipsis fits");
+    }
+
+    /** At the 330 floor with long times the name column can be narrower than the ellipsis; it is then left empty, never overlapping. */
+    @Test void aNameColumnTooNarrowForTheEllipsisIsLeftEmpty() {
+        List<BoardLayout.Row> rows = List.of(new BoardLayout.Row("10.", "Isambard", "Ship", "59:59.99", "lap 59:59.99", "day 123456"));
+        for (int width = 0; width <= 200; width++) {
+            BoardLayout.Placed p = BoardLayout.place(rows, width, SEPARATOR, ELLIPSIS, WIDTH).get(0);
+            assertTrue(p.name().isEmpty() || WIDTH.applyAsInt(p.name()) + BoardLayout.GAP <= p.timeX(), "width " + width + ": " + p.name());
+        }
+    }
+
+    @Test void aMissingPlayerNameLeavesNoGap() {
+        assertEquals("1. · Ship", BoardLayout.name(new BoardLayout.Row("1.", "", "Ship", "", "", ""), 200, SEPARATOR, ELLIPSIS, WIDTH));
     }
 
     @Test void theScreenWidensWithTheWindowWithinItsBounds() {

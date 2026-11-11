@@ -58,22 +58,28 @@ final class BoardLayout {
                 row.day(), dayEnd - widthOf.applyAsInt(row.day()))).toList();
     }
 
-    /** "rank player · ship" within {@code width}, cutting the ship's name, or the whole text when the player's name alone is too long. */
+    /**
+     * "rank player · ship" within {@code width}, cutting the ship's name, or the whole text when the player's name alone is too long;
+     * empty when not even the ellipsis fits. A missing player name leaves no gap.
+     */
     static String name(Row row, int width, String separator, String ellipsis, ToIntFunction<String> widthOf) {
-        String head = row.rank() + " " + row.player() + separator, whole = head + row.ship();
+        String head = row.rank() + (row.player().isEmpty() ? "" : " " + row.player()) + separator, whole = head + row.ship();
         if (widthOf.applyAsInt(whole) <= width) return whole;
         int room = width - widthOf.applyAsInt(head);
         if (room >= widthOf.applyAsInt(row.ship().isEmpty() ? ellipsis : row.ship().substring(0, 1) + ellipsis)) return head + ellipsize(row.ship(), room, ellipsis, widthOf);
         return ellipsize(whole, width, ellipsis, widthOf);
     }
 
-    /** The longest start of {@code text} that, with the ellipsis, is no wider than {@code width}; just the ellipsis if nothing fits. */
+    /**
+     * The longest start of {@code text} that, with the ellipsis, is no wider than {@code width}; just the ellipsis if nothing more fits,
+     * and empty if not even that does, so the result is never wider than {@code width}.
+     */
     static String ellipsize(String text, int width, String ellipsis, ToIntFunction<String> widthOf) {
         if (widthOf.applyAsInt(text) <= width) return text;
         for (int n = text.length() - 1; n > 0; n--) {
             String shown = text.substring(0, n).stripTrailing() + ellipsis;
             if (widthOf.applyAsInt(shown) <= width) return shown;
         }
-        return ellipsis;
+        return widthOf.applyAsInt(ellipsis) <= width ? ellipsis : "";
     }
 }

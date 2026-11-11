@@ -60,6 +60,8 @@ public final class GateScreen extends AbstractContainerScreen<GateMenu> {
     @Override protected void init() {
         // A start gate's board widens with the window so a whole row fits; init runs again on a resize.
         if (start) imageWidth = BoardLayout.screenWidth(width);
+        // The widgets are made again, so the old tabs go; otherwise the selected tier would not show as selected after a resize.
+        tabs.clear();
         super.init();
         int x = leftPos + COLUMN, y = topPos + 20;
         numberDown = addRenderableWidget(Button.builder(Component.translatable("gui.skydock.gate_less"), b -> number = Courses.clampNumber(number - 1)).bounds(x, y, 20, 20).build());
