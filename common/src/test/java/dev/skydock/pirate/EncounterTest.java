@@ -3,6 +3,7 @@ package dev.skydock.pirate;
 import dev.skydock.cargo.Contract;
 import dev.skydock.cargo.CrateRank;
 import dev.skydock.cargo.PodTag;
+import dev.skydock.data.DockTier;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -113,5 +115,13 @@ class EncounterTest {
     @Test void theWarningNamesTheQuarterThePirateClosesFrom() {
         assertEquals("message.skydock.pirate_dir_ne", PirateDirector.directionKey(Vec3.ZERO, new Vec3(100, 0, -100)));
         assertEquals("message.skydock.pirate_dir_s", PirateDirector.directionKey(Vec3.ZERO, new Vec3(0, 0, 200)));
+    }
+    @Test void operatorSpawnsUseTheRankOfTheirTier() { assertEquals(2, PirateDirector.operatorRank(DockTier.SCOUT)); assertEquals(5, PirateDirector.operatorRank(DockTier.DREADNOUGHT)); }
+    @Test void anOperatorSpawnStillKeepsTheCaps() {
+        List<PirateEncounter> three = List.of(encounter(T1, LIVE, Level.OVERWORLD), encounter(T2, PENDING, Level.OVERWORLD), encounter(T3, WRECK, Level.OVERWORLD));
+        assertFalse(PirateDirector.busy(three, Level.OVERWORLD, T4));
+        assertTrue(PirateDirector.busy(three, Level.OVERWORLD, T2), "one pirate per target");
+        List<PirateEncounter> four = new ArrayList<>(three); four.add(encounter(UUID.randomUUID(), WRECK, Level.OVERWORLD));
+        assertTrue(PirateDirector.busy(four, Level.OVERWORLD, T4), "four per level");
     }
 }

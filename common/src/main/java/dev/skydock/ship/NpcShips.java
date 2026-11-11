@@ -147,12 +147,13 @@ public final class NpcShips {
     /**
      * Removes a live NPC ship and wipes and frees its region. The caller settles or releases its stolen pods first. A no-op, with a
      * warning, for a player's ship or one that no longer holds its live region: a repeat call never wipes a region another pirate took.
+     * True when the ship was removed.
      */
-    public static void remove(MinecraftServer server, Ship ship) {
+    public static boolean remove(MinecraftServer server, Ship ship) {
         ShipSavedData data = ShipSavedData.get(server);
         if (liveEntry(data, ship) == null) {
             Skydock.LOGGER.warn("Not removing ship {}: it is not an NPC ship holding a live shipyard region", ship.id);
-            return;
+            return false;
         }
         ShipManager.closeMenus(server, ship);
         ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
@@ -160,6 +161,7 @@ public final class NpcShips {
         ShipManager.fleetChanged();
         ShipManager.releaseTickets(server, ship);
         ShipNetwork.syncPlayers(server);
+        return true;
     }
     /**
      * The saved-data side of {@link #remove(MinecraftServer, Ship)}: when {@code ship} holds its live entry, {@code wipe} clears that

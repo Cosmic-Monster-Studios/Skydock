@@ -104,6 +104,7 @@ public final class SkydockCommands {
                 .executes(ctx -> resumeTransfer(ctx.getSource(), UuidArgument.getUuid(ctx, "ship")))));
         root.then(cargoCommands());
         root.then(raceCommands());
+        root.then(pirateCommands());
         dispatcher.register(root);
     }
 
@@ -171,6 +172,21 @@ public final class SkydockCommands {
         }));
         cargo.then(crate);
         return cargo;
+    }
+
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> pirateCommands() {
+        var pirates = literal("pirates").requires(s -> s.hasPermission(2));
+        var spawn = literal("spawn");
+        for (dev.skydock.data.DockTier tier : dev.skydock.data.DockTier.values()) spawn.then(literal(tier.key()).executes(ctx -> {
+            dev.skydock.pirate.PirateDirector.spawnFor(ctx.getSource().getPlayerOrException(), tier); return 1;
+        }));
+        pirates.then(spawn);
+        pirates.then(literal("clear").executes(ctx -> {
+            int removed = dev.skydock.pirate.PirateDirector.clear(ctx.getSource().getServer());
+            ctx.getSource().sendSuccess(() -> Component.translatable("message.skydock.pirate_cleared", removed), true);
+            return removed;
+        }));
+        return pirates;
     }
 
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> raceCommands() {

@@ -121,6 +121,13 @@ public final class PirateFleet extends SimpleJsonResourceReloadListener {
         return Optional.empty();
     }
 
+    /** The first entry, ranks ascending and entries in file order, whose tier by {@code tierOf} is {@code tier}; an unloaded one (null) is skipped. */
+    static Optional<ResourceLocation> firstOfTier(DockTier tier, Function<ResourceLocation, DockTier> tierOf) {
+        for (List<Entry> entries : new TreeMap<>(fleet).values())
+            for (Entry entry : entries) if (tier == tierOf.apply(entry.pattern())) return Optional.of(entry.pattern());
+        return Optional.empty();
+    }
+
     private static JsonObject object(JsonElement e, String what) {
         if (e == null || !e.isJsonObject()) throw new IllegalArgumentException(what + " is not an object");
         return e.getAsJsonObject();

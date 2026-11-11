@@ -283,6 +283,58 @@ public final class PirateDirector {
         return n;
     }
 
+    /** The cargo rank an operator's spawn of a {@code tier} pirate stands for: Scout 2 to Dreadnought 5. */
+    static int operatorRank(dev.skydock.data.DockTier tier) { return tier.ordinal() + 2; }
+    /** Whether the level already holds all its pirates, or {@code target} is already hunted. */
+    static boolean busy(Collection<PirateEncounter> encounters, ResourceKey<Level> dimension, UUID target) {
+        return pirates(encounters, dimension) >= MAX_PIRATES || hunted(encounters, target);
+    }
+    /** The name a pirate from {@code pattern} flies under: its original's for a steam twin, as {@link NpcShips#prototype} names it. */
+    static Component pirateName(ShipPattern pattern) { return Component.translatable("pattern.skydock." + pattern.unlockId().getPath() + ".name"); }
+
+    /**
+     * Calls a {@code tier} pirate on the flying Overworld ship {@code player} is aboard. The roll and the other rules are skipped; the
+     * caps (four a world, one a ship) are not.
+     */
+    public static void spawnFor(ServerPlayer player, dev.skydock.data.DockTier tier) {
+        MinecraftServer server = player.server;
+        Ship target = shipAboard(server, player);
+        if (target == null || target.kind != ShipKind.PLAYER || !target.phase.equals("active") || target.moored || target.landed || !target.dimension.equals(Level.OVERWORLD)) {
+            ShipManager.tell(player, "message.skydock.pirate_spawn_board"); return;
+        }
+        if (busy(ENCOUNTERS.values(), Level.OVERWORLD, target.id)) { ShipManager.tell(player, "message.skydock.pirate_spawn_busy"); return; }
+        Optional<ShipPattern> pattern = pattern(PirateFleet.firstOfTier(tier, PirateDirector::tierOf));
+        if (pattern.isEmpty()) { ShipManager.tell(player, "message.skydock.pirate_spawn_unknown"); return; }
+        PirateEncounter e = new PirateEncounter(UUID.randomUUID(), target.id, Level.OVERWORLD, operatorRank(tier), pattern.get());
+        e.requestedBy = player.getUUID();
+        ENCOUNTERS.put(e.id, e);
+        LAST.put(target.id, server.overworld().getGameTime());
+        ShipManager.tell(player, "message.skydock.pirate_spawning", pirateName(pattern.get()));
+    }
+    /** The ship {@code player} is attached to, pilots or sits on. */
+    private static Ship shipAboard(MinecraftServer server, ServerPlayer player) {
+        Ship attached = ShipManager.attachedShip(player);
+        if (attached != null) return attached;
+        for (Ship ship : dev.skydock.ship.ShipSavedData.get(server).ships.values())
+            if (player.getUUID().equals(ship.pilot) || ship.seated.containsKey(player.getUUID())) return ship;
+        return null;
+    }
+
+    /**
+     * Removes every pirate, live and wrecked: their stolen pods are settled as an escape settles them, their ships removed, pending
+     * spawns dropped with their tickets, and every wreck forgotten. Cooldowns stay. Returns the ships removed.
+     */
+    public static int clear(MinecraftServer server) {
+        dev.skydock.ship.ShipSavedData data = dev.skydock.ship.ShipSavedData.get(server);
+        for (UUID id : List.copyOf(data.npcLive.keySet())) NpcShips.settleAndTell(server, NpcShips.takeStolen(data, id));
+        int removed = 0;
+        for (Ship ship : List.copyOf(data.ships.values())) if (ship.kind != ShipKind.PLAYER && NpcShips.remove(server, ship)) removed++;
+        for (PirateEncounter e : ENCOUNTERS.values()) if (e.phase == PirateEncounter.Phase.PENDING) releaseTickets(server, e);
+        ENCOUNTERS.clear();
+        Wrecks.clear();
+        return removed;
+    }
+
     /** Forgets every encounter, every cooldown and every wreck. It never touches {@code server}, which may be null. */
     public static void stop(MinecraftServer server) {
         ENCOUNTERS.clear();

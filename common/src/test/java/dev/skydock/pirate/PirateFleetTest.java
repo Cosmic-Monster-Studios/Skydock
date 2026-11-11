@@ -25,6 +25,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class PirateFleetTest {
     private static final ResourceLocation MAGPIE = Skydock.id("pirate_magpie"), KESTREL = Skydock.id("pirate_black_kestrel"),
             ALBATROSS = Skydock.id("pirate_grim_albatross"), LEVIATHAN = Skydock.id("pirate_leviathan");
+    private static final Function<ResourceLocation, DockTier> tiers =
+            Map.of(MAGPIE, DockTier.SCOUT, KESTREL, DockTier.BRIG, ALBATROSS, DockTier.CRUISER, LEVIATHAN, DockTier.DREADNOUGHT)::get;
 
     @BeforeAll static void bootstrap() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
 
@@ -59,7 +61,6 @@ class PirateFleetTest {
             assertThrows(IllegalArgumentException.class, () -> PirateFleet.parseRewards(json(bad)), bad);
     }
     @Test void theFleetFollowsTheRankAndIsCappedAtTheTargetsTier() {
-        Function<ResourceLocation, DockTier> tiers = Map.of(MAGPIE, DockTier.SCOUT, KESTREL, DockTier.BRIG, ALBATROSS, DockTier.CRUISER, LEVIATHAN, DockTier.DREADNOUGHT)::get;
         RandomSource r = RandomSource.create(42); int leviathans = 0;
         for (int i = 0; i < 10_000; i++) if (PirateFleet.pick(5, DockTier.DREADNOUGHT, tiers, r).orElseThrow().equals(LEVIATHAN)) leviathans++;
         assertEquals(3_000, leviathans, 300, "admiral cargo meets a leviathan 30% of the time");
@@ -76,5 +77,10 @@ class PirateFleetTest {
         assertEquals(ALBATROSS, PirateFleet.resolve(ALBATROSS, true, twinOf), "with fuel oil the turbine pirate flies");
         assertEquals(twin, PirateFleet.resolve(ALBATROSS, false, twinOf), "without it, the steam twin");
         assertEquals(MAGPIE, PirateFleet.resolve(MAGPIE, false, twinOf), "a steam pirate has no twin and needs none");
+    }
+    @Test void anOperatorGetsTheFirstPirateOfTheTier() {
+        assertEquals(Optional.of(LEVIATHAN), PirateFleet.firstOfTier(DockTier.DREADNOUGHT, tiers));
+        assertEquals(Optional.of(ALBATROSS), PirateFleet.firstOfTier(DockTier.CRUISER, tiers), "rank 4 comes before rank 5");
+        assertEquals(Optional.empty(), PirateFleet.firstOfTier(DockTier.SCOUT, id -> null), "an unloaded pattern is skipped");
     }
 }
