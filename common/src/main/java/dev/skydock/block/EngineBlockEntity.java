@@ -36,6 +36,8 @@ public final class EngineBlockEntity extends BlockEntity implements Burner, Cont
     /** An old engine pushes the hull directly. */
     @Override public boolean direct() { return true; }
     public int burnTicks() { return fuel.remainingTicks(); }
+    /** Sets the lit fuel, in furnace ticks, as for a ship spawned ready to fly. */
+    public void presetBurn(double furnaceTicks) { fuel.remaining = Double.isFinite(furnaceTicks) && furnaceTicks > 0 ? furnaceTicks : 0; setChanged(); }
     /** Ticks of full-load burning left: the lit fuel plus every fuel item in the slots, at this engine's efficiency. */
     @Override public double fuelTicks() {
         double total = fuel.remaining;

@@ -112,13 +112,28 @@ public final class ShipSavedData extends SavedData {
         if (nextRegion >= REGIONS) return -1;
         setDirty(); return nextRegion++;
     }
-    /** Gives an NPC ship's region back, once its hull is wiped. */
-    void freeNpcRegion(int region) { npcFree.addLast(region); setDirty(); }
+    /**
+     * Gives an NPC ship's region back, once its hull is wiped and its live entry removed. Refused, with a warning, for a region outside the
+     * shipyard, one never handed out, one already free, or one a live NPC entry or a ship still holds: so no region goes to two ships.
+     */
+    boolean freeNpcRegion(int region) {
+        if (!inYard(region) || region >= nextRegion || npcFree.contains(region) || held(region)) {
+            Skydock.LOGGER.warn("Not freeing shipyard region {}: it is outside the yard, never handed out, already free or still held", region);
+            return false;
+        }
+        npcFree.addLast(region); setDirty(); return true;
+    }
+    /** Whether a live NPC entry or a ship's yard is in {@code region}. */
+    private boolean held(int region) {
+        for (NpcRegion entry : npcLive.values()) if (entry.region() == region) return true;
+        for (Ship ship : ships.values()) if (ship.yard != null && regionOf(ship.yard) == region) return true;
+        return false;
+    }
     /** Every live NPC entry, in order, with each region moved to the free list: what a start wipes. */
     List<NpcRegion> releaseLive() {
         List<NpcRegion> released = new ArrayList<>(npcLive.values());
         npcLive.clear();
-        for (NpcRegion entry : released) npcFree.addLast(entry.region());
+        for (NpcRegion entry : released) if (!npcFree.contains(entry.region())) npcFree.addLast(entry.region());
         if (!released.isEmpty()) setDirty();
         return released;
     }
@@ -168,7 +183,7 @@ public final class ShipSavedData extends SavedData {
             }
         }
         for (int region : tag.getIntArray("NpcFree")) {
-            if (!inYard(region) || data.npcFree.contains(region)) continue;
+            if (!inYard(region) || data.npcFree.contains(region) || data.npcLive.values().stream().anyMatch(e -> e.region() == region)) continue;
             npcHighest = Math.max(npcHighest, region); data.npcFree.addLast(region);
         }
         data.nextRegion = Math.max(tag.getInt("NextRegion"), Math.max(highest, npcHighest) + 1);

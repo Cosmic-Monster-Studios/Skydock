@@ -4,7 +4,11 @@ import dev.skydock.cargo.PodCargo;
 import dev.skydock.cargo.PodTag;
 import dev.skydock.data.DockTier;
 import net.minecraft.SharedConstants;
+import dev.skydock.Skydock;
+import dev.skydock.data.ShipPattern;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,7 +22,10 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -102,5 +109,60 @@ class NpcRegionsTest {
         data.npcLive.put(a, first); data.npcLive.put(b, second);
         assertEquals(List.of(first, second), data.releaseLive());
         assertTrue(data.npcLive.isEmpty()); assertEquals(List.of(9, 4), List.copyOf(data.npcFree));
+    }
+
+    @Test void aWipeRemovesEachBlockEntityBeforeItsBlockAndSkipsEmptySections() {
+        BlockPos corner = ShipSavedData.yardOf(2), hull = corner.offset(1, 0, 1), elsewhere = corner.offset(17, 0, 1);
+        List<String> log = new ArrayList<>(); Set<SectionPos> walked = new HashSet<>();
+        NpcShips.wipe(corner, DockTier.SCOUT, s -> { walked.add(s); return s.equals(SectionPos.of(hull)); },
+                Set.of(hull, elsewhere)::contains, p -> log.add("entity " + p), p -> log.add("air " + p));
+        assertEquals(List.of("entity " + hull, "air " + hull), log, "the block entity goes first, so a chest never spills");
+        assertEquals(8, walked.size(), "a scout envelope at y 64 spans 2 x 2 x 2 sections, each read once");
+    }
+    @Test void aPirateIsBuiltFromItsPatternWithAnInertBerth() {
+        ShipPattern pattern = new ShipPattern(Skydock.id("pirate_test"), "pattern.skydock.pirate_black_kestrel.name", "", DockTier.BRIG, List.of(
+                new ShipPattern.Block(new BlockPos(2, 0, 3), Blocks.LODESTONE.defaultBlockState(), false),
+                new ShipPattern.Block(new BlockPos(2, 1, 3), Blocks.LANTERN.defaultBlockState(), true)));
+        ShipPose pose = new ShipPose(4000.5, 140, -800.5, 90);
+        Ship s = NpcShips.prototype(pattern, Level.OVERWORLD, pose);
+        assertEquals(ShipKind.PIRATE, s.kind); assertNull(s.owner);
+        assertEquals(BlockPos.containing(4000.5, 140, -800.5), s.dock); assertEquals(Direction.NORTH, s.dockFacing);
+        assertEquals(2, s.blocks.size(), "decorations come too"); assertEquals(s.blocks, s.blueprint);
+        assertEquals("pattern.skydock.pirate_black_kestrel.name", s.name); assertFalse(s.moored); assertEquals("active", s.phase); assertEquals(pose, s.pose);
+    }
+    @Test void onlyTheFirstRandomizableContainerGetsTheWreckLoot() {
+        BlockPos engine = new BlockPos(3, 0, 5), chest = new BlockPos(1, 2, 0), barrel = new BlockPos(2, 2, 0);
+        List<ShipPattern.Block> blocks = List.of(new ShipPattern.Block(engine, Blocks.FURNACE.defaultBlockState(), false),   // a container, not a randomizable one
+                new ShipPattern.Block(BlockPos.ZERO, Blocks.OAK_PLANKS.defaultBlockState(), false),
+                new ShipPattern.Block(chest, Blocks.CHEST.defaultBlockState(), false), new ShipPattern.Block(barrel, Blocks.BARREL.defaultBlockState(), false));
+        assertEquals(Optional.of(chest), NpcShips.lootCell(blocks, Set.of(chest, barrel)::contains), "the engine on layer 0 comes first but is passed over");
+        assertEquals(Optional.empty(), NpcShips.lootCell(blocks, p -> false));
+    }
+
+    @Test void aRegionIsFreedOnlyOnceAndOnlyWhenNothingHoldsIt() {
+        ShipSavedData data = new ShipSavedData(); data.nextRegion = 10;
+        UUID live = new UUID(5, 5); data.npcLive.put(live, new ShipSavedData.NpcRegion(live, 6, DockTier.SCOUT, new ArrayList<>()));
+        Ship player = ship(ShipKind.PLAYER, 2); data.ships.put(player.id, player);
+        assertTrue(data.freeNpcRegion(4)); assertFalse(data.freeNpcRegion(4), "a region already free is not listed twice");
+        assertFalse(data.freeNpcRegion(6), "a live pirate still holds it");
+        assertFalse(data.freeNpcRegion(2), "a player ship holds it");
+        assertFalse(data.freeNpcRegion(-1)); assertFalse(data.freeNpcRegion(1_000_000));
+        assertFalse(data.freeNpcRegion(10), "never handed out: the next player launch takes it");
+        assertEquals(List.of(4), List.copyOf(data.npcFree));
+        assertEquals(4, data.takeNpcRegion()); assertEquals(10, data.takeNpcRegion(), "so no region ever goes to two ships");
+    }
+    @Test void aFreeRegionAlsoHeldByALiveEntryIsDroppedOnLoad() {
+        ShipSavedData data = new ShipSavedData(); UUID id = new UUID(3, 3); data.nextRegion = 13;
+        data.npcLive.put(id, new ShipSavedData.NpcRegion(id, 9, DockTier.SCOUT, new ArrayList<>()));
+        CompoundTag saved = data.save(new CompoundTag(), registries); saved.putIntArray("NpcFree", new int[] {9, 3});
+        assertEquals(List.of(3), List.copyOf(ShipSavedData.load(saved, registries).npcFree));
+    }
+    @Test void aTakenRegionIsInTheSaveBeforeAnyBlockGoesIntoIt() {
+        // spawn flushes this tag (ShipTransfer.flush) right after the take, so after a crash a player launch never reuses the region
+        ShipSavedData data = new ShipSavedData(); data.nextRegion = 7; UUID id = new UUID(4, 4);
+        int region = data.takeNpcRegion(); data.npcLive.put(id, new ShipSavedData.NpcRegion(id, region, DockTier.SCOUT, new ArrayList<>()));
+        ShipSavedData back = ShipSavedData.load(data.save(new CompoundTag(), registries), registries);
+        assertEquals(8, back.nextRegion); assertEquals(region, back.npcLive.get(id).region());
+        assertTrue(back.releaseLive().stream().anyMatch(e -> e.region() == region), "the next start wipes and frees it");
     }
 }

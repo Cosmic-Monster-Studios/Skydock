@@ -599,7 +599,7 @@ public final class ShipManager {
                 e -> blocksSummon(e.getClass(), e.isAlive(), e.isSpectator(), attachedTo(ship, e), onHullOrInCell(ship, e))).isEmpty();
     }
     /** A summoned hull must land in loaded chunks, clear of terrain, fluids, other ships and every entity but what rides along with it (and loose items and orbs), the summoner included. */
-    private static boolean roomFor(ServerLevel level, Ship ship, ShipPose pose) {
+    static boolean roomFor(ServerLevel level, Ship ship, ShipPose pose) {
         AABB box = pose.toWorld(ship.hullBounds());
         if (!level.hasChunksAt(Mth.floor(box.minX), Mth.floor(box.minZ), Mth.floor(box.maxX), Mth.floor(box.maxZ))) return false;
         if (!level.getEntities((Entity) null, box, e -> !e.isSpectator() && !looseInCell(e.getClass()) && !carriedWith(ship, e)).isEmpty()) return false;
@@ -1172,6 +1172,11 @@ public final class ShipManager {
         for (ChunkPos cp : old) if (!next.contains(cp)) world.getChunkSource().removeRegionTicket(TICKET, cp, 2, ship.id);
         for (ChunkPos cp : next) world.getChunkSource().addRegionTicket(TICKET, cp, 2, ship.id);
         WORLD_TICKETS.put(ship.id, next);
+    }
+    /** Adds or removes a ship-style region ticket on one chunk, under {@code key}; it lapses by itself like every ship ticket. */
+    static void ticket(ServerLevel level, ChunkPos chunk, UUID key, boolean add) {
+        if (add) level.getChunkSource().addRegionTicket(TICKET, chunk, 2, key);
+        else level.getChunkSource().removeRegionTicket(TICKET, chunk, 2, key);
     }
     public static void releaseTickets(MinecraftServer server, Ship ship) {
         ServerLevel yard = server.getLevel(SHIPYARD), world = server.getLevel(ship.dimension);
