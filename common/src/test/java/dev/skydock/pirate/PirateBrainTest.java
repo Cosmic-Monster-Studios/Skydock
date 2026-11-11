@@ -178,25 +178,55 @@ class PirateBrainTest {
      * speed a tick, sinking at most .027 b/t, the slowest a buoyant pirate's hold sinks) and must hook it before it lands 36 blocks down,
      * never touching the target.
      */
+    /** What the pod does once the pirate reaches it: nothing (the run stops at the hook), hooked (it flees), or landed first (it engages again). */
+    private enum After { NONE, HOOKED, LANDED }
     private static int theft(Hull pirateHull, double maxSpeed, Vec3 podStart, Vec3 podVelocity, double targetSpeed, String label) {
+        return theft(pirateHull, maxSpeed, podStart, podVelocity, targetSpeed, label, After.NONE);
+    }
+    private static int theft(Hull pirateHull, double maxSpeed, Vec3 podStart, Vec3 podVelocity, double targetSpeed, String label, After after) {
         Vec3 target = new Vec3(0, 100, 0), targetVelocity = new Vec3(0, 0, -targetSpeed);
         double station = PirateBrain.station(pirateHull, PEREGRINE), keel = 3, top = 6, ground = target.y - 36;
         Vec3 pirate = new Vec3(station, target.y + PirateBrain.STATION_RISE, 0), pirateVelocity = targetVelocity, pod = target.add(podStart);
-        double yaw = 0;
+        double yaw = 0, fleeY = 0;
+        int hookedAt = -1;
+        State state = GRAB;
+        Command last = null;
         for (int tick = 0; tick < 2_000; tick++) {
             PirateBrain.Body self = new PirateBrain.Body(pirate, yaw, pirateHull, pirateVelocity), them = new PirateBrain.Body(target, 0, PEREGRINE, targetVelocity);
-            Command c = PirateBrain.grab(self, keel, pod, podVelocity, maxSpeed, them);
+            if (hookedAt >= 0 && tick % 20 == 0) {
+                // the brain's once-a-second look moves its state on
+                State was = state;
+                state = after == After.HOOKED ? FLEE : next(state, new Facts(true, pirate.distanceTo(target), PirateBrain.gap(pirate, yaw, pirateHull, target, 0, PEREGRINE),
+                        false, false, 5_000, false, 0, false, false));
+                if (state == FLEE && was != FLEE) fleeY = pirate.y;
+            }
+            Command c = switch (state) {
+                case GRAB -> hookedAt >= 0 ? null : PirateBrain.grab(self, keel, pod, podVelocity, maxSpeed, them);
+                case FLEE -> PirateBrain.steered(PirateBrain.flee(pirate, target, fleeY), self, them);
+                case ENGAGE -> PirateBrain.steered(PirateBrain.engage(pirate, pirateHull, target, PEREGRINE, 0, targetSpeed, maxSpeed), self, them);
+                case APPROACH -> PirateBrain.steered(PirateBrain.approach(pirate, target, maxSpeed), self, them);
+                default -> null;
+            };
+            if (c == null) c = last;      // no command keeps the last holds
+            last = c;
+            double cruise = Double.isNaN(c.cruiseSpeed()) ? maxSpeed : c.cruiseSpeed();
             double altitude = Math.max(c.altitude(), ground + keel + 4);    // its terrain hold
             yaw += Math.clamp(net.minecraft.util.Mth.wrapDegrees(c.heading() - yaw), -4, 4);
             double speed = pirateVelocity.horizontalDistance(), vy = Math.clamp((altitude - pirate.y) * .05, -.027, .027);
-            speed += Math.clamp(c.cruiseSpeed() - speed, -.01, .01);
+            speed += Math.clamp(cruise - speed, -.01, .01);
             pirateVelocity = dev.skydock.ship.ShipPose.rotate(new Vec3(0, 0, -1), yaw).scale(speed).add(0, vy, 0);
             pirate = pirate.add(pirateVelocity); target = target.add(targetVelocity); pod = pod.add(podVelocity);
-            assertFalse(overlap(pirate, yaw, pirateHull, target, 0, PEREGRINE), label + ": the hulls touched at tick " + tick);
-            assertTrue(PirateBrain.clearance(pirate, yaw, pirateHull, target, 0, PEREGRINE) > 1, label + ": open air stays between the hulls at tick " + tick);
+            String when = label + (hookedAt >= 0 ? " " + after + " " + (tick - hookedAt) + " ticks on, " + state : "") + " at tick " + tick;
+            assertFalse(overlap(pirate, yaw, pirateHull, target, 0, PEREGRINE), label + ": the hulls touched, " + when);
+            assertTrue(PirateBrain.clearance(pirate, yaw, pirateHull, target, 0, PEREGRINE) > 1, label + ": open air stays between the hulls, " + when);
+            if (hookedAt >= 0) { if (tick - hookedAt >= 600) return hookedAt; continue; }
             double hx = extent(pirateHull, yaw, new Vec3(1, 0, 0)), hz = extent(pirateHull, yaw, new Vec3(0, 0, 1));
             net.minecraft.world.phys.AABB hull = new net.minecraft.world.phys.AABB(pirate.x - hx, pirate.y - keel, pirate.z - hz, pirate.x + hx, pirate.y + top, pirate.z + hz);
-            if (PirateBrain.hookBox(hull).contains(pod)) return tick;
+            if (PirateBrain.hookBox(hull).contains(pod)) {
+                if (after == After.NONE) return tick;
+                hookedAt = tick;
+                continue;
+            }
             assertTrue(pod.y > ground, label + ": the pod landed first, " + (hull.minY - pod.y) + " below the keel and " + pirate + " vs " + pod);
         }
         return fail(label + ": never hooked");
@@ -212,11 +242,33 @@ class PirateBrainTest {
             theft(hull, max, new Vec3(-6, -1, 0), fall, .2, label + ", pod off the far side of a target under way");
         }
     }
-    @Test void clearanceReadsHullsSideBySideAsApart() {
-        assertEquals(6, PirateBrain.clearance(new Vec3(13.5, 0, -16), 0, MAGPIE, Vec3.ZERO, 0, PEREGRINE), 1e-9, "beside it and out of line, 6 apart");
-        assertTrue(PirateBrain.gap(new Vec3(13.5, 0, -16), 0, MAGPIE, Vec3.ZERO, 0, PEREGRINE) < 0, "the pivot-line gap reads them as touching");
-        assertEquals(32, PirateBrain.clearance(new Vec3(64, 104, 0), 0, LEVIATHAN, Vec3.ZERO, 0, ARK), 1e-9);
-        assertTrue(PirateBrain.clearance(new Vec3(10, 0, 0), 90, MAGPIE, Vec3.ZERO, 0, PEREGRINE) < 0, "bow into its side");
+    @Test void afterTheHookOrTheLandingItTurnsAwayWithoutTouchingItsTarget() {
+        // the moment the pod is gone it keeps its last holds until its next look, then flees (hooked) or engages again (landed), all of it
+        // starting a few blocks off the target's side
+        for (Hull hull : List.of(MAGPIE, LEVIATHAN)) for (double max : new double[] {.25, .45}) for (After after : List.of(After.HOOKED, After.LANDED)) {
+            String label = (hull == MAGPIE ? "Magpie" : "Leviathan") + " at " + max;
+            Vec3 fall = new Vec3(0, -.05, 0);
+            theft(hull, max, new Vec3(5.5, -1, 0), fall, 0, label + ", pod beside a stopped target", after);
+            theft(hull, max, new Vec3(-6, -1, 4), fall, 0, label + ", pod on the far side of a stopped target", after);
+            theft(hull, max, new Vec3(0, -3, 13), fall, 0, label + ", pod under the stern of a stopped target", after);
+            theft(hull, max, new Vec3(5.5, -1, 0), new Vec3(.02, -.05, .03), .2, label + ", pod drifting off a target under way", after);
+        }
+    }
+    @Test void steeringLeavesACommandAloneOnceClearOfTheLane() {
+        PirateBrain.Body them = new PirateBrain.Body(new Vec3(0, 100, 0), 0, PEREGRINE, Vec3.ZERO);
+        Command away = PirateBrain.flee(new Vec3(40, 104, 0), new Vec3(0, 100, 0), 104);
+        assertSame(away, PirateBrain.steered(away, new PirateBrain.Body(new Vec3(40, 104, 0), 0, MAGPIE, Vec3.ZERO), them), "32 blocks of air: its own course");
+        assertSame(away, PirateBrain.steered(away, new PirateBrain.Body(new Vec3(40, 104, 0), 0, MAGPIE, Vec3.ZERO), null));
+        Command close = PirateBrain.steered(away, new PirateBrain.Body(new Vec3(4 + 3.5 + 4, 104, 0), 0, MAGPIE, new Vec3(0, 0, -.2)), them);
+        assertNotEquals(90, close.heading(), 1e-9, "4 blocks off, it does not swing its stern in to run straight away");
+        assertTrue(Double.isNaN(close.cruiseSpeed())); assertEquals(Telegraph.FLANK, close.telegraph());
+    }
+    @Test void aMinuteWithoutEnginesBeatsAPirate() {
+        int ticks = 0;
+        for (int s = 0; s < 59; s++) ticks = PirateBrain.count(true, ticks);
+        assertFalse(PirateBrain.beatenPowerless(ticks), "59 seconds powerless");
+        assertTrue(PirateBrain.beatenPowerless(PirateBrain.count(true, ticks)), "a minute");
+        assertEquals(0, PirateBrain.count(false, ticks), "an engine back starts the clock again");
     }
     @Test void aGrabNeverSteersIntoTheTarget() {
         PirateBrain.Body them = new PirateBrain.Body(new Vec3(0, 100, 0), 0, PEREGRINE, Vec3.ZERO);

@@ -29,6 +29,8 @@ public final class PirateEncounter {
     /** The altitude it started to flee from. */
     double fleeY;
     int launchBlocks, blocks, lostContactTicks, abandonedTicks, escapeTicks, fleeTicks;
+    /** Ticks in a row its pirate has had no engine. */
+    int powerlessTicks;
     /** Whether it has hooked a pod: it then runs for home. */
     boolean hooked;
     /** Who broke its cells, for the credit when it sinks. */
