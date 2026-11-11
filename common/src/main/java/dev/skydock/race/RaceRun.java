@@ -109,10 +109,12 @@ final class RaceRun {
     /** The helm cell's centre in the world at a pose, as {@code Ship.blockToWorld}. */
     static Vec3 helm(ShipPose pose, Vec3 pivot, BlockPos helm) { return pose.toWorld(Vec3.atCenterOf(helm).subtract(pivot)); }
 
-    /** Why the run is void, as a lang key, or null when it stands. Summons are reported separately. */
+    /**
+     * Why the run is void, as a lang key, or null when it stands. Summons are reported separately. Leaving the helm, a dock, an unlaunch and a
+     * dimension change share one message, as the ship manager clears the pilot before the race loop can tell them apart.
+     */
     static String voidReason(boolean shipActive, boolean samePilot, boolean sameDimension, double helmJump, double ticksSinceGate) {
-        if (!shipActive || !samePilot) return "message.skydock.race_void_helm";
-        if (!sameDimension) return "message.skydock.race_void_dimension";
+        if (!shipActive || !samePilot || !sameDimension) return "message.skydock.race_void_helm";
         if (helmJump > JUMP) return "message.skydock.race_void_jump";
         if (ticksSinceGate > TIMEOUT) return "message.skydock.race_void_timeout";
         return null;

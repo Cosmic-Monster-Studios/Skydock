@@ -63,7 +63,7 @@ class RaceRunTest {
         assertEquals("message.skydock.race_void_helm", RaceRun.voidReason(false, false, false, 0, 0));
     }
     @Test void jumpsDimensionsAndTimeoutsVoidTheRun() {
-        assertEquals("message.skydock.race_void_dimension", RaceRun.voidReason(true, true, false, 0, 0));
+        assertEquals("message.skydock.race_void_helm", RaceRun.voidReason(true, true, false, 0, 0), "a dimension change is the ship no longer flying here");
         assertEquals("message.skydock.race_void_jump", RaceRun.voidReason(true, true, true, 32.01, 0)); assertNull(RaceRun.voidReason(true, true, true, 32, 0));
         assertNull(RaceRun.voidReason(true, true, true, 0, 2400)); assertEquals("message.skydock.race_void_timeout", RaceRun.voidReason(true, true, true, 0, 2401));
     }
