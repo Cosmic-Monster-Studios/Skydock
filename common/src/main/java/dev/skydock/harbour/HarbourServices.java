@@ -16,12 +16,15 @@ import dev.skydock.engine.OilTankBlockEntity;
 import dev.skydock.part.FuelBunkerBlockEntity;
 import dev.skydock.ship.Ship;
 import dev.skydock.ship.ShipManager;
+import dev.skydock.ship.ShipRepair;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
@@ -30,6 +33,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.DoubleConsumer;
 import java.util.function.Predicate;
@@ -39,7 +43,8 @@ import java.util.function.Predicate;
  * ship its user may operate whose hull lies within {@link HarbourFees#SERVICE_RANGE} of it. A Fill tops up every steam and old engine's
  * burn store and, in a pack with fuel oil, every formed turbine's tank and every Oil Tank, each to {@link HarbourFees#FILL_TO} full-load
  * ticks, and charges one reputation per {@link HarbourFees#TICKS_PER_REPUTATION} ticks added. It never fills item slots or Fuel Bunkers,
- * so pumped fuel cannot be taken out as items, and never sells aether crystals.
+ * so pumped fuel cannot be taken out as items, and never sells aether crystals. The Repair Gantry's Repair all restores the whole hull
+ * on the Shipwright's Hammer's terms ({@link ShipRepair#restoreAll}) plus a labour fee of {@link #labourFor} the blocks restored.
  */
 public final class HarbourServices {
     private HarbourServices() {}
@@ -273,6 +278,97 @@ public final class HarbourServices {
         quote.putDouble("Added", plan.added());
         quote.putInt("Fee", plan.fee());
         quote.putString("Refusal", refusal(plan, stores));
+        return quote;
+    }
+
+    /** The gantry's labour fee for {@code restored} blocks: {@link HarbourFees#labour}, and nothing when nothing came back. */
+    static int labourFor(int restored) { return restored <= 0 ? 0 : HarbourFees.labour(restored); }
+
+    /** Why Repair all will not start ({@code ""} when it will): nothing missing, nothing at hand to restore, or a fee above the balance. */
+    static String gantryRefusal(int missing, int restorable, int fee, int balance) {
+        if (missing == 0) return "message.skydock.gantry_nothing";
+        if (restorable == 0) return "message.skydock.gantry_needs";
+        if (fee > balance) return "message.skydock.harbour_fee_short";
+        return "";
+    }
+
+    /** The first item {@code needs} is short of, which the gantry names; the first needed item if none reads short. */
+    private static Item firstShort(ShipRepair.Needs needs) {
+        for (Map.Entry<Item, Integer> e : needs.needed().entrySet()) if (needs.atHand().getOrDefault(e.getKey(), 0) < e.getValue()) return e.getKey();
+        return needs.needed().keySet().iterator().next();
+    }
+
+    /**
+     * The gantry's Repair all for {@code player}: restores what the materials at hand pay for on the moored ship it serves. The labour fee
+     * for every block the quote counts is paid before anything is placed, and the part for blocks that did not come back is refunded, so
+     * no block is restored unpaid; true when any block came back. Every refusal is told and changes nothing.
+     */
+    public static boolean repairAll(ServerPlayer player, BlockPos gantry) {
+        MinecraftServer server = player.server;
+        ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
+        Optional<Ship> found = yard == null ? Optional.empty() : shipAt(player, gantry);
+        if (found.isEmpty()) { ShipManager.tell(player, "message.skydock.harbour_no_ship"); return false; }
+        Ship ship = found.get();
+        ShipManager.wake(server, ship);
+        ShipRepair.Needs needs = ShipRepair.needs(player, ship);
+        CargoSavedData data = CargoSavedData.get(server);
+        CargoProfile profile = data.peek(player.getUUID());
+        int quoted = labourFor(needs.restorable());
+        String refusal = gantryRefusal(needs.missing(), needs.restorable(), quoted, profile.balance());
+        switch (refusal) {
+            case "" -> {}
+            case "message.skydock.harbour_fee_short" -> { ShipManager.tell(player, "message.skydock.harbour_fee_short", quoted, profile.balance()); return false; }
+            case "message.skydock.gantry_needs" -> { ShipManager.tell(player, "message.skydock.gantry_needs", firstShort(needs).getDescription()); return false; }
+            default -> { ShipManager.tell(player, refusal); return false; }
+        }
+        if (!charge(profile, quoted)) { ShipManager.tell(player, "message.skydock.harbour_fee_short", quoted, profile.balance()); return false; }
+        // Never more blocks than were paid for; what did not come back is refunded below.
+        ShipRepair.Result result = ShipRepair.restoreAll(player, ship, needs.restorable());
+        int fee = labourFor(result.restored());
+        profile.spent -= quoted - fee;
+        CargoService.syncInventory(player);
+        data.keep(player.getUUID(), profile);
+        data.setDirty();
+        CargoService.sync(player);
+        if (result.restored() > 0) ShipManager.tell(player, "message.skydock.gantry_repaired", result.restored(), fee);
+        if (!result.lacking().isEmpty()) ShipManager.tell(player, "message.skydock.gantry_needs", result.lacking().get(0).getDescription());
+        else if (result.restored() == 0) ShipManager.tell(player, "message.skydock.gantry_nothing");
+        return result.restored() > 0;
+    }
+
+    /**
+     * The gantry screen's quote (§9.9): {@code Service} {@link #GANTRY}; {@code Rows}, one per needed item ({@code Item} its id,
+     * {@code Count} the items needed, a double slab adding two, {@code Missing} when fewer are at hand); {@code Restorable}, {@code Fee}
+     * (the labour for those blocks), {@code Balance} and {@code Refusal} ({@code ""} when Repair all would go ahead).
+     */
+    static CompoundTag gantryQuote(ServerPlayer player, BlockPos gantry) {
+        CompoundTag quote = new CompoundTag();
+        quote.putInt("Service", GANTRY);
+        MinecraftServer server = player.server;
+        int balance = CargoSavedData.get(server).peek(player.getUUID()).balance();
+        quote.putInt("Balance", balance);
+        ListTag rows = new ListTag();
+        quote.put("Rows", rows);
+        ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
+        Optional<Ship> found = yard == null ? Optional.empty() : shipAt(player, gantry);
+        if (found.isEmpty()) {
+            quote.putInt("Restorable", 0); quote.putInt("Fee", 0); quote.putString("Refusal", "message.skydock.harbour_no_ship");
+            return quote;
+        }
+        Ship ship = found.get();
+        ShipManager.wake(server, ship);
+        ShipRepair.Needs needs = ShipRepair.needs(player, ship);
+        needs.needed().forEach((item, count) -> {
+            CompoundTag row = new CompoundTag();
+            row.putString("Item", BuiltInRegistries.ITEM.getKey(item).toString());
+            row.putInt("Count", count);
+            row.putBoolean("Missing", needs.atHand().getOrDefault(item, 0) < count);
+            rows.add(row);
+        });
+        int fee = labourFor(needs.restorable());
+        quote.putInt("Restorable", needs.restorable());
+        quote.putInt("Fee", fee);
+        quote.putString("Refusal", gantryRefusal(needs.missing(), needs.restorable(), fee, balance));
         return quote;
     }
 

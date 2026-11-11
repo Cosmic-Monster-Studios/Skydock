@@ -4,14 +4,19 @@ import dev.skydock.data.ShipPattern;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -81,5 +86,58 @@ class ShipRepairTest {
     @Test void restoreWalksPastTheLimitOnlyWhenCellsFail() {
         List<BlockPos> sorted = new ArrayList<>(row(40).keySet());
         assertEquals(16, ShipRepair.restore(sorted, p -> "planks", (p, k) -> true, ShipRepair.PER_USE));
+    }
+
+    private static BlockPos cell(int x) { return new BlockPos(x, 0, 0); }
+
+    @Test void theGantryNeverPlacesABlockWithoutTakingItsItem() {
+        Map<Item, Integer> held = new HashMap<>(Map.of(Items.OAK_PLANKS, 2)); Set<BlockPos> placed = new HashSet<>(); int[] taken = {0};
+        List<BlockPos> cells = List.of(cell(0), cell(1), cell(2), cell(3), cell(4));
+        ShipRepair.Result r = ShipRepair.restoreEach(cells, p -> p.getX() < 3 ? Items.OAK_PLANKS : Items.GLASS, p -> 1,
+                item -> { if (held.getOrDefault(item, 0) == 0) return false; held.merge(item, -1, Integer::sum); taken[0]++; return true; },
+                p -> p.getX() != 1 && placed.add(p), item -> { held.merge(item, 1, Integer::sum); taken[0]--; });
+        assertEquals(placed.size(), taken[0], "one item gone for every block placed");
+        // A cell that will not place fails its kind, as the hammer's does (the setBlock failure in repair's callback), so cell 2 waits for the next use.
+        assertEquals(Set.of(cell(0)), placed); assertEquals(1, r.restored()); assertEquals(List.of(Items.GLASS), r.lacking());
+        assertEquals(1, held.get(Items.OAK_PLANKS), "the plank for the cell that would not place came back");
+    }
+    @Test void aDoubleSlabTakesTwoItemsAllOrNothing() {
+        Map<Item, Integer> held = new HashMap<>(Map.of(Items.OAK_SLAB, 1)); Set<BlockPos> placed = new HashSet<>();
+        Predicate<Item> take = item -> { if (held.getOrDefault(item, 0) == 0) return false; held.merge(item, -1, Integer::sum); return true; };
+        Consumer<Item> giveBack = item -> held.merge(item, 1, Integer::sum);
+        ShipRepair.Result r = ShipRepair.restoreEach(List.of(cell(0)), p -> Items.OAK_SLAB, p -> 2, take, placed::add, giveBack);
+        assertEquals(0, r.restored()); assertEquals(List.of(Items.OAK_SLAB), r.lacking()); assertTrue(placed.isEmpty());
+        assertEquals(1, held.get(Items.OAK_SLAB), "the slab taken before the second ran short came back");
+        held.put(Items.OAK_SLAB, 2);
+        assertEquals(1, ShipRepair.restoreEach(List.of(cell(0)), p -> Items.OAK_SLAB, p -> 2, take, placed::add, giveBack).restored());
+        assertEquals(0, held.get(Items.OAK_SLAB), "a double slab costs two");
+        held.put(Items.OAK_SLAB, 2);
+        assertEquals(0, ShipRepair.restoreEach(List.of(cell(1)), p -> Items.OAK_SLAB, p -> 2, take, p -> false, giveBack).restored());
+        assertEquals(2, held.get(Items.OAK_SLAB), "both come back when the block will not place");
+    }
+    @Test void aCrashFollowedByRepairAllLeavesNoNetGain() {
+        BlockState iron = Blocks.IRON_BLOCK.defaultBlockState(), plank = Blocks.OAK_PLANKS.defaultBlockState();
+        BlockState doubleSlab = Blocks.OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.DOUBLE);
+        Map<BlockPos, BlockState> hull = new LinkedHashMap<>(); for (int x = 0; x < 10; x++) hull.put(cell(x), x % 3 == 0 ? iron : x % 3 == 1 ? plank : doubleSlab);
+        Map<Item, Integer> held = new HashMap<>(Map.of(Items.OAK_PLANKS, 5, Items.IRON_BLOCK, 0, Items.OAK_SLAB, 1)), before = new HashMap<>(held);
+        List<BlockPos> broken = List.of(cell(1), cell(2), cell(5), cell(6));
+        // A crash hands each broken block's drops to the player (ShipDamage.shatter): two slabs for a double slab.
+        for (BlockPos p : broken) held.merge(Item.byBlock(hull.get(p).getBlock()), ShipPattern.itemCount(hull.get(p)), Integer::sum);
+        ShipRepair.Result r = ShipRepair.restoreEach(broken, p -> Item.byBlock(hull.get(p).getBlock()), p -> ShipPattern.itemCount(hull.get(p)),
+                item -> held.get(item) > 0 && held.merge(item, -1, Integer::sum) >= 0, p -> true, item -> held.merge(item, 1, Integer::sum));
+        assertEquals(4, r.restored()); assertEquals(before, held, "every item the crash handed out went back into the hull, two slabs for each double slab");
+    }
+    @Test void theQuoteCountsADoubleSlabAsTwoAndOnlyCellsWhoseItemsAreAllAtHand() {
+        Map<BlockPos, Integer> cost = Map.of(cell(0), 2, cell(1), 1, cell(2), 1, cell(3), 1, cell(4), 1); // cell 0 is a double slab
+        ShipRepair.Needs n = ShipRepair.tally(List.of(cell(0), cell(1), cell(2), cell(3), cell(4)), p -> p.getX() < 3 ? Items.OAK_SLAB : Items.GLASS,
+                cost::get, Map.of(Items.OAK_SLAB, 2, Items.GLASS, 5));
+        assertEquals(5, n.missing()); assertEquals(Map.of(Items.OAK_SLAB, 4, Items.GLASS, 2), n.needed());
+        assertEquals(3, n.restorable(), "the double slab uses both slabs at hand, so cells 1 and 2 are skipped as the restore will skip them");
+    }
+    @Test void theHammerAndTheGantrySkipTheSameCells() {
+        // One rule for both, and for the quote: a cell whose block has no item, or with a creature standing in it, is never restored.
+        assertTrue(ShipRepair.skipped(Items.AIR, false), "no item form");
+        assertTrue(ShipRepair.skipped(Items.OAK_PLANKS, true), "a creature stands there");
+        assertFalse(ShipRepair.skipped(Items.OAK_PLANKS, false));
     }
 }

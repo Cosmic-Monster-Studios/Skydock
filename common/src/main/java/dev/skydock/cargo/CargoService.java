@@ -152,7 +152,7 @@ public final class CargoService {
      * Pushes the main inventory to the client. The terminal's menu has no slots, and while it is open the client applies inventory-menu
      * updates only to the hotbar, so the rest is sent slot by slot; the inventory menu then broadcasts to bring its remote copy level.
      */
-    static void syncInventory(ServerPlayer player) {
+    public static void syncInventory(ServerPlayer player) {
         List<ItemStack> items = player.getInventory().items;
         for (int i = 0; i < items.size(); i++) player.connection.send(new ClientboundContainerSetSlotPacket(ClientboundContainerSetSlotPacket.PLAYER_INVENTORY, 0, i, items.get(i).copy()));
         player.inventoryMenu.broadcastChanges();

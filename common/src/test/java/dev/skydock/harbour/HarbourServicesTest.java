@@ -68,4 +68,13 @@ class HarbourServicesTest {
         assertEquals(Optional.of(mine), HarbourServices.servicedShip(List.of(flying, theirs, mine), s -> s != theirs, pump, 32));
         assertEquals(Optional.empty(), HarbourServices.servicedShip(List.of(hull(new ShipPose(0, 233, 200, 0))), s -> true, pump, 32));
     }
+    @Test void theLabourFeeCountsOnlyRestoredBlocks() {
+        assertEquals(0, HarbourServices.labourFor(0), "nothing restored, nothing charged"); assertEquals(2, HarbourServices.labourFor(1)); assertEquals(3, HarbourServices.labourFor(3));
+    }
+    @Test void theGantrySaysWhyItWillNotStart() {
+        assertEquals("message.skydock.gantry_nothing", HarbourServices.gantryRefusal(0, 0, 0, 100));
+        assertEquals("message.skydock.gantry_needs", HarbourServices.gantryRefusal(4, 0, 0, 100));
+        assertEquals("message.skydock.harbour_fee_short", HarbourServices.gantryRefusal(4, 4, 4, 3));
+        assertEquals("", HarbourServices.gantryRefusal(4, 2, 2, 2));
+    }
 }
