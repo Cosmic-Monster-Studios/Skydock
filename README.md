@@ -135,7 +135,7 @@ Medals need 6 ring gates, a full turn each lap and a race of at least 1,000 m. P
 
 During a run the berth line shows the course, lap and time, your last and best lap, your split against your best (green when ahead, red when behind) and the distance and bearing of the next gate, or of the start ring on the way home; after the finish it shows your time for five seconds. A see-through copy of your ship flies your best run on that course in that tier, and only you see it.
 
-Rings are segmented brass hoops lit in their channel's colour and seen from 256 blocks; the next gate of your run glows with chevrons and the gates you have passed dim, and the start gate's scoreboard shows the course name and its record within 32 blocks.
+Rings are segmented brass hoops lit in their channel's colour and seen up to 256 blocks away, within your render distance; the next gate of your run glows with chevrons and the gates you have passed dim, and the start gate's scoreboard shows the course name and its record within 32 blocks.
 
 ## Shipyard and devices
 
