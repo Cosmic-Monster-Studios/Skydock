@@ -35,6 +35,8 @@ PUMPS = [(9, 7, 9), (39, 7, 39)]
 POSTS = [(24, 7, 0), (24, 7, 48), (0, 7, 24), (48, 7, 24)]
 BUNKHOUSE_X, BUNKHOUSE_Z = range(6, 15), range(30, 39)
 CLUSTERS = [(7, 7), (41, 7), (7, 41), (41, 41)]   # balloon clusters on tethers, clear of the pad and the beam
+# Balloon radius per layer: the top layer is narrower, and only layers at y 30 and up may show a top (no spawning spot).
+BALLOON_PROFILE = {23: 1.5, 24: 2.5, 25: 3.5, 26: 3.5, 27: 3.5, 28: 3.5, 29: 3.5, 30: 3.5, 31: 2.5}
 PONTOONS = [range(6, 13), range(16, 23), range(26, 33), range(36, 43)]  # z bands, each running x 6..42
 
 DECK_Y, TOP = UNDERSIDE, SIZE[1] - 1
@@ -102,6 +104,10 @@ def layout():
                 name = "minecraft:sea_lantern"
             elif x % 8 == 4 or z % 8 == 4:
                 name = BRASS
+            elif (x - 8) % 8 == 0 and (z - 8) % 8 == 0:
+                name = TEAL                       # a teal stud at the heart of each enamel panel
+            elif abs((x - 8 + 4) % 8 - 4) + abs((z - 8 + 4) % 8 - 4) <= 2:
+                name = "minecraft:quartz_bricks"  # a tiled diamond round it
             else:
                 name = ENAMEL
             put(x, DECK_Y, z, name)
@@ -184,19 +190,17 @@ def layout():
     # --- Balloon clusters on brass-chain tethers at the deck corners: the platform hangs under balloons.
     for (bx, bz) in CLUSTERS:
         for (dx, dz) in ((2, 0), (-2, 0), (0, 2), (0, -2)):
-            for y in range(7, 27):
+            for y in range(7, 24):
                 put(bx + dx, y, bz + dz, "minecraft:chain", axis="y", waterlogged="false")
-        for y in range(26, 32):
-            for dx in range(-2, 3):
-                for dz in range(-2, 3):
-                    inner = abs(dx) <= 1 and abs(dz) <= 1
-                    corner = abs(dx) == 2 and abs(dz) == 2
-                    if corner or (y in (26, 31) and not inner):
+        # A quilted balloon seven wide: rounded beneath, widest from y 25 to the top, a brass band round its waist.
+        for y, radius in BALLOON_PROFILE.items():
+            for dx in range(-3, 4):
+                for dz in range(-3, 4):
+                    r = math.hypot(dx, dz)
+                    if r > radius:
                         continue
-                    name = BRASS if y == 28 and not inner else BALLOON
-                    put(bx + dx, y, bz + dz, name)
-            if y == 26:
-                put(bx, 26, bz, BRASS)   # the brass hoop the tethers meet
+                    put(bx + dx, y, bz + dz, BRASS if y == 27 and r > 2.5 else BALLOON)
+        put(bx, 23, bz, BRASS)   # the brass hoop the tethers meet
 
     # --- Tower: white enamel walls between brass pilasters and bands, teal windows, glowing bulbs.
     for x in TOWER_X:
@@ -211,7 +215,7 @@ def layout():
                 along = x if z in (TOWER_Z[0], TOWER_Z[-1]) else z
                 mid = 24 if z in (TOWER_Z[0], TOWER_Z[-1]) else 25
                 if corner or y in (12, 17, 22):
-                    name = BRASS
+                    name = BRASS if corner or y == 22 else "minecraft:chiseled_quartz_block"
                     if not corner and y in (12, 17) and along == mid:
                         put(x, y, z, "minecraft:waxed_copper_bulb", lit="true", powered="false")
                         continue
@@ -220,7 +224,7 @@ def layout():
                 else:
                     name = ENAMEL
                 put(x, y, z, name)
-            put(x, 23, z, BRASS if edge else ENAMEL)
+            put(x, 23, z, TEAL if edge else ENAMEL)
             if edge:
                 if corner:
                     lamp_post(x, z, y=24)
