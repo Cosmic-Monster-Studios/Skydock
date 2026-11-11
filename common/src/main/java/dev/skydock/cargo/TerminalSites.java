@@ -17,51 +17,88 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
 import dev.skydock.Skydock;
 import java.util.*;
 
-/** Finds terminals to deliver to: those already known, plus outposts the structure placement predicts. */
+/** Finds terminals to deliver to, and outposts and harbours the structure placements predict. */
 public final class TerminalSites {
     public static final ResourceKey<Structure> STRUCTURE = ResourceKey.create(Registries.STRUCTURE, Skydock.id("cargo_outpost"));
     public static final ResourceKey<StructureSet> STRUCTURE_SET = ResourceKey.create(Registries.STRUCTURE_SET, Skydock.id("cargo_outposts"));
+    public static final ResourceKey<Structure> HARBOUR_STRUCTURE = ResourceKey.create(Registries.STRUCTURE, Skydock.id("sky_harbour"));
+    public static final ResourceKey<StructureSet> HARBOUR_SET = ResourceKey.create(Registries.STRUCTURE_SET, Skydock.id("sky_harbours"));
+    /**
+     * A kind of terminal site the walk predicts: its structure, its set, and the height its terminal is predicted at
+     * ({@link Integer#MIN_VALUE} for the level's sea level).
+     */
+    public record Site(CargoSavedData.TerminalKind kind, ResourceKey<Structure> structure, ResourceKey<StructureSet> set, int fixedY) {}
+    public static final Site OUTPOST_SITE = new Site(CargoSavedData.TerminalKind.OUTPOST, STRUCTURE, STRUCTURE_SET, Integer.MIN_VALUE);
+    // STAND_Y is a constant javac inlines, so loading this class never initialises the harbour's Structure subclass.
+    public static final Site HARBOUR_SITE = new Site(CargoSavedData.TerminalKind.HARBOUR, HARBOUR_STRUCTURE, HARBOUR_SET, dev.skydock.harbour.HarbourStructure.STAND_Y);
+    /** Every kind of site a terminal's walk covers. */
+    public static final List<Site> SITES = List.of(OUTPOST_SITE, HARBOUR_SITE);
     private static final int MAX_REGIONS = 4096;
     /** Walk results, cleared when a terminal is registered or removed and when the server stops. */
     public static final SiteCache CACHE = new SiteCache();
     private TerminalSites() {}
 
     /**
-     * Terminals whose horizontal distance from {@code from} is within {@code [min, max]}; predicted sites are recorded as ungenerated terminals.
-     * A predicted site within {@link CargoService#SITE_MATCH} of a generated terminal is that terminal's own outpost, and one that near a
-     * {@linkplain CargoSavedData#retired retired} terminal is an outpost whose terminal was destroyed, so neither is recorded or returned.
-     * Nothing is predicted unless the world generates structures and its generator places outposts, as {@code /locate} would find them;
-     * where it places none, only generated terminals are returned and the dimension's recorded predictions are dropped.
-     * The walk is remembered in {@link #CACHE} for up to a day.
+     * Terminals of every {@linkplain #SITES kind} whose horizontal distance from {@code from} is within {@code [min, max]}; predicted sites
+     * are recorded as ungenerated terminals. A predicted site within {@link CargoService#SITE_MATCH} of a generated terminal of its kind is
+     * that terminal's own structure, and one that near a {@linkplain CargoSavedData#retired retired} terminal of its kind is a structure whose
+     * terminal was destroyed, so neither is recorded or returned. Nothing of a kind is predicted unless the world generates structures and its
+     * generator places that kind's structure, as {@code /locate} would find it; where it places none, only generated terminals of that kind are
+     * returned and the dimension's recorded predictions of it are dropped. The walk is remembered in {@link #CACHE} for up to a day.
      */
     public static List<GlobalPos> near(ServerLevel level, BlockPos from, int min, int max) {
-        return CACHE.get(GlobalPos.of(level.dimension(), from), min, max, level.getServer().overworld().getGameTime(), () -> walk(level, from, min, max));
+        return CACHE.get(GlobalPos.of(level.dimension(), from), min, max, level.getServer().overworld().getGameTime(), () -> walk(level, from, min, max, SITES));
     }
+    /** As {@link #near(ServerLevel, BlockPos, int, int)}, for one kind of site only, and not cached. */
+    public static List<GlobalPos> near(ServerLevel level, BlockPos from, int min, int max, Site site) { return walk(level, from, min, max, List.of(site)); }
     public static void stopped(MinecraftServer server) { CACHE.clear(); }
 
-    private static List<GlobalPos> walk(ServerLevel level, BlockPos from, int min, int max) {
+    /** The height a site of this kind is predicted at: its fixed height, or the level's sea level. */
+    public static int predictedY(Site site, int seaLevel) { return site.fixedY() == Integer.MIN_VALUE ? seaLevel : site.fixedY(); }
+
+    private static List<GlobalPos> walk(ServerLevel level, BlockPos from, int min, int max, List<Site> sites) {
         CargoSavedData data = CargoSavedData.get(level.getServer());
-        Optional<Holder.Reference<Structure>> structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolder(STRUCTURE);
-        RandomSpreadStructurePlacement placement = structure.isEmpty() ? null
-                : placement(level.getServer().getWorldData().worldGenOptions().generateStructures(), level.getChunkSource().getGeneratorState().getPlacementsForStructure(structure.get()));
-        // Predictions recorded before (another generator, or structures since turned off) name outposts that will never generate here.
-        if (placement == null) dropPredicted(data, level.dimension(), CargoSavedData.TerminalKind.OUTPOST);
+        boolean generate = level.getServer().getWorldData().worldGenOptions().generateStructures();
+        Map<Site, Holder.Reference<Structure>> structures = new LinkedHashMap<>();
+        Map<Site, RandomSpreadStructurePlacement> placements = new LinkedHashMap<>();
+        for (Site site : sites) {
+            Optional<Holder.Reference<Structure>> structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolder(site.structure());
+            RandomSpreadStructurePlacement placement = structure.isEmpty() ? null
+                    : placement(generate, level.getChunkSource().getGeneratorState().getPlacementsForStructure(structure.get()));
+            // Predictions recorded before (another generator, or structures since turned off) name structures that will never generate here.
+            if (placement == null) dropPredicted(data, level.dimension(), site.kind());
+            else { structures.put(site, structure.get()); placements.put(site, placement); }
+        }
+        Map<GlobalPos, CargoSavedData.Terminal> found = known(data, level.dimension(), from, min, max, sites);
+        boolean added = false;
+        for (Map.Entry<Site, RandomSpreadStructurePlacement> e : placements.entrySet()) {
+            Site site = e.getKey(); RandomSpreadStructurePlacement placement = e.getValue();
+            for (ChunkPos chunk : predicted(level, placement, from, min, max)) {
+                BlockPos centre = middle(chunk, predictedY(site, level.getSeaLevel()));
+                GlobalPos pos = GlobalPos.of(level.dimension(), centre);
+                if (found.containsKey(pos) || data.terminals.containsKey(pos) || !inBand(from, centre, min, max)
+                        || shadowed(data.terminals.values(), pos, site.kind()) || retired(data.retired, pos, site.kind())) continue;
+                if (level.structureManager().checkStructurePresence(chunk, structures.get(site).value(), placement, false) == StructureCheckResult.START_NOT_PRESENT) continue;
+                CargoSavedData.Terminal terminal = new CargoSavedData.Terminal(pos, centre, false, site.kind());
+                data.terminals.put(pos, terminal); found.put(pos, terminal); added = true;
+            }
+        }
+        if (added) data.setDirty();
+        return new ArrayList<>(found.keySet());
+    }
+
+    /**
+     * The recorded terminals in {@code dimension} within {@code [min, max]} of {@code from} whose kind is one of {@code sites}' kinds: every
+     * generated one, and each predicted one that is neither {@linkplain #shadowed shadowed} nor {@linkplain #retired retired} for its kind.
+     */
+    static Map<GlobalPos, CargoSavedData.Terminal> known(CargoSavedData data, ResourceKey<Level> dimension, BlockPos from, int min, int max, List<Site> sites) {
+        Set<CargoSavedData.TerminalKind> kinds = EnumSet.noneOf(CargoSavedData.TerminalKind.class);
+        for (Site site : sites) kinds.add(site.kind());
         Map<GlobalPos, CargoSavedData.Terminal> found = new LinkedHashMap<>();
         for (CargoSavedData.Terminal t : data.terminals.values())
-            if (t.pos().dimension().equals(level.dimension()) && inBand(from, t.pos().pos(), min, max) && (t.generated() || !shadowed(data.terminals.values(), t.pos(), t.kind()) && !retired(data.retired, t.pos(), t.kind()))) found.put(t.pos(), t);
-        if (placement != null) {
-            boolean added = false;
-            for (ChunkPos chunk : predicted(level, placement, from, min, max)) {
-                BlockPos centre = middle(chunk, level.getSeaLevel());
-                GlobalPos pos = GlobalPos.of(level.dimension(), centre);
-                if (found.containsKey(pos) || data.terminals.containsKey(pos) || !inBand(from, centre, min, max) || shadowed(data.terminals.values(), pos, CargoSavedData.TerminalKind.OUTPOST) || retired(data.retired, pos, CargoSavedData.TerminalKind.OUTPOST)) continue;
-                if (level.structureManager().checkStructurePresence(chunk, structure.get().value(), placement, false) == StructureCheckResult.START_NOT_PRESENT) continue;
-                CargoSavedData.Terminal site = new CargoSavedData.Terminal(pos, centre, false);
-                data.terminals.put(pos, site); found.put(pos, site); added = true;
-            }
-            if (added) data.setDirty();
-        }
-        return new ArrayList<>(found.keySet());
+            if (kinds.contains(t.kind()) && t.pos().dimension().equals(dimension) && inBand(from, t.pos().pos(), min, max)
+                    && (t.generated() || !shadowed(data.terminals.values(), t.pos(), t.kind()) && !retired(data.retired, t.pos(), t.kind()))) found.put(t.pos(), t);
+        return found;
     }
 
     /** Drops every recorded ungenerated (predicted) terminal of this kind in {@code dimension}, dirtying the data if any went; returns whether any did. */
@@ -72,7 +109,7 @@ public final class TerminalSites {
     }
 
     /**
-     * The outpost placement this level's generator actually uses, or null when it places none (a Superflat or custom generator without
+     * The placement this level's generator actually uses for a structure, or null when it places none (a Superflat or custom generator without
      * our structure set, or "Generate structures" off), so no site is predicted there.
      */
     static RandomSpreadStructurePlacement placement(boolean generateStructures, List<StructurePlacement> placements) {
@@ -86,11 +123,11 @@ public final class TerminalSites {
     }
 
     /**
-     * The chunk each placement region would start an outpost in, for the regions reaching {@code max} blocks of {@code from}, kept when its middle is within {@code [min, max]} horizontally; nearest first.
+     * The chunk each placement region would start a structure in, for the regions reaching {@code max} blocks of {@code from}, kept when its middle is within {@code [min, max]} horizontally; nearest first.
      * {@link RandomSpreadStructurePlacement#getPotentialStructureChunk} takes the coordinates of any chunk in a region, as vanilla's locate passes them, not the region's index.
      * At most {@link #MAX_REGIONS} regions are walked, in a square around the region holding {@code from}, so a cap keeps the closest sites.
      */
-    static List<ChunkPos> candidateChunks(long seed, RandomSpreadStructurePlacement placement, BlockPos from, int min, int max) {
+    public static List<ChunkPos> candidateChunks(long seed, RandomSpreadStructurePlacement placement, BlockPos from, int min, int max) {
         int spacing = placement.spacing(), reach = ((int) Math.sqrt(MAX_REGIONS) - 1) / 2;
         int cx = Math.floorDiv(from.getX() >> 4, spacing), cz = Math.floorDiv(from.getZ() >> 4, spacing);
         int minRx = Math.max(cx - reach, Math.floorDiv((from.getX() - max) >> 4, spacing)), maxRx = Math.min(cx + reach, Math.floorDiv((from.getX() + max) >> 4, spacing));

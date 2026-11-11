@@ -72,4 +72,10 @@ class TerminalKindTest {
         assertEquals(TerminalKind.OUTPOST, back.terminals.get(OUTPOST).kind());
         assertEquals(Set.of(new CargoSavedData.RetiredSite(HARBOUR, TerminalKind.OUTPOST)), back.retired);
     }
+    @Test void eachWalkListsOnlyTerminalsOfItsOwnKinds() {
+        CargoSavedData data = predicted(); data.registerTerminal(HARBOUR, HARBOUR.pos(), TerminalKind.HARBOUR); data.registerTerminal(OUTPOST, OUTPOST.pos());
+        BlockPos from = new BlockPos(0, 64, 0);
+        assertEquals(Set.of(HARBOUR), TerminalSites.known(data, Level.OVERWORLD, from, 1, 6000, List.of(TerminalSites.HARBOUR_SITE)).keySet(), "the harbour list never names an outpost");
+        assertEquals(Set.of(HARBOUR, OUTPOST), TerminalSites.known(data, Level.OVERWORLD, from, 1, 6000, TerminalSites.SITES).keySet());
+    }
 }
