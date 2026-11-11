@@ -39,9 +39,10 @@ class CargoPersistenceFuzzTest {
         Contract c = new Contract(Fuzz.edgyLong(r), pos(r), pos(r), r.nextInt(7) - 1, Fuzz.pick(r, CrateRank.values()), key(r), pods, Fuzz.edgyLong(r), Fuzz.edgyInt(r));
         for (int i = 0; i < pods; i++) switch (r.nextInt(3)) { case 0 -> c.delivered.add(i); case 1 -> c.lost.add(i); default -> {} }
         c.anyReduced = r.nextBoolean();
+        c.premium = r.nextBoolean();
         return c;
     }
-    static Offer offer(Random r) { return new Offer(Fuzz.edgyLong(r), pos(r), Fuzz.edgyInt(r), Fuzz.pick(r, CrateRank.values()), key(r), Fuzz.pick(r, 1, 4, 1 + r.nextInt(Contract.MAX_PODS)), Fuzz.edgyInt(r), Fuzz.edgyInt(r)); }
+    static Offer offer(Random r) { return new Offer(Fuzz.edgyLong(r), pos(r), Fuzz.edgyInt(r), Fuzz.pick(r, CrateRank.values()), key(r), Fuzz.pick(r, 1, 4, 1 + r.nextInt(Contract.MAX_PODS)), Fuzz.edgyInt(r), Fuzz.edgyInt(r), r.nextBoolean()); }
 
     static CargoProfile profile(Random r, List<GlobalPos> boards) {
         CargoProfile p = new CargoProfile(); p.reputation = Fuzz.edgyInt(r); p.spent = Fuzz.edgyInt(r);
@@ -62,7 +63,7 @@ class CargoPersistenceFuzzTest {
         assertEquals(a.id, b.id); assertEquals(a.origin, b.origin); assertEquals(a.destination, b.destination); assertEquals(a.rankLevel, b.rankLevel);
         assertEquals(a.crate, b.crate); assertEquals(a.cargoKey, b.cargoKey); assertEquals(a.pods, b.pods); assertEquals(a.deadline, b.deadline);
         assertEquals(a.reputationPerPod, b.reputationPerPod); assertEquals(a.delivered, b.delivered); assertEquals(a.lost, b.lost); assertEquals(a.anyReduced, b.anyReduced);
-        assertEquals(a.settled(), b.settled());
+        assertEquals(a.premium, b.premium); assertEquals(a.settled(), b.settled());
     }
     static void assertSameProfile(CargoProfile a, CargoProfile b) {
         assertEquals(a.reputation, b.reputation); assertEquals(a.spent, b.spent); assertEquals(a.offers, b.offers); assertEquals(a.offersRefreshed, b.offersRefreshed);

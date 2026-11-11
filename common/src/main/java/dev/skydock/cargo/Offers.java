@@ -10,6 +10,8 @@ import java.util.function.Supplier;
 /** Offer generation for a terminal's contract board. Pure: no world access. */
 public final class Offers {
     public static final int BOARD_SIZE = 3;
+    /** The lowest player rank (Mate) shown a premium board at a harbour, and the most pods a premium offer carries. */
+    public static final int PREMIUM_RANK = 2, PREMIUM_MAX_PODS = 4;
     public static final long DAY_TICKS = 24000;
     private static final int BLOCKS_PER_EXTRA_DAY = 2000;
     private Offers() {}
@@ -24,18 +26,43 @@ public final class Offers {
      * A slot with no destination at all is left out.
      */
     public static List<Offer> generate(GlobalPos at, int playerRank, List<GlobalPos> destinations, Supplier<List<GlobalPos>> wider, RandomSource random, LongSupplier ids, List<String> cargoNames) {
+        return board(at, playerRank, List.of(), destinations, wider, random, ids, cargoNames);
+    }
+
+    /**
+     * A harbour's premium board: {@link #generate}'s three slots and draws, but each slot takes a random harbour in its band, else a random
+     * outpost in its band, else {@code generate}'s fallback over both lists and {@code wider}; every offer is made {@linkplain #premium premium}.
+     */
+    public static List<Offer> generatePremium(GlobalPos at, int playerRank, List<GlobalPos> harbours, List<GlobalPos> outposts, Supplier<List<GlobalPos>> wider, RandomSource random, LongSupplier ids, List<String> cargoNames) {
+        return board(at, playerRank, harbours, outposts, wider, random, ids, cargoNames).stream().map(Offers::premium).toList();
+    }
+
+    /** A premium copy of the offer: a crate one rank up (at most Aether), one more pod (at most {@link #PREMIUM_MAX_PODS}), one more day and half again the reputation. */
+    public static Offer premium(Offer offer) {
+        CrateRank crate = CrateRank.values()[Math.min(offer.crate().ordinal() + 1, CrateRank.AETHER.ordinal())];
+        int reputation = (int) Math.min(Integer.MAX_VALUE, Math.round(offer.reputationPerPod() * 1.5));
+        return new Offer(offer.id(), offer.destination(), offer.rankLevel(), crate, offer.cargoKey(), Math.min(PREMIUM_MAX_PODS, offer.pods() + 1),
+                offer.deadlineDays() + 1, reputation, true);
+    }
+
+    private static List<Offer> board(GlobalPos at, int playerRank, List<GlobalPos> preferredDestinations, List<GlobalPos> destinations, Supplier<List<GlobalPos>> wider,
+                                     RandomSource random, LongSupplier ids, List<String> cargoNames) {
         if (cargoNames.isEmpty()) return List.of();
-        List<GlobalPos> candidates = eligible(at, destinations);
+        List<GlobalPos> preferred = eligible(at, preferredDestinations), candidates = eligible(at, destinations);
         List<GlobalPos> farther = new ArrayList<>(); boolean[] searched = {false};
         Supplier<List<GlobalPos>> far = () -> {
-            if (!searched[0]) { searched[0] = true; farther.addAll(candidates); for (GlobalPos d : eligible(at, wider.get())) if (!farther.contains(d)) farther.add(d); }
+            if (!searched[0]) {
+                searched[0] = true; farther.addAll(preferred);
+                for (GlobalPos d : candidates) if (!farther.contains(d)) farther.add(d);
+                for (GlobalPos d : eligible(at, wider.get())) if (!farther.contains(d)) farther.add(d);
+            }
             return farther;
         };
         int top = CargoRanks.ranks().getLast().level();
         int rank = Math.max(1, Math.min(playerRank, top));
         int[] levels = { rank, Math.min(rank + 1, top), 1 + random.nextInt(rank) };
         List<Offer> out = new ArrayList<>();
-        for (int level : levels) { Offer o = make(at, CargoRanks.byLevel(level), candidates, far, random, ids, cargoNames); if (o != null) out.add(o); }
+        for (int level : levels) { Offer o = make(at, CargoRanks.byLevel(level), preferred, candidates, far, random, ids, cargoNames); if (o != null) out.add(o); }
         return out;
     }
 
@@ -58,9 +85,10 @@ public final class Offers {
         return beyond != null ? beyond : below;
     }
 
-    private static Offer make(GlobalPos at, Rank rank, List<GlobalPos> candidates, Supplier<List<GlobalPos>> far, RandomSource random, LongSupplier ids, List<String> cargoNames) {
-        List<GlobalPos> band = new ArrayList<>();
-        for (GlobalPos d : candidates) { double dist = distance(at.pos(), d.pos()); if (dist >= rank.minDistance() && dist <= rank.maxDistance()) band.add(d); }
+    /** One slot: a random destination in the rank's band from {@code preferred}, else from {@code candidates}, else the fallback. */
+    private static Offer make(GlobalPos at, Rank rank, List<GlobalPos> preferred, List<GlobalPos> candidates, Supplier<List<GlobalPos>> far, RandomSource random, LongSupplier ids, List<String> cargoNames) {
+        List<GlobalPos> band = band(at, rank, preferred);
+        if (band.isEmpty()) band = band(at, rank, candidates);
         // A fallback destination keeps the slot's rank (so it can be accepted) but pays, rewards and allows time for the distance it covers.
         GlobalPos destination; Rank pay = rank;
         if (!band.isEmpty()) destination = band.get(random.nextInt(band.size()));
@@ -74,6 +102,12 @@ public final class Offers {
         int days = pay.deadlineDays() + (int) (distance / BLOCKS_PER_EXTRA_DAY);
         String cargo = cargoNames.get(random.nextInt(cargoNames.size()));
         return new Offer(ids.getAsLong(), destination, rank.level(), pay.crate(), cargo, pods, days, CargoRanks.reputation(pay, distance));
+    }
+
+    private static List<GlobalPos> band(GlobalPos at, Rank rank, List<GlobalPos> destinations) {
+        List<GlobalPos> band = new ArrayList<>();
+        for (GlobalPos d : destinations) { double dist = distance(at.pos(), d.pos()); if (dist >= rank.minDistance() && dist <= rank.maxDistance()) band.add(d); }
+        return band;
     }
 
     /**

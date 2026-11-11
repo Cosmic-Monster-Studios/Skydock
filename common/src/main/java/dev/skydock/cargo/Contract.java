@@ -14,6 +14,8 @@ public final class Contract {
     public final String cargoKey; public final int pods, reputationPerPod; public final long deadline;
     public final Set<Integer> delivered = new TreeSet<>(), lost = new TreeSet<>();
     public boolean anyReduced;
+    /** Whether it was taken from a harbour's premium board. */
+    public boolean premium;
 
     public Contract(long id, GlobalPos origin, GlobalPos destination, int rankLevel, CrateRank crate, String cargoKey, int pods, long deadline, int reputationPerPod) {
         this.id = id; this.origin = origin; this.destination = destination; this.rankLevel = rankLevel; this.crate = crate;
@@ -41,6 +43,7 @@ public final class Contract {
         tag.putInt("Rank", rankLevel); tag.putString("Crate", crate.name()); tag.putString("Cargo", cargoKey); tag.putInt("Pods", pods); tag.putLong("Deadline", deadline);
         tag.putInt("Reputation", reputationPerPod);
         tag.putIntArray("Delivered", ints(delivered)); tag.putIntArray("Lost", ints(lost)); tag.putBoolean("AnyReduced", anyReduced);
+        if (premium) tag.putBoolean("Premium", true);
         return tag;
     }
     public static Contract load(CompoundTag tag) {
@@ -54,6 +57,7 @@ public final class Contract {
         for (int i : tag.getIntArray("Delivered")) if (i >= 0 && i < pods) c.delivered.add(i);
         for (int i : tag.getIntArray("Lost")) if (i >= 0 && i < pods && !c.delivered.contains(i)) c.lost.add(i);
         c.anyReduced = tag.getBoolean("AnyReduced");
+        c.premium = tag.getBoolean("Premium");
         return c;
     }
 }
