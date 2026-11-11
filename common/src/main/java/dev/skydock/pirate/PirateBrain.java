@@ -240,6 +240,8 @@ public final class PirateBrain implements Autopilot.Controller {
     private boolean terrainTouch;
     /** The side of its target it keeps station on (1 starboard, -1 port, 0 the side it is on), and how often a ship in the way moved it. */
     private int stationSide, sideMoves;
+    /** The end of its target it rounds to reach a station moved to the other side: 1 the bow, -1 the stern, away from the ship in the way. */
+    private int crossEnd = 1;
     /** The game time before which it does not try to hook a pod again, after a steal whose write failed. */
     private long hookAgainAt = Long.MIN_VALUE;
 
@@ -304,13 +306,24 @@ public final class PirateBrain implements Autopilot.Controller {
      * target's course that it keeps pace and never closes on it along.
      */
     static Command engage(Vec3 pirate, Hull pirateHull, Vec3 target, Hull targetHull, double targetYaw, double targetSpeed, double cap) {
-        return engage(pirate, pirateHull, target, targetHull, targetYaw, targetSpeed, cap, 0);
+        return engage(pirate, pirateHull, target, targetHull, targetYaw, targetSpeed, cap, 0, 1);
     }
-    /** The same with its station on side {@code stationSide} of the target (1 starboard, -1 port, 0 the side it is on). */
-    static Command engage(Vec3 pirate, Hull pirateHull, Vec3 target, Hull targetHull, double targetYaw, double targetSpeed, double cap, int stationSide) {
+    /**
+     * The same with its station on side {@code stationSide} of the target (1 starboard, -1 port, 0 the side it is on). On the other side
+     * and outside the lane, it first rounds the target's bow ({@code crossEnd} 1) or stern (-1; always, for a moving target), a station's
+     * distance beyond it, rather than flying straight across through whatever stood on its old station.
+     */
+    static Command engage(Vec3 pirate, Hull pirateHull, Vec3 target, Hull targetHull, double targetYaw, double targetSpeed, double cap, int stationSide, int crossEnd) {
         Vec3 f = ShipPose.rotate(new Vec3(0, 0, -1), targetYaw), r = ShipPose.rotate(new Vec3(1, 0, 0), targetYaw);
         double abeam = pirate.subtract(target).dot(r);
         double side = stationSide != 0 ? stationSide : abeam >= 0 ? 1 : -1;
+        if (abeam * side < 0 && Math.abs(abeam) >= lane(pirateHull, targetHull) && cap > 0) {
+            // a moving target is rounded astern: at most 90% of its speed, it could never get round the bow
+            int end = targetSpeed > GRAB_MIN ? -1 : crossEnd;
+            Vec3 round = target.add(f.scale(end * (targetHull.halfLength() + station(pirateHull, targetHull)))).add(0, STATION_RISE, 0);
+            return new Command(bearing(pirate, round), round.y, Math.clamp(Math.max(targetSpeed, 0) + Math.hypot(round.x - pirate.x, round.z - pirate.z) * ALONG_GAIN, GRAB_MIN, cap),
+                    Telegraph.STOP);
+        }
         if (Math.abs(abeam) < lane(pirateHull, targetHull) && cap > 0) {
             double bear = Math.max(MAX_BEAR, Math.toDegrees(Math.acos(Math.clamp(targetSpeed / cap, 0, 1))));
             return new Command(Mth.positiveModulo(targetYaw + side * bear, 360), target.y + STATION_RISE, cap, Telegraph.STOP);
@@ -486,11 +499,16 @@ public final class PirateBrain implements Autopilot.Controller {
     int awayFrom(Vec3 bystander, Ship target) {
         if (sideMoves >= SIDE_MOVES) return stationSide;
         sideMoves++;
+        crossEnd = endAway(bystander, PirateDirector.centre(target), target.pose.yaw());
         return sideAway(bystander, PirateDirector.centre(target), target.pose.yaw());
     }
     /** The side of a target at {@code target}, heading {@code yaw}, away from a ship at {@code bystander}: 1 starboard, -1 port. */
     static int sideAway(Vec3 bystander, Vec3 target, double yaw) {
         return bystander.subtract(target).dot(ShipPose.rotate(new Vec3(1, 0, 0), yaw)) >= 0 ? -1 : 1;
+    }
+    /** The end of a target at {@code target}, heading {@code yaw}, away from a ship at {@code bystander}: 1 the bow, -1 the stern. */
+    static int endAway(Vec3 bystander, Vec3 target, double yaw) {
+        return bystander.subtract(target).dot(ShipPose.rotate(new Vec3(0, 0, -1), yaw)) > 0 ? -1 : 1;
     }
     static int backOutSign(Body pirate, Body target) {
         double a = Math.toRadians(pirate.yaw());
@@ -621,7 +639,7 @@ public final class PirateBrain implements Autopilot.Controller {
                 if (target == null) yield null;
                 Vec3 forward = ShipPose.rotate(new Vec3(0, 0, -1), target.pose.yaw());
                 yield engage(me, Hull.of(ship), PirateDirector.centre(target), Hull.of(target), target.pose.yaw(), target.velocity.dot(forward),
-                        speedCap(ShipPhysics.installedMaxSpeed(target)), stationSide);
+                        speedCap(ShipPhysics.installedMaxSpeed(target)), stationSide, crossEnd);
             }
             // with the pod gone (hooked, landed, netted or caught) it keeps its last holds, which were steered clear of the target, until
             // the next look moves its state on; heading at the target's centre from 4 blocks off would ram it
