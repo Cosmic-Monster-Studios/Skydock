@@ -2331,6 +2331,20 @@ def funnels(ship, stacks, deck, courses=7):
             ship.remove(sx, y, sz)
 
 
+def stack(ship, stacks, deck, courses):
+    """A pirate's smokestack over each steam engine's uptake: a plain black ring of plating `courses` high round its opening in the deck,
+    banded in brass one course under its mouth, then its smoke cell and everything above it open to the sky."""
+    for sx, sy, sz in stacks:
+        for k in range(1, courses + 1):
+            for dx in range(-1, 2):
+                for dz in range(-1, 2):
+                    if dx or dz:
+                        ship.put(sx + dx, deck + k, sz + dz, "brass" if k == courses - 1 else "black")
+    for sx, sy, sz in stacks:
+        for y in range(sy, ship.box[1] + 1):
+            ship.remove(sx, y, sz)
+
+
 def ladder(ship, x, y0, y1, z, facing):
     """A rope ladder from y0 up to y1, cutting through any floor on the way; its back rests on the cell opposite its facing."""
     for y in range(y0, y1 + 1):
@@ -3126,16 +3140,16 @@ def tear_open(cells, tears):
     return kept
 
 
-def gasbag(ship, cx, yc, z0, z1, rx, ry, lift, hoops=(), tear=14, rents=()):
+def gasbag(ship, cx, yc, z0, z1, rx, ry, lift, hoops=(), tear=22, rents=()):
     """A torn black gasbag: a long envelope with blunt ends round the axis x = cx, y = yc, from row z0 to row z1, its half-width rx and
-    half-height ry at the middle. Its skin is black wool, banded in brass at the rows in `hoops`. Above the axis the skin is torn open where
-    torn() says so, and each rent (x, y0, y1, z0, z1) slits it open over those heights and rows, so the hollow inside shows through.
+    half-height ry at the middle, tapering to a point at either end. Its skin is black wool, banded in brass at the rows in `hoops`. From a
+    cell under the axis upward the skin is torn open where torn() says so, and each rent (x, y0, y1, z0, z1) slits it open over those heights and rows, so the hollow inside shows through.
     The first `lift` cells of the inside, lowest first and nearest the axis first, are lift cells lying on the skin's floor. Returns the
     skin's cells."""
     zm, half = (z0 + z1) / 2, (z1 - z0) / 2 + .5
     body = set()
     for z in range(z0, z1 + 1):
-        k = (1 - abs((z - zm) / half) ** 2.5) ** .4
+        k = (1 - abs((z - zm) / half) ** 2) ** .5
         for x in range(cx - rx - 1, cx + rx + 2):
             for y in range(math.floor(yc - ry) - 1, math.ceil(yc + ry) + 2):
                 if ((x - cx) / (rx * k + .4)) ** 2 + ((y - yc) / (ry * k + .4)) ** 2 <= 1:
@@ -3146,7 +3160,7 @@ def gasbag(ship, cx, yc, z0, z1, rx, ry, lift, hoops=(), tear=14, rents=()):
     gas = sorted(body - skin, key=lambda p: (p[1], abs(p[0] - cx), p[2], p[0]))[:lift]
     slits = {(x, y, z) for x, y0, y1, r0, r1 in rents for y in range(y0, y1 + 1) for z in range(r0, r1 + 1)}
     tears = [p for p in sorted(skin, key=lambda p: (p[2], p[1], p[0])) if p[2] not in hoops
-             and (p in slits or p[2] not in (z0, z1) and p[1] > yc and torn(*p, tear))]
+             and (p in slits or p[2] not in (z0, z1) and p[1] > yc - 1 and torn(*p, tear))]
     kept = tear_open(skin | set(gas), tears)
     for x, y, z in sorted(skin & kept, key=lambda p: (p[1], p[2], p[0])):
         ship.put(x, y, z, "brass" if z in hoops else "black_wool")
@@ -3328,7 +3342,7 @@ def pirate_magpie():
             ship.put(x, walk, z, "brass", replace=True)
 
     # The gasbag over the deck, on four chains, and its tail fins with the magpie's white flash.
-    skin = gasbag(ship, cx, 7.5, 3, 12, 3, 2, lift=20, hoops=(5, 10), rents=((cx - 3, 7, 8, 6, 8), (cx + 3, 8, 8, 7, 9)))
+    skin = gasbag(ship, cx, 7.5, 3, 12, 3, 2, lift=20, hoops=(8,), rents=((cx - 3, 7, 8, 6, 8), (cx + 3, 8, 8, 7, 9)))
     rig(ship, [(cx - 1, 5), (cx + 1, 5), (cx - 1, 10), (cx + 1, 10)], walk, 5)
     for z in (11, 12):
         for side in (-1, 1):
@@ -3352,7 +3366,7 @@ def pirate_magpie():
     jet(ship, "steam", ox, oy, length - 1, "south", replace=True)
     jet(ship, "steam", cx - reach, floor, cross, "west", replace=True)
     jet(ship, "steam", cx + reach, floor, cross, "east", replace=True)
-    funnels(ship, smoke_cells("steam_engine_small", cx, floor, zc), walk, courses=4)
+    stack(ship, smoke_cells("steam_engine_small", cx, floor, zc), walk, courses=3)
 
     # The stern: railings round the after deck, a lantern, and the black flag on its staff.
     for x, z in sorted(edge_cells(deck_plan), key=lambda p: (p[1], p[0])):
@@ -3371,7 +3385,7 @@ def pirate_black_kestrel():
     """The Brig pirate, 15 x 13 x 31: a black brig with a brass hooked beak for a stem, a gunmetal armour band at the waterline, black
     plating with brass portholes and a brass gunwale. Two torn black gasbags ride either side of the centre line like half-folded wings,
     each slung from two masts by crossbars, the after mast flying the black flag. In the waist, four aether cannons, two a side, fire
-    through ports in a black bulwark with a brass cap rail and brass jambs. The forecastle carries the lit searchlight and the mooring
+    through ports in a black bulwark two high with brass jambs. The forecastle carries the lit searchlight and the mooring
     clamp over a crew space; aft, the poop deck roofs the engine house and the captain's cabin with its stern windows, where the loot chest
     stands. The medium steam engine stands in the house with its controls to the bow over the hold, its funnel rising through the poop
     beside the helm; steam pipes along the keel feed two transom jets and a side jet each side of the stern."""
@@ -3417,11 +3431,11 @@ def pirate_black_kestrel():
     for x in (cx - 1, cx + 1):
         ship.put(x, poop, 1, "brass", replace=True)
 
-    # The waist (z 8-20): a black bulwark under a brass cap rail, with two aether cannons a side at z 12 and z 18 in ports with brass jambs.
+    # The waist (z 8-20): a black bulwark two high, with two aether cannons a side at z 12 and z 18 in ports with brass jambs.
     for x, z in sorted(rim, key=lambda p: (p[1], p[0])):
         if 8 <= z <= 20:
             ship.put(x, walk, z, "black")
-            ship.put(x, walk + 1, z, "brass")
+            ship.put(x, walk + 1, z, "black")
     for z in (12, 18):
         for x, facing in ((0, "west"), (14, "east")):
             gun(ship, x, walk, z, facing)
@@ -3435,7 +3449,7 @@ def pirate_black_kestrel():
 
     # The gasbags: one each side of the centre line, slung from crossbars on two masts; the black flag on the after mast.
     for bx, rents in ((3, ((1, 10, 11, 9, 11), (2, 12, 12, 14, 16))), (11, ((13, 10, 10, 12, 15), (12, 11, 12, 7, 8)))):
-        gasbag(ship, bx, 10.5, 5, 20, 2, 1.5, lift=22, hoops=(7, 13, 18), rents=rents)
+        gasbag(ship, bx, 10.5, 4, 21, 2, 2, lift=22, hoops=(9, 16), rents=rents)
     for z in (9, 16):
         for y in range(walk, 13):
             ship.put(cx, y, z, "log")
@@ -3477,7 +3491,7 @@ def pirate_black_kestrel():
         ship.put(x, walk + 1, length - 1, "porthole", replace=True)
 
     # The poop deck: the funnel through it over the engine's stack, the helm beside it, railings and a lantern at the taffrail.
-    funnels(ship, smoke_cells("steam_engine_medium", cx, floor, zc), poop, courses=4)
+    stack(ship, smoke_cells("steam_engine_medium", cx, floor, zc), poop, courses=3)
     ship.put(cx - 4, poop + 1, 23, "helm")
     ship.put(cx - 4, poop + 1, 21, "telegraph")
     ship.put(cx - 3, poop + 1, 29, "hull_lantern")
@@ -3509,7 +3523,7 @@ def wing(ship, root, y, z0, z1, sweep, span, side, tear=30):
 
 def pirate_grim_albatross(steam=False):
     """The Cruiser pirate, 21 x 15 x 41: a long black galleon. Its hull is gunmetal armour at the waterline and black plating above, with
-    a brass gunwale, and a lower gun deck inside it fires six aether cannons, three a side, through brass-framed ports in the black side.
+    a brass gunwale, and a lower gun deck inside it fires six aether cannons, three a side, through ports between brass jambs in the black side.
     One great torn gasbag rides high on chains over the main deck, banded in brass, and from its flanks spread two ragged wings on brass
     spars, swept back like an albatross's. An iron automaton leans from the stem under the lit searchlight and the mooring clamp; aft,
     the armoured bridge with canopy-glass slits holds the helm and the telegraph and flies the black flag. Below, the hold carries the
@@ -3532,7 +3546,7 @@ def pirate_grim_albatross(steam=False):
     outlets = [engine(ship, design, x, floor, zc) for design, x in mounts]
 
     # The hull: armour at the waterline (y 1-2), black plating above with the gun deck's ports, a brass gunwale under the main deck.
-    gun_rows = (14, 19, 24)
+    gun_rows = (13, 19, 25)
     pirate_hull(ship, halves, cx, {
         0: (3, 3, 37, lambda x, y, z: "armour"),
         1: (2, 1, 39, lambda x, y, z: "armour"),
@@ -3546,11 +3560,14 @@ def pirate_grim_albatross(steam=False):
     deck_plan = {(x, z) for (x, y, z) in ship.cells if y == deck}
     rim = edge_cells(deck_plan)
 
-    # The gun deck: three cannons a side in brass-framed ports, lanterns hung from the deck beams, a bulkhead aft of it with a doorway.
+    # The gun deck: three cannons a side in ports between brass jambs, lanterns hung from the deck beams, a bulkhead aft of it with a doorway.
     for z in gun_rows:
         for x, facing in ((0, "west"), (20, "east")):
             gun(ship, x, gundeck + 1, z, facing)
-            gun_port(ship, x, gundeck + 1, z, facing, trim="brass")
+            gun_port(ship, x, gundeck + 1, z, facing)
+            for j in (z - 2, z + 2):
+                for y in (gundeck + 1, gundeck + 2):
+                    ship.put(x, y, j, "brass", replace=True)
         for x in (cx - 5, cx + 5):
             ship.put(x, deck - 1, z, "lamp", hanging="true")
     for x in range(cx - halves[27] + 1, cx + halves[27]):
@@ -3570,9 +3587,9 @@ def pirate_grim_albatross(steam=False):
     for x, z in sorted(rim, key=lambda p: (p[1], p[0])):
         if z >= 7 and (x, deck + 1, z) not in ship.cells:
             ship.put(x, deck + 1, z, "black")
-    gasbag(ship, cx, 12, 4, 23, 5, 2.5, lift=84, hoops=(7, 13, 19), rents=((cx - 3, 13, 14, 9, 12), (cx + 4, 13, 13, 15, 18), (cx, 14, 14, 16, 17)))
+    gasbag(ship, cx, 12, 4, 23, 5, 2.5, lift=84, hoops=(9, 18), rents=((cx - 3, 13, 14, 9, 12), (cx + 4, 13, 13, 15, 18), (cx, 14, 14, 16, 17)))
     for side in (-1, 1):
-        wing(ship, cx + side * 5, 12, 9, 17, 1, 5, side)
+        wing(ship, cx + side * 5, 12, 9, 17, 1, 5, side, tear=18)
     rig(ship, [(x, z) for x in (cx - 2, cx + 2) for z in (7, 13, 19)], deck + 1)
 
     # The bridge (x 7-13, z 24-28): armour corners and black walls with canopy-glass slits, a black roof rimmed in brass, the helm and the
@@ -3626,13 +3643,28 @@ def pirate_grim_albatross(steam=False):
     jet(ship, era, cx - reach, run, cross, "west", replace=True)
     jet(ship, era, cx + reach, run, cross, "east", replace=True)
     if steam:
-        funnels(ship, [c for design, x in mounts for c in smoke_cells(design, x, floor, zc)], deck, courses=5)
+        stack(ship, [c for design, x in mounts for c in smoke_cells(design, x, floor, zc)], deck, courses=4)
 
     # The after deck: railings, a lantern each side, the stern lantern.
     for x, z in sorted(rim, key=lambda p: (p[1], p[0])):
         if z >= 29 and (x, deck + 1, z) in ship.cells and ship.cells[(x, deck + 1, z)][0] == "skydock:riveted_plating":
             ship.put(x, deck + 2, z, "railing")
     ship.put(cx, deck + 1, length - 2, "hull_lantern")
+
+    # Deck gear aft, clear of the twin's stacks: the cargo hatch in a black coaming, the capstan, and barrels lashed by the bulwarks.
+    for x in range(cx - 2, cx + 3):
+        for z in range(34, 38):
+            if x in (cx - 2, cx + 2) or z in (34, 37):
+                ship.put(x, deck + 1, z, "black")
+            else:
+                ship.put(x, deck + 1, z, "dark_trapdoor", half="bottom")
+    ship.put(cx, deck + 1, 31, "log")
+    ship.put(cx, deck + 2, 31, "dark_fence")
+    for x in (2, 3, 17, 18):
+        for z in range(30, 34):
+            ship.put(x, deck + 1, z, "barrel", facing="up")
+            if z in (31, 32) and x in (2, 18):
+                ship.put(x, deck + 2, z, "barrel", facing="up")
 
     resolve_neighbours(ship)
     return ship
@@ -3642,7 +3674,7 @@ def pirate_leviathan():
     """The Dreadnought pirate and flagship, 29 x 20 x 59: a slab-sided black ironclad. Gunmetal armour runs the waterline and the whole
     citadel, black plating the rest of the hull under a brass gunwale; an armoured ram juts under the dragon figurehead, with a wither
     skull either side of the stem. The citadel stands on the main deck from z 15 to z 42, its sides flush with the hull's, and fires ten
-    aether cannons, five a side, through brass-framed ports, with charge barrels down its middle and lanterns hung over every crew. Two
+    aether cannons, five a side, through dark ports in the armour, with charge barrels down its middle and lanterns hung over every crew. Two
     great torn gasbags ride in tandem over it on chains, banded in brass, and between them the armoured bridge tower rises from the
     citadel roof with the helm, the telegraph and canopy-glass slits. The raised forecastle carries the lit searchlight and the mooring
     clamp; aft, the sterncastle holds the captain's cabin with the loot chest behind brass stern windows, and the black flag flies over its
@@ -3679,7 +3711,7 @@ def pirate_leviathan():
         ship.put(x, deck - 2, 1, "skull", facing=facing)
 
     # The citadel: armour walls three high on the hull's sides and across both ends, a black roof rimmed in brass, five cannons a side in
-    # brass-framed ports, archways fore and aft, charge barrels down the middle, lanterns hung over the crews.
+    # ports in the armour, archways fore and aft, charge barrels down the middle, lanterns hung over the crews.
     guns = (18, 23, 28, 33, 38)
     for z in range(c0, c1 + 1):
         for x in range(cx - halves[z], cx + halves[z] + 1):
@@ -3691,7 +3723,7 @@ def pirate_leviathan():
     for z in guns:
         for x, facing in ((cx - halves[z], "west"), (cx + halves[z], "east")):
             gun(ship, x, deck + 1, z, facing)
-            gun_port(ship, x, deck + 1, z, facing, trim="brass")
+            gun_port(ship, x, deck + 1, z, facing)
         for x in (cx - halves[z] + 3, cx + halves[z] - 3):
             ship.put(x, top - 1, z, "lamp", hanging="true")
     for z in (c0, c1):
@@ -3743,8 +3775,8 @@ def pirate_leviathan():
 
     # The two gasbags over the citadel, on chains from its roof and the decks.
     lift = 72
-    gasbag(ship, cx, 16.5, 3, 25, 7, 3, lift, hoops=(7, 13, 19), rents=((cx - 7, 17, 18, 9, 13), (cx + 6, 18, 19, 15, 19), (cx - 2, 19, 19, 11, 14)))
-    gasbag(ship, cx, 16.5, 32, 51, 7, 3, lift, hoops=(36, 42, 47), rents=((cx + 7, 17, 18, 38, 42), (cx - 6, 18, 19, 44, 47), (cx + 2, 19, 19, 34, 37)))
+    gasbag(ship, cx, 16.5, 3, 25, 7, 3, lift, hoops=(10, 18), rents=((cx - 7, 17, 18, 9, 13), (cx + 6, 18, 19, 15, 19), (cx - 2, 19, 19, 11, 14)))
+    gasbag(ship, cx, 16.5, 32, 51, 7, 3, lift, hoops=(38, 45), rents=((cx + 7, 17, 18, 38, 42), (cx - 6, 18, 19, 44, 47), (cx + 2, 19, 19, 34, 37)))
     rig(ship, [(x, z) for x in (cx - 4, cx + 4) for z in (16, 22, 35, 41)], top + 1)
     rig(ship, [(x, z) for x in (cx - 4, cx + 4) for z in (7,)], deck + 4)
     rig(ship, [(x, z) for x in (cx - 4, cx + 4) for z in (47,)], deck + 1)
