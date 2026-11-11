@@ -21,6 +21,14 @@ public final class ShipSavedData extends SavedData {
     /** Ship records that threw on load, kept exactly as saved and written back, so one bad record neither costs the rest nor is destroyed. */
     public final List<CompoundTag> quarantined = new ArrayList<>();
     public int nextRegion;
+    /** The shipyard regions NPC ships hold, by ship. NPC ships themselves are never saved; a region outlives its ship only until the next start wipes it. */
+    public final Map<UUID, NpcRegion> npcLive = new LinkedHashMap<>();
+    /** Regions an NPC ship gave back, wiped and ready for the next NPC ship. Player launches never take one, so {@link #nextRegion} only grows. */
+    public final Deque<Integer> npcFree = new ArrayDeque<>();
+    /** Regions run 0 to 999,999: past that the shipyard is full. */
+    static final int REGIONS = 1_000_000;
+    /** An NPC ship's region, its hull tier (for the wipe's envelope) and the cargo pods it holds; callers pass a mutable {@code stolen}. */
+    public record NpcRegion(UUID ship, int region, DockTier tier, List<dev.skydock.cargo.PodCargo> stolen) {}
     public static ShipSavedData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(ShipSavedData::new, ShipSavedData::load, null), "skydock_ships");
     }
@@ -96,13 +104,33 @@ public final class ShipSavedData extends SavedData {
     /** The shipyard corner of region {@code region}: regions are 256-block squares, 1,000 to a row. */
     static BlockPos yardOf(int region) { return new BlockPos((region % 1000) * 256, 64, (region / 1000) * 256); }
     static int regionOf(BlockPos yard) { return Math.floorDiv(yard.getZ(), 256) * 1000 + Math.floorDiv(yard.getX(), 256); }
+    /** A region for an NPC ship: a freed one first, else a new one; -1 when the shipyard is full. */
+    int takeNpcRegion() {
+        Integer free = npcFree.pollFirst();
+        if (free != null) { setDirty(); return free; }
+        if (nextRegion >= REGIONS) return -1;
+        setDirty(); return nextRegion++;
+    }
+    /** Gives an NPC ship's region back, once its hull is wiped. */
+    void freeNpcRegion(int region) { npcFree.addLast(region); setDirty(); }
+    /** Every live NPC entry, in order, with each region moved to the free list: what a start wipes. */
+    List<NpcRegion> releaseLive() {
+        List<NpcRegion> released = new ArrayList<>(npcLive.values());
+        npcLive.clear();
+        for (NpcRegion entry : released) npcFree.addLast(entry.region());
+        if (!released.isEmpty()) setDirty();
+        return released;
+    }
+    private static boolean inYard(int region) { return region >= 0 && region < REGIONS; }
     /** Loads each ship on its own. {@code nextRegion} never falls to a region a loaded or quarantined ship holds. */
     static ShipSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
-        ShipSavedData data = new ShipSavedData(); int highest = -1;
+        ShipSavedData data = new ShipSavedData(); int highest = -1, npcRecords = 0;
         for (Tag entry : tag.getList("Ships", Tag.TAG_COMPOUND)) {
             CompoundTag saved = (CompoundTag) entry;
             // any numeric tag, as getLong (and so Ship.loadPersisted) reads one, so a ship whose Yard was saved as another number still counts
             if (saved.contains("Yard", Tag.TAG_ANY_NUMERIC)) highest = Math.max(highest, regionOf(BlockPos.of(saved.getLong("Yard"))));
+            // This version never writes an NPC ship here, so one is dropped rather than quarantined; its region was still counted above.
+            if (ShipKind.parse(saved.getString("ShipKind")) != ShipKind.PLAYER) { npcRecords++; continue; }
             try {
                 Ship ship = Ship.loadPersisted(saved, registries);
                 if (!saved.contains("PivotX", Tag.TAG_DOUBLE) || !saved.contains("PivotZ", Tag.TAG_DOUBLE)
@@ -115,7 +143,34 @@ public final class ShipSavedData extends SavedData {
                 if (midTransfer(saved)) data.setDirty();
             }
         }
-        data.nextRegion = Math.max(tag.getInt("NextRegion"), highest + 1);
+        if (npcRecords > 0) {
+            Skydock.LOGGER.warn("Dropped {} NPC ship record(s) from the ship list; NPC ships are never saved as ships", npcRecords);
+            data.setDirty();
+        }
+        int npcHighest = -1;
+        for (Tag entry : tag.getList("NpcLive", Tag.TAG_COMPOUND)) {
+            CompoundTag saved = (CompoundTag) entry;
+            try {
+                if (!saved.contains("Region", Tag.TAG_ANY_NUMERIC)) throw new IllegalArgumentException("no region");
+                int region = saved.getInt("Region");
+                if (!inYard(region)) throw new IllegalArgumentException("region " + region + " is outside the shipyard");
+                // counted before the rest is read: the region may still hold a hull even when its entry is damaged
+                npcHighest = Math.max(npcHighest, region);
+                UUID ship = saved.getUUID("Ship");
+                DockTier tier = DockTier.valueOf(saved.getString("Tier"));
+                List<dev.skydock.cargo.PodCargo> stolen = new ArrayList<>();
+                for (Tag pod : saved.getList("Stolen", Tag.TAG_COMPOUND)) dev.skydock.cargo.PodCargo.load((CompoundTag) pod).ifPresent(stolen::add);
+                data.npcLive.put(ship, new NpcRegion(ship, region, tier, stolen));
+            } catch (RuntimeException e) {
+                Skydock.LOGGER.warn("Skipping unreadable NPC region {}", saved, e);
+                data.setDirty();
+            }
+        }
+        for (int region : tag.getIntArray("NpcFree")) {
+            if (!inYard(region) || data.npcFree.contains(region)) continue;
+            npcHighest = Math.max(npcHighest, region); data.npcFree.addLast(region);
+        }
+        data.nextRegion = Math.max(tag.getInt("NextRegion"), Math.max(highest, npcHighest) + 1);
         if (data.nextRegion != tag.getInt("NextRegion")) data.setDirty();
         return data;
     }
@@ -134,8 +189,22 @@ public final class ShipSavedData extends SavedData {
     CompoundTag save(CompoundTag tag, HolderLookup.Provider registries, UUID id, CompoundTag record) {
         tag.putInt("NextRegion", nextRegion);
         ListTag shipsTag = new ListTag();
-        ships.values().forEach(s -> { if (!s.id.equals(id)) shipsTag.add(s.save(registries, true)); else if (record != null) shipsTag.add(record); });
+        ships.values().forEach(s -> {
+            if (s.kind != ShipKind.PLAYER) return;            // an NPC ship lives only as long as the server runs; its region is kept below
+            if (!s.id.equals(id)) shipsTag.add(s.save(registries, true)); else if (record != null) shipsTag.add(record);
+        });
         quarantined.forEach(saved -> shipsTag.add(saved.copy()));
-        tag.put("Ships", shipsTag); return tag;
+        tag.put("Ships", shipsTag);
+        if (!npcLive.isEmpty()) {
+            ListTag live = new ListTag();
+            for (NpcRegion entry : npcLive.values()) {
+                CompoundTag e = new CompoundTag(); e.putUUID("Ship", entry.ship()); e.putInt("Region", entry.region()); e.putString("Tier", entry.tier().name());
+                ListTag stolen = new ListTag(); for (dev.skydock.cargo.PodCargo pod : entry.stolen()) stolen.add(pod.save());
+                e.put("Stolen", stolen); live.add(e);
+            }
+            tag.put("NpcLive", live);
+        }
+        if (!npcFree.isEmpty()) tag.putIntArray("NpcFree", npcFree.stream().mapToInt(Integer::intValue).toArray());
+        return tag;
     }
 }

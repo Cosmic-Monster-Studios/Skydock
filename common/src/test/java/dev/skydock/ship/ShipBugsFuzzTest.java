@@ -45,7 +45,7 @@ class ShipBugsFuzzTest {
      */
     @Test void oneUnreadableShipCostsOnlyThatShip() {
         Fuzz.check("ShipSavedData isolates a damaged ship", 500, (r, log) -> {
-            List<Ship> ships = new ArrayList<>(); for (int i = 2 + r.nextInt(3); i > 0; i--) ships.add(ShipPersistenceFuzzTest.ship(r, true));
+            List<Ship> ships = new ArrayList<>(); for (int i = 2 + r.nextInt(3); i > 0; i--) { Ship s = ShipPersistenceFuzzTest.ship(r, true); s.kind = ShipKind.PLAYER; ships.add(s); }
             ListTag list = new ListTag(); for (Ship s : ships) list.add(s.save(registries, true));
             int victim = r.nextInt(ships.size());
             CompoundTag bad = list.getCompound(victim);
@@ -68,6 +68,7 @@ class ShipBugsFuzzTest {
     @Test void anUnknownTierDropsTheWholeShipSave() throws Throwable {
         Random r = new Random(1);
         Ship good = ShipPersistenceFuzzTest.ship(r, true), other = ShipPersistenceFuzzTest.ship(r, true);
+        good.kind = other.kind = ShipKind.PLAYER;   // a pirate record is discarded by design; this test is about one that fails to load
         CompoundTag bad = other.save(registries, true); bad.putString("Tier", "GALLEON");
         ListTag list = new ListTag(); list.add(good.save(registries, true)); list.add(bad);
         CompoundTag saved = new CompoundTag(); saved.put("Ships", list);
