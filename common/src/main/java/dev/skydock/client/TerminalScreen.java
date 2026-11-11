@@ -18,7 +18,9 @@ import java.util.Locale;
 /** The cargo terminal: the player's offers and contracts here, the shop ({@link ShopPanel}), and the rank ladder. Drawn in the dock screen's canvas style. */
 public final class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     static final int CANVAS = 0xFFE7D6AA, CANVAS_DARK = 0xFFD6BF8A, BRASS = 0xFFC69852, INK = 0xFF132C31, TEAL = 0xFF4FA89C,
-            PALE = 0xFFF6EED8, MISSING = 0xFF9D3F38, MUTED = 0xFF536A67, CARD = 0xCCF6EED8;
+            PALE = 0xFFF6EED8, MISSING = 0xFF9D3F38, MUTED = 0xFF536A67, CARD = 0xCCF6EED8,
+            /** The premium tag: a deep amber that reads on the pale card. */
+            AMBER = 0xFFB0680F;
     private static final int ROW = 46;
 
     private enum Page { CONTRACTS, SHOP, REPUTATION }
@@ -137,6 +139,7 @@ public final class TerminalScreen extends AbstractContainerScreen<TerminalMenu> 
         for (int i = 0; i < Math.min(offers.size(), CargoService.MAX_CONTRACTS); i++) {
             Offer o = offers.get(i); int y = rows + i * ROW, text = col - 60; boolean locked = o.rankLevel() > rank;
             graphics.fill(left, y, left + col, y + ROW - 4, CARD);
+            if (o.premium()) text -= premiumTag(graphics, left + col - 58, y + 4);
             line(graphics, I18n.get(CargoPodItem.nameKey(o.cargoKey())), left + 4, y + 4, text, locked ? MUTED : INK);
             line(graphics, I18n.get(CargoService.byCount(o.pods(), "gui.skydock.cargo.route_one", "gui.skydock.cargo.route"), o.pods(), Math.round(distance(o.destination().pos())), bearing(o.destination().pos())), left + 4, y + 16, col - 8, MUTED);
             String reward = locked ? I18n.get("gui.skydock.cargo.locked", I18n.get(ClientCargo.byLevel(o.rankLevel()).key()))
@@ -147,6 +150,7 @@ public final class TerminalScreen extends AbstractContainerScreen<TerminalMenu> 
             Contract c = contracts.get(i); int y = rows + i * ROW, text = col - 60; long remaining = c.deadline - now();
             BlockPos pad = ClientCargo.pad(c.id); if (pad == null) pad = c.destination.pos();
             graphics.fill(right, y, right + col, y + ROW - 4, CARD);
+            if (c.premium) text -= premiumTag(graphics, right + col - 58, y + 4);
             line(graphics, I18n.get(CargoPodItem.nameKey(c.cargoKey)), right + 4, y + 4, text, INK);
             line(graphics, I18n.get(CargoService.byCount(c.pods, "gui.skydock.cargo.progress_one", "gui.skydock.cargo.progress"), c.delivered.size(), c.pods, Math.round(distance(pad)), bearing(pad)), right + 4, y + 16, text, MUTED);
             String due = remaining < 0 ? I18n.get("gui.skydock.cargo.overdue")
@@ -155,8 +159,18 @@ public final class TerminalScreen extends AbstractContainerScreen<TerminalMenu> 
         }
     }
 
-    /** The server follows a predicted site to the terminal that generated within 64 blocks of it; the screen does the same. */
-    private boolean boundHere(Contract c) { return c.destination.dimension().equals(here().dimension()) && distance(c.destination.pos()) <= CargoService.SITE_MATCH; }
+    /** Draws the premium tag ending at {@code endX} (left of the card's buttons) and returns the width it takes from the name line. */
+    private int premiumTag(GuiGraphics graphics, int endX, int y) {
+        String tag = I18n.get("gui.skydock.premium"); int width = font.width(tag);
+        graphics.drawString(font, tag, endX - width, y, AMBER, false);
+        return width + 4;
+    }
+
+    /** The server follows a predicted site to the terminal of its own kind that generated within 64 blocks of it; the screen does the same. */
+    private boolean boundHere(Contract c) {
+        CargoSavedData.TerminalKind kind = minecraft.level.getBlockState(menu.pos).is(SkydockBlocks.HARBOUR_MASTER.get()) ? CargoSavedData.TerminalKind.HARBOUR : CargoSavedData.TerminalKind.OUTPOST;
+        return CargoService.boundHere(here(), kind, c.destination);
+    }
     private void line(GuiGraphics graphics, String text, int x, int y, int width, int color) { graphics.drawString(font, font.plainSubstrByWidth(text, Math.max(10, width)), x, y, color, false); }
     private double distance(BlockPos to) { return Offers.distance(menu.pos, to); }
     /** The 8-point compass direction from this terminal to {@code to}, in the {@link Navigation} convention. */

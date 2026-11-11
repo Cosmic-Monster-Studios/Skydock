@@ -78,4 +78,18 @@ class TerminalKindTest {
         assertEquals(Set.of(HARBOUR), TerminalSites.known(data, Level.OVERWORLD, from, 1, 6000, List.of(TerminalSites.HARBOUR_SITE)).keySet(), "the harbour list never names an outpost");
         assertEquals(Set.of(HARBOUR, OUTPOST), TerminalSites.known(data, Level.OVERWORLD, from, 1, 6000, TerminalSites.SITES).keySet());
     }
+    @Test void aTerminalScreenOffersDeliveryOnlyForItsOwnKind() {
+        assertTrue(CargoService.boundHere(OUTPOST, TerminalKind.OUTPOST, OUTPOST_SITE));
+        assertFalse(CargoService.boundHere(OUTPOST, TerminalKind.OUTPOST, HARBOUR_SITE), "a harbour prediction 32 blocks off is not this outpost's");
+        assertTrue(CargoService.boundHere(HARBOUR, TerminalKind.HARBOUR, HARBOUR_SITE)); assertFalse(CargoService.boundHere(HARBOUR, TerminalKind.HARBOUR, OUTPOST_SITE));
+        GlobalPos handPlaced = at(1000, 100, 1000);
+        assertTrue(CargoService.boundHere(handPlaced, TerminalKind.HARBOUR, handPlaced), "a contract bound for this very terminal, whatever its height");
+    }
+    @Test void anOutpostBoardNeverNamesAHarbour() {
+        CargoSavedData data = predicted();
+        GlobalPos lostHarbour = at(3000, HarbourStructure.STAND_Y, 0), lostOutpost = at(3000, 63, 0); // walked, then dropped from the registry
+        List<GlobalPos> walked = List.of(OUTPOST_SITE, HARBOUR_SITE, lostHarbour, lostOutpost);
+        assertEquals(List.of(OUTPOST_SITE, lostOutpost), CargoService.sitesOfKind(data.terminals, walked, TerminalKind.OUTPOST));
+        assertEquals(List.of(HARBOUR_SITE, lostHarbour), CargoService.sitesOfKind(data.terminals, walked, TerminalKind.HARBOUR));
+    }
 }

@@ -5,6 +5,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import org.junit.jupiter.api.BeforeEach;
+import dev.skydock.cargo.CargoSavedData.TerminalKind;
 import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
@@ -31,5 +32,24 @@ class PremiumOffersTest {
         List<Offer> board = Offers.generatePremium(here, 2, List.of(harbour), List.of(mate, deckhand, captain), List::of, RandomSource.create(42), ids(), List.of("cargo.skydock.name.silk"));
         assertEquals(3, board.size()); assertTrue(board.stream().allMatch(Offer::premium));
         for (Offer o : board) assertEquals(switch (o.rankLevel()) { case 1 -> deckhand; case 2 -> harbour; default -> captain; }, o.destination(), "rank " + o.rankLevel());
+    }
+    @Test void onlyMatesAndAboveSeePremiumBoardsAndOnlyAtHarbours() {
+        assertTrue(CargoService.premiumBoard(TerminalKind.HARBOUR, 2)); assertTrue(CargoService.premiumBoard(TerminalKind.HARBOUR, 5));
+        assertFalse(CargoService.premiumBoard(TerminalKind.HARBOUR, 1), "Deckhands see an ordinary board"); assertFalse(CargoService.premiumBoard(TerminalKind.OUTPOST, 5));
+    }
+    @Test void aBoardOfTheWrongKindIsReplaced() {
+        Offer plain = new Offer(1, THERE, 1, CrateRank.TIN, "x", 1, 2, 10), premium = Offers.premium(plain);
+        assertFalse(CargoService.boardMatches(List.of(plain), true), "a Deckhand's board left at a harbour after ranking up to Mate");
+        assertTrue(CargoService.boardMatches(List.of(premium), true)); assertTrue(CargoService.boardMatches(List.of(), true)); assertTrue(CargoService.boardMatches(null, false));
+    }
+    @Test void aPremiumOfferMakesAPremiumContract() {
+        Offer o = Offers.premium(new Offer(9, THERE, 2, CrateRank.COPPER, "x", 2, 3, 25));
+        Contract c = CargoService.contractFor(44, HERE, o, 1000);
+        assertTrue(c.premium); assertEquals(38, c.reputationPerPod); assertEquals(CrateRank.BRASS, c.crate); assertEquals(3, c.pods);
+        assertEquals(1000 + 4 * Offers.DAY_TICKS, c.deadline);
+    }
+    @Test void anOrdinaryOfferMakesAnOrdinaryContract() {
+        Contract c = CargoService.contractFor(45, HERE, new Offer(9, THERE, 2, CrateRank.COPPER, "x", 2, 3, 25), 1000);
+        assertFalse(c.premium); assertEquals(25, c.reputationPerPod); assertEquals(CrateRank.COPPER, c.crate); assertEquals(2, c.pods); assertEquals(THERE, c.destination); assertEquals(HERE, c.origin);
     }
 }

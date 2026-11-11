@@ -3,6 +3,9 @@ package dev.skydock.cargo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.world.level.Level;
+import dev.skydock.cargo.CargoSavedData.TerminalKind;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
@@ -191,4 +194,13 @@ class CargoServiceTest {
         assertEquals(CargoService.KNOWN_SITES, CargoService.knownSites(many, HERE).size());
     }
 
+    @Test void aShipMooredAlongsideAHarbourIsInDeliveryRange() {
+        BlockPos pad = new BlockPos(0, 233, 0); Vec3 centre = Vec3.atCenterOf(pad);
+        AABB alongside = new AABB(-15, 226, 19, 16, 250, 82); // a Dreadnought beside an arm, its centre about 50 blocks from the pad
+        AABB endOn = new AABB(-15, 226, 40, 16, 250, 136);    // one moored by its bow at the far post, its centre about 88 blocks out
+        assertTrue(endOn.getCenter().distanceTo(centre) > 64 && Math.sqrt(endOn.distanceToSqr(centre)) < 64, "the end-on fixture");
+        assertTrue(CargoService.inDeliveryRange(TerminalKind.HARBOUR, alongside, pad)); assertTrue(CargoService.inDeliveryRange(TerminalKind.HARBOUR, endOn, pad));
+        assertFalse(CargoService.inDeliveryRange(TerminalKind.OUTPOST, alongside, pad)); assertFalse(CargoService.inDeliveryRange(TerminalKind.OUTPOST, endOn, pad));
+        assertTrue(CargoService.inDeliveryRange(TerminalKind.OUTPOST, new AABB(-5, 233, -5, 6, 240, 6), pad), "a skiff on an outpost pad, as today");
+    }
 }

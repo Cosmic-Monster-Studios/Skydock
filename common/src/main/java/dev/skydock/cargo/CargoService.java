@@ -20,6 +20,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import java.util.*;
 
@@ -161,25 +162,77 @@ public final class CargoService {
     public static String byCount(int count, String one, String many) { return count == 1 ? one : many; }
     static void giveCrate(ServerPlayer player, CrateRank rank) { give(player, new ItemStack(SkydockBlocks.CRATES.get(rank).get())); }
 
+    /** Whether a player of {@code rank} sees a premium board at a terminal of {@code kind}: at a harbour, from Mate ({@link Offers#PREMIUM_RANK}) up. */
+    static boolean premiumBoard(CargoSavedData.TerminalKind kind, int rank) { return kind == CargoSavedData.TerminalKind.HARBOUR && rank >= Offers.PREMIUM_RANK; }
+
+    /** Whether a kept board (absent or empty counts) holds only offers of the wanted kind, premium or ordinary; else it is replaced. */
+    static boolean boardMatches(List<Offer> board, boolean premium) { return board == null || board.stream().allMatch(o -> o.premium() == premium); }
+
+    /** The walked {@code sites} whose {@linkplain #kindOf kind} is {@code kind}, in order; a site the registry has since dropped is known by its height. */
+    static List<GlobalPos> sitesOfKind(Map<GlobalPos, CargoSavedData.Terminal> terminals, List<GlobalPos> sites, CargoSavedData.TerminalKind kind) {
+        return sites.stream().filter(site -> kindOf(terminals, site) == kind).toList();
+    }
+
+    /** The contract an accepted offer becomes, premium when the offer is, due its offer's days after {@code now}. */
+    static Contract contractFor(long id, GlobalPos terminal, Offer offer, long now) {
+        Contract contract = new Contract(id, terminal, offer.destination(), offer.rankLevel(), offer.crate(), offer.cargoKey(), offer.pods(), deadline(now, offer.deadlineDays()), offer.reputationPerPod());
+        contract.premium = offer.premium();
+        return contract;
+    }
+
+    /**
+     * Whether a moored hull is close enough for the terminal at {@code pad} to take its pods: at a harbour its near side within
+     * {@link dev.skydock.harbour.HarbourFees#DELIVERY_RANGE}, as the pump measures, so a long ship moored at an arm's post still reaches;
+     * at an outpost its centre within {@link #DELIVERY_RANGE}.
+     */
+    static boolean inDeliveryRange(CargoSavedData.TerminalKind kind, AABB hull, BlockPos pad) {
+        Vec3 centre = Vec3.atCenterOf(pad);
+        if (kind == CargoSavedData.TerminalKind.HARBOUR) return hull.distanceToSqr(centre) <= dev.skydock.harbour.HarbourFees.DELIVERY_RANGE * dev.skydock.harbour.HarbourFees.DELIVERY_RANGE;
+        return hull.getCenter().distanceTo(centre) <= DELIVERY_RANGE;
+    }
+
+    /**
+     * Whether a contract bound for {@code destination} delivers at the terminal {@code here} of kind {@code hereKind}, as the client can
+     * tell without the registry: it is this very terminal, or a site of the same kind in this dimension within {@link #SITE_MATCH}
+     * horizontally (mirroring {@link #resolveDestination}).
+     */
+    public static boolean boundHere(GlobalPos here, CargoSavedData.TerminalKind hereKind, GlobalPos destination) {
+        if (destination.equals(here)) return true;
+        return destination.dimension().equals(here.dimension()) && Offers.distance(destination.pos(), here.pos()) <= SITE_MATCH && kindOf(Map.of(), destination) == hereKind;
+    }
+
     /** Whether the terminal is registered (generated, or placed by hand and registered by command), so it may show a board and take pods. */
     static boolean onNetwork(CargoSavedData data, GlobalPos terminal) { CargoSavedData.Terminal site = data.terminals.get(terminal); return site != null && site.generated(); }
 
     /**
      * Called whenever a terminal screen opens. An unregistered terminal only says so and offers nothing; a registered one fails contracts
-     * whose terminal is gone, expires overdue ones, hands out queued crates, drops offers bound for one, and refreshes the board.
+     * whose terminal is gone, expires overdue ones, hands out queued crates, drops offers bound for one, and refreshes the board. A harbour
+     * shows Mates and above a {@linkplain #premiumBoard premium} board, preferring other harbours; any other board is ordinary, and an
+     * outpost's names only outposts. A kept board of the wrong kind (premium or not) is replaced.
      */
     public static void opened(ServerPlayer player, GlobalPos terminal) {
         MinecraftServer server = player.getServer(); CargoSavedData data = CargoSavedData.get(server);
         if (!onNetwork(data, terminal)) { ShipManager.tell(player, "message.skydock.cargo_terminal_unregistered"); sync(player); return; }
         CargoProfile p = data.profile(player.getUUID()); long now = now(server); boolean changed = false;
         if (!p.pendingCrates.isEmpty()) { p.pendingCrates.forEach(rank -> giveCrate(player, rank)); p.pendingCrates.clear(); changed = true; syncInventory(player); }
+        CargoSavedData.TerminalKind kind = data.terminals.get(terminal).kind(); int rank = p.peakRank(); boolean premium = premiumBoard(kind, rank);
+        if (!boardMatches(p.offers.get(terminal), premium)) { p.offers.remove(terminal); p.offersRefreshed.remove(terminal); changed = true; }
         changed |= dropUnresolved(p, terminal, data.terminals);
         ServerLevel level = server.getLevel(terminal.dimension());
         if (level != null && !siteSearchWaits(p, terminal, now)) {
-            int rank = p.peakRank();
-            changed |= Offers.refreshIfDue(p, terminal, now, () -> Offers.generate(terminal, rank, TerminalSites.near(level, terminal.pos(), 1, searchRadius(rank)),
-                    () -> TerminalSites.near(level, terminal.pos(), CargoRanks.ranks().getFirst().minDistance(), fallbackRadius()),
-                    level.getRandom(), () -> data.newId(level.getRandom()::nextLong), CargoNames.names()));
+            changed |= Offers.refreshIfDue(p, terminal, now, () -> {
+                // A cached walk can name a prediction since dropped from the registry, which kindOf then knows by its height.
+                List<GlobalPos> near = TerminalSites.near(level, terminal.pos(), 1, searchRadius(rank));
+                java.util.function.Supplier<List<GlobalPos>> wider = () -> {
+                    List<GlobalPos> far = TerminalSites.near(level, terminal.pos(), CargoRanks.ranks().getFirst().minDistance(), fallbackRadius());
+                    return kind == CargoSavedData.TerminalKind.HARBOUR ? far : sitesOfKind(data.terminals, far, CargoSavedData.TerminalKind.OUTPOST);
+                };
+                List<GlobalPos> outposts = sitesOfKind(data.terminals, near, CargoSavedData.TerminalKind.OUTPOST);
+                if (premium) return Offers.generatePremium(terminal, rank, sitesOfKind(data.terminals, near, CargoSavedData.TerminalKind.HARBOUR), outposts, wider,
+                        level.getRandom(), () -> data.newId(level.getRandom()::nextLong), CargoNames.names());
+                return Offers.generate(terminal, rank, kind == CargoSavedData.TerminalKind.HARBOUR ? near : outposts, wider,
+                        level.getRandom(), () -> data.newId(level.getRandom()::nextLong), CargoNames.names());
+            });
         }
         // The board refresh above can purge recorded sites, so failing waits for it; failing before expiring keeps a contract whose terminal is gone from voiding its pods' orphan reward.
         for (Contract c : failGone(data, p)) { changed = true; ShipManager.tell(player, "message.skydock.cargo_destination_gone", cargoName(c.cargoKey)); }
@@ -203,7 +256,7 @@ public final class CargoService {
         if (!refusal.isEmpty()) { ShipManager.tell(player, refusal); return; }
         int free = 0; for (ItemStack s : player.getInventory().items) if (s.isEmpty()) free++;
         if (free < offer.pods()) { ShipManager.tell(player, byCount(offer.pods(), "message.skydock.cargo_no_room_one", "message.skydock.cargo_no_room"), offer.pods()); return; }
-        Contract contract = new Contract(data.newId(player.getRandom()::nextLong), terminal, offer.destination(), offer.rankLevel(), offer.crate(), offer.cargoKey(), offer.pods(), deadline(now(server), offer.deadlineDays()), offer.reputationPerPod());
+        Contract contract = contractFor(data.newId(player.getRandom()::nextLong), terminal, offer, now(server));
         p.contracts.put(contract.id, contract); board.remove(offer);
         // An emptied board was not short of destinations, so it should not wait a day for the next search.
         if (board.isEmpty()) p.offersRefreshed.remove(terminal);
@@ -245,14 +298,16 @@ public final class CargoService {
     /** A pod the terminal can reach and how to take it away. */
     private record Reachable(PodCargo cargo, Ship ship, BlockPos cell, int slot) {}
 
-    /** Pods in the inventory, and hull pods the player could take off by hand ({@link PodLoading#takeable}) on moored ships they may operate. */
-    private static List<Reachable> reachable(CargoSavedData data, ServerPlayer player, ServerLevel level, BlockPos pad) {
+    /**
+     * Pods in the inventory, and hull pods the player could take off by hand ({@link PodLoading#takeable}) on moored ships they may operate
+     * that are {@linkplain #inDeliveryRange in delivery range} of a terminal of {@code kind}.
+     */
+    private static List<Reachable> reachable(CargoSavedData data, ServerPlayer player, ServerLevel level, CargoSavedData.TerminalKind kind, BlockPos pad) {
         List<Reachable> out = new ArrayList<>(); Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) { int slot = i; CargoPodItem.cargo(inventory.getItem(i)).ifPresent(c -> out.add(new Reachable(c, null, null, slot))); }
         ServerLevel yard = player.getServer().getLevel(ShipManager.SHIPYARD); if (yard == null) return out;
-        Vec3 centre = Vec3.atCenterOf(pad);
         for (Ship ship : ShipManager.ships(level)) {
-            if (!ship.moored || !ShipManager.permitted(player, ship) || ship.hullWorldBounds().getCenter().distanceTo(centre) > DELIVERY_RANGE) continue;
+            if (!ship.moored || !ShipManager.permitted(player, ship) || !inDeliveryRange(kind, ship.hullWorldBounds(), pad)) continue;
             for (Map.Entry<BlockPos, BlockState> cell : ship.blocks.entrySet())
                 if (cell.getValue().is(SkydockBlocks.CARGO_POD.get()) && yard.getBlockEntity(ship.yard.offset(cell.getKey())) instanceof CargoPodBlockEntity pod && pod.cargo() != null
                         && PodLoading.takeable(holderOf(data, pod.cargo().tag().contract()), player.getUUID(), pod.cargo().tag()))
@@ -271,7 +326,7 @@ public final class CargoService {
         CargoProfile me = data.peek(player.getUUID()); int rankBefore = me.peakRank(); long now = now(server);
         Set<Long> settled = new HashSet<>(); Set<UUID> holders = new LinkedHashSet<>(); Set<Ship> touched = new LinkedHashSet<>();
         int count = 0, gained = 0;
-        for (Reachable pod : reachable(data, player, level, site.pad())) {
+        for (Reachable pod : reachable(data, player, level, site.kind(), site.pad())) {
             PodTag tag = pod.cargo().tag(); if (settled.contains(tag.contract())) continue;
             Map.Entry<UUID, Contract> held = data.findContract(tag.contract());
             Delivery.Result result;

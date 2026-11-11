@@ -659,6 +659,7 @@
   "message.skydock.cargo_abandoned": "Abandoned the %s contract.",
   "message.skydock.cargo_expired": "Your %s contract expired two days past its deadline; its undelivered pods count as lost.",
   "gui.skydock.cargo.confirm_abandon": "Confirm abandon",
+  "gui.skydock.premium": "Premium",
   "pattern.skydock.brig_freighter.name": "Packet Freighter",
   "pattern.skydock.brig_freighter.description": "A long fenced cargo deck for pods, with a steam engine.",
   "pattern.skydock.cruiser_freighter.name": "Clipper Freighter",
