@@ -62,7 +62,7 @@ class CivilShipsAuditTest {
             Map.entry("zephyr_yacht_steam", NONE), Map.entry("lifeline_tender_steam", NONE), Map.entry("horizon_surveyor_steam", NONE),
             Map.entry("brig_freighter", SHOP), Map.entry("cruiser_freighter", SHOP), Map.entry("dreadnought_freighter", SHOP),
             Map.entry("cruiser_freighter_steam", SHOP), Map.entry("ironclad_monitor_steam", SHOP), Map.entry("bastion_steam", SHOP),
-            Map.entry("ironclad_monitor", SHOP), Map.entry("bastion", SHOP), Map.entry("dragonfly", PRIZE), Map.entry("corsair", PRIZE),
+            Map.entry("ironclad_monitor", SHOP), Map.entry("bastion", SHOP), Map.entry("dragonfly", PRIZE), Map.entry("dragonfly_steam", PRIZE), Map.entry("corsair", PRIZE),
             Map.entry("pirate_magpie", NPC), Map.entry("pirate_black_kestrel", NPC), Map.entry("pirate_grim_albatross", NPC), Map.entry("pirate_leviathan", NPC));
 
     @Test void everyShippedPatternPassesTheAudit() throws IOException {

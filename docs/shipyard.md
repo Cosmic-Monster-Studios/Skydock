@@ -74,7 +74,7 @@ A Rudder Fin weighs 15 kg and a Stabiliser 40 kg. Rudder Fins are mined with an 
 
 ## Patterns and resources
 
-Each dock offers three patterns appropriate to its tier: a cutter, twin-hull ship, and hauler. Across the four dock tiers, the shipyard offers twelve built-in patterns, fitted with multiblock engines, ducts and jets. Packs without fuel oil also get steam twins: Meridian Clipper (Steam), Cloudsplitter (Steam) and Grand Caravan (Steam), the Clipper Freighter (Steam), the Zephyr Yacht (Steam), the Lifeline Tender (Steam), the Horizon Surveyor (Steam), the Ironclad Monitor (Steam) and the Bastion (Steam). In a pack with no fuel-oil mod, each turbine design is listed as its steam twin instead, with steam engines in place of the turbines. The mod also ships free designs, each listed after the three built-ins of its tier. Every design flies on one of the multiblock engines, with its ducts, jets and fuel store aboard. The shipped designs are:
+Each dock offers three patterns appropriate to its tier: a cutter, twin-hull ship, and hauler. Across the four dock tiers, the shipyard offers twelve built-in patterns, fitted with multiblock engines, ducts and jets. Packs without fuel oil also get steam twins: Meridian Clipper (Steam), Cloudsplitter (Steam) and Grand Caravan (Steam), the Clipper Freighter (Steam), the Zephyr Yacht (Steam), the Lifeline Tender (Steam), the Horizon Surveyor (Steam), the Ironclad Monitor (Steam), the Bastion (Steam) and the Dragonfly (Steam). In a pack with no fuel-oil mod, each turbine design is listed as its steam twin instead, with steam engines in place of the turbines. The mod also ships free designs, each listed after the three built-ins of its tier. Every design flies on one of the multiblock engines, with its ducts, jets and fuel store aboard. The shipped designs are:
 
 - **Gull Courier** (Scout): a one-pod runner that lands and moors on its skids.
 - **Lantern Moth** (Scout): a night explorer on envelope wings, with searchlights and running lights.
@@ -86,6 +86,7 @@ Each dock offers three patterns appropriate to its tier: a cutter, twin-hull shi
 - **Celestial Liner** (Dreadnought): a passenger liner with a canopy-glass promenade and a ballroom.
 - **Ironclad Monitor** (Cruiser, shop: Commodore, 1,800): a low gunship in full armour with four cannons.
 - **Bastion** (Dreadnought, shop: Admiral, 5,000): a flagship in full armour with twelve cannons in four batteries.
+- **Dragonfly** (Scout, race prize): a slim turbine racer, the prize for a first gold race medal and never sold.
 
 The Nomad Ark's crops grow in flight under the `skydockShipGardens` gamerule. Its build takes over five minutes, and snow or a fire from lightning inside the berth stops it as any stray block would, so build it in clear weather, where it does not snow. A datapack change to `#skydock:ship_garden` reaches a flying ship's garden at its next hull change.
 
