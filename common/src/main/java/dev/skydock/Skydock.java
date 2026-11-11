@@ -52,6 +52,7 @@ public final class Skydock {
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new dev.skydock.cargo.CargoNames(), id("cargo_names"));
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new dev.skydock.cargo.ShopLoader(), id("cargo_shop"));
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new dev.skydock.race.RacePrizes(), id("race_prizes"));
+        ReloadListenerRegistry.register(PackType.SERVER_DATA, new dev.skydock.pirate.PirateFleet(), id("pirate_fleet"));
         CommandRegistrationEvent.EVENT.register((dispatcher, registry, selection) -> SkydockCommands.register(dispatcher));
         LifecycleEvent.SERVER_STARTED.register(ShipManager::start);
         LifecycleEvent.SERVER_STARTED.register(dev.skydock.ship.NpcShips::startup);

@@ -1,0 +1,8 @@
+{
+  "ranks": {
+    "2": [{"pattern": "skydock:pirate_magpie", "weight": 1}],
+    "3": [{"pattern": "skydock:pirate_black_kestrel", "weight": 1}],
+    "4": [{"pattern": "skydock:pirate_grim_albatross", "weight": 1}],
+    "5": [{"pattern": "skydock:pirate_grim_albatross", "weight": 7}, {"pattern": "skydock:pirate_leviathan", "weight": 3}]
+  }
+}

@@ -305,6 +305,10 @@ A ship pattern with `"unlock": "shop"` is hidden and cannot be assembled until t
 
 `data/skydock/races/prizes.json` names the pattern a player's first gold medal unlocks (`first_gold`, default `skydock:dragonfly`). An invalid file is logged and ignored as a whole, leaving the Dragonfly.
 
+### Pirates
+
+`data/skydock/pirates/fleet.json` says which pirate patterns hunt cargo of each rank: `{"ranks": {"2": [{"pattern": "skydock:pirate_magpie", "weight": 1}], ...}}`. Rank keys are whole numbers 2 to 5, and each entry's weight a whole number 1 to 1,000; a pirate is picked by weight among a rank's entries whose tier is at most the target ship's, trying each lower rank in turn when none fits. A rank left out has no pirates, ranks above 5 use 5's list, and rank 1 cargo is never hunted. By default rank 2 meets the Magpie, 3 the Black Kestrel, 4 the Grim Albatross, and 5 the Grim Albatross (weight 7) or the Leviathan (weight 3). `data/skydock/pirates/rewards.json` names the pattern a player's first sinking unlocks (`first_sinking`, default `skydock:corsair`) and the reputation a sunk pirate pays by tier (`reputation`, with all four of `scout`, `brig`, `cruiser` and `dreadnought`, each a whole number 0 to 1,000,000; default 30, 80, 200 and 500). Either file, if invalid, is logged and ignored as a whole, leaving the defaults.
+
 ### Portability
 
 This portable JSON reload system stands in for a direct NeoForge data-map dependency, keeping the mass interface usable by a future Fabric adapter. The block tags `skydock:not_ship` and `skydock:forbidden` control exclusion and immovable content; the five cargo crates, both Mooring Posts and the Start and Ring Gates are forbidden, and a launch refused for a forbidden block names it. Blocks in `skydock:skids` are landing skids. Waterlogged blocks and fluids must be drained before launch. Any hull block in `#minecraft:climbable` can be climbed in flight. Any block in `#skydock:pod_nets` catches pods. Datapacks may add blocks to `#skydock:cannons` and `#skydock:armour`, which the dock screen counts as Guns and Armour; only the Aether Cannon can be manned or fired, and only blocks with dents absorb shots.
