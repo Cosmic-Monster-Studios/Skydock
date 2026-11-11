@@ -484,10 +484,16 @@ class PirateBrainTest {
         assertEquals(-1, PirateBrain.sideAway(new Vec3(50, 100, 0), target, 0), "a ship to starboard: port");
         assertEquals(1, PirateBrain.sideAway(new Vec3(-50, 100, 0), target, 0), "a ship to port: starboard");
         assertEquals(-1, PirateBrain.sideAway(new Vec3(0, 100, 50), target, 90), "heading east, a ship to the south is to starboard: port");
-        Command c = PirateBrain.engage(new Vec3(81, 104, 0), Hull.POINT, target, Hull.POINT, 0, 0, .4, -1);
-        assertEquals(270, c.heading(), 1e-9, "starboard of it, its station now to port: due west"); assertTrue(c.cruiseSpeed() >= PirateBrain.GRAB_MIN);
+        // R10 B7: straight across ran through the Brig; it rounds the end away from the Brig (16 ahead of the target: the stern)
+        assertEquals(-1, PirateBrain.endAway(new Vec3(50, 100, -16), target, 0), "a ship ahead of the beam: round the stern");
+        assertEquals(1, PirateBrain.endAway(new Vec3(50, 100, 16), target, 0), "astern of the beam: round the bow");
+        Command c = PirateBrain.engage(new Vec3(81, 104, 0), Hull.POINT, target, Hull.POINT, 0, 0, .4, -1, -1);
+        assertEquals(PirateBrain.bearing(new Vec3(81, 104, 0), new Vec3(0, 104, 32)), c.heading(), 1e-9, "for a point a station's distance astern");
+        assertTrue(c.heading() > 180 && c.heading() < 270, "south-west, behind the target"); assertTrue(c.cruiseSpeed() >= PirateBrain.GRAB_MIN);
+        assertEquals(c.heading(), PirateBrain.engage(new Vec3(81, 104, 0), Hull.POINT, target, Hull.POINT, 0, .3, .4, -1, 1).heading(), 1e-9, "a moving target: astern all the same");
+        assertEquals(90, PirateBrain.engage(new Vec3(-81, 104, 0), Hull.POINT, target, Hull.POINT, 0, 0, .4, -1, -1).heading(), 5, "on its new side: east, in to station");
         assertEquals(PirateBrain.engage(new Vec3(81, 104, 0), Hull.POINT, target, Hull.POINT, 0, 0, .4).heading(),
-                PirateBrain.engage(new Vec3(81, 104, 0), Hull.POINT, target, Hull.POINT, 0, 0, .4, 0).heading(), 1e-9, "side 0: the side it is on");
+                PirateBrain.engage(new Vec3(81, 104, 0), Hull.POINT, target, Hull.POINT, 0, 0, .4, 0, 1).heading(), 1e-9, "side 0: the side it is on");
     }
     @Test void aTouchOnNoShipBacksItAsternAndUpAndHigherEachTouch() throws Exception {
         PirateBrain.Body self = new Flier(LEVIATHAN_SHIP, new Vec3(0, 100, 0), 90, Vec3.ZERO).body();
