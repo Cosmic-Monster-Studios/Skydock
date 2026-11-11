@@ -167,7 +167,7 @@ public final class ShipDamage {
             if (state.isAir() || state.is(SkydockBlocks.HELM.get())) continue;
             BlockPos at = ship.yard.offset(cell);
             if (!breaks(rules, excessSpeed, state.getDestroySpeed(yard, at))) continue;
-            breakCell(server, world, yard, ship, pose, cell, state, direction, true, ejected);
+            breakCell(server, world, yard, ship, pose, cell, state, direction, drops(ship), ejected);
             broken++;
         }
         if (broken > 0) ShipManager.refresh(server, ship);
@@ -189,8 +189,12 @@ public final class ShipDamage {
     /** How hard a cannon strikes a ship: at most {@code maxCells} cells within {@code radius} of the hit, none harder than {@code maxHardness}. */
     public record StrikeRules(int maxCells, double radius, float maxHardness, boolean drops, boolean ignoreGamerule) {}
 
-    /** The strike rules for a shot at {@code ship}: the same for every ship. */
-    public static StrikeRules strikeRules(Ship ship) { return new StrikeRules(3, 1.5, 4, true, false); }
+    /** Whether a broken cell of {@code ship} drops its block and contents: a player's hull does, an NPC hull never, so pirates cannot be farmed for blocks. */
+    static boolean drops(Ship ship) { return ship.kind == ShipKind.PLAYER; }
+    /** The strike rules for a shot at {@code ship}: a pirate hull drops nothing and is struck whatever the collision gamerule says. */
+    public static StrikeRules strikeRules(Ship ship) {
+        return ship.kind == ShipKind.PIRATE ? new StrikeRules(3, 1.5, 4, false, true) : new StrikeRules(3, 1.5, 4, true, false);
+    }
 
     /**
      * The cells one shot takes, in order: within {@code radius} of {@code hit}, nearest first, then deeper along {@code direction}

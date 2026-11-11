@@ -65,6 +65,18 @@ class StrikeTest {
     @Test void playerHullsUseTheSpecRules() {
         assertEquals(new ShipDamage.StrikeRules(3, 1.5, 4, true, false), ShipDamage.strikeRules(new Ship()));
     }
+    private static Ship pirate() {
+        Ship ship = new Ship(); ship.kind = ShipKind.PIRATE; ship.tier = dev.skydock.data.DockTier.BRIG;
+        ship.dock = new BlockPos(5000, 120, 0); ship.yard = ShipSavedData.yardOf(3);
+        ship.pose = new ShipPose(5000, 120, 0, 0); ship.previousPose = ship.pose;
+        ship.blocks.put(BlockPos.ZERO, PLANK);
+        return ship;
+    }
+    private static Ship playerShip() { Ship ship = pirate(); ship.kind = ShipKind.PLAYER; return ship; }
+    @Test void pirateHullsAlwaysTakeStrikesAndDropNothing() {
+        assertEquals(new ShipDamage.StrikeRules(3, 1.5, 4, false, true), ShipDamage.strikeRules(pirate()));
+        assertEquals(new ShipDamage.StrikeRules(3, 1.5, 4, true, false), ShipDamage.strikeRules(playerShip()), "unchanged for players");
+    }
     @Test void aShipThatCannotBeEditedIsNeverStruck() {
         // The gate comes first, so neither the server nor the world is read.
         Ship moving = new Ship(); moving.phase = "launching";

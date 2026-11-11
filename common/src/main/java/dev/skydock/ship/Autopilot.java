@@ -88,12 +88,14 @@ public final class Autopilot {
     static void lapse(MinecraftServer server, Ship ship) {
         if (ship.autopilot != null && lapses(ship.autopilot.mode())) end(server, ship, null);
     }
+    /** Whether a pause set to end at {@code pausedUntil} (0 for none) is over at {@code now}, so the controller resumes this tick. */
+    static boolean resumeDue(long now, long pausedUntil) { return pausedUntil != 0 && now >= pausedUntil; }
     /** Runs the autopilot for one tick, unless it is paused; the first tick after a pause tells it that it resumed. */
     public static void tick(MinecraftServer server, ServerLevel level, Ship ship) {
         Controller controller = ship.autopilot;
         if (controller == null) return;
         if (ship.autopilotPausedUntil != 0) {
-            if (server.overworld().getGameTime() < ship.autopilotPausedUntil) return;
+            if (!resumeDue(server.overworld().getGameTime(), ship.autopilotPausedUntil)) return;
             ship.autopilotPausedUntil = 0;
             controller.resumed(ship);
         }

@@ -33,7 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class ShipPhysics {
     public static void step(MinecraftServer server, ServerLevel world, Ship ship) {
         if (ship.moored) { idle(ship); return; }
-        double buoyancy = ship.mass <= 0 ? 0 : (ship.lift - ship.mass) / ship.mass;
+        double buoyancy = ship.mass <= 0 ? 0 : (buoyantLift(ship) - ship.mass) / ship.mass;
         Vec3 forward = ShipPose.rotate(new Vec3(0, 0, -1), ship.pose.yaw());
         double inertia = FlightDynamics.inertia(ship.mass);
         Handling handling = ship.handling();
@@ -63,7 +63,8 @@ public final class ShipPhysics {
         boolean hoverWanted = hoverWanted(buoyancy, ship.fittedNozzles().lift(), held(ship), ship.landed, climbInput);
         double nozzleClimb = nozzleClimb(hoverWanted || sinkSlowed(buoyancy, ship.fittedNozzles().lift(), held(ship), ship.landed), climbInput);
         // A landed ship with no lift to spare cannot move, so its engines neither burn nor show output, unless it can hover off.
-        boolean gate = gate(burnGate(ship.cruise, ship.throttle, ship.appliedThrottle, steeringInput, demand, ship.slide), ship.fittedNozzles(),
+        // A wreck's engines are dead.
+        boolean gate = !ship.wrecked && gate(burnGate(ship.cruise, ship.throttle, ship.appliedThrottle, steeringInput, demand, ship.slide), ship.fittedNozzles(),
                 nozzleClimb, ship.slide, ship.landed, buoyancy, hoverWanted);
         NozzleState liveNozzles = NozzleState.NONE;
         if (gate) {
@@ -365,13 +366,22 @@ public final class ShipPhysics {
     static boolean grounded(ServerLevel world, Ship ship) {
         return collides(world, ship, new ShipPose(ship.pose.x(), ship.pose.y() - .25, ship.pose.z(), ship.pose.yaw()), true, List.of(), false);
     }
+    /** Whether water and lava stop the hull as terrain does: an NPC ship never flies into the sea, and its wreck comes to rest on it. */
+    static boolean fluidIsTerrain(Ship ship) { return ship.kind != ShipKind.PLAYER; }
+    /** The lift that holds the ship up: none for a wreck, which sinks whatever its envelopes would carry. */
+    static double buoyantLift(Ship ship) { return ship.wrecked ? 0 : ship.lift; }
     static boolean collides(ServerLevel world, Ship ship, ShipPose pose, boolean terrain, List<Ship> neighbors, boolean inside) {
         ShipPose.Transform transform = pose.transform();
         AABB bounds = transform.toWorld(ship.hullBounds());
         if (!inside && (bounds.minY < world.getMinBuildHeight() || bounds.maxY >= world.getMaxBuildHeight() || !world.getWorldBorder().isWithinBounds(bounds))) return true;
         // Terrain is sampled around each surface cell rather than across the whole hull box.
-        if (terrain) for (Ship.Surface surface : ship.surfaceCollisionBoxes())
-            if (world.getBlockCollisions(null, transform.toWorld(surface.box()).deflate(1e-5)).iterator().hasNext()) return true;
+        if (terrain) {
+            boolean fluid = fluidIsTerrain(ship);
+            for (Ship.Surface surface : ship.surfaceCollisionBoxes()) {
+                AABB box = transform.toWorld(surface.box()).deflate(1e-5);
+                if (world.getBlockCollisions(null, box).iterator().hasNext() || fluid && world.containsAnyLiquid(box)) return true;
+            }
+        }
         for (Ship other : neighbors) if (other.hullWorldBounds().intersects(bounds)) {
             AABB overlap = other.hullWorldBounds().intersect(bounds);
             for (VoxelShape box : ShipCollision.hullShapes(other, other.pose, overlap))

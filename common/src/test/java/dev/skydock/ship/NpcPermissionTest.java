@@ -67,4 +67,24 @@ class NpcPermissionTest {
         ShipSavedData data = new ShipSavedData(); data.ships.put(p.id, p);
         assertFalse(data.reserves(Level.OVERWORLD, p.dock, null), "its inert dock reserves nothing");
     }
+    @Test void npcShipsNeverLapseOrSleep() {
+        // lapses guards the drive lapses, so 30 unattended seconds never cut a pirate's cruise or telegraph; it also wraps the
+        // Autopilot.lapse lines, which already spare NPC mode (AutopilotTest.lapseRulesSpareNpc)
+        assertFalse(ShipManager.lapses(pirate())); Ship mine = pirate(); mine.kind = ShipKind.PLAYER; assertTrue(ShipManager.lapses(mine));
+    }
+    @Test void playerShipsKeepFlyingThroughWaterAndDroppingDebris() {
+        Ship mine = pirate(); mine.kind = ShipKind.PLAYER;
+        assertFalse(ShipPhysics.fluidIsTerrain(mine)); assertTrue(ShipPhysics.fluidIsTerrain(pirate()));
+        assertTrue(ShipDamage.drops(mine)); assertFalse(ShipDamage.drops(pirate()), "pirates cannot be farmed for blocks");
+    }
+    @Test void aWreckSinksAsIfItHadNoLift() {
+        Ship wreck = pirate(); wreck.lift = 40_000; wreck.mass = 26_000; wreck.wrecked = true;
+        assertEquals(0, ShipPhysics.buoyantLift(wreck));
+        wreck.wrecked = false; assertEquals(40_000, ShipPhysics.buoyantLift(wreck));
+    }
+    @Test void aStruckNpcShipIsStillRefreshedWithTheBatch() {
+        // ShipManager.tick refreshes last tick's struck ships (mass, lift, fuel) only when they are still editable; an NPC hull and its wreck are.
+        Ship p = pirate(); assertTrue(ShipEdits.editable(p));
+        p.wrecked = true; assertTrue(ShipEdits.editable(p));
+    }
 }

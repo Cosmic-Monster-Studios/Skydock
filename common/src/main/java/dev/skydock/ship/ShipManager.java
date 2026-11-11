@@ -914,15 +914,20 @@ public final class ShipManager {
                     if (ship.landed) ship.landed = Touchdown.stillLanded(ShipPhysics.skidClearances(level, ship, ship.pose));
                     // An unattended cruising ship would fly on for ever, loading chunks as it goes.
                     ship.unattendedTicks = ShipSleep.nextUnattended(playerWithin(server, ship.dimension, ship.hullWorldBounds(), ShipSleep.ATTEND_RANGE), ship.unattendedTicks);
-                    ShipSleep.lapseDrive(ship, false, false, ship.unattendedTicks);
-                    if (ShipSleep.cruiseLapses(false, false, ship.unattendedTicks)) Autopilot.lapse(server, ship);
+                    // An NPC ship flies on its own: it never lapses and never sleeps (its director removes it instead).
+                    if (lapses(ship)) {
+                        ShipSleep.lapseDrive(ship, false, false, ship.unattendedTicks);
+                        if (ShipSleep.cruiseLapses(false, false, ship.unattendedTicks)) Autopilot.lapse(server, ship);
+                    }
                     Gardens.tick(server, yard, ship, tick);
-                    boolean crewed = ship.pilot != null || !ship.seated.isEmpty() || BOARDING.values().stream().anyMatch(b -> b.ship.equals(ship.id));
-                    // A sunk hull lying on the ground can fall no further. Only a ship that would otherwise sink is probed.
-                    boolean grounded = ship.landed || (!ship.moored && ship.lift < ship.mass && ShipPhysics.grounded(level, ship));
-                    boolean restful = ShipSleep.restful(crewed, ship.cruise, ship.telegraph != Telegraph.STOP || ship.autopilotMode != 0, ship.velocity.lengthSqr(), ship.moored, ship.lift, ship.mass, grounded);
-                    ship.idleTicks = ShipSleep.nextIdle(restful, near, ship.idleTicks);
-                    if (ShipSleep.sleeps(restful, near, ship.idleTicks)) { releaseTickets(server, ship); ship.dormant = true; }
+                    if (lapses(ship)) {
+                        boolean crewed = ship.pilot != null || !ship.seated.isEmpty() || BOARDING.values().stream().anyMatch(b -> b.ship.equals(ship.id));
+                        // A sunk hull lying on the ground can fall no further. Only a ship that would otherwise sink is probed.
+                        boolean grounded = ship.landed || (!ship.moored && ship.lift < ship.mass && ShipPhysics.grounded(level, ship));
+                        boolean restful = ShipSleep.restful(crewed, ship.cruise, ship.telegraph != Telegraph.STOP || ship.autopilotMode != 0, ship.velocity.lengthSqr(), ship.moored, ship.lift, ship.mass, grounded);
+                        ship.idleTicks = ShipSleep.nextIdle(restful, near, ship.idleTicks);
+                        if (ShipSleep.sleeps(restful, near, ship.idleTicks)) { releaseTickets(server, ship); ship.dormant = true; }
+                    }
                 }
             }
             if (ship.dormant) continue;
@@ -930,8 +935,10 @@ public final class ShipManager {
             ship.previousPose = ship.pose;
             if (ship.pilot != null) {
                 ServerPlayer pilot = server.getPlayerList().getPlayer(ship.pilot);
-                if (pilot == null && (ship.cruise || ship.telegraph != Telegraph.STOP)) ShipSleep.lapseDrive(ship, true, crewAboard(server, ship, null), ship.unattendedTicks);
-                if (pilot == null) Autopilot.lapse(server, ship);
+                if (lapses(ship)) {
+                    if (pilot == null && (ship.cruise || ship.telegraph != Telegraph.STOP)) ShipSleep.lapseDrive(ship, true, crewAboard(server, ship, null), ship.unattendedTicks);
+                    if (pilot == null) Autopilot.lapse(server, ship);
+                }
                 if (pilot == null || !pilot.isAlive() || !permitted(pilot, ship) || pilot.level() != level || ship.pilotHelm == null ||
                         pilot.position().distanceToSqr(ship.blockToWorld(Vec3.atCenterOf(ship.pilotHelm))) > 36) ship.pilot = null;
             }
@@ -954,8 +961,11 @@ public final class ShipManager {
                 }
                 ShipNetwork.syncPose(server, ship, false);
             }
-            SavedState state = new SavedState(ship.pose, ship.velocity, ship.phase, ship.moored, ship.cruise, ship.pilot, ship.seated.size(), ship.revision, ship.mass, ship.lift, ship.holdAltitude, ship.headingLock, ship.cruiseSpeed, ship.telegraph, ship.landed, ship.routeTable, ship.routeLeg);
-            if (!state.equals(ship.savedState)) { ship.savedState = state; changed = true; }
+            // An NPC ship is never saved, so its flight never makes the ship data dirty.
+            if (ship.kind == ShipKind.PLAYER) {
+                SavedState state = new SavedState(ship.pose, ship.velocity, ship.phase, ship.moored, ship.cruise, ship.pilot, ship.seated.size(), ship.revision, ship.mass, ship.lift, ship.holdAltitude, ship.headingLock, ship.cruiseSpeed, ship.telegraph, ship.landed, ship.routeTable, ship.routeLeg);
+                if (!state.equals(ship.savedState)) { ship.savedState = state; changed = true; }
+            }
         }
         // Region tickets load chunks, but an empty dimension otherwise stops BE ticks after 300 ticks.
         if (yard != null && awake) yard.resetEmptyTime();
@@ -967,6 +977,8 @@ public final class ShipManager {
         else { if (hullsChanged) ShipNetwork.syncHulls(server); ShipNetwork.syncMovedPlayers(server); }
         if (changed) data.setDirty();
     }
+    /** Whether the drive lapses, the autopilot's end rules and sleep apply to {@code ship}: a player's ship, never an NPC one. */
+    static boolean lapses(Ship ship) { return ship.kind == ShipKind.PLAYER; }
     private record SavedState(ShipPose pose, Vec3 velocity, String phase, boolean moored, boolean cruise, UUID pilot, int seated, int revision, double mass, double lift, double holdAltitude, double headingLock, double cruiseSpeed, int telegraph, boolean landed, BlockPos routeTable, int routeLeg) {}
     private static boolean playerWithin(MinecraftServer server, ResourceKey<Level> dimension, AABB box, double range) {
         for (ServerPlayer player : server.getPlayerList().getPlayers())
@@ -990,6 +1002,7 @@ public final class ShipManager {
         MinecraftServer server = player.getServer(); ShipSavedData data = server == null || !server.isRunning() ? null : SERVERS.get(server); if (data == null) return;
         ShipAttachment attached = attachment(player); UUID id = player.getUUID();
         for (Ship ship : data.ships.values()) {
+            if (!lapses(ship)) continue;
             boolean rode = id.equals(ship.pilot) || ship.seated.containsKey(id) || attached.is(ship.id);
             if ((ship.cruise || ship.telegraph != Telegraph.STOP) && rode) ShipSleep.lapseDrive(ship, true, crewAboard(server, ship, id), 0);
             if (ship.autopilot != null && Autopilot.lapses(ship.autopilot.mode()) && (id.equals(ship.pilot) || ShipSleep.cruiseLapses(rode, crewAboard(server, ship, id), 0))) Autopilot.end(server, ship, null);

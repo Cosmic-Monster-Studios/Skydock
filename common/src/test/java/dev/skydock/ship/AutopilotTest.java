@@ -61,6 +61,12 @@ class AutopilotTest {
         assertEquals(List.of(Autopilot.Input.STEER), Autopilot.inputs(0, -1, 0));
         assertEquals(List.of(Autopilot.Input.THRUST, Autopilot.Input.CLIMB), Autopilot.inputs(1, 0, -.5f));
     }
+    // eachModeAnswersEachInput already pins that NPC mode ignores every input
+    @Test void aCollisionPausesNpcModeThenResumesOnce() {
+        assertEquals(20, Autopilot.NPC_PAUSE);
+        assertFalse(Autopilot.resumeDue(500, 0), "no pause pending");
+        assertFalse(Autopilot.resumeDue(119, 120)); assertTrue(Autopilot.resumeDue(120, 120));
+    }
     @Test void lapseRulesSpareNpc() {
         assertTrue(Autopilot.lapses(Autopilot.Mode.GLIDE)); assertTrue(Autopilot.lapses(Autopilot.Mode.ROUTE));
         assertFalse(Autopilot.lapses(Autopilot.Mode.NPC)); assertFalse(Autopilot.lapses(Autopilot.Mode.OFF));
