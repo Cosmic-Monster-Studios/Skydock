@@ -45,10 +45,13 @@ public final class Medals {
     /** Whether game time has reached a day whose crate is unpaid; {@code Long.MIN_VALUE} means never paid. */
     public static boolean crateDue(long lastCrateDay, long gameTime) { return gameTime / Offers.DAY_TICKS != lastCrateDay; }
 
-    /** The earned medal if it ranks above the held one and, for a crate medal, a crate is due. */
+    /**
+     * The earned medal if it ranks above the held one and, for a crate medal, a crate is due. A crate medal on a day whose crate is paid still
+     * takes bronze when no medal is held, so a faster run never wins less than a slower one; the crate medal can outrank it on a later day.
+     */
     public static Optional<String> award(Optional<String> held, Optional<String> earned, boolean crateDue) {
         if (earned.isEmpty() || rank(earned.get()) <= rank(held.orElse(null))) return Optional.empty();
-        if (paysCrate(earned.get()) && !crateDue) return Optional.empty();
+        if (paysCrate(earned.get()) && !crateDue) return rank(held.orElse(null)) < rank(BRONZE) ? Optional.of(BRONZE) : Optional.empty();
         return earned;
     }
 

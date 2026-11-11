@@ -52,7 +52,10 @@ public final class Races {
      * went stale during it and nothing was recorded.
      */
     record Settled(boolean boardCleared, boolean newBest, boolean ghostKept, boolean stale) {}
-    /** What a finish won: the medal (null when none), whether it is the player's first gold, and whether a crate medal waits for tomorrow. */
+    /**
+     * What a finish won: the medal (null when none), whether it is the player's first gold, and whether a crate medal waits for tomorrow (the
+     * medal is then bronze or none).
+     */
     record Award(String medal, boolean firstGold, boolean waitsForTomorrow) {}
 
     private Races() {}
@@ -276,7 +279,8 @@ public final class Races {
         if (award.medal() != null) {
             Rewards.Grant grant = Medals.grant(award.medal(), award.firstGold() ? RacePrizes.firstGold() : null, new ItemStack(SkydockBlocks.SPEED_PENNANT.get(), 4));
             Rewards.grant(server, run.pilot, grant, medalKey(award.medal(), award.firstGold()), courseName(course.name));
-        } else if (award.waitsForTomorrow() && pilot != null) ShipManager.tell(pilot, "message.skydock.race_crate_tomorrow");
+        }
+        if (award.waitsForTomorrow() && pilot != null) ShipManager.tell(pilot, "message.skydock.race_crate_tomorrow");
         ServerLevel level = server.getLevel(course.start.dimension());
         if (level != null && level.isLoaded(course.start.pos())) updated(level, course.start.pos());
     }
@@ -331,15 +335,13 @@ public final class Races {
         Optional<String> held = data.medal(player, run.course);
         boolean due = Medals.crateDue(data.crateDay(player), gameTime);
         Optional<String> won = Medals.award(held, earned, due);
-        if (won.isEmpty()) {
-            boolean waits = earned.isPresent() && Medals.paysCrate(earned.get()) && !due && Medals.rank(earned.get()) > Medals.rank(held.orElse(null));
-            return new Award(null, false, waits);
-        }
+        boolean waits = earned.isPresent() && Medals.paysCrate(earned.get()) && !due && Medals.rank(earned.get()) > Medals.rank(held.orElse(null));
+        if (won.isEmpty()) return new Award(null, false, waits);
         String medal = won.get();
         boolean first = Medals.GOLD.equals(medal) && !data.hasGold(player);
         data.setMedal(player, run.course, medal);
         if (Medals.paysCrate(medal)) data.setCrateDay(player, gameTime / Offers.DAY_TICKS);
-        return new Award(medal, first, false);
+        return new Award(medal, first, waits);
     }
 
     /** The chat line for a medal, whole keys so each is found in the lang file. */

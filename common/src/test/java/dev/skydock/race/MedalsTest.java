@@ -35,7 +35,10 @@ class MedalsTest {
         assertEquals(Optional.of("gold"), Medals.award(Optional.of("bronze"), Optional.of("gold"), true));
     }
     @Test void aCrateMedalWaitsForADayWhoseCrateIsUnpaid() {
-        assertEquals(Optional.empty(), Medals.award(Optional.empty(), Optional.of("silver"), false));
+        assertEquals(Optional.of("bronze"), Medals.award(Optional.empty(), Optional.of("silver"), false), "a crate medal not due still takes bronze");
+        assertEquals(Optional.of("bronze"), Medals.award(Optional.empty(), Optional.of("gold"), false));
+        assertEquals(Optional.empty(), Medals.award(Optional.of("bronze"), Optional.of("gold"), false), "but never repays a bronze held");
+        assertEquals(Optional.empty(), Medals.award(Optional.of("silver"), Optional.of("gold"), false));
         assertEquals(Optional.of("bronze"), Medals.award(Optional.empty(), Optional.of("bronze"), false), "pennants are not a crate");
     }
     @Test void oneCratePerDayOnGameTime() {
@@ -46,7 +49,7 @@ class MedalsTest {
         long silverOnA = 130_000, day = silverOnA / 24_000;
         // Sleeping jumps the day time, not the game time: ten thousand ticks later is still day 5.
         assertFalse(Medals.crateDue(day, 140_000));
-        assertEquals(Optional.empty(), Medals.award(Optional.empty(), Optional.of("gold"), Medals.crateDue(day, 140_000)));
+        assertEquals(Optional.of("bronze"), Medals.award(Optional.empty(), Optional.of("gold"), Medals.crateDue(day, 140_000)), "no crate, only bronze");
     }
     @Test void medalsPayPennantsACopperOrABrassCrate() {
         ItemStack pennants = new ItemStack(Items.STICK, 4);

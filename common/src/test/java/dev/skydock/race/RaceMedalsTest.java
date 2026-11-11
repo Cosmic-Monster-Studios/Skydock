@@ -26,9 +26,10 @@ class RaceMedalsTest {
         return run;
     }
     /** The square course (1,000 blocks, 6 rings, 360 degrees) on a fresh course id. */
-    static RaceRun squareRun(int laps, double topSpeed, int totalTicks, boolean clean) {
+    static RaceRun squareRun(int laps, double topSpeed, int totalTicks, boolean clean) { return squareRun(UUID.randomUUID(), laps, topSpeed, totalTicks, clean); }
+    static RaceRun squareRun(UUID course, int laps, double topSpeed, int totalTicks, boolean clean) {
         List<Courses.Gate> lap = Courses.assemble(CoursesTest.squareStart(), CoursesTest.squareRings(), 0).lap();
-        return drive(new RaceRun(SHIP, PILOT, UUID.randomUUID(), Level.OVERWORLD, lap, laps, "scout", topSpeed, 0, 0), totalTicks, clean);
+        return drive(new RaceRun(SHIP, PILOT, course, Level.OVERWORLD, lap, laps, "scout", topSpeed, 0, 0), totalTicks, clean);
     }
     /** A clean finished run on a straight course of {@code rings} same-facing rings. */
     static RaceRun lapRun(int rings) {
@@ -53,9 +54,13 @@ class RaceMedalsTest {
     @Test void aCrateMedalOnASecondCourseTheSameDayWaits() {
         RaceSavedData data = new RaceSavedData();
         assertEquals("silver", Races.award(data, squareRun(1, .5, 2600, true), PILOT, 130_000).medal());   // 130 s: under 85%, not 72%
-        Races.Award later = Races.award(data, squareRun(1, .5, 2000, true), PILOT, 140_000);             // another course, same game day
-        assertNull(later.medal()); assertTrue(later.waitsForTomorrow());
-        assertEquals("gold", Races.award(data, squareRun(1, .5, 2000, true), PILOT, 144_000).medal());
+        RaceRun second = squareRun(1, .5, 2000, true);
+        Races.Award later = Races.award(data, second, PILOT, 140_000);                                     // another course, same game day
+        assertEquals("bronze", later.medal(), "a gold time on a paid day still wins bronze"); assertTrue(later.waitsForTomorrow());
+        assertEquals(5, data.crateDay(PILOT), "bronze pays no crate");
+        Races.Award again = Races.award(data, squareRun(second.course, 1, .5, 2000, true), PILOT, 141_000);
+        assertNull(again.medal(), "the bronze is held"); assertTrue(again.waitsForTomorrow());
+        assertEquals("gold", Races.award(data, squareRun(second.course, 1, .5, 2000, true), PILOT, 144_000).medal(), "the gold outranks it on a later day");
     }
     @Test void aShipWithNoEngineSpeedWinsNothing() {
         RaceSavedData data = new RaceSavedData(); RaceRun run = squareRun(1, 0, 2000, true);
