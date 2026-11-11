@@ -294,14 +294,19 @@ public final class PirateDirector {
         return picked.map(id -> PirateFleet.resolve(id, FuelOils.available(), original -> ShipPatterns.steamTwin(original).map(ShipPattern::id).orElse(null)))
                 .flatMap(ShipPatterns::get);
     }
-    /** The pods aboard: in the hull's cargo pods and in the crew's inventories. */
+    /**
+     * The crew whose carried pods count toward the hunt: only those {@code permitted} on the ship (its owner and team). A passenger with
+     * a Mate pod in a pocket never brings pirates onto someone else's ship; the ship's own crew still cannot dodge by carrying cargo.
+     */
+    static <P> List<P> podCarriers(List<P> crew, java.util.function.Predicate<P> permitted) { return crew.stream().filter(permitted).toList(); }
+    /** The pods aboard: in the hull's cargo pods and in the inventories of the crew permitted on it. */
     private static List<PodTag> pods(MinecraftServer server, Ship ship, List<ServerPlayer> crew) {
         List<PodTag> pods = new ArrayList<>();
         ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
         if (yard != null && ship.yard != null) for (Map.Entry<BlockPos, BlockState> cell : ship.blocks.entrySet())
             if (cell.getValue().is(SkydockBlocks.CARGO_POD.get()) && yard.getBlockEntity(ship.yard.offset(cell.getKey())) instanceof CargoPodBlockEntity pod && pod.cargo() != null)
                 pods.add(pod.cargo().tag());
-        for (ServerPlayer player : crew) {
+        for (ServerPlayer player : podCarriers(crew, p -> ShipManager.permitted(p, ship))) {
             Inventory inventory = player.getInventory();
             for (int i = 0; i < inventory.getContainerSize(); i++) CargoPodItem.tag(inventory.getItem(i)).ifPresent(pods::add);
         }

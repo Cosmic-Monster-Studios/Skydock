@@ -52,6 +52,11 @@ class EncounterTest {
         assertFalse(PirateDirector.failsAsSpawn(spawned), "a ship already spawned goes with the encounter, before it turns live too");
     }
 
+    @Test void onlyPodsCarriedByTheShipsOwnCrewCount() {
+        assertEquals(List.of("owner", "mate"), PirateDirector.podCarriers(List.of("owner", "passenger", "mate"), p -> !p.equals("passenger")),
+                "a passenger's pocketed pod never makes another player's ship huntable");
+    }
+
     // ok() passes every rule, each at its boundary; each case below changes one field of it
     static PirateDirector.Check ok() { return new PirateDirector.Check(true, true, true, 1_000, false, 2, true, 12_000, 3, false, false, true, true); }
     @Test void aShipIsHuntedOnlyWhenEveryRuleHolds() {
