@@ -46,6 +46,7 @@ public final class SkydockClient {
         dev.skydock.chart.ChartNetwork.tilesReceiver = ClientCharts::receiveTiles;
         dev.skydock.chart.ChartNetwork.stateReceiver = ClientCharts::receiveState;
         dev.skydock.gun.GunNetwork.clientReceiver = ShotImpacts::receive;
+        dev.skydock.race.RaceNetwork.clientReceiver = ClientRace::receive;
         dev.skydock.gun.GunNetwork.loadedReceiver = loaded -> { Ship ship = SHIPS.get(loaded.ship()); if (ship != null) ship.loadedCannons = loaded.applyTo(ship.loadedCannons); };
         ShipManager.ClientShipAccess.provider = level -> {
             if (levelShips == null || levelShipsDimension != level.dimension()) {
@@ -83,6 +84,7 @@ public final class SkydockClient {
         SearchlightBeams.init();
         dev.skydock.engine.EngineControllerBlock.clientGhost = EngineGhost::use;
         TranslucentPass.register(EngineGhost::draw);
+        ClientRace.init();
         ClientGuiEvent.RENDER_HUD.register(HudStatus::render);
     }
     /** Resolved name of a binding, so help text follows the player's own controls instead of the defaults. */
@@ -140,7 +142,7 @@ public final class SkydockClient {
     private static void tick(Minecraft mc) {
         if (mc.level == null || mc.player == null) {
             // Every per-world client cache goes on disconnect, so nothing from this world shows in the next.
-            if (inWorld) { SHIPS.clear(); levelShips = null; pending.clear(); pendingDeltas.clear(); stale.clear(); motions.clear(); ShipRenderer.clear(); ClientShipState.clear(); DockView.clear(); ClientCargo.clear(); ClientCharts.clear(); ChartScreen.releaseTextures(); ShipCamera.reset(); CollisionForecast.syncMinSpeed(Double.NaN); EngineGhost.hide(); }
+            if (inWorld) { SHIPS.clear(); levelShips = null; pending.clear(); pendingDeltas.clear(); stale.clear(); motions.clear(); ShipRenderer.clear(); ClientShipState.clear(); DockView.clear(); ClientCargo.clear(); ClientCharts.clear(); ChartScreen.releaseTextures(); ShipCamera.reset(); CollisionForecast.syncMinSpeed(Double.NaN); EngineGhost.hide(); ClientRace.clear(); }
             carriedYaw = 0;
             inWorld = false; return;
         }
