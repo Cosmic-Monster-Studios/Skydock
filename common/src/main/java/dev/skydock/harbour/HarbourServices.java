@@ -422,9 +422,21 @@ public final class HarbourServices {
         data.setDirty();
         CargoService.sync(player);
         if (result.restored() > 0) ShipManager.tell(player, "message.skydock.gantry_repaired", result.restored(), fee);
-        if (!result.lacking().isEmpty()) ShipManager.tell(player, "message.skydock.gantry_needs", result.lacking().get(0).getDescription());
-        else if (result.restored() == 0) ShipManager.tell(player, "message.skydock.gantry_nothing");
+        switch (afterRepair(result.restored(), !result.lacking().isEmpty())) {
+            case "message.skydock.gantry_needs" -> ShipManager.tell(player, "message.skydock.gantry_needs", result.lacking().get(0).getDescription());
+            case "message.skydock.gantry_failed" -> ShipManager.tell(player, "message.skydock.gantry_failed");
+            default -> {}
+        }
         return result.restored() > 0;
+    }
+
+    /**
+     * The line after a Repair all ({@code ""} for none): what to bring when materials ran short, or, when blocks were missing and at hand
+     * yet none could be placed, that nothing was restored and nothing charged.
+     */
+    static String afterRepair(int restored, boolean lacking) {
+        if (lacking) return "message.skydock.gantry_needs";
+        return restored == 0 ? "message.skydock.gantry_failed" : "";
     }
 
     /**

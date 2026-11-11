@@ -83,6 +83,12 @@ class HarbourServicesTest {
         assertEquals("message.skydock.harbour_fee_short", HarbourServices.gantryRefusal(4, 4, 4, 3));
         assertEquals("", HarbourServices.gantryRefusal(4, 2, 2, 2));
     }
+    @Test void aRepairThatPlacesNothingSaysSoHonestly() {
+        assertEquals("message.skydock.gantry_needs", HarbourServices.afterRepair(0, true), "short of materials");
+        assertEquals("message.skydock.gantry_needs", HarbourServices.afterRepair(3, true));
+        assertEquals("message.skydock.gantry_failed", HarbourServices.afterRepair(0, false), "every placement failed: blocks are still missing");
+        assertEquals("", HarbourServices.afterRepair(3, false), "the restored line says it all");
+    }
     @Test void aQuoteSurvivesTheWire() {
         CompoundTag data = new CompoundTag(); data.putInt("Service", HarbourServices.GANTRY); data.putInt("Fee", 7); data.putString("Refusal", "");
         var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);

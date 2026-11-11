@@ -641,6 +641,7 @@
   "message.skydock.pump_no_crystals": "Harbours do not sell aether crystals.",
   "message.skydock.pump_filled": "Filled %s tanks with %s minutes of fuel for %s reputation.",
   "message.skydock.gantry_nothing": "Nothing is missing from that hull.",
+  "message.skydock.gantry_failed": "Nothing could be restored; you were not charged.",
   "message.skydock.gantry_needs": "Bring %s to restore the rest.",
   "message.skydock.gantry_repaired": "Restored %s blocks for %s reputation.",
   "gui.skydock.pump_not_sold": "Not sold here",
