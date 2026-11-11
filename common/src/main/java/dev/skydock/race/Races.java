@@ -159,7 +159,7 @@ public final class Races {
         if (CHECK_INS.isEmpty()) return;
         RaceSavedData data = RaceSavedData.get(server);
         for (ServerLevel level : server.getAllLevels()) for (Ship ship : ShipManager.ships(level)) {
-            if (ship.pilot == null || ship.pilotHelm == null || ship.previousPose == null || ship.pose == null || ship.tier == null) continue;
+            if (!mayRace(ship)) continue;
             CheckIn in = CHECK_INS.get(ship.pilot);
             if (in == null || !in.start().dimension().equals(level.dimension())) continue;
             Vec3 from = RaceRun.helm(ship.previousPose, ship.center(), ship.pilotHelm), to = RaceRun.helm(ship.pose, ship.center(), ship.pilotHelm);
@@ -180,6 +180,11 @@ public final class Races {
      */
     static boolean mayStart(boolean running, boolean endedThisTick, CheckIn in, GlobalPos start, long now) {
         return !running && !endedThisTick && in != null && RaceRun.checkedIn(in.start(), in.tick(), start, now);
+    }
+
+    /** Whether a ship can open a run: active, with a pilot at a helm and a pose to cross a ring with. */
+    static boolean mayRace(Ship ship) {
+        return ship.phase.equals("active") && ship.pilot != null && ship.pilotHelm != null && ship.previousPose != null && ship.pose != null && ship.tier != null;
     }
 
     /** A summoned ship's run is void. */

@@ -97,6 +97,16 @@ class RaceFinishTest {
         assertArrayEquals(new int[]{20, 40}, Races.ghostFor(c, ghosts, run).orElseThrow().splits());
         assertTrue(Races.ghostFor(c, null, run).isEmpty());
     }
+    @Test void onlyAnActivePilotedShipCanStartARun() {
+        dev.skydock.ship.Ship ship = new dev.skydock.ship.Ship();
+        ship.tier = dev.skydock.data.DockTier.SCOUT; ship.pilot = PILOT; ship.pilotHelm = BlockPos.ZERO;
+        ship.pose = ship.previousPose = new dev.skydock.ship.ShipPose(0, 64, 0, 0);
+        assertTrue(Races.mayRace(ship));
+        ship.phase = "docking";
+        assertFalse(Races.mayRace(ship), "a ship that is not active opens no run");
+        ship.phase = "active"; ship.pilot = null;
+        assertFalse(Races.mayRace(ship));
+    }
     @Test void aFinishCrossingDoesNotStartTheNextRun() {
         Races.CheckIn in = new Races.CheckIn(START, 1000);
         assertFalse(Races.mayStart(false, true, in, START, 1200), "the finish segment is not a new start");
