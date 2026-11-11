@@ -5,7 +5,6 @@ import dev.skydock.cargo.CargoSavedData;
 import dev.skydock.cargo.Contract;
 import dev.skydock.cargo.PodCargo;
 import dev.skydock.cargo.PodEntity;
-import dev.skydock.block.SkydockBlocks;
 import dev.skydock.block.SkydockSounds;
 import dev.skydock.chart.Route;
 import dev.skydock.data.DockTier;
@@ -30,7 +29,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -85,6 +83,8 @@ public final class PirateBrain implements Autopilot.Controller {
     public static final float POD_CHANCE = .6f;
     /** A shot landing this close to a crew member knocks a held pod loose. */
     public static final double KNOCK_RANGE = 2;
+    /** Ticks a due cannon waits before trying again when it cannot bear, is out of range or is held by the shot cap; its clock stays. */
+    public static final int RETRY = 10;
     /** How far out of its cell a pirate cannon's shot leaves, along the aim. */
     private static final double MUZZLE = 1;
     /** Pod cells tried for a line of sight before a cannon settles for the hull centre. */
@@ -139,6 +139,8 @@ public final class PirateBrain implements Autopilot.Controller {
     private PodEntity pod;
     /** Each cannon's last shot, by cell; cleared whenever Engage begins, which starts every clock. */
     private final Map<BlockPos, Long> fired = new HashMap<>();
+    /** The game time before which a due cannon that could not fire last time does not try again, by cell; cleared with {@link #fired}. */
+    private final Map<BlockPos, Long> retry = new HashMap<>();
     /** The game time Engage last began, or -1 outside it. */
     private long engagedAt = -1;
     /** Whether, at the last second's look, someone was aboard the target or near it. */
@@ -241,6 +243,10 @@ public final class PirateBrain implements Autopilot.Controller {
     /** The ticks a cannon waits between shots: its crew's interval, never less than a player cannon's reload. */
     static int gap(int interval) { return Math.max(interval, CannonAim.RELOAD); }
     static boolean reloaded(long now, long last, int interval) { return CannonAim.ready(now, last, gap(interval)); }
+    /** Whether a cannon tries to fire this tick: reloaded, and past any retry wait from a try that could not fire. */
+    static boolean due(long now, long last, int interval, long retryAt) { return now >= retryAt && reloaded(now, last, interval); }
+    /** When a cannon that could not fire at {@code now} tries again: a short wait, never sooner than its reload. */
+    static long retryAt(long now, long last, int interval) { return Math.max(now + RETRY, last + gap(interval)); }
     /** Whether an aim point lies within a shot's flight. */
     static boolean inRange(double distance) { return distance <= CannonAim.RANGE; }
 
@@ -277,7 +283,7 @@ public final class PirateBrain implements Autopilot.Controller {
         if (ticks++ % TerrainProbe.INTERVAL == 0) second(server, level, ship, target, me);
         if (encounter.state == State.GRAB) hook(server, level, ship);
         if (encounter.state == State.ENGAGE && target != null) gunnery(level, ship, target);
-        else { engagedAt = -1; fired.clear(); }
+        else { engagedAt = -1; fired.clear(); retry.clear(); }
         Command c = command(level, ship, target, me);
         if (c == null) return;
         c = slowed(clearTerrain(c, probeAltitude), slowFactor);
@@ -321,50 +327,52 @@ public final class PirateBrain implements Autopilot.Controller {
      */
     private void gunnery(ServerLevel level, Ship ship, Ship target) {
         long now = level.getGameTime();
-        if (engagedAt < 0) { engagedAt = now; fired.clear(); }
+        if (engagedAt < 0) { engagedAt = now; fired.clear(); retry.clear(); }
         if (!witnessed) return;
         int interval = fireInterval(encounter.rank);
         double spread = spread(encounter.pattern.tier());
         RandomSource random = level.getRandom();
-        List<BlockPos> pods = null;
+        Vec3 centre = target.hullWorldBounds().getCenter(), relative = target.velocity.subtract(ship.velocity);
         for (BlockPos cell : ship.cannonPositions()) {
-            if (!reloaded(now, fired.getOrDefault(cell, engagedAt), interval)) continue;
+            long last = fired.getOrDefault(cell, engagedAt);
+            if (!due(now, last, interval, retry.getOrDefault(cell, Long.MIN_VALUE))) continue;
             Direction facing = ship.state(cell).getOptionalValue(HorizontalDirectionalBlock.FACING).orElse(null);
             if (facing == null) continue;
             Vec3 from = ship.blockToWorld(Vec3.atCenterOf(cell));
-            Vec3 aim = null;
+            // the hull centre first: a cannon that cannot bear on it waits without spending a pod search
+            Vec3 local = localAim(ship, from, centre, relative, facing);
+            if (local == null) { retry.put(cell, retryAt(now, last, interval)); continue; }
             if (prefersPod(random)) {
-                if (pods == null) pods = podCells(target);
-                aim = visiblePod(level, ship, target, from, pods, random);
+                Vec3 pod = visiblePod(level, ship, target, from, podCells(target), random);
+                Vec3 atPod = pod == null ? null : localAim(ship, from, pod, relative, facing);
+                if (atPod != null) local = atPod;
             }
-            if (aim == null) aim = target.hullWorldBounds().getCenter();
-            Vec3 led = CannonAim.lead(from, aim, target.velocity.subtract(ship.velocity), CannonAim.SPEED);
-            Vec3 world = led.subtract(from);
-            if (!inRange(world.length())) continue;
-            Vec3 local = ShipPose.rotate(world, -ship.pose.yaw());
-            if (!bears(facing, local)) continue;
             float yaw = (float) (CannonAim.yawOf(local) + (random.nextDouble() * 2 - 1) * spread);
             float pitch = (float) (CannonAim.pitchOf(local) + (random.nextDouble() * 2 - 1) * spread);
             Vec3 dir = ShipPose.rotate(Vec3.directionFromRotation(pitch, yaw), ship.pose.yaw());
             Vec3 muzzle = from.add(dir.scale(MUZZLE));
-            if (AetherShot.fire(level, muzzle, dir, ship.velocity, ship.id, null, target.id) == null) continue;
+            if (AetherShot.fire(level, muzzle, dir, ship.velocity, ship.id, null, target.id) == null) { retry.put(cell, retryAt(now, last, interval)); continue; }
             fired.put(cell, now);
+            retry.remove(cell);
             level.playSound(null, muzzle.x, muzzle.y, muzzle.z, SkydockSounds.CANNON_FIRE.get(), SoundSource.NEUTRAL, 1f, .9f + random.nextFloat() * .2f);
             PartNetwork.send(level.getServer(), ship, cell, PartNetwork.CANNON_FIRE, 0);
         }
     }
-    /** The target's cargo pod cells. */
-    static List<BlockPos> podCells(Ship target) {
-        List<BlockPos> pods = new ArrayList<>();
-        for (Map.Entry<BlockPos, BlockState> cell : target.blocks.entrySet()) if (cell.getValue().is(SkydockBlocks.CARGO_POD.get())) pods.add(cell.getKey());
-        return pods;
+    /** The ship-local aim at {@code aim}, led for the relative motion, or null when it is out of range or outside the cannon's arc. */
+    private static Vec3 localAim(Ship ship, Vec3 from, Vec3 aim, Vec3 relative, Direction facing) {
+        Vec3 world = CannonAim.lead(from, aim, relative, CannonAim.SPEED).subtract(from);
+        if (!inRange(world.length())) return null;
+        Vec3 local = ShipPose.rotate(world, -ship.pose.yaw());
+        return bears(facing, local) ? local : null;
     }
+    /** The target's cargo pod cells, cached on its hull revision. */
+    static List<BlockPos> podCells(Ship target) { return target.podPositions(); }
     /** The world centre of a random pod cell of {@code target} the cannon at {@code from} sees first along its line, or null. */
     private static Vec3 visiblePod(ServerLevel level, Ship ship, Ship target, Vec3 from, List<BlockPos> pods, RandomSource random) {
         if (pods.isEmpty()) return null;
         List<BlockPos> order = new ArrayList<>(pods);
-        Collections.shuffle(order, new java.util.Random(random.nextLong()));
         for (int i = 0; i < Math.min(POD_TRIES, order.size()); i++) {
+            Collections.swap(order, i, i + random.nextInt(order.size() - i));     // a partial shuffle: only the cells it tries
             BlockPos cell = order.get(i);
             Vec3 at = target.blockToWorld(Vec3.atCenterOf(cell));
             Vec3 past = at.add(at.subtract(from).normalize());

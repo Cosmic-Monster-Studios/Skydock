@@ -86,6 +86,7 @@ public final class Ship {
             bunkerCells = new TagCells(SkydockBlocks.FUEL_BUNKERS), oilTankCells = new TagCells(SkydockBlocks.OIL_TANKS),
             crystalRackCells = new TagCells(SkydockBlocks.CRYSTAL_RACKS);
     private final TagCells cannonCells = new TagCells(s -> s.getBlock() instanceof dev.skydock.gun.AetherCannonBlock);
+    private final TagCells podCells = new TagCells(s -> s.getBlock() instanceof dev.skydock.cargo.CargoPodBlock);
     private final GardenCells gardenCells = new GardenCells();
     private DriveNetworks cachedDriveNetworks;
     private int driveNetworksRevision = -1;
@@ -249,6 +250,8 @@ public final class Ship {
     public List<BlockPos> crystalRackPositions() { return crystalRackCells.of(blocks, revision); }
     /** Cells holding an Aether Cannon, recomputed only when the hull changes. */
     public List<BlockPos> cannonPositions() { return cannonCells.of(blocks, revision); }
+    /** Cells holding a cargo pod, recomputed only when the hull changes. */
+    public List<BlockPos> podPositions() { return podCells.of(blocks, revision); }
     /** The cells {@link Gardens} grows, recomputed only when the hull changes. */
     public List<BlockPos> gardenCells() { return gardenCells(Gardens.TAG); }
     List<BlockPos> gardenCells(Predicate<BlockState> gardenTag) { return gardenCells.of(blocks, revision, gardenTag); }

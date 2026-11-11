@@ -187,6 +187,17 @@ class PirateBrainTest {
         assertTrue(PirateBrain.knocksPod(2, true, 0)); assertFalse(PirateBrain.knocksPod(2.01, true, 0));
         assertFalse(PirateBrain.knocksPod(1, false, 0)); assertFalse(PirateBrain.knocksPod(1, true, 1));
     }
+    @Test void aCannonThatCannotFireWaitsBeforeTryingAgainButKeepsItsClock() {
+        // reloaded at 1,000 (last shot 940, a 60 tick interval) but it could not bear: it tries again 10 ticks later, not every tick
+        long retry = PirateBrain.retryAt(1_000, 940, 60);
+        assertEquals(1_010, retry);
+        assertFalse(PirateBrain.due(1_001, 940, 60, retry), "the tick after, it does not aim again");
+        assertFalse(PirateBrain.due(1_009, 940, 60, retry));
+        assertTrue(PirateBrain.due(1_010, 940, 60, retry), "then it tries again, its clock untouched");
+        assertTrue(PirateBrain.due(1_000, 940, 60, Long.MIN_VALUE), "with no failed try it is due on its reload");
+        assertEquals(1_040, PirateBrain.retryAt(990, 980, 60), "never sooner than its reload");
+        assertFalse(PirateBrain.due(1_005, 960, 60, Long.MIN_VALUE), "a retry wait never makes it fire before its reload");
+    }
     @Test void aPirateCannonKeepsAPlayersReloadAndRange() {
         assertFalse(PirateBrain.reloaded(1_000, 960 + 1, 60), "a 60 tick interval waits its 60 ticks");
         assertTrue(PirateBrain.reloaded(1_000, 940, 60));
