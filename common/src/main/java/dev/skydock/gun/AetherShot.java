@@ -133,7 +133,7 @@ public final class AetherShot extends Entity {
             Ship target = hit.ship();
             point = hit.location();
             if (!orphaned && GunRules.mayBreak(collision, server.isPvpAllowed(), rules.getBoolean(GunRules.PVP_RULE), target.kind != ShipKind.PLAYER,
-                    player != null && ShipManager.permitted(player, target), hunted != null, target.id.equals(hunted))) {
+                    player != null && ShipManager.permitted(player, target), hunted != null, target.id.equals(hunted), target.wrecked)) {
                 // A pirate credits the cells a player's shot removed, not the armour it only dented.
                 boolean credits = player != null && target.kind != ShipKind.PLAYER;
                 int before = credits ? dev.skydock.pirate.PirateDirector.cells(target) : 0;

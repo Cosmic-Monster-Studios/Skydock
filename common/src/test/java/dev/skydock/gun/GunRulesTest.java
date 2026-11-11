@@ -22,17 +22,17 @@ class GunRulesTest {
 
     @Test void aShotDealsEightDamageOnNormal() { assertEquals(8f, GunRules.DAMAGE); }
     @Test void playerShotsBreakAnotherPlayersShipOnlyWhenTheServerOptsIn() {
-        assertTrue(GunRules.mayBreak(true, true, true, false, false, false, false));
-        assertFalse(GunRules.mayBreak(true, false, true, false, false, false, false), "server PvP off");
-        assertFalse(GunRules.mayBreak(true, true, false, false, false, false, false), "skydockShipPvp off, the default");
-        assertFalse(GunRules.mayBreak(true, true, true, false, true, false, false), "never your own or a teammate's ship");
-        assertFalse(GunRules.mayBreak(false, true, true, false, false, false, false), "collision damage off");
-        assertTrue(GunRules.mayBreak(false, false, false, true, false, false, false), "pirate hulls always break");
+        assertTrue(GunRules.mayBreak(true, true, true, false, false, false, false, false));
+        assertFalse(GunRules.mayBreak(true, false, true, false, false, false, false, false), "server PvP off");
+        assertFalse(GunRules.mayBreak(true, true, false, false, false, false, false, false), "skydockShipPvp off, the default");
+        assertFalse(GunRules.mayBreak(true, true, true, false, true, false, false, false), "never your own or a teammate's ship");
+        assertFalse(GunRules.mayBreak(false, true, true, false, false, false, false, false), "collision damage off");
+        assertTrue(GunRules.mayBreak(false, false, false, true, false, false, false, false), "pirate hulls always break");
     }
     @Test void pirateShotsBreakOnlyTheirHuntedShip() {
-        assertTrue(GunRules.mayBreak(true, false, false, false, false, true, true));
-        assertFalse(GunRules.mayBreak(true, false, false, false, false, true, false));
-        assertFalse(GunRules.mayBreak(false, false, false, false, false, true, true));
+        assertTrue(GunRules.mayBreak(true, false, false, false, false, true, true, false));
+        assertFalse(GunRules.mayBreak(true, false, false, false, false, true, false, false));
+        assertFalse(GunRules.mayBreak(false, false, false, false, false, true, true, false));
     }
     @Test void shotsHurtNobodyAboardTheFiringShipOrWithCollisionDamageOff() {
         assertTrue(GunRules.mayHurt(true, false, false, false));
@@ -40,8 +40,13 @@ class GunRulesTest {
         assertFalse(GunRules.mayHurt(true, true, false, false));
         assertTrue(GunRules.mayHurt(true, false, true, true)); assertFalse(GunRules.mayHurt(true, false, true, false));
     }
+    @Test void noCannonBreaksAWreck() {
+        for (boolean ownOrTeam : new boolean[] {false, true}) for (boolean pvp : new boolean[] {false, true})
+            assertFalse(GunRules.mayBreak(true, pvp, pvp, true, ownOrTeam, false, false, true), "a player's shot never breaks a wreck, so its loot chest stays");
+        assertFalse(GunRules.mayBreak(true, true, true, true, false, true, true, true), "nor a pirate's");
+    }
     @Test void aPirateShotNeverBreaksAnotherPirate() {
-        assertFalse(GunRules.mayBreak(true, false, false, true, false, true, false), "a pirate shot never breaks another pirate");
+        assertFalse(GunRules.mayBreak(true, false, false, true, false, true, false, false), "a pirate shot never breaks another pirate");
     }
     @Test void aLivePiratesCannonsAlwaysGlowAndAWrecksGoDark() {
         assertTrue(GunRules.primed(dev.skydock.ship.ShipKind.PIRATE, false));

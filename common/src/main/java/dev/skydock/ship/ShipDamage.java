@@ -166,8 +166,8 @@ public final class ShipDamage {
         for (BlockPos cell : order) {
             if (broken >= budget) break;
             BlockState state = ship.state(cell);
-            // The helm stays, so a damaged ship can always be flown home.
-            if (state.isAir() || state.is(SkydockBlocks.HELM.get())) continue;
+            // The helm stays, so a damaged ship can always be flown home; an NPC hull's loot chest stays, so a hard landing keeps the loot.
+            if (state.isAir() || spared(ship.kind).test(state)) continue;
             BlockPos at = ship.yard.offset(cell);
             if (!breaks(rules, excessSpeed, state.getDestroySpeed(yard, at))) continue;
             breakCell(server, world, yard, ship, pose, cell, state, direction, drops(ship), ejected);
@@ -187,6 +187,15 @@ public final class ShipDamage {
         boolean envelope = state.is(SkydockBlocks.ENVELOPES);
         shatter(world, yard, ship, pose, cell, state, drops);
         if (envelope) dev.skydock.part.EnvelopePops.trigger(server, world, ship, cell);
+    }
+
+    /**
+     * The cells no strike or crash breaks: the helm, and on an NPC hull its chest, the loot chest (every NPC hull has exactly one), so
+     * the loot is never shot or crashed away before the crews who sank it can open it.
+     */
+    static Predicate<BlockState> spared(ShipKind kind) { return spared(kind, s -> s.is(SkydockBlocks.HELM.get())); }
+    static Predicate<BlockState> spared(ShipKind kind, Predicate<BlockState> helm) {
+        return kind == ShipKind.PLAYER ? helm : helm.or(s -> s.is(net.minecraft.world.level.block.Blocks.CHEST));
     }
 
     /** How hard a cannon strikes a ship: at most {@code maxCells} cells within {@code radius} of the hit, none harder than {@code maxHardness}. */
@@ -255,7 +264,7 @@ public final class ShipDamage {
         if (yard == null) return 0;
         ShipPose pose = ship.pose;
         List<BlockPos> cells = strikeCells(ship.blocks, cell, ShipPose.rotate(direction, -pose.yaw()), rules.radius(), rules.maxCells(),
-                s -> strikeHardness(s, h -> h.is(SkydockBlocks.HELM.get())), rules.maxHardness(),
+                s -> strikeHardness(s, spared(ship.kind)), rules.maxHardness(),
                 ShipDamage::dentable);
         int struck = 0;
         boolean[] ejected = {false};
