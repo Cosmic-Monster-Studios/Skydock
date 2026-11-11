@@ -63,4 +63,13 @@ class RacesAdminTest {
         assertTrue(Races.rename(data, at(0, 0), "§cNight Run")); assertEquals("Night Run", data.courseAt(at(0, 0)).orElseThrow().name);
         assertFalse(Races.rename(data, at(9, 9), "Nowhere"));
     }
+    @Test void theGateScreensSaveIsTakenOnceASecond() {
+        java.util.Map<UUID, Long> last = new java.util.HashMap<>(); UUID other = new UUID(3, 3);
+        assertTrue(Races.paced(last, A, 100)); assertFalse(Races.paced(last, A, 101)); assertFalse(Races.paced(last, A, 119), "a name cannot be resent every tick");
+        assertTrue(Races.paced(last, other, 105), "each player is paced on their own");
+        assertTrue(Races.paced(last, A, 120)); assertTrue(last.containsKey(other), "still held back at 120");
+        assertFalse(Races.paced(last, A, 125)); assertFalse(last.containsKey(other), "pruned once it holds nobody back");
+        assertTrue(Races.paced(last, A, 50), "a game time that went backwards takes the Save");
+        last.clear(); assertTrue(Races.paced(last, A, 51), "a cleared map holds nobody back");
+    }
 }

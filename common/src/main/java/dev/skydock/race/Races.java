@@ -46,6 +46,10 @@ public final class Races {
     static final Map<UUID, CheckIn> CHECK_INS = new HashMap<>();
     /** The run of each ship mid-race, by ship id; never saved. */
     static final Map<UUID, RaceRun> RUNS = new HashMap<>();
+    /** The gate screen's Save is taken at most once a second per player, as {@link ShipNames#RENAME_TICKS} paces a dock rename. */
+    static final int CONFIGURE_TICKS = ShipNames.RENAME_TICKS;
+    /** The game time of each player's last accepted Save; never saved, pruned on every Save, and forgotten when they leave. */
+    static final Map<UUID, Long> LAST_CONFIGURE = new HashMap<>();
 
     /**
      * What a finish changed: the board started again on a new layout, the row is the pilot's new best, the ghost was kept, or the run's layout
@@ -199,10 +203,25 @@ public final class Races {
     /** Whether both ships are mid-run, so a collision between them breaks nothing. */
     public static boolean rivals(Ship a, Ship b) { return a != null && b != null && RUNS.containsKey(a.id) && RUNS.containsKey(b.id); }
 
-    /** Forgets every run and check-in when the server stops. */
+    /** Forgets every run, check-in and paced Save when the server stops. */
     public static void stopped(MinecraftServer server) {
         RUNS.clear();
         CHECK_INS.clear();
+        LAST_CONFIGURE.clear();
+    }
+
+    /** Forgets a leaving player's paced Save. */
+    public static void playerLeft(ServerPlayer player) { LAST_CONFIGURE.remove(player.getUUID()); }
+
+    /**
+     * Whether a Save from {@code player} at game time {@code now} is taken: none taken within {@link #CONFIGURE_TICKS} before it. A taken Save
+     * is remembered; entries that no longer hold anyone back are pruned. A game time that went backwards takes the Save.
+     */
+    static boolean paced(Map<UUID, Long> last, UUID player, long now) {
+        last.values().removeIf(at -> now < at || now - at >= CONFIGURE_TICKS);
+        if (last.containsKey(player)) return false;
+        last.put(player, now);
+        return true;
     }
 
     private static void start(MinecraftServer server, RaceSavedData data, Ship ship, Courses.Gate gate, double startTick, long now) {
@@ -448,6 +467,8 @@ public final class Races {
         BlockPos pos = menu.gate;
         if (!(level.getBlockEntity(pos) instanceof GateBlockEntity gate)) return;
         if (!ShipManager.shares(player, gate.owner, gate.team)) { ShipManager.tell(player, "message.skydock.race_not_owner"); return; }
+        // Each Save marks the file dirty, updates the block, sends the board and may start a filter call: a fast stream of them is dropped.
+        if (!paced(LAST_CONFIGURE, player.getUUID(), level.getServer().overworld().getGameTime())) return;
         RaceSavedData data = RaceSavedData.get(level.getServer());
         ResourceKey<Level> dimension = level.dimension();
         applyConfig(data, gate, dimension, packet.number(), packet.channel(), packet.radius(), packet.laps());

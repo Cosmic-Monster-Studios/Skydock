@@ -44,6 +44,7 @@ public final class Skydock {
         dev.architectury.event.events.common.PlayerEvent.PLAYER_JOIN.register(dev.skydock.cargo.CargoService::sync);
         dev.architectury.event.events.common.PlayerEvent.PLAYER_QUIT.register(dev.skydock.ship.ShipManager::playerLeft);
         dev.architectury.event.events.common.PlayerEvent.PLAYER_QUIT.register(dev.skydock.chart.ChartNetwork::forget);
+        dev.architectury.event.events.common.PlayerEvent.PLAYER_QUIT.register(dev.skydock.race.Races::playerLeft);
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new MassTable(), id("mass"));
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new dev.skydock.engine.FuelOils(), id("fuel_oils"));
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new PatternLoader(), id("patterns"));
