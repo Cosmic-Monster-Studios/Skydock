@@ -53,6 +53,8 @@ class CargoPersistenceFuzzTest {
         for (int i = r.nextInt(4); i > 0; i--) p.unlocked.add(ResourceLocation.fromNamespaceAndPath(Fuzz.pick(r, "skydock", "other"), "p_" + r.nextInt(50)));
         for (int i = r.nextInt(4); i > 0; i--) p.pendingCrates.add(Fuzz.pick(r, CrateRank.values()));
         for (int i = r.nextInt(3); i > 0; i--) p.expired.add(key(r));
+        p.pirateEncounters = r.nextInt(4) == 0 ? 0 : r.nextInt(Integer.MAX_VALUE);
+        for (int i = r.nextInt(3); i > 0; i--) p.pirated.add(key(r));
         return p;
     }
 
@@ -67,6 +69,7 @@ class CargoPersistenceFuzzTest {
         assertEquals(new ArrayList<>(a.offers.keySet()), new ArrayList<>(b.offers.keySet()), "board order");
         assertEquals(a.contracts.keySet(), b.contracts.keySet()); a.contracts.forEach((id, c) -> assertSameContract(c, b.contracts.get(id)));
         assertEquals(a.unlocked, b.unlocked); assertEquals(a.pendingCrates, b.pendingCrates); assertEquals(a.expired, b.expired);
+        assertEquals(a.pirateEncounters, b.pirateEncounters); assertEquals(a.pirated, b.pirated);
     }
 
     // ---------------------------------------------------------------- round trips

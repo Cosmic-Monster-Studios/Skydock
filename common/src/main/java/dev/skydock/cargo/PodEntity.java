@@ -61,15 +61,24 @@ public final class PodEntity extends Entity {
         PodLoading.forget(ship, cell);
         ship.revision++;
         Vec3 center = pose.toWorld(Vec3.atCenterOf(cell).subtract(ship.center()));
-        world.playSound(null, center.x, center.y, center.z, SoundEvents.CHICKEN_EGG, SoundSource.BLOCKS, 2, .5f);
-        if (stored == null) return;
-        PodEntity entity = new PodEntity(SkydockBlocks.POD.get(), world);
-        PodTag tag = stored.tag();
+        // an empty pod cell still pops; a stored pod's pop comes from throwOut
+        if (stored == null) { world.playSound(null, center.x, center.y, center.z, SoundEvents.CHICKEN_EGG, SoundSource.BLOCKS, 2, .5f); return; }
+        PodEntity entity = throwOut(world, stored, center, ship.velocity.add(0, .4, 0).add(away(impactDirection)));
         entity.ejectedFrom = ship.id;
-        entity.cargo = new PodCargo(new PodTag(tag.contract(), tag.index(), true), stored.cargoKey(), stored.destination());
-        entity.setPos(center.x, center.y - entity.getBbHeight() / 2, center.z);
-        entity.setDeltaMovement(ship.velocity.add(0, .4, 0).add(away(impactDirection)));
+    }
+    /**
+     * Throws {@code cargo} out as a drifting pod centred on {@code position}, tagged ejected so a recovered pod pays as an ejected one,
+     * with the egg sound. Returns the new entity.
+     */
+    public static PodEntity throwOut(ServerLevel world, PodCargo cargo, Vec3 position, Vec3 velocity) {
+        PodEntity entity = new PodEntity(SkydockBlocks.POD.get(), world);
+        PodTag tag = cargo.tag();
+        entity.cargo = new PodCargo(new PodTag(tag.contract(), tag.index(), true), cargo.cargoKey(), cargo.destination());
+        entity.setPos(position.x, position.y - entity.getBbHeight() / 2, position.z);
+        entity.setDeltaMovement(velocity);
+        world.playSound(null, position.x, position.y, position.z, SoundEvents.CHICKEN_EGG, SoundSource.BLOCKS, 2, .5f);
         world.addFreshEntity(entity);
+        return entity;
     }
     /** A 0.3 block per tick kick along the horizontal opposite the impact, or none for a straight vertical blow. */
     static Vec3 away(Vec3 impact) {
@@ -81,6 +90,8 @@ public final class PodEntity extends Entity {
     public static boolean landsOn(boolean onGround, double vy, int age) { return onGround && vy <= 0 && age >= PodDrift.TUMBLE; }
 
     public PodCargo cargo() { return cargo; }
+    /** Neither landed nor held by a ship's net. */
+    public boolean drifting() { return !landed && netShip() == null; }
     public boolean open() { return entityData.get(OPEN); }
 
     /** The ship and hull cell a pod hangs from, and the ship's relocation count when it was caught. */

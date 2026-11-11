@@ -18,6 +18,10 @@ public final class CargoProfile {
     public final List<net.minecraft.world.item.ItemStack> pendingItems = new ArrayList<>();
     /** Cargo names of contracts that expired while away, told at the next terminal visit. */
     public final List<String> expired = new ArrayList<>();
+    /** How many pirate encounters this player has met. */
+    public int pirateEncounters;
+    /** Cargo names of pods pirates escaped with while the holder was away, told at the next terminal visit. */
+    public final List<String> pirated = new ArrayList<>();
 
     /** Rank is earned by total reputation and never lost by spending. */
     public int peakRank() { return CargoRanks.forReputation(reputation).level(); }
@@ -43,6 +47,8 @@ public final class CargoProfile {
         ListTag items = new ListTag();
         pendingItems.forEach(i -> net.minecraft.world.item.ItemStack.CODEC.encodeStart(NbtOps.INSTANCE, i).result().ifPresent(items::add)); tag.put("PendingItems", items);
         ListTag gone = new ListTag(); expired.forEach(k -> gone.add(StringTag.valueOf(k))); tag.put("Expired", gone);
+        if (pirateEncounters > 0) tag.putInt("PirateEncounters", pirateEncounters);
+        if (!pirated.isEmpty()) { ListTag stolen = new ListTag(); pirated.forEach(k -> stolen.add(StringTag.valueOf(k))); tag.put("Pirated", stolen); }
         return tag;
     }
     /** Each board, offer, contract, pattern and crate loads on its own; one that cannot be read is logged and skipped. Empty boards are kept with their search time. */
@@ -61,6 +67,8 @@ public final class CargoProfile {
             net.minecraft.world.item.ItemStack.CODEC.parse(NbtOps.INSTANCE, t).resultOrPartial(e -> dev.skydock.Skydock.LOGGER.warn("Skipping an unreadable pending reward item: {}", e)).ifPresent(p.pendingItems::add);
         }
         for (Tag t : tag.getList("Expired", Tag.TAG_STRING)) p.expired.add(t.getAsString());
+        p.pirateEncounters = Math.max(0, tag.getInt("PirateEncounters"));
+        for (Tag t : tag.getList("Pirated", Tag.TAG_STRING)) p.pirated.add(t.getAsString());
         return p;
     }
     private static void strings(Tag t, String what, java.util.function.Consumer<String> load) {

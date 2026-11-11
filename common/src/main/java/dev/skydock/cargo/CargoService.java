@@ -174,6 +174,8 @@ public final class CargoService {
         changed |= expire(data, player.getUUID(), now);
         for (String cargo : p.expired) ShipManager.tell(player, "message.skydock.cargo_expired", cargoName(cargo));
         if (!p.expired.isEmpty()) { p.expired.clear(); changed = true; }
+        for (String cargo : p.pirated) ShipManager.tell(player, "message.skydock.pirate_cargo_lost", cargoName(cargo));
+        if (!p.pirated.isEmpty()) { p.pirated.clear(); changed = true; }
         if (changed) data.setDirty();
         sync(player);
     }
