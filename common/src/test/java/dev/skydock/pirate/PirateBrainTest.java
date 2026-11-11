@@ -488,9 +488,11 @@ class PirateBrainTest {
         assertEquals(-1, PirateBrain.endAway(new Vec3(50, 100, -16), target, 0), "a ship ahead of the beam: round the stern");
         assertEquals(1, PirateBrain.endAway(new Vec3(50, 100, 16), target, 0), "astern of the beam: round the bow");
         Command c = PirateBrain.engage(new Vec3(81, 104, 0), Hull.POINT, target, Hull.POINT, 0, 0, .4, -1, -1);
-        assertEquals(PirateBrain.bearing(new Vec3(81, 104, 0), new Vec3(0, 104, 32)), c.heading(), 1e-9, "for a point a station's distance astern");
-        assertTrue(c.heading() > 180 && c.heading() < 270, "south-west, behind the target"); assertTrue(c.cruiseSpeed() >= PirateBrain.GRAB_MIN);
+        assertEquals(180, c.heading(), 1e-9, "R11 B8: short of the stern it runs along outboard, due south"); assertTrue(c.cruiseSpeed() >= PirateBrain.GRAB_MIN);
         assertEquals(c.heading(), PirateBrain.engage(new Vec3(81, 104, 0), Hull.POINT, target, Hull.POINT, 0, .3, .4, -1, 1).heading(), 1e-9, "a moving target: astern all the same");
+        Command past = PirateBrain.engage(new Vec3(81, 104, 30), Hull.POINT, target, Hull.POINT, 0, 0, .4, -1, -1);
+        assertEquals(PirateBrain.bearing(new Vec3(81, 104, 30), new Vec3(0, 104, 32)), past.heading(), 1e-9, "past the stern: across for the point astern");
+        assertTrue(past.heading() > 260 && past.heading() < 280, "about due west, behind the target");
         assertEquals(90, PirateBrain.engage(new Vec3(-81, 104, 0), Hull.POINT, target, Hull.POINT, 0, 0, .4, -1, -1).heading(), 5, "on its new side: east, in to station");
         assertEquals(PirateBrain.engage(new Vec3(81, 104, 0), Hull.POINT, target, Hull.POINT, 0, 0, .4).heading(),
                 PirateBrain.engage(new Vec3(81, 104, 0), Hull.POINT, target, Hull.POINT, 0, 0, .4, 0, 1).heading(), 1e-9, "side 0: the side it is on");
