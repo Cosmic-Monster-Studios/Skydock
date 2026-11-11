@@ -2,7 +2,9 @@ package dev.skydock.race;
 
 import dev.architectury.registry.menu.MenuRegistry;
 import dev.skydock.block.SkydockSounds;
+import dev.skydock.block.SkydockBlocks;
 import dev.skydock.cargo.Offers;
+import dev.skydock.cargo.Rewards;
 import dev.skydock.ship.Ship;
 import dev.skydock.ship.ShipManager;
 import dev.skydock.ship.ShipPhysics;
@@ -18,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -46,6 +49,8 @@ public final class Races {
 
     /** What a finish changed: the board started again on a new layout, the row is the pilot's new best, the ghost was kept. */
     record Settled(boolean boardCleared, boolean newBest, boolean ghostKept) {}
+    /** What a finish won: the medal (null when none), whether it is the player's first gold, and whether a crate medal waits for tomorrow. */
+    record Award(String medal, boolean firstGold, boolean waitsForTomorrow) {}
 
     private Races() {}
 
@@ -250,6 +255,12 @@ public final class Races {
             RaceNetwork.send(pilot, state("end", run, course.name, run.total(), false).save());
             play(pilot, SkydockSounds.RACE_FINISH.get());
         }
+        // The game time, which sleeping does not move, decides the crate day; the day time is only for the board row.
+        Award award = award(data, run, run.pilot, server.overworld().getGameTime());
+        if (award.medal() != null) {
+            Rewards.Grant grant = Medals.grant(award.medal(), award.firstGold() ? RacePrizes.firstGold() : null, new ItemStack(SkydockBlocks.SPEED_PENNANT.get(), 4));
+            Rewards.grant(server, run.pilot, grant, medalKey(award.medal(), award.firstGold()), courseName(course.name));
+        } else if (award.waitsForTomorrow() && pilot != null) ShipManager.tell(pilot, "message.skydock.race_crate_tomorrow");
         ServerLevel level = server.getLevel(course.start.dimension());
         if (level != null && level.isLoaded(course.start.pos())) updated(level, course.start.pos());
     }
@@ -271,6 +282,37 @@ public final class Races {
         }
         data.setDirty();
         return new Settled(cleared, best, kept);
+    }
+
+    /**
+     * The medal a finished run wins on its course, read by course id: none unless the run is clean, on a medal course and has a finite par.
+     * A medal is won once per course, outranking the one held; a crate medal pays only when the player's daily race crate is due.
+     */
+    static Award award(RaceSavedData data, RaceRun run, UUID player, long gameTime) {
+        // An engineless ship has no top speed, so its par is infinite: it earns nothing rather than a gold for any time.
+        if (!run.clean || !run.eligible || !Double.isFinite(run.par) || run.par <= 0) return new Award(null, false, false);
+        Optional<String> earned = Medals.medal(run.total() / 100.0, run.par);
+        Optional<String> held = data.medal(player, run.course);
+        boolean due = Medals.crateDue(data.crateDay(player), gameTime);
+        Optional<String> won = Medals.award(held, earned, due);
+        if (won.isEmpty()) {
+            boolean waits = earned.isPresent() && Medals.paysCrate(earned.get()) && !due && Medals.rank(earned.get()) > Medals.rank(held.orElse(null));
+            return new Award(null, false, waits);
+        }
+        String medal = won.get();
+        boolean first = Medals.GOLD.equals(medal) && !data.hasGold(player);
+        data.setMedal(player, run.course, medal);
+        if (Medals.paysCrate(medal)) data.setCrateDay(player, gameTime / Offers.DAY_TICKS);
+        return new Award(medal, first, false);
+    }
+
+    /** The chat line for a medal, whole keys so each is found in the lang file. */
+    private static String medalKey(String medal, boolean firstGold) {
+        return switch (medal) {
+            case Medals.GOLD -> firstGold ? "message.skydock.race_medal_gold_first" : "message.skydock.race_medal_gold";
+            case Medals.SILVER -> "message.skydock.race_medal_silver";
+            default -> "message.skydock.race_medal_bronze";
+        };
     }
 
     /** The run's state for its pilot's display; the gates go only with the first {@code run} of a run, the ghost is added by {@code start}. */

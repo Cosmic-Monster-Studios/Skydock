@@ -827,5 +827,10 @@
   "message.skydock.race_void_summoned": "Run void: the ship was summoned",
   "subtitles.skydock.race_gate": "Race gate passed",
   "subtitles.skydock.race_lap": "Race lap completed",
-  "subtitles.skydock.race_finish": "Race finished"
+  "subtitles.skydock.race_finish": "Race finished",
+  "message.skydock.race_medal_bronze": "Bronze on %s: four Speed Pennants",
+  "message.skydock.race_medal_silver": "Silver on %s: a Copper crate",
+  "message.skydock.race_medal_gold": "Gold on %s: a Brass crate",
+  "message.skydock.race_medal_gold_first": "Gold on %s: a Brass crate, and the Dragonfly racer is yours to build",
+  "message.skydock.race_crate_tomorrow": "Today's race crate is already paid. Win it again tomorrow."
 }
