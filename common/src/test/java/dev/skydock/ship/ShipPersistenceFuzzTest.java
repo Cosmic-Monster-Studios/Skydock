@@ -58,6 +58,7 @@ class ShipPersistenceFuzzTest {
         s.revision = Fuzz.edgyInt(r); s.cells = Fuzz.edgyInt(r); s.engines = Fuzz.edgyInt(r); s.phase = Fuzz.pick(r, "active", "transfer", "dormant", "");
         if (r.nextBoolean()) { s.transferOrigin = BlockPos.of(Fuzz.edgyLong(r)); s.transferDock = BlockPos.of(Fuzz.edgyLong(r)); s.transferDimension = dimension(r); s.transferFacing = Fuzz.pick(r, Direction.Plane.HORIZONTAL.stream().toList()); }
         if (r.nextBoolean()) { s.pilot = uuid(r); if (r.nextBoolean()) s.pilotAnchor = new Vec3(d.getAsDouble(), d.getAsDouble(), d.getAsDouble()); }
+        s.kind = Fuzz.pick(r, ShipKind.values()); s.wrecked = r.nextBoolean();
         if (r.nextBoolean()) { s.routeTable = new BlockPos(r.nextInt(s.tier.width), r.nextInt(s.tier.height), r.nextInt(s.tier.length)); s.routeLeg = r.nextInt(12); }
         for (int i = r.nextInt(r.nextInt(10) == 0 ? 2000 : 60); i > 0; i--) s.blocks.put(cell(r, s.tier), state(r));
         for (var e : s.blocks.entrySet()) if (!e.getValue().isAir() && r.nextInt(4) != 0) s.blueprint.put(e.getKey(), r.nextInt(8) == 0 ? state(r) : e.getValue());
@@ -84,6 +85,7 @@ class ShipPersistenceFuzzTest {
         assertEquals(a.revision, b.revision); assertEquals(a.cells, b.cells); assertEquals(a.engines, b.engines); assertEquals(a.phase, b.phase);
         assertEquals(a.transferOrigin, b.transferOrigin); assertEquals(a.transferDock, b.transferDock); assertEquals(a.transferDimension, b.transferDimension);
         if (a.transferOrigin != null) assertEquals(a.transferFacing, b.transferFacing);
+        assertEquals(a.kind, b.kind, "kind"); assertEquals(a.wrecked, b.wrecked, "wrecked");
         assertEquals(a.routeTable, b.routeTable, "route table"); assertEquals(a.routeLeg, b.routeLeg, "route leg");
         assertEquals(a.pilot, b.pilot); same(a.pilot == null ? null : a.pilotAnchor, b.pilotAnchor, "pilot anchor");
         assertEquals(new ArrayList<>(a.blocks.entrySet()), new ArrayList<>(b.blocks.entrySet()), "hull cells, in order");

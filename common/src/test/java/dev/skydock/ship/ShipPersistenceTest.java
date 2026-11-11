@@ -44,6 +44,26 @@ class ShipPersistenceTest {
         return ship;
     }
 
+    @Test void aShipFromBeforePiratesIsAnUnwreckedPlayerShip() {
+        CompoundTag saved = hull().save(registries, true);
+        assertFalse(saved.contains("ShipKind")); assertFalse(saved.contains("Wrecked"));
+        Ship back = Ship.load(saved, registries);
+        assertEquals(ShipKind.PLAYER, back.kind); assertFalse(back.wrecked);
+    }
+
+    @Test void anUnknownKindReadsAsAPlayerShip() {
+        CompoundTag saved = hull().save(registries, true); saved.putString("ShipKind", "kraken");
+        assertEquals(ShipKind.PLAYER, Ship.load(saved, registries).kind);
+    }
+
+    @Test void aPirateWreckTravelsInTheHullHeader() {
+        Ship pirate = hull(); pirate.kind = ShipKind.PIRATE; pirate.wrecked = true;
+        CompoundTag header = pirate.save(registries, false);
+        assertEquals("pirate", header.getString("ShipKind")); assertTrue(header.getBoolean("Wrecked"));
+        Ship client = Ship.load(header, registries);
+        assertEquals(ShipKind.PIRATE, client.kind); assertTrue(client.wrecked);
+    }
+
     @Test void hullsSaveOneStatePerPaletteEntryAndRoundTripInOrder() {
         Ship source = hull();
         CompoundTag saved = source.save(registries, true);

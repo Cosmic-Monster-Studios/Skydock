@@ -111,6 +111,10 @@ public final class Ship {
     /** Transient: when the last slide packet arrived; the slide lapses on its own clock. */
     long slideTick;
     public boolean moored = true, blocked;
+    /** Whose ship this is. Saved (in the hull header too) only when not {@link ShipKind#PLAYER}. */
+    public ShipKind kind = ShipKind.PLAYER;
+    /** A wreck: an NPC hull that was sunk and is going down. Saved (in the hull header too) only when true. */
+    public boolean wrecked;
     /** Resting on its skids, with the engines held off. Saved (in the hull header too) only when true. */
     public boolean landed;
     /** Transient: a dormant ship skips ticking and holds no chunk tickets. Never saved; every ship starts awake. */
@@ -403,6 +407,8 @@ public final class Ship {
             tag.putDouble("AnchorX", pilotAnchor.x); tag.putDouble("AnchorY", pilotAnchor.y); tag.putDouble("AnchorZ", pilotAnchor.z);
         }
         if (landed) tag.putBoolean("Landed", true);
+        if (kind != ShipKind.PLAYER) tag.putString("ShipKind", kind.key());
+        if (wrecked) tag.putBoolean("Wrecked", true);
         if (routeTable != null) { tag.putLong("RouteTable", routeTable.asLong()); if (routeLeg != 0) tag.putInt("RouteLeg", routeLeg); }
         if (includeBlocks) {
             writeStates(tag, "Palette", "BlockPositions", "BlockStates", blocks);
@@ -475,6 +481,7 @@ public final class Ship {
         ship.holdAltitude = tag.contains("HoldAltitude") ? tag.getDouble("HoldAltitude") : Double.NaN;
         ship.headingLock = tag.contains("HeadingLock") ? tag.getDouble("HeadingLock") : Double.NaN;
         ship.mass = tag.getDouble("Mass"); ship.lift = tag.getDouble("Lift"); ship.moored = tag.getBoolean("Moored"); ship.landed = tag.getBoolean("Landed");
+        ship.kind = ShipKind.parse(tag.getString("ShipKind")); ship.wrecked = tag.getBoolean("Wrecked");
         ship.blocked = tag.getBoolean("Blocked"); ship.revision = tag.getInt("Revision"); ship.relocations = tag.getInt("Relocations"); ship.cells = tag.getInt("Cells"); ship.engines = tag.getInt("Engines");
         ship.phase = tag.getString("Phase");
         if (tag.contains("TransferOrigin")) {
