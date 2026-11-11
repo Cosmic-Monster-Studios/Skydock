@@ -2,12 +2,15 @@ package dev.skydock.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 import java.util.Arrays;
 
 /**
  * A ring's segments baked once into quads in the gate block's frame: positions, texture coordinates and normals as the block model
  * renderer wrote them, and each vertex's colour as {@code base + slope × tint}, so the channel colour is applied when it is drawn.
- * Each frame skips the quads that face away from the eye (the solid sheet culls them anyway) and, far off, the tiny detail quads.
+ * Each frame skips the quads that face away from the eye (the solid sheet culls them anyway) and the tiny detail quads that are far off,
+ * and writes the rest without allocating.
  */
 final class RingMesh {
     /** A detail quad is at most one model pixel on every edge (with a little slack for the segment's stretch). */
@@ -19,6 +22,8 @@ final class RingMesh {
     private final float[] positions, uvs, normals, base, slope;
     /** Per quad: the plane of its winding (nx, ny, nz, d) with the front where {@code n·p + d > 0}. */
     private final float[] planes;
+    /** Per quad: the middle of its corners (x, y, z), from which a detail quad's distance to the eye is measured. */
+    private final float[] centres;
     /** Per quad: whether its winding agrees with its normal, so a back-face test is safe; a quad that disagrees is always drawn. */
     private final boolean[] cullable, detail;
 
@@ -33,11 +38,13 @@ final class RingMesh {
         slope = new float[vertices * 3];
         for (int i = 0; i < slope.length; i++) slope[i] = white.colours[i] - black.colours[i];
         planes = new float[quads * 4];
+        centres = new float[quads * 3];
         cullable = new boolean[quads];
         detail = new boolean[quads];
         for (int q = 0; q < quads; q++) {
             float[] plane = plane(positions, q * 4);
             System.arraycopy(plane, 0, planes, q * 4, 4);
+            for (int k = 0; k < 4; k++) for (int axis = 0; axis < 3; axis++) centres[q * 3 + axis] += positions[(q * 4 + k) * 3 + axis] / 4;
             float nx = 0, ny = 0, nz = 0;
             for (int k = 0; k < 4; k++) { int v = (q * 4 + k) * 3; nx += normals[v]; ny += normals[v + 1]; nz += normals[v + 2]; }
             cullable[q] = plane[0] * nx + plane[1] * ny + plane[2] * nz > 0;
@@ -79,9 +86,16 @@ final class RingMesh {
         return (float) Math.sqrt(most);
     }
 
-    /** Whether quad {@code q} is drawn for an eye at (ex, ey, ez) in the mesh's frame, with or without the detail quads. */
-    boolean drawn(int q, float ex, float ey, float ez, boolean details) {
-        if (detail[q] && !details) return false;
+    /**
+     * Whether quad {@code q} is drawn for an eye at (ex, ey, ez) in the mesh's frame: not if it faces away, nor if it is a detail quad
+     * whose own distance from the eye is more than the square root of {@code detailRangeSquared}.
+     */
+    boolean drawn(int q, float ex, float ey, float ez, float detailRangeSquared) {
+        if (detail[q]) {
+            int c = q * 3;
+            float dx = centres[c] - ex, dy = centres[c + 1] - ey, dz = centres[c + 2] - ez;
+            if (dx * dx + dy * dy + dz * dz > detailRangeSquared) return false;
+        }
         if (!cullable[q]) return true;
         int p = q * 4;
         return planes[p] * ex + planes[p + 1] * ey + planes[p + 2] * ez + planes[p + 3] >= FACING_SLACK;
@@ -91,23 +105,37 @@ final class RingMesh {
 
     /**
      * Writes the quads drawn for the eye to {@code out} through {@code pose}, tinted (r, g, b), opaque, with the given light and overlay.
-     * Returns how many quads were written.
+     * Positions and normals are transformed here from the pose's matrices, read once, and go out through the one call that takes a whole
+     * vertex, so nothing is allocated per vertex. Returns how many quads were written.
      */
-    int emit(VertexConsumer out, PoseStack.Pose pose, float r, float g, float b, int light, int overlay, float ex, float ey, float ez, boolean details) {
+    int emit(VertexConsumer out, PoseStack.Pose pose, float r, float g, float b, int light, int overlay, float ex, float ey, float ez, float detailRangeSquared) {
+        Matrix4f m = pose.pose();
+        Matrix3f n = pose.normal();
+        float m00 = m.m00(), m01 = m.m01(), m02 = m.m02(), m10 = m.m10(), m11 = m.m11(), m12 = m.m12(), m20 = m.m20(), m21 = m.m21(), m22 = m.m22(),
+                m30 = m.m30(), m31 = m.m31(), m32 = m.m32();
+        float n00 = n.m00(), n01 = n.m01(), n02 = n.m02(), n10 = n.m10(), n11 = n.m11(), n12 = n.m12(), n20 = n.m20(), n21 = n.m21(), n22 = n.m22();
         int written = 0;
         for (int q = 0; q < quads; q++) {
-            if (!drawn(q, ex, ey, ez, details)) continue;
+            if (!drawn(q, ex, ey, ez, detailRangeSquared)) continue;
             written++;
             for (int v = q * 4, end = v + 4; v < end; v++) {
                 int p = v * 3, t = v * 2;
-                out.addVertex(pose, positions[p], positions[p + 1], positions[p + 2])
-                        .setColor(base[p] + slope[p] * r, base[p + 1] + slope[p + 1] * g, base[p + 2] + slope[p + 2] * b, 1f)
-                        .setUv(uvs[t], uvs[t + 1]).setOverlay(overlay).setLight(light)
-                        .setNormal(pose, normals[p], normals[p + 1], normals[p + 2]);
+                float x = positions[p], y = positions[p + 1], z = positions[p + 2];
+                float nx = normals[p], ny = normals[p + 1], nz = normals[p + 2];
+                // JOML is column-major: mCR is column C, row R.
+                float tx = n00 * nx + n10 * ny + n20 * nz, ty = n01 * nx + n11 * ny + n21 * nz, tz = n02 * nx + n12 * ny + n22 * nz;
+                float length = (float) Math.sqrt(tx * tx + ty * ty + tz * tz);
+                if (length > 1e-6f) { tx /= length; ty /= length; tz /= length; }
+                out.addVertex(m00 * x + m10 * y + m20 * z + m30, m01 * x + m11 * y + m21 * z + m31, m02 * x + m12 * y + m22 * z + m32,
+                        colour(base[p] + slope[p] * r, base[p + 1] + slope[p + 1] * g, base[p + 2] + slope[p + 2] * b),
+                        uvs[t], uvs[t + 1], overlay, light, tx, ty, tz);
             }
         }
         return written;
     }
+
+    /** Opaque ARGB from 0 to 1 channels, converted as {@code VertexConsumer.setColor(float, float, float, float)} does. */
+    static int colour(float r, float g, float b) { return 0xFF000000 | (int) (r * 255) << 16 | (int) (g * 255) << 8 | (int) (b * 255); }
 
     /** Records what a renderer writes: position, colour (0 to 1), texture coordinates and normal per vertex; light and overlay are dropped. */
     static final class Recorder implements VertexConsumer {

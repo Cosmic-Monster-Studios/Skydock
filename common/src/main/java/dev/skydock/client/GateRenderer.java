@@ -40,7 +40,7 @@ import java.util.Arrays;
  */
 public final class GateRenderer implements BlockEntityRenderer<GateBlockEntity> {
     static final int VIEW_DISTANCE = 256, SEGMENT_RANGE = 96, PLINTH_RANGE = 32;
-    /** Beyond this the segments' one-pixel pins and studs are under a screen pixel, so they are left out. */
+    /** Beyond this (measured from each pin or stud, so the near side of a large ring keeps them) the one-pixel details are left out. */
     static final int DETAIL_RANGE = 48;
     static final double PASSED = .35, OTHER = .7;
     /** The segment model's length along the ring, in blocks. */
@@ -96,9 +96,7 @@ public final class GateRenderer implements BlockEntityRenderer<GateBlockEntity> 
         int argb = tint(DyeColor.byId(gate.channel).getTextureDiffuseColor() & 0xFFFFFF, next, passed);
         Vec3 centre = RaceGeometry.centre(pos, radius), eye = camera.getPosition();
         Ring ring = new Ring(centre.subtract(Vec3.atLowerCornerOf(pos)), radius, facing);
-        double distance = eye.distanceToSqr(centre);
-        if (distance <= (double) SEGMENT_RANGE * SEGMENT_RANGE)
-            drawSegments(poses, buffers, ring, argb, distance <= (double) DETAIL_RANGE * DETAIL_RANGE);
+        if (eye.distanceToSqr(centre) <= (double) SEGMENT_RANGE * SEGMENT_RANGE) drawSegments(poses, buffers, ring, argb);
         float time = gate.getLevel() == null ? 0 : gate.getLevel().getGameTime() % 24000L + partialTick;
         VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
         Matrix4f matrix = poses.last().pose();
@@ -126,10 +124,10 @@ public final class GateRenderer implements BlockEntityRenderer<GateBlockEntity> 
     static Vector3f eyeIn(Matrix4f pose) { return new Matrix4f(pose).invert().transformPosition(new Vector3f()); }
 
     /**
-     * The ring's segments from its baked mesh, tinted; the quads facing away from the eye are skipped, and the detail quads too unless
-     * {@code details}.
+     * The ring's segments from its baked mesh, tinted; the quads facing away from the eye are skipped, and the detail quads more than
+     * {@link #DETAIL_RANGE} from it.
      */
-    private void drawSegments(PoseStack poses, MultiBufferSource buffers, Ring ring, int argb, boolean details) {
+    private void drawSegments(PoseStack poses, MultiBufferSource buffers, Ring ring, int argb) {
         BlockState state = SkydockBlocks.RING_GATE_SEGMENT.get().defaultBlockState();
         BakedModel model = blocks.getBlockModel(state);
         if (model != meshModel) { Arrays.fill(meshes, null); meshModel = model; }
@@ -143,7 +141,8 @@ public final class GateRenderer implements BlockEntityRenderer<GateBlockEntity> 
         }
         float r = (argb >> 16 & 0xFF) / 255f, g = (argb >> 8 & 0xFF) / 255f, b = (argb & 0xFF) / 255f;
         Vector3f eye = eyeIn(poses.last().pose());
-        mesh.emit(buffers.getBuffer(Sheets.solidBlockSheet()), poses.last(), r, g, b, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, eye.x, eye.y, eye.z, details);
+        mesh.emit(buffers.getBuffer(Sheets.solidBlockSheet()), poses.last(), r, g, b, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, eye.x, eye.y, eye.z,
+                (float) DETAIL_RANGE * DETAIL_RANGE);
     }
 
     /**
