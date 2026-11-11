@@ -244,6 +244,13 @@ public final class PirateBrain implements Autopilot.Controller {
     /** Whether it may fire on its target: only with crew aboard it or a player within {@link #WITNESS_RANGE}, never on an empty hull. */
     static boolean mayFire(boolean crewAboardTarget, boolean playerNearTarget) { return crewAboardTarget || playerNearTarget; }
     static boolean prefersPod(RandomSource random) { return random.nextFloat() < POD_CHANCE; }
+    /**
+     * The look {yaw, pitch} a shot at the ship-local {@code local} leaves on, with its crew's jitter, held to a player cannon's arc, so a
+     * shot at the arc's edge never leaves it.
+     */
+    static float[] jittered(Direction facing, Vec3 local, double yawJitter, double pitchJitter) {
+        return new float[] {CannonAim.holdYaw(facing, (float) (CannonAim.yawOf(local) + yawJitter)), CannonAim.holdPitch((float) (CannonAim.pitchOf(local) + pitchJitter))};
+    }
     /** Whether a cannon facing {@code facing} can bear on the ship-local (north-frame) aim, by a player cannon's arc. */
     static boolean bears(Direction facing, Vec3 localAim) { return CannonAim.inArc(facing, CannonAim.yawOf(localAim), CannonAim.pitchOf(localAim)); }
     /** Whether a shot {@code distance} from a crew member holding a pod knocks it loose: only when the hull holds no pod of its own to aim at. */
@@ -359,9 +366,8 @@ public final class PirateBrain implements Autopilot.Controller {
                 Vec3 atPod = pod == null ? null : localAim(ship, from, pod, relative, facing);
                 if (atPod != null) local = atPod;
             }
-            float yaw = (float) (CannonAim.yawOf(local) + (random.nextDouble() * 2 - 1) * spread);
-            float pitch = (float) (CannonAim.pitchOf(local) + (random.nextDouble() * 2 - 1) * spread);
-            Vec3 dir = ShipPose.rotate(Vec3.directionFromRotation(pitch, yaw), ship.pose.yaw());
+            float[] look = jittered(facing, local, (random.nextDouble() * 2 - 1) * spread, (random.nextDouble() * 2 - 1) * spread);
+            Vec3 dir = ShipPose.rotate(Vec3.directionFromRotation(look[1], look[0]), ship.pose.yaw());
             Vec3 muzzle = from.add(dir.scale(MUZZLE));
             if (AetherShot.fire(level, muzzle, dir, ship.velocity, ship.id, null, target.id) == null) { retry.put(cell, retryAt(now, last, interval)); continue; }
             fired.put(cell, now);

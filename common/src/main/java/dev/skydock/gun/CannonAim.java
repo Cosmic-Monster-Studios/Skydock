@@ -17,12 +17,15 @@ public final class CannonAim {
     }
 
     /** The unit local direction of a look, held to the arc. */
-    public static Vec3 aim(Direction facing, float yaw, float pitch) {
+    public static Vec3 aim(Direction facing, float yaw, float pitch) { return Vec3.directionFromRotation(holdPitch(pitch), holdYaw(facing, yaw)); }
+
+    /** A look's yaw held to the arc either side of {@code facing}. */
+    public static float holdYaw(Direction facing, float yaw) {
         double delta = Mth.clamp(Mth.wrapDegrees(yaw - facing.toYRot()), -ARC_YAW, ARC_YAW);
-        float y = (float) (facing.toYRot() + delta);
-        float p = (float) Mth.clamp(pitch, -PITCH_MAX, -PITCH_MIN);
-        return Vec3.directionFromRotation(p, y);
+        return (float) (facing.toYRot() + delta);
     }
+    /** A look's pitch held to the arc. */
+    public static float holdPitch(float pitch) { return (float) Mth.clamp(pitch, -PITCH_MAX, -PITCH_MIN); }
 
     /**
      * The unit local direction from {@code muzzle} to {@code target}, the point the gunner looks at, held to the arc, so a bolt from a
