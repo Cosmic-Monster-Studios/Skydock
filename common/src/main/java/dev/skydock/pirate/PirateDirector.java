@@ -194,8 +194,8 @@ public final class PirateDirector {
 
     /**
      * One second of a live or wrecked encounter. One whose pirate ship is gone (removed some other way) is dropped, its stolen pods
-     * settled. A live pirate is counted, and wrecked when crippled; otherwise its end counters run once its brain has looked round, and
-     * it leaves when one runs out. A wreck takes its own step.
+     * settled. A live pirate is counted, and wrecked when crippled; otherwise its end counters run (all but abandonment once its brain
+     * has looked round), and it leaves when one runs out, or after three minutes of fleeing. A wreck takes its own step.
      */
     private static void lifecycle(MinecraftServer server, PirateEncounter e, long now) {
         ShipSavedData data = ShipSavedData.get(server);
@@ -212,17 +212,20 @@ public final class PirateDirector {
         e.credit.lost(now, e.blocks - count);
         e.blocks = count;
         if (PirateBrain.crippled(e.launchBlocks, count, pirate.lift, pirate.mass, pirate.engines)) { Wrecks.wreck(server, e, pirate); return; }
-        if (e.facts == null) return;
         Ship target = ShipManager.get(server, e.target);
         ServerLevel level = server.getLevel(pirate.dimension);
         Vec3 me = centre(pirate);
         ServerPlayer nearest = level == null ? null : nearestPlayer(level, me);
         double nearestDistance = nearest == null ? Double.POSITIVE_INFINITY : nearest.position().distanceTo(me);
         boolean crewAboard = target != null && !crew(server, target).isEmpty();
-        e.lostContactTicks = PirateBrain.count(PirateBrain.lostContact(e.facts), e.lostContactTicks);
+        // abandonment needs nothing from the brain, so it runs even before the brain's first look
         e.abandonedTicks = PirateBrain.count(PirateBrain.abandoned(crewAboard, nearestDistance), e.abandonedTicks);
-        e.escapeTicks = PirateBrain.count(e.state == PirateBrain.State.FLEE && nearestDistance > PirateBrain.CONTACT_RANGE, e.escapeTicks);
-        if (PirateBrain.ends(e.lostContactTicks, e.abandonedTicks, e.escapeTicks)) depart(server, e, pirate, target, now);
+        if (e.facts != null) {
+            e.lostContactTicks = PirateBrain.count(PirateBrain.lostContact(e.facts), e.lostContactTicks);
+            e.escapeTicks = PirateBrain.count(e.state == PirateBrain.State.FLEE && nearestDistance > PirateBrain.CONTACT_RANGE, e.escapeTicks);
+            e.fleeTicks = PirateBrain.count(e.state == PirateBrain.State.FLEE, e.fleeTicks);
+        }
+        if (PirateBrain.ends(e.lostContactTicks, e.abandonedTicks, e.escapeTicks, e.fleeTicks)) depart(server, e, pirate, target, now);
     }
     /** A live pirate leaves: its stolen pods are lost to their contracts, its target's crew are told, and it and its encounter go. */
     private static void depart(MinecraftServer server, PirateEncounter e, Ship pirate, Ship target, long now) {

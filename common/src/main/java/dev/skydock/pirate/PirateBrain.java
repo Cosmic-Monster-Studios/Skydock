@@ -69,6 +69,8 @@ public final class PirateBrain implements Autopilot.Controller {
     public static final double CONTACT_RANGE = 288;
     /** Ticks a lost-contact, abandoned or escape counter runs before the encounter ends. */
     public static final int END_TICKS = 600;
+    /** Ticks a pirate may flee, three minutes, before it is gone whoever is still near it, so it never holds a place in the cap for ever. */
+    public static final int FLEE_TICKS = 3_600;
     /** Station keeping: degrees of heading per block abeam, at most {@link #MAX_BEAR}; b/t of speed per block along. */
     public static final double LATERAL_GAIN = 1.5, MAX_BEAR = 30, ALONG_GAIN = .01;
     /** Closing on a pod: b/t of cruise per block away, never below {@link #GRAB_MIN}. */
@@ -170,7 +172,9 @@ public final class PirateBrain implements Autopilot.Controller {
     static boolean abandoned(boolean crewAboardTarget, double nearestPlayerToPirate) { return !crewAboardTarget && nearestPlayerToPirate > CONTACT_RANGE; }
     /** A once-a-second counter: twenty ticks more while {@code condition} holds, back to 0 when it does not. */
     static int count(boolean condition, int ticks) { return condition ? ticks + 20 : 0; }
-    static boolean ends(int lostContact, int abandoned, int escape) { return lostContact >= END_TICKS || abandoned >= END_TICKS || escape >= END_TICKS; }
+    static boolean ends(int lostContact, int abandoned, int escape, int fleeing) {
+        return lostContact >= END_TICKS || abandoned >= END_TICKS || escape >= END_TICKS || fleeing >= FLEE_TICKS;
+    }
     static double speedCap(double targetInstalledMax) { return SPEED_CAP * targetInstalledMax; }
     static double lostFraction(int launchBlocks, int blocks) { return launchBlocks <= 0 ? 0 : 1 - (double) blocks / launchBlocks; }
     static boolean crippled(int launchBlocks, int blocks, double lift, double mass, int engines) {

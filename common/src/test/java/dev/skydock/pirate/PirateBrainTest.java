@@ -50,13 +50,18 @@ class PirateBrainTest {
         Facts gone = new Facts(false, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, false, false, Double.POSITIVE_INFINITY, false, 0, false, false);
         for (State s : List.of(APPROACH, ENGAGE, GRAB)) assertEquals(FLEE, next(s, gone));
         int ticks = 0; for (int second = 0; second < 30; second++) ticks = PirateBrain.count(PirateBrain.lostContact(gone), ticks);
-        assertTrue(PirateBrain.ends(ticks, 0, 0), "30 s without a target ends the encounter");
+        assertTrue(PirateBrain.ends(ticks, 0, 0, 0), "30 s without a target ends the encounter");
     }
     @Test void anEncounterEndsAfterThirtySecondsOutOfContactOrAlone() {
         assertEquals(600, PirateBrain.count(true, 580)); assertEquals(0, PirateBrain.count(false, 580));
-        assertFalse(PirateBrain.ends(580, 580, 580)); assertTrue(PirateBrain.ends(600, 0, 0)); assertTrue(PirateBrain.ends(0, 600, 0)); assertTrue(PirateBrain.ends(0, 0, 600));
+        assertFalse(PirateBrain.ends(580, 580, 580, 0)); assertTrue(PirateBrain.ends(600, 0, 0, 0)); assertTrue(PirateBrain.ends(0, 600, 0, 0)); assertTrue(PirateBrain.ends(0, 0, 600, 0));
         assertFalse(PirateBrain.lostContact(facts(288))); assertTrue(PirateBrain.lostContact(facts(289)));
         assertFalse(PirateBrain.abandoned(false, 288)); assertTrue(PirateBrain.abandoned(false, 289)); assertFalse(PirateBrain.abandoned(true, 1_000));
+    }
+    @Test void aPirateFleesForThreeMinutesAtMostWhoeverStaysNearIt() {
+        int ticks = 0; for (int second = 0; second < 179; second++) ticks = PirateBrain.count(true, ticks);
+        assertFalse(PirateBrain.ends(0, 0, 0, ticks), "still fleeing at 2 min 59 s");
+        assertTrue(PirateBrain.ends(0, 0, 0, PirateBrain.count(true, ticks)), "gone at 3 min, a player pinned on it or not");
     }
     @Test void itNeverRunsFasterThanNinetyPercentOfItsTargetsTopSpeed() {
         assertEquals(.378, PirateBrain.speedCap(.42), 1e-9); assertEquals(.5616, PirateBrain.speedCap(.624), 1e-9);
