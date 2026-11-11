@@ -474,6 +474,9 @@ class PirateBrainTest {
         assertEquals(180, c.heading(), 1e-9, "turned round for its station astern"); assertTrue(c.cruiseSpeed() >= PirateBrain.GRAB_MIN, "and flying");
         assertEquals(0, PirateBrain.engage(new Vec3(32, 104, -5), Hull.POINT, target, Hull.POINT, 0, 0, .4).cruiseSpeed(), 1e-9, "a few blocks ahead it holds still");
         assertEquals(.3, PirateBrain.engage(new Vec3(32, 104, -20), Hull.POINT, target, Hull.POINT, 0, .5, 1).cruiseSpeed(), 1e-9, "ahead of a moving target it eases off");
+        // R8 B4: backed out from a ship parked on its station, 81 out abeam at yaw 330, the station 31 inboard
+        Command abeam = PirateBrain.engage(new Vec3(81, 104, -3), Hull.POINT, target, Hull.POINT, 0, 0, .4);
+        assertTrue(abeam.cruiseSpeed() >= PirateBrain.GRAB_MIN, "it flies in to its station"); assertEquals(270, abeam.heading(), 5, "about due west, inboard");
     }
     @Test void aTouchOnNoShipBacksItAsternAndUpAndHigherEachTouch() throws Exception {
         PirateBrain.Body self = new Flier(LEVIATHAN_SHIP, new Vec3(0, 100, 0), 90, Vec3.ZERO).body();

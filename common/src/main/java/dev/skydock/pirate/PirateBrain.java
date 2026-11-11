@@ -87,7 +87,7 @@ public final class PirateBrain implements Autopilot.Controller {
     public static final int FLEE_TICKS = 3_600;
     /** Station keeping: degrees of heading per block abeam, at most {@link #MAX_BEAR}; b/t of speed per block along. */
     public static final double LATERAL_GAIN = 1.5, MAX_BEAR = 30, ALONG_GAIN = .01;
-    /** Blocks its station may lie astern of it while it holds still; further, and with no speed along to fall back on, it turns for it. */
+    /** Blocks its station may lie from it while it holds still; further, and with no speed along to close it by (cruise only goes ahead), it turns for it. */
     public static final double STATION_SLACK = 8;
     /** Closing on a pod: b/t of cruise per block it still has to close before the pod is in hook reach, never below {@link #GRAB_MIN}. */
     public static final double GRAB_GAIN = .03, GRAB_MIN = .05;
@@ -234,6 +234,8 @@ public final class PirateBrain implements Autopilot.Controller {
     private int backOutTicks, backOutSign;
     /** Touches in a row while backing out, so a wedged hull climbs or sinks further each time. */
     private int touches;
+    /** Whether the touch it is backing from was on no ship within its clearance (a block or the ground). */
+    private boolean terrainTouch;
     /** The game time before which it does not try to hook a pod again, after a steal whose write failed. */
     private long hookAgainAt = Long.MIN_VALUE;
 
@@ -308,8 +310,8 @@ public final class PirateBrain implements Autopilot.Controller {
         Vec3 e = target.add(r.scale(side * station(pirateHull, targetHull))).add(0, STATION_RISE, 0).subtract(pirate);
         double heading = Mth.positiveModulo(targetYaw + Math.clamp(e.dot(r) * LATERAL_GAIN, -MAX_BEAR, MAX_BEAR), 360);
         double speed = Math.clamp(targetSpeed + e.dot(f) * ALONG_GAIN, 0, cap);
-        // its station well astern and nothing to fall back with (cruise only goes ahead): it turns and flies to it
-        if (speed <= 0 && e.dot(f) < -STATION_SLACK) {
+        // its station well off (astern or abeam) and too little speed along to steer in by: it turns and flies to it
+        if (speed < GRAB_MIN && Math.hypot(e.x, e.z) > STATION_SLACK) {
             Vec3 at = pirate.add(e);
             return new Command(bearing(pirate, at), at.y, Math.clamp(Math.hypot(e.x, e.z) * ALONG_GAIN, GRAB_MIN, cap), Telegraph.STOP);
         }
@@ -558,13 +560,16 @@ public final class PirateBrain implements Autopilot.Controller {
         if (encounter.state == State.ENGAGE && target != null) gunnery(level, ship, target);
         else { engagedAt = -1; fired.clear(); retry.clear(); }
         if (backOutTicks > 0) {
+            boolean first = backOutTicks == BACK_OUT_TICKS;
             backOutTicks--;
-            // away from whichever hull it touched: its target or any other ship
+            // away from whichever hull it touched, its target or any other ship; with none inside its clearance it touched a block
             Body self = Body.of(ship), touched = nearest(self, touching(level, ship, target));
-            Command out = touched != null ? backOut(self, touched, backOutSign, touches)
+            Command fromShip = touched == null ? null : backOut(self, touched, backOutSign, touches);
+            if (first) terrainTouch = fromShip == null;
+            Command out = !terrainTouch ? fromShip
                     : BACK_OUT_TICKS - backOutTicks <= TERRAIN_BACK_OUT_TICKS ? terrainBackOut(self, backOutSign, touches) : null;
             if (out != null) {
-                if (backOutSign == 0) backOutSign = touched != null ? backOutSign(self, touched) : -1;
+                if (backOutSign == 0) backOutSign = terrainTouch ? -1 : backOutSign(self, touched);
                 issue(ship, new Command(out.heading(), Math.max(out.altitude(), probeAltitude), out.cruiseSpeed(), out.telegraph()));
                 return;
             }
