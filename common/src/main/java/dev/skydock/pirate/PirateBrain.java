@@ -51,10 +51,12 @@ public final class PirateBrain implements Autopilot.Controller {
 
     /** A target this close to a harbour is safe: the pirate breaks off. */
     public static final double BREAK_OFF_HARBOUR = 192;
-    /** It engages within 48 blocks and chases again only past 64. */
+    /** It engages within 48 blocks of hull-to-hull gap and chases again only past 64. */
     public static final double ENGAGE_RANGE = 48, DISENGAGE_RANGE = 64;
-    /** Its station: 32 blocks abeam of the target and 4 above. */
+    /** Its station: 32 blocks of open air abeam, between the two hulls' sides, and 4 above. */
     public static final double STATION = 32, STATION_RISE = 4;
+    /** Blocks of open air its station keeps beyond the widest it swings when steering at {@link #MAX_BEAR}. */
+    public static final double LANE_MARGIN = 8;
     /** It swings in for a drifting pod within 96 blocks and hooks one within 6 of its hull. */
     public static final double GRAB_RANGE = 96, HOOK_RANGE = 6;
     /** A target this close to its own berth is home: the pirate breaks off. */
@@ -90,9 +92,39 @@ public final class PirateBrain implements Autopilot.Controller {
     /** The share of speed each slowing for terrain takes off, and each telegraph notch stands for. */
     private static final double SLOW_STEP = .25;
 
-    /** What the brain knows once a second; distances are between the two ships' pose points. */
-    public record Facts(boolean targetPresent, double targetDistance, boolean targetMoored, boolean targetLanded, double berthDistance,
+    /**
+     * What the brain knows once a second. {@code targetDistance} is between the two ships' pose points (for contact);
+     * {@code targetGap} is the open air between the two hulls (for range), see {@link #gap}.
+     */
+    public record Facts(boolean targetPresent, double targetDistance, double targetGap, boolean targetMoored, boolean targetLanded, double berthDistance,
                         boolean nearHarbour, double lostFraction, boolean podNear, boolean hooked) {}
+
+    /**
+     * A hull's horizontal half-extents about its pivot: the larger side of each axis, so the box it stands for holds the hull.
+     * {@code halfBeam} is across (local x), {@code halfLength} fore and aft (local z).
+     */
+    public record Hull(double halfBeam, double halfLength) {
+        public static final Hull POINT = new Hull(0, 0);
+        static Hull of(Ship ship) {
+            AABB b = ship.hullBounds();
+            return new Hull(Math.max(-b.minX, b.maxX), Math.max(-b.minZ, b.maxZ));
+        }
+        /** How far the hull reaches from its pivot along the horizontal world direction {@code dir}, the ship at {@code yaw}. */
+        double reach(double yaw, Vec3 dir) {
+            Vec3 local = ShipPose.rotate(new Vec3(dir.x, 0, dir.z), -yaw);
+            double length = Math.sqrt(local.x * local.x + local.z * local.z);
+            return length < 1e-9 ? 0 : (Math.abs(local.x) * halfBeam + Math.abs(local.z) * halfLength) / length;
+        }
+    }
+
+    /**
+     * The open air between two hulls, horizontally: the pivot distance less how far each box reaches toward the other along the line
+     * between them. A positive gap means the boxes cannot touch; at or below 0 they may.
+     */
+    static double gap(Vec3 a, double yawA, Hull hullA, Vec3 b, double yawB, Hull hullB) {
+        Vec3 d = new Vec3(b.x - a.x, 0, b.z - a.z);
+        return d.length() - hullA.reach(yawA, d) - hullB.reach(yawB, d.scale(-1));
+    }
 
     /** The holds to fly: a heading in [0, 360) (0 north, 90 east), an altitude, and a cruise speed, or NaN when the telegraph drives. */
     public record Command(double heading, double altitude, double cruiseSpeed, int telegraph) {}
@@ -121,9 +153,9 @@ public final class PirateBrain implements Autopilot.Controller {
         if (f.hooked() || f.lostFraction() >= FLEE_LOSS || breaksOff(f)) return State.FLEE;
         if (f.podNear()) return State.GRAB;
         return switch (state) {
-            case APPROACH -> f.targetDistance() <= ENGAGE_RANGE ? State.ENGAGE : State.APPROACH;
-            case ENGAGE -> f.targetDistance() > DISENGAGE_RANGE ? State.APPROACH : State.ENGAGE;
-            case GRAB -> f.targetDistance() <= ENGAGE_RANGE ? State.ENGAGE : State.APPROACH;
+            case APPROACH -> f.targetGap() <= ENGAGE_RANGE ? State.ENGAGE : State.APPROACH;
+            case ENGAGE -> f.targetGap() > DISENGAGE_RANGE ? State.APPROACH : State.ENGAGE;
+            case GRAB -> f.targetGap() <= ENGAGE_RANGE ? State.ENGAGE : State.APPROACH;
             default -> state;
         };
     }
@@ -149,11 +181,32 @@ public final class PirateBrain implements Autopilot.Controller {
     static Command approach(Vec3 pirate, Vec3 target, double cap) {
         return new Command(bearing(pirate, target), target.y + STATION_RISE, cap, Telegraph.STOP);
     }
-    /** Station keeping: a parallel course on the side it is on, steering in or out by how far it is abeam and matching speed along. */
-    static Command engage(Vec3 pirate, Vec3 target, double targetYaw, double targetSpeed, double cap) {
+    /**
+     * The lane: how far abeam of the target's pivot the pirate's pivot must be before its hull, swung {@link #MAX_BEAR} off a
+     * parallel course, clears the target's side.
+     */
+    static double lane(Hull pirate, Hull target) {
+        double a = Math.toRadians(MAX_BEAR);
+        return target.halfBeam() + pirate.halfLength() * Math.sin(a) + pirate.halfBeam() * Math.cos(a);
+    }
+    /** The station's offset abeam, pivot to pivot: {@link #STATION} of open air between the sides, and always clear of the lane. */
+    static double station(Hull pirate, Hull target) {
+        return Math.max(STATION + pirate.halfBeam() + target.halfBeam(), lane(pirate, target) + LANE_MARGIN);
+    }
+    /**
+     * Station keeping: a parallel course on the side it is on, steering in or out by how far it is abeam and matching speed along.
+     * Still in the target's lane (ahead or astern of it), it steps sideways instead: at full cap, turned just far enough off the
+     * target's course that it keeps pace and never closes on it along.
+     */
+    static Command engage(Vec3 pirate, Hull pirateHull, Vec3 target, Hull targetHull, double targetYaw, double targetSpeed, double cap) {
         Vec3 f = ShipPose.rotate(new Vec3(0, 0, -1), targetYaw), r = ShipPose.rotate(new Vec3(1, 0, 0), targetYaw);
-        double side = pirate.subtract(target).dot(r) >= 0 ? 1 : -1;
-        Vec3 e = target.add(r.scale(side * STATION)).add(0, STATION_RISE, 0).subtract(pirate);
+        double abeam = pirate.subtract(target).dot(r);
+        double side = abeam >= 0 ? 1 : -1;
+        if (Math.abs(abeam) < lane(pirateHull, targetHull) && cap > 0) {
+            double bear = Math.max(MAX_BEAR, Math.toDegrees(Math.acos(Math.clamp(targetSpeed / cap, 0, 1))));
+            return new Command(Mth.positiveModulo(targetYaw + side * bear, 360), target.y + STATION_RISE, cap, Telegraph.STOP);
+        }
+        Vec3 e = target.add(r.scale(side * station(pirateHull, targetHull))).add(0, STATION_RISE, 0).subtract(pirate);
         double heading = Mth.positiveModulo(targetYaw + Math.clamp(e.dot(r) * LATERAL_GAIN, -MAX_BEAR, MAX_BEAR), 360);
         double speed = Math.clamp(targetSpeed + e.dot(f) * ALONG_GAIN, 0, cap);
         return new Command(heading, target.y + STATION_RISE, speed, Telegraph.STOP);
@@ -241,7 +294,8 @@ public final class PirateBrain implements Autopilot.Controller {
             case ENGAGE -> {
                 if (target == null) yield null;
                 Vec3 forward = ShipPose.rotate(new Vec3(0, 0, -1), target.pose.yaw());
-                yield engage(me, PirateDirector.centre(target), target.pose.yaw(), target.velocity.dot(forward), speedCap(ShipPhysics.installedMaxSpeed(target)));
+                yield engage(me, Hull.of(ship), PirateDirector.centre(target), Hull.of(target), target.pose.yaw(), target.velocity.dot(forward),
+                        speedCap(ShipPhysics.installedMaxSpeed(target)));
             }
             case GRAB -> pod != null && !pod.isRemoved() ? grab(me, pod.position(), ShipPhysics.installedMaxSpeed(ship))
                     : target == null ? null : approach(me, PirateDirector.centre(target), speedCap(ShipPhysics.installedMaxSpeed(target)));
@@ -329,7 +383,8 @@ public final class PirateBrain implements Autopilot.Controller {
         boolean present = target != null;
         Vec3 aim = present ? PirateDirector.centre(target) : null;
         witnessed = present && mayFire(!PirateDirector.crew(server, target).isEmpty(), playerWithin(level, aim, WITNESS_RANGE));
-        encounter.facts = new Facts(present, present ? me.distanceTo(aim) : Double.POSITIVE_INFINITY, present && target.moored, present && target.landed,
+        encounter.facts = new Facts(present, present ? me.distanceTo(aim) : Double.POSITIVE_INFINITY,
+                present ? gap(me, ship.pose.yaw(), Hull.of(ship), aim, target.pose.yaw(), Hull.of(target)) : Double.POSITIVE_INFINITY, present && target.moored, present && target.landed,
                 present ? aim.distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(target.dock)) : Double.POSITIVE_INFINITY,
                 present && PirateDirector.harbourWithin.within(level, aim, BREAK_OFF_HARBOUR),
                 lostFraction(encounter.launchBlocks, PirateDirector.cells(ship)), pod != null, encounter.hooked);

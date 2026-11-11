@@ -2,6 +2,7 @@ package dev.skydock.pirate;
 
 import dev.skydock.pirate.PirateBrain.Command;
 import dev.skydock.pirate.PirateBrain.Facts;
+import dev.skydock.pirate.PirateBrain.Hull;
 import dev.skydock.pirate.PirateBrain.State;
 import dev.skydock.data.DockTier;
 import dev.skydock.ship.Ship;
@@ -19,9 +20,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** What a pirate decides: when it closes, holds station, grabs a pod, flees or gives up, and the holds it flies to do it. */
 class PirateBrainTest {
-    private static Facts facts(double d) { return new Facts(true, d, false, false, 5_000, false, 0, false, false); }
+    private static Facts facts(double d) { return new Facts(true, d, d, false, false, 5_000, false, 0, false, false); }
     private static Facts F(double d, boolean moored, boolean landed, double berth, boolean harbour, double lost, boolean pod, boolean hooked) {
-        return new Facts(true, d, moored, landed, berth, harbour, lost, pod, hooked);
+        return new Facts(true, d, d, moored, landed, berth, harbour, lost, pod, hooked);
     }
 
     @Test void itClosesUntil48BlocksOutThenEngages() {
@@ -46,7 +47,7 @@ class PirateBrainTest {
         assertEquals(FLEE, next(APPROACH, F(100, false, false, 5_000, true, 0, false, false)), "near a harbour");
     }
     @Test void aTargetThatIsGoneBreaksOffAndCountsAsLostContact() {
-        Facts gone = new Facts(false, Double.POSITIVE_INFINITY, false, false, Double.POSITIVE_INFINITY, false, 0, false, false);
+        Facts gone = new Facts(false, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, false, false, Double.POSITIVE_INFINITY, false, 0, false, false);
         for (State s : List.of(APPROACH, ENGAGE, GRAB)) assertEquals(FLEE, next(s, gone));
         int ticks = 0; for (int second = 0; second < 30; second++) ticks = PirateBrain.count(PirateBrain.lostContact(gone), ticks);
         assertTrue(PirateBrain.ends(ticks, 0, 0), "30 s without a target ends the encounter");
@@ -61,15 +62,72 @@ class PirateBrainTest {
         assertEquals(.378, PirateBrain.speedCap(.42), 1e-9); assertEquals(.5616, PirateBrain.speedCap(.624), 1e-9);
         Command c = PirateBrain.approach(new Vec3(0, 100, 200), new Vec3(0, 100, 0), .378);
         assertEquals(0, c.heading(), 1e-9, "due north to its target"); assertEquals(104, c.altitude(), 1e-9); assertEquals(.378, c.cruiseSpeed(), 1e-9);
-        assertEquals(.378, PirateBrain.engage(new Vec3(32, 104, 0), new Vec3(0, 100, 0), 0, .5, .378).cruiseSpeed(), 1e-9, "matching a faster target stays capped");
+        assertEquals(.378, PirateBrain.engage(new Vec3(32, 104, 0), Hull.POINT, new Vec3(0, 100, 0), Hull.POINT, 0, .5, .378).cruiseSpeed(), 1e-9, "matching a faster target stays capped");
     }
     @Test void onStationItHoldsAParallelCourseBesideAndAbove() {
         Vec3 target = new Vec3(0, 100, 0);
-        Command at = PirateBrain.engage(new Vec3(32, 104, 0), target, 0, .3, 1);
+        Command at = PirateBrain.engage(new Vec3(32, 104, 0), Hull.POINT, target, Hull.POINT, 0, .3, 1);
         assertEquals(0, at.heading(), 1e-9); assertEquals(104, at.altitude(), 1e-9); assertEquals(.3, at.cruiseSpeed(), 1e-9);
-        assertEquals(.5, PirateBrain.engage(new Vec3(32, 104, 20), target, 0, .3, 1).cruiseSpeed(), 1e-9, "20 blocks behind its station");
-        assertEquals(15, PirateBrain.engage(new Vec3(22, 104, 0), target, 0, .3, 1).heading(), 1e-9, "10 blocks inside its station, starboard side");
-        assertEquals(345, PirateBrain.engage(new Vec3(-22, 104, 0), target, 0, .3, 1).heading(), 1e-9, "the same on the port side");
+        assertEquals(.5, PirateBrain.engage(new Vec3(32, 104, 20), Hull.POINT, target, Hull.POINT, 0, .3, 1).cruiseSpeed(), 1e-9, "20 blocks behind its station");
+        assertEquals(15, PirateBrain.engage(new Vec3(22, 104, 0), Hull.POINT, target, Hull.POINT, 0, .3, 1).heading(), 1e-9, "10 blocks inside its station, starboard side");
+        assertEquals(345, PirateBrain.engage(new Vec3(-22, 104, 0), Hull.POINT, target, Hull.POINT, 0, .3, 1).heading(), 1e-9, "the same on the port side");
+    }
+    /** A Leviathan-sized pirate (29 by 59) and a Nomad Ark-sized target (35 by 57). */
+    private static final Hull LEVIATHAN = new Hull(14.5, 29.5), ARK = new Hull(17.5, 28.5);
+
+    @Test void rangeIsTheOpenAirBetweenTheHullsNotThePivots() {
+        assertEquals(48, PirateBrain.gap(new Vec3(0, 104, 106), 0, LEVIATHAN, Vec3.ZERO, 0, ARK), 1e-9, "bow to stern, 106 pivot to pivot");
+        assertEquals(32, PirateBrain.gap(new Vec3(64, 104, 0), 0, LEVIATHAN, Vec3.ZERO, 0, ARK), 1e-9, "side to side, 64 pivot to pivot");
+        assertEquals(48, PirateBrain.gap(new Vec3(106, 0, 0), 90, LEVIATHAN, Vec3.ZERO, 270, ARK), 1e-9, "the same hulls turned east and west");
+        assertEquals(48, PirateBrain.gap(new Vec3(0, 0, 48), 0, Hull.POINT, Vec3.ZERO, 0, Hull.POINT), 1e-9, "points keep the pivot distance");
+        assertEquals(ENGAGE, next(APPROACH, new Facts(true, 106, 48, false, false, 5_000, false, 0, false, false)), "engages on the gap, not the 106 between pivots");
+        assertEquals(64, PirateBrain.station(LEVIATHAN, ARK), 1e-9, "32 of open air between the two sides");
+        assertEquals(32, PirateBrain.station(Hull.POINT, Hull.POINT), 1e-9);
+    }
+    @Test void aDreadnoughtPirateFromAsternEngagesAndHoldsStationWithoutTouching() {
+        double max = .6, cap = PirateBrain.speedCap(max);
+        for (double targetSpeed : new double[] {.3, 0}) {
+            Vec3 target = new Vec3(0, 100, 0), pirate = new Vec3(0, 104, 260);
+            double yaw = 0;
+            State state = APPROACH;
+            boolean engaged = false;
+            for (int tick = 0; tick < 3_000; tick++) {
+                if (tick % 20 == 0) {
+                    double gap = PirateBrain.gap(pirate, yaw, LEVIATHAN, target, 0, ARK);
+                    state = next(state, new Facts(true, pirate.distanceTo(target), gap, false, false, 5_000, false, 0, false, false));
+                    engaged |= state == ENGAGE;
+                }
+                Command c = state == APPROACH ? PirateBrain.approach(pirate, target, cap) : PirateBrain.engage(pirate, LEVIATHAN, target, ARK, 0, targetSpeed, cap);
+                assertTrue(c.cruiseSpeed() <= cap + 1e-9);
+                yaw = c.heading();
+                pirate = pirate.add(dev.skydock.ship.ShipPose.rotate(new Vec3(0, 0, -1), yaw).scale(c.cruiseSpeed()));
+                target = target.add(0, 0, -targetSpeed);
+                assertFalse(overlap(pirate, yaw, LEVIATHAN, target, 0, ARK), "the hulls touched at tick " + tick + " at " + targetSpeed + " b/t");
+                assertTrue(PirateBrain.gap(pirate, yaw, LEVIATHAN, target, 0, ARK) > 8, "open air stays between the hulls at tick " + tick + " at " + targetSpeed + " b/t");
+            }
+            assertTrue(engaged, "it engaged");
+            assertEquals(ENGAGE, state, "it is still engaged");
+            double abeam = pirate.x - target.x, along = pirate.z - target.z;
+            assertTrue(abeam > PirateBrain.lane(LEVIATHAN, ARK), "out of the target's lane, beside it: " + abeam);
+            if (targetSpeed > 0) {
+                assertEquals(64, abeam, 1, "on station, abeam");
+                assertEquals(0, along, 2, "on station, level with it");
+                assertEquals(0, Math.min(yaw, 360 - yaw), 2, "on a parallel course");
+            }
+        }
+    }
+    /** Whether two hull boxes overlap horizontally, by separating axes. */
+    private static boolean overlap(Vec3 a, double yawA, Hull ha, Vec3 b, double yawB, Hull hb) {
+        Vec3 d = new Vec3(b.x - a.x, 0, b.z - a.z);
+        for (double yaw : new double[] {yawA, yawB}) for (Vec3 axis : new Vec3[] {new Vec3(1, 0, 0), new Vec3(0, 0, 1)}) {
+            Vec3 u = dev.skydock.ship.ShipPose.rotate(axis, yaw);
+            if (Math.abs(d.dot(u)) > extent(ha, yawA, u) + extent(hb, yawB, u)) return false;
+        }
+        return true;
+    }
+    private static double extent(Hull h, double yaw, Vec3 u) {
+        Vec3 x = dev.skydock.ship.ShipPose.rotate(new Vec3(1, 0, 0), yaw), z = dev.skydock.ship.ShipPose.rotate(new Vec3(0, 0, 1), yaw);
+        return Math.abs(u.dot(x)) * h.halfBeam() + Math.abs(u.dot(z)) * h.halfLength();
     }
     @Test void fleeingItRunsAtFlankAwayAndClimbsTwenty() {
         Command c = PirateBrain.flee(new Vec3(0, 100, 0), new Vec3(0, 100, 50), 100);
