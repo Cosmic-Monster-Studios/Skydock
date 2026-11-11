@@ -109,8 +109,8 @@ public final class GaugeCluster {
     }
     /** The scale of an alert too wide for one full-size line, drawn on one or two lines in the one line's slot under the dial. */
     static final float ALERT_SCALE = .75f;
-    /** Pixels between the tops of the two small alert lines, in GUI pixels. */
-    private static final int ALERT_STEP = 6;
+    /** GUI pixels between the tops of the two small alert lines: a whole scaled line (6.75), so descenders clear the line below. */
+    private static final int ALERT_STEP = 7;
     /**
      * An alert as it is drawn: one line at full size when it fits {@link #TEXT_WIDTH} and asks for no break, else (see {@link #small}) at
      * {@link #ALERT_SCALE} on at most two lines: its own, split at its line break, or wrapped at spaces when it has none. Whatever a line
@@ -142,7 +142,8 @@ public final class GaugeCluster {
     private static void alert(GuiGraphics g, Minecraft mc, HudStatus.Alert alert, int cx, int y) {
         List<String> lines = alertLines(alert.text(), mc.font::width);
         if (!small(alert.text(), mc.font::width)) { centred(g, mc, lines.get(0), cx, y + 51, alert.colour()); return; }
-        int top = lines.size() == 1 ? y + 52 : y + 50;
+        // two lines: caps from y + 49, just under the telegraph label's (y + 42 to 48), to about y + 61, just above SPEED's at y + 62
+        int top = lines.size() == 1 ? y + 52 : y + 49;
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i);
             g.pose().pushPose();
