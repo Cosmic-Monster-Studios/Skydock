@@ -311,7 +311,8 @@ public final class PirateBrain implements Autopilot.Controller {
     /**
      * The same with its station on side {@code stationSide} of the target (1 starboard, -1 port, 0 the side it is on). On the other side
      * and outside the lane, it first rounds the target's bow ({@code crossEnd} 1) or stern (-1; always, for a moving target), a station's
-     * distance beyond it, rather than flying straight across through whatever stood on its old station.
+     * distance beyond it, rather than flying straight across through whatever stood on its old station. Short of that end it first runs
+     * along at the distance abeam it has, so the line never cuts inboard across the ship in the way.
      */
     static Command engage(Vec3 pirate, Hull pirateHull, Vec3 target, Hull targetHull, double targetYaw, double targetSpeed, double cap, int stationSide, int crossEnd) {
         Vec3 f = ShipPose.rotate(new Vec3(0, 0, -1), targetYaw), r = ShipPose.rotate(new Vec3(1, 0, 0), targetYaw);
@@ -320,7 +321,10 @@ public final class PirateBrain implements Autopilot.Controller {
         if (abeam * side < 0 && Math.abs(abeam) >= lane(pirateHull, targetHull) && cap > 0) {
             // a moving target is rounded astern: at most 90% of its speed, it could never get round the bow
             int end = targetSpeed > GRAB_MIN ? -1 : crossEnd;
-            Vec3 round = target.add(f.scale(end * (targetHull.halfLength() + station(pirateHull, targetHull)))).add(0, STATION_RISE, 0);
+            double beyond = targetHull.halfLength() + station(pirateHull, targetHull);
+            Vec3 round = target.add(f.scale(end * beyond)).add(0, STATION_RISE, 0);
+            // short of that end, it keeps out where it is abeam and runs along until past it: the ship in the way lies inboard
+            if (pirate.subtract(target).dot(f) * end < beyond - STATION_SLACK) round = round.add(r.scale(abeam));
             return new Command(bearing(pirate, round), round.y, Math.clamp(Math.max(targetSpeed, 0) + Math.hypot(round.x - pirate.x, round.z - pirate.z) * ALONG_GAIN, GRAB_MIN, cap),
                     Telegraph.STOP);
         }
