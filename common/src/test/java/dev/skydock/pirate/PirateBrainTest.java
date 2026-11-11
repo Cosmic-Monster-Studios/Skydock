@@ -3,8 +3,11 @@ package dev.skydock.pirate;
 import dev.skydock.pirate.PirateBrain.Command;
 import dev.skydock.pirate.PirateBrain.Facts;
 import dev.skydock.pirate.PirateBrain.State;
+import dev.skydock.data.DockTier;
 import dev.skydock.ship.Ship;
 import dev.skydock.ship.Telegraph;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -111,5 +114,25 @@ class PirateBrainTest {
         assertTrue(PirateBrain.mustSlow(.4, .1, List.of(new double[] {36, 22})), "a ridge 36 blocks ahead and 22 above the keel");
         assertFalse(PirateBrain.mustSlow(.4, .1, List.of(new double[] {36, -3}, new double[] {92, 22})), "ground below the keel, and the ridge far enough out");
         assertFalse(PirateBrain.mustSlow(.4, .1, List.of()), "nothing known ahead");
+    }
+
+    @Test void mateCrewsGetFiveSecondsBetweenVolleysOthersThree() { assertEquals(100, PirateBrain.fireInterval(2)); assertEquals(60, PirateBrain.fireInterval(3)); assertEquals(60, PirateBrain.fireInterval(5)); }
+    @Test void scoutsShootWider() { assertEquals(3, PirateBrain.spread(DockTier.SCOUT)); assertEquals(1.5, PirateBrain.spread(DockTier.BRIG)); assertEquals(1.5, PirateBrain.spread(DockTier.DREADNOUGHT)); }
+    @Test void itNeverFiresOnAShipWithNobodyAboardOrNear() { assertFalse(PirateBrain.mayFire(false, false)); assertTrue(PirateBrain.mayFire(true, false)); assertTrue(PirateBrain.mayFire(false, true)); }
+    @Test void mostVolleysGoForAPod() { RandomSource r = RandomSource.create(3); int pods = 0; for (int i = 0; i < 10_000; i++) if (PirateBrain.prefersPod(r)) pods++; assertEquals(6_000, pods, 250); }
+    @Test void onlyCannonsWhoseArcHoldsTheAimFire() {
+        assertTrue(PirateBrain.bears(Direction.EAST, new Vec3(1, 0, 0))); assertTrue(PirateBrain.bears(Direction.EAST, new Vec3(1, 0, -.9)), "42° off the barrel");
+        assertFalse(PirateBrain.bears(Direction.EAST, new Vec3(1, 0, -1.1)), "48°"); assertFalse(PirateBrain.bears(Direction.EAST, new Vec3(-1, 0, 0)));
+        assertFalse(PirateBrain.bears(Direction.EAST, new Vec3(1, -.4, 0)), "22° down"); assertTrue(PirateBrain.bears(Direction.EAST, new Vec3(1, .69, 0)), "35° up");
+    }
+    @Test void aNearMissKnocksAPodFromCrewOnlyWhenTheHullHasNone() {
+        assertTrue(PirateBrain.knocksPod(2, true, 0)); assertFalse(PirateBrain.knocksPod(2.01, true, 0));
+        assertFalse(PirateBrain.knocksPod(1, false, 0)); assertFalse(PirateBrain.knocksPod(1, true, 1));
+    }
+    @Test void aPirateCannonKeepsAPlayersReloadAndRange() {
+        assertFalse(PirateBrain.reloaded(1_000, 960 + 1, 60), "a 60 tick interval waits its 60 ticks");
+        assertTrue(PirateBrain.reloaded(1_000, 940, 60));
+        assertEquals(dev.skydock.gun.CannonAim.RELOAD, PirateBrain.gap(10), "never faster than a player's reload");
+        assertTrue(PirateBrain.inRange(128)); assertFalse(PirateBrain.inRange(128.5), "a shot flies 128 blocks and no further");
     }
 }

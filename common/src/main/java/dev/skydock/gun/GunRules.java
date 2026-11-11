@@ -8,7 +8,7 @@ import net.minecraft.world.level.GameRules;
 
 /**
  * Who a deck cannon's shot may hurt and what it may break. Pure decisions over already-gathered facts; the shell
- * that gathers them lives with the cannon. NPC arguments are passed {@code false} until pirates exist.
+ * that gathers them lives with the cannon. A pirate's shot passes its NPC arguments from the ship it hunts.
  */
 public final class GunRules {
     /** Player cannons break another player's ship only with this on (and server PvP on); off by default. */
@@ -33,6 +33,12 @@ public final class GunRules {
     public static boolean mayHurt(boolean collisionDamage, boolean aboardFiringShip, boolean shooterNpc, boolean onHuntedShip) {
         return collisionDamage && !aboardFiringShip && (!shooterNpc || onHuntedShip);
     }
+
+    /**
+     * Whether every cannon of a ship counts as loaded, so its barrels glow: a live NPC ship's guns fire without charges, so they always
+     * glow until it is wrecked. A player's cannon glows only with a charge in it.
+     */
+    public static boolean primed(dev.skydock.ship.ShipKind kind, boolean wrecked) { return kind != dev.skydock.ship.ShipKind.PLAYER && !wrecked; }
 
     /** A player's shot whose shooter has left the server harms nothing. */
     public static boolean orphaned(boolean playerShot, boolean shooterOnline) {

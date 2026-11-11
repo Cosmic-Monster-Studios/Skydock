@@ -40,6 +40,14 @@ class GunRulesTest {
         assertFalse(GunRules.mayHurt(true, true, false, false));
         assertTrue(GunRules.mayHurt(true, false, true, true)); assertFalse(GunRules.mayHurt(true, false, true, false));
     }
+    @Test void aPirateShotNeverBreaksAnotherPirate() {
+        assertFalse(GunRules.mayBreak(true, false, false, true, false, true, false), "a pirate shot never breaks another pirate");
+    }
+    @Test void aLivePiratesCannonsAlwaysGlowAndAWrecksGoDark() {
+        assertTrue(GunRules.primed(dev.skydock.ship.ShipKind.PIRATE, false));
+        assertFalse(GunRules.primed(dev.skydock.ship.ShipKind.PIRATE, true), "a wreck's guns go dark with its lights");
+        assertFalse(GunRules.primed(dev.skydock.ship.ShipKind.PLAYER, false), "a player's cannon glows only with a charge in it");
+    }
     @Test void orphanedPlayerShotsHarmNothing() {
         assertTrue(GunRules.orphaned(true, false)); assertFalse(GunRules.orphaned(true, true));
         assertFalse(GunRules.orphaned(false, false), "a pirate shot has no shooter to lose");

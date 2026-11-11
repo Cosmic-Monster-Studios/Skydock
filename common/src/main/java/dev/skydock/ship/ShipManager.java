@@ -954,9 +954,11 @@ public final class ShipManager {
             if (yard != null && tick % 10 == 0) returnLoose(yard, level, ship);
             if (tick % 2 == 0) {
                 // Hands, hoppers and shots change a cannon's charges in the shipyard; only the cannons that flipped are sent, so barrels glow.
+                // A live pirate's guns need no charges, so they always glow; its wreck's go dark.
                 if (yard != null) {
+                    boolean primed = dev.skydock.gun.GunRules.primed(ship.kind, ship.wrecked);
                     Set<BlockPos> loaded = dev.skydock.gun.CannonBlockEntity.loaded(ship.cannonPositions(),
-                            cell -> yard.getBlockEntity(ship.yard.offset(cell)) instanceof dev.skydock.gun.CannonBlockEntity cannon ? cannon.charges() : 0, ship.loadedCannons);
+                            cell -> primed ? 1 : yard.getBlockEntity(ship.yard.offset(cell)) instanceof dev.skydock.gun.CannonBlockEntity cannon ? cannon.charges() : 0, ship.loadedCannons);
                     if (loaded != ship.loadedCannons) { dev.skydock.gun.GunNetwork.sendLoaded(server, ship, ship.loadedCannons, loaded); ship.loadedCannons = loaded; }
                 }
                 ShipNetwork.syncPose(server, ship, false);

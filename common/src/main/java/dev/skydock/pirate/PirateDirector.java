@@ -9,6 +9,7 @@ import dev.skydock.cargo.CargoProfile;
 import dev.skydock.cargo.CargoSavedData;
 import dev.skydock.cargo.CargoService;
 import dev.skydock.cargo.Contract;
+import dev.skydock.cargo.PodEntity;
 import dev.skydock.cargo.PodTag;
 import dev.skydock.chart.Route;
 import dev.skydock.data.ShipPattern;
@@ -34,6 +35,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -281,6 +283,29 @@ public final class PirateDirector {
         int n = 0;
         for (BlockState state : ship.blocks.values()) if (!state.isAir()) n++;
         return n;
+    }
+
+    /**
+     * A pirate's shot hunting {@code hunted} landed at {@code point}: each crew member of that ship within {@link PirateBrain#KNOCK_RANGE}
+     * who holds a contract pod, on a hull with no pod of its own, has one pod knocked out of their hands. It drifts off from where they
+     * stand with the ship's motion and a lift, for a net or a quick hand to catch.
+     */
+    public static void shotLanded(ServerLevel world, UUID hunted, Vec3 point) {
+        MinecraftServer server = world.getServer();
+        Ship ship = ShipManager.get(server, hunted);
+        if (ship == null || !ship.dimension.equals(world.dimension())) return;
+        int hullPods = -1;
+        for (ServerPlayer player : crew(server, ship)) {
+            double distance = player.getBoundingBox().distanceToSqr(point);
+            if (distance > PirateBrain.KNOCK_RANGE * PirateBrain.KNOCK_RANGE) continue;
+            Inventory inventory = player.getInventory();
+            int slot = -1;
+            for (int i = 0; i < inventory.getContainerSize() && slot < 0; i++) if (CargoPodItem.tag(inventory.getItem(i)).isPresent()) slot = i;
+            if (hullPods < 0) hullPods = PirateBrain.podCells(ship).size();
+            if (!PirateBrain.knocksPod(Math.sqrt(distance), slot >= 0, hullPods)) continue;
+            ItemStack stack = inventory.removeItem(slot, 1);
+            CargoPodItem.cargo(stack).ifPresent(cargo -> PodEntity.throwOut(world, cargo, player.position(), ship.velocity.add(0, .4, 0)));
+        }
     }
 
     /** The cargo rank an operator's spawn of a {@code tier} pirate stands for: Scout 2 to Dreadnought 5. */

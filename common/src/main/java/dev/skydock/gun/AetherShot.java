@@ -5,6 +5,7 @@ import dev.skydock.block.SkydockSounds;
 import dev.skydock.ship.Ship;
 import dev.skydock.ship.ShipAttachmentAccess;
 import dev.skydock.ship.ShipDamage;
+import dev.skydock.ship.ShipKind;
 import dev.skydock.ship.ShipManager;
 import dev.skydock.ship.ShipRaycast;
 import net.minecraft.core.BlockPos;
@@ -131,13 +132,13 @@ public final class AetherShot extends Entity {
             ShipRaycast.Hit hit = hull.get();
             Ship target = hit.ship();
             point = hit.location();
-            if (!orphaned && GunRules.mayBreak(collision, server.isPvpAllowed(), rules.getBoolean(GunRules.PVP_RULE), false,
-                    player != null && ShipManager.permitted(player, target), false, false))
+            if (!orphaned && GunRules.mayBreak(collision, server.isPvpAllowed(), rules.getBoolean(GunRules.PVP_RULE), target.kind != ShipKind.PLAYER,
+                    player != null && ShipManager.permitted(player, target), hunted != null, target.id.equals(hunted)))
                 ShipDamage.strike(server, world, target, hit.cell(), delta.normalize(), ShipDamage.strikeRules(target));
             GunNetwork.send(world, point, new GunNetwork.Impact(target.id, target.worldToBlock(point), GunNetwork.HULL));
         } else if (kind == 2) {
             point = p.add(delta.normalize().scale(creatureAt));
-            if (!orphaned && GunRules.mayHurt(collision, false, false, false)) {
+            if (!orphaned && GunRules.mayHurt(collision, false, hunted != null, hunted != null && onShip(creature.getEntity(), ShipManager.get(server, hunted)))) {
                 Holder<DamageType> type = world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolder(GunRules.SHOT).orElse(null);
                 if (type != null) creature.getEntity().hurt(new DamageSource(type, this, player), GunRules.DAMAGE);
             }
@@ -146,6 +147,7 @@ public final class AetherShot extends Entity {
             point = terrain.getLocation();
             GunNetwork.send(world, point, new GunNetwork.Impact(null, point, GunNetwork.TERRAIN));
         }
+        if (hunted != null) dev.skydock.pirate.PirateDirector.shotLanded(world, hunted, point);
         world.playSound(null, point.x, point.y, point.z, SkydockSounds.SHOT_IMPACT.get(), SoundSource.NEUTRAL, 1f, .9f + world.random.nextFloat() * .2f);
         discard();
     }
@@ -154,6 +156,12 @@ public final class AetherShot extends Entity {
     private boolean crew(LivingEntity entity, Ship firing) {
         if (((ShipAttachmentAccess) entity).skydock$attachment().is(ship)) return true;
         return firing != null && (entity.getUUID().equals(firing.pilot) || firing.seated.containsKey(entity.getUUID()));
+    }
+
+    /** Whether {@code entity} is attached to, piloting or seated on {@code ship}; false for no ship. */
+    private static boolean onShip(Entity entity, Ship ship) {
+        if (ship == null) return false;
+        return ((ShipAttachmentAccess) entity).skydock$attachment().is(ship.id) || entity.getUUID().equals(ship.pilot) || ship.seated.containsKey(entity.getUUID());
     }
 
     @Override public void remove(RemovalReason reason) {

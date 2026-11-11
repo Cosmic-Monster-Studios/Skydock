@@ -5,23 +5,38 @@ import dev.skydock.cargo.CargoSavedData;
 import dev.skydock.cargo.Contract;
 import dev.skydock.cargo.PodCargo;
 import dev.skydock.cargo.PodEntity;
+import dev.skydock.block.SkydockBlocks;
+import dev.skydock.block.SkydockSounds;
 import dev.skydock.chart.Route;
+import dev.skydock.data.DockTier;
+import dev.skydock.gun.AetherShot;
+import dev.skydock.gun.CannonAim;
+import dev.skydock.network.PartNetwork;
 import dev.skydock.ship.Autopilot;
 import dev.skydock.ship.NpcShips;
 import dev.skydock.ship.Ship;
 import dev.skydock.ship.ShipManager;
 import dev.skydock.ship.ShipPhysics;
 import dev.skydock.ship.ShipPose;
+import dev.skydock.ship.ShipRaycast;
 import dev.skydock.ship.Telegraph;
 import dev.skydock.ship.TerrainProbe;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -58,6 +73,20 @@ public final class PirateBrain implements Autopilot.Controller {
     public static final double LATERAL_GAIN = 1.5, MAX_BEAR = 30, ALONG_GAIN = .01;
     /** Closing on a pod: b/t of cruise per block away, never below {@link #GRAB_MIN}. */
     public static final double GRAB_GAIN = .015, GRAB_MIN = .05;
+    /** Ticks between one cannon's shots: five seconds against Mate cargo, else three. */
+    public static final int FIRE_MATE = 100, FIRE_OTHER = 60;
+    /** Degrees of jitter on each shot's yaw and pitch: a Scout's crew shoots wider. */
+    public static final double SPREAD_SCOUT = 3, SPREAD = 1.5;
+    /** It fires only while someone is aboard its target or a player is this close to it. */
+    public static final double WITNESS_RANGE = 64;
+    /** The share of volleys aimed at a pod the cannon can see rather than at the hull. */
+    public static final float POD_CHANCE = .6f;
+    /** A shot landing this close to a crew member knocks a held pod loose. */
+    public static final double KNOCK_RANGE = 2;
+    /** How far out of its cell a pirate cannon's shot leaves, along the aim. */
+    private static final double MUZZLE = 1;
+    /** Pod cells tried for a line of sight before a cannon settles for the hull centre. */
+    private static final int POD_TRIES = 4;
     /** The share of speed each slowing for terrain takes off, and each telegraph notch stands for. */
     private static final double SLOW_STEP = .25;
 
@@ -76,6 +105,12 @@ public final class PirateBrain implements Autopilot.Controller {
     private double probeAltitude = Double.NEGATIVE_INFINITY, slowFactor = 1;
     /** The drifting pod it swings in for, from the last second's scan. */
     private PodEntity pod;
+    /** Each cannon's last shot, by cell; cleared whenever Engage begins, which starts every clock. */
+    private final Map<BlockPos, Long> fired = new HashMap<>();
+    /** The game time Engage last began, or -1 outside it. */
+    private long engagedAt = -1;
+    /** Whether, at the last second's look, someone was aboard the target or near it. */
+    private boolean witnessed;
 
     PirateBrain() { this(null); }
     PirateBrain(PirateEncounter encounter) { this.encounter = encounter; }
@@ -141,6 +176,21 @@ public final class PirateBrain implements Autopilot.Controller {
         }
         return false;
     }
+    static int fireInterval(int rank) { return rank == 2 ? FIRE_MATE : FIRE_OTHER; }
+    static double spread(DockTier tier) { return tier == DockTier.SCOUT ? SPREAD_SCOUT : SPREAD; }
+    /** Whether it may fire on its target: only with crew aboard it or a player within {@link #WITNESS_RANGE}, never on an empty hull. */
+    static boolean mayFire(boolean crewAboardTarget, boolean playerNearTarget) { return crewAboardTarget || playerNearTarget; }
+    static boolean prefersPod(RandomSource random) { return random.nextFloat() < POD_CHANCE; }
+    /** Whether a cannon facing {@code facing} can bear on the ship-local (north-frame) aim, by a player cannon's arc. */
+    static boolean bears(Direction facing, Vec3 localAim) { return CannonAim.inArc(facing, CannonAim.yawOf(localAim), CannonAim.pitchOf(localAim)); }
+    /** Whether a shot {@code distance} from a crew member holding a pod knocks it loose: only when the hull holds no pod of its own to aim at. */
+    static boolean knocksPod(double distance, boolean holdsPod, int hullPods) { return distance <= KNOCK_RANGE && holdsPod && hullPods == 0; }
+    /** The ticks a cannon waits between shots: its crew's interval, never less than a player cannon's reload. */
+    static int gap(int interval) { return Math.max(interval, CannonAim.RELOAD); }
+    static boolean reloaded(long now, long last, int interval) { return CannonAim.ready(now, last, gap(interval)); }
+    /** Whether an aim point lies within a shot's flight. */
+    static boolean inRange(double distance) { return distance <= CannonAim.RANGE; }
+
     static Command clearTerrain(Command c, double probeAltitude) {
         return new Command(c.heading(), Math.max(c.altitude(), probeAltitude), c.cruiseSpeed(), c.telegraph());
     }
@@ -173,6 +223,8 @@ public final class PirateBrain implements Autopilot.Controller {
         Vec3 me = PirateDirector.centre(ship);
         if (ticks++ % TerrainProbe.INTERVAL == 0) second(server, level, ship, target, me);
         if (encounter.state == State.GRAB) hook(server, level, ship);
+        if (encounter.state == State.ENGAGE && target != null) gunnery(level, ship, target);
+        else { engagedAt = -1; fired.clear(); }
         Command c = command(level, ship, target, me);
         if (c == null) return;
         c = slowed(clearTerrain(c, probeAltitude), slowFactor);
@@ -208,6 +260,71 @@ public final class PirateBrain implements Autopilot.Controller {
         return best;
     }
 
+    private static boolean playerWithin(ServerLevel level, Vec3 at, double range) {
+        for (ServerPlayer player : level.players()) if (!player.isSpectator() && player.position().distanceToSqr(at) <= range * range) return true;
+        return false;
+    }
+
+    /**
+     * In Engage, every tick: each cannon whose own clock is due fires on the target when someone is aboard or near it, at a pod it can
+     * see or at the hull centre, led for the target's motion, inside the arc and range a player's cannon has. It needs no charge. A
+     * cannon held by the shot cap stays due and tries again next tick.
+     */
+    private void gunnery(ServerLevel level, Ship ship, Ship target) {
+        long now = level.getGameTime();
+        if (engagedAt < 0) { engagedAt = now; fired.clear(); }
+        if (!witnessed) return;
+        int interval = fireInterval(encounter.rank);
+        double spread = spread(encounter.pattern.tier());
+        RandomSource random = level.getRandom();
+        List<BlockPos> pods = null;
+        for (BlockPos cell : ship.cannonPositions()) {
+            if (!reloaded(now, fired.getOrDefault(cell, engagedAt), interval)) continue;
+            Direction facing = ship.state(cell).getOptionalValue(HorizontalDirectionalBlock.FACING).orElse(null);
+            if (facing == null) continue;
+            Vec3 from = ship.blockToWorld(Vec3.atCenterOf(cell));
+            Vec3 aim = null;
+            if (prefersPod(random)) {
+                if (pods == null) pods = podCells(target);
+                aim = visiblePod(level, ship, target, from, pods, random);
+            }
+            if (aim == null) aim = target.hullWorldBounds().getCenter();
+            Vec3 led = CannonAim.lead(from, aim, target.velocity.subtract(ship.velocity), CannonAim.SPEED);
+            Vec3 world = led.subtract(from);
+            if (!inRange(world.length())) continue;
+            Vec3 local = ShipPose.rotate(world, -ship.pose.yaw());
+            if (!bears(facing, local)) continue;
+            float yaw = (float) (CannonAim.yawOf(local) + (random.nextDouble() * 2 - 1) * spread);
+            float pitch = (float) (CannonAim.pitchOf(local) + (random.nextDouble() * 2 - 1) * spread);
+            Vec3 dir = ShipPose.rotate(Vec3.directionFromRotation(pitch, yaw), ship.pose.yaw());
+            Vec3 muzzle = from.add(dir.scale(MUZZLE));
+            if (AetherShot.fire(level, muzzle, dir, ship.velocity, ship.id, null, target.id) == null) continue;
+            fired.put(cell, now);
+            level.playSound(null, muzzle.x, muzzle.y, muzzle.z, SkydockSounds.CANNON_FIRE.get(), SoundSource.NEUTRAL, 1f, .9f + random.nextFloat() * .2f);
+            PartNetwork.send(level.getServer(), ship, cell, PartNetwork.CANNON_FIRE, 0);
+        }
+    }
+    /** The target's cargo pod cells. */
+    static List<BlockPos> podCells(Ship target) {
+        List<BlockPos> pods = new ArrayList<>();
+        for (Map.Entry<BlockPos, BlockState> cell : target.blocks.entrySet()) if (cell.getValue().is(SkydockBlocks.CARGO_POD.get())) pods.add(cell.getKey());
+        return pods;
+    }
+    /** The world centre of a random pod cell of {@code target} the cannon at {@code from} sees first along its line, or null. */
+    private static Vec3 visiblePod(ServerLevel level, Ship ship, Ship target, Vec3 from, List<BlockPos> pods, RandomSource random) {
+        if (pods.isEmpty()) return null;
+        List<BlockPos> order = new ArrayList<>(pods);
+        Collections.shuffle(order, new java.util.Random(random.nextLong()));
+        for (int i = 0; i < Math.min(POD_TRIES, order.size()); i++) {
+            BlockPos cell = order.get(i);
+            Vec3 at = target.blockToWorld(Vec3.atCenterOf(cell));
+            Vec3 past = at.add(at.subtract(from).normalize());
+            var hit = ShipRaycast.clip(level, from, past, s -> !s.id.equals(ship.id));
+            if (hit.isPresent() && hit.get().ship() == target && hit.get().cell().equals(cell)) return at;
+        }
+        return null;
+    }
+
     /** Once a second: what it sees, its next state, the ground ahead and the pods adrift near it. */
     private void second(MinecraftServer server, ServerLevel level, Ship ship, Ship target, Vec3 me) {
         AABB hull = ship.hullWorldBounds();
@@ -216,6 +333,7 @@ public final class PirateBrain implements Autopilot.Controller {
         for (PodEntity p : pods) { double d = p.position().distanceToSqr(me); if (d < best) { best = d; pod = p; } }
         boolean present = target != null;
         Vec3 aim = present ? PirateDirector.centre(target) : null;
+        witnessed = present && mayFire(!PirateDirector.crew(server, target).isEmpty(), playerWithin(level, aim, WITNESS_RANGE));
         encounter.facts = new Facts(present, present ? me.distanceTo(aim) : Double.POSITIVE_INFINITY, present && target.moored, present && target.landed,
                 present ? aim.distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(target.dock)) : Double.POSITIVE_INFINITY,
                 present && PirateDirector.harbourWithin.within(level, aim, BREAK_OFF_HARBOUR),
