@@ -488,6 +488,8 @@
   "gui.skydock.cannon_arc": "Fires within 45° either side, 35° up and 20° down.",
   "gui.skydock.cannon_man": "Man the cannon",
   "gui.skydock.cannon_stand": "Stand down (%s)",
+  "hud.skydock.alert_pirate": "PIRATE %s %s %s",
+  "hud.skydock.hint_pirate": "Fire: %s. Catch ejected pods by hand or with nets",
   "hud.skydock.title": "SKYDOCK",
   "hud.skydock.title_named": "SKYDOCK · %s",
   "hud.skydock.dial_cruise": "CRUISE",

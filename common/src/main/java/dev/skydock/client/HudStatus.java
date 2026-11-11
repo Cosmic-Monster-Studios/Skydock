@@ -118,9 +118,11 @@ public final class HudStatus {
     public static void registerDefaults() {
         if (defaultsRegistered) return;
         defaultsRegistered = true;
-        register(Slot.TITLE, 0, false, v -> List.of(v.ship().name.isEmpty() ? I18n.get("hud.skydock.title") : I18n.get("hud.skydock.title_named", v.ship().name)));
+        // An NPC ship's name is a lang key, so a player standing on a pirate's deck reads its name rather than the key.
+        register(Slot.TITLE, 0, false, v -> List.of(v.ship().name.isEmpty() ? I18n.get("hud.skydock.title")
+                : I18n.get("hud.skydock.title_named", v.ship().kind == dev.skydock.ship.ShipKind.PLAYER ? v.ship().name : I18n.get(v.ship().name))));
         register(Slot.BERTH, 0, false, v -> {
-            if (!crew(v)) return List.of();
+            if (!crew(v) || v.ship().kind != dev.skydock.ship.ShipKind.PLAYER) return List.of();
             // The client knows the ship's reserved berth from its header; show the line only to those flying or seated aboard.
             ShipPose home = v.ship().homePose();
             Navigation.Berth berth = Navigation.berth(v.ship().pose, new Vec3(home.x(), home.y(), home.z()), home.yaw());

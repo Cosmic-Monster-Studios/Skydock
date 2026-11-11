@@ -91,9 +91,12 @@ public final class DockingGhosts {
         return ship != null ? ship : SkydockClient.seatedShip();
     }
 
-    /** {@code ship}'s guide, refreshed every {@link #REFRESH} ticks; empty while it is moored or in another dimension. */
+    /**
+     * {@code ship}'s guide, refreshed every {@link #REFRESH} ticks; empty while it is moored or in another dimension, and always for an
+     * NPC ship, which has no berth to return to, so it never shows a ghost, an approach line or a glide hint.
+     */
     static Optional<Guide> guide(Minecraft mc, Ship ship) {
-        if (ship == null || mc.level == null || !ship.dimension.equals(mc.level.dimension())) return Optional.empty();
+        if (ship == null || ship.kind != dev.skydock.ship.ShipKind.PLAYER || mc.level == null || !ship.dimension.equals(mc.level.dimension())) return Optional.empty();
         // A moored ship forgets its guide, so a glide that casts off latches what it sees then, not a guide from before it moored.
         if (ship.moored) { ENTRIES.remove(ship.id); return Optional.empty(); }
         Entry entry = ENTRIES.computeIfAbsent(ship.id, id -> new Entry());

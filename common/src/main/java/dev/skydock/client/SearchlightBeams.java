@@ -48,7 +48,7 @@ public final class SearchlightBeams {
     /** The most running-light halos drawn in a frame, nearest first. */
     public static final int MAX_HALOS = 128;
 
-    private static final int COLOR = 0xFFF2D8, SIDES = 8, POOL_SEGMENTS = 12, HALO_SEGMENTS = 8;
+    private static final int COLOR = 0xFFF2D8, PIRATE_COLOR = 0xFF3020, SIDES = 8, POOL_SEGMENTS = 12, HALO_SEGMENTS = 8;
     private static final float BEAM_ALPHA = .35f, POOL_ALPHA = .5f, HALO_ALPHA = .6f;
     private static final double START_RADIUS = .12, POOL_LIFT = .02, POOL_MARGIN = .5, HALO_RADIUS = .3, HALO_GROWTH = .004, HALO_LIFT = 1 / 16.0;
     /** Samples older than this many ticks are forgotten. */
@@ -86,6 +86,9 @@ public final class SearchlightBeams {
         Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         HALOS.offer(new Lamp(ship == null ? Util.NIL_UUID : ship.id, cell.immutable()), new Halo(at, rgb), at.distanceToSqr(eye));
     }
+
+    /** A beam's and its pool's colour: red on an NPC ship, the warm white of a player's lamp otherwise (and in the world, {@code ship} null). */
+    static int beamColour(Ship ship) { return ship != null && ship.kind != dev.skydock.ship.ShipKind.PLAYER ? PIRATE_COLOR : COLOR; }
 
     /** A halo's centre: one pixel from its dome centre toward the camera, so the lit dome never hides it up close. */
     static Vec3 haloCentre(Vec3 dome, Vec3 eye) {
@@ -144,8 +147,9 @@ public final class SearchlightBeams {
                 double farRadius = START_RADIUS + sample.distance() * Math.tan(Math.toRadians(SearchlightAim.BEAM / 2.0));
                 Vec3 end = beam.start().add(beam.direction().scale(sample.distance()));
                 Vec3 normal = sample.normal() == null || sample.hull() == null ? sample.normal() : beamDirection(sample.hull(), sample.normal(), partialTick);
-                cone(out, pose, eye, beam.start(), farRim(end, beam.direction(), farRadius, normal), beam.direction(), BEAM_ALPHA * beam.strength());
-                if (normal != null) pool(out, pose, eye, end.add(normal.scale(POOL_LIFT)), normal, farRadius + POOL_MARGIN, POOL_ALPHA * beam.strength());
+                int rgb = beamColour(beam.ship());
+                cone(out, pose, eye, beam.start(), farRim(end, beam.direction(), farRadius, normal), beam.direction(), BEAM_ALPHA * beam.strength(), rgb);
+                if (normal != null) pool(out, pose, eye, end.add(normal.scale(POOL_LIFT)), normal, farRadius + POOL_MARGIN, POOL_ALPHA * beam.strength(), rgb);
             }
             if (!halos.isEmpty()) {
                 Quaternionf facing = camera.rotation();
@@ -222,7 +226,7 @@ public final class SearchlightBeams {
     }
 
     /** An open cone to the far rim, every side two triangles in both windings so it shows from inside too; alpha fades from the lamp to the far end. */
-    private static void cone(VertexConsumer out, Matrix4f pose, Vec3 eye, Vec3 start, Vec3[] far, Vec3 axis, float alpha) {
+    private static void cone(VertexConsumer out, Matrix4f pose, Vec3 eye, Vec3 start, Vec3[] far, Vec3 axis, float alpha, int rgb) {
         Vec3[] b = basis(axis);
         Vec3[] near = new Vec3[SIDES + 1];
         for (int i = 0; i <= SIDES; i++) {
@@ -230,19 +234,19 @@ public final class SearchlightBeams {
             near[i] = start.add(b[0].scale(Math.cos(t) * START_RADIUS)).add(b[1].scale(Math.sin(t) * START_RADIUS));
         }
         for (int i = 0; i < SIDES; i++) {
-            triangle(out, pose, eye, near[i], alpha, near[i + 1], alpha, far[i + 1], 0);
-            triangle(out, pose, eye, near[i], alpha, far[i + 1], 0, far[i], 0);
+            triangle(out, pose, eye, rgb, near[i], alpha, near[i + 1], alpha, far[i + 1], 0);
+            triangle(out, pose, eye, rgb, near[i], alpha, far[i + 1], 0, far[i], 0);
         }
     }
 
     /** A disc fan facing {@code normal}, both windings, bright at the centre and fading to the rim. */
-    private static void pool(VertexConsumer out, Matrix4f pose, Vec3 eye, Vec3 center, Vec3 normal, double radius, float alpha) {
+    private static void pool(VertexConsumer out, Matrix4f pose, Vec3 eye, Vec3 center, Vec3 normal, double radius, float alpha, int rgb) {
         Vec3[] b = basis(normal);
         Vec3 previous = center.add(b[0].scale(radius));
         for (int i = 1; i <= POOL_SEGMENTS; i++) {
             double t = Math.PI * 2 * i / POOL_SEGMENTS;
             Vec3 rim = center.add(b[0].scale(Math.cos(t) * radius)).add(b[1].scale(Math.sin(t) * radius));
-            triangle(out, pose, eye, center, alpha, previous, 0, rim, 0);
+            triangle(out, pose, eye, rgb, center, alpha, previous, 0, rim, 0);
             previous = rim;
         }
     }
@@ -259,9 +263,6 @@ public final class SearchlightBeams {
     }
 
     /** One triangle emitted in both windings, since the render type culls back faces. */
-    private static void triangle(VertexConsumer out, Matrix4f pose, Vec3 eye, Vec3 a, float alphaA, Vec3 b, float alphaB, Vec3 c, float alphaC) {
-        triangle(out, pose, eye, COLOR, a, alphaA, b, alphaB, c, alphaC);
-    }
     private static void triangle(VertexConsumer out, Matrix4f pose, Vec3 eye, int rgb, Vec3 a, float alphaA, Vec3 b, float alphaB, Vec3 c, float alphaC) {
         vertex(out, pose, eye, rgb, a, alphaA); vertex(out, pose, eye, rgb, b, alphaB); vertex(out, pose, eye, rgb, c, alphaC);
         vertex(out, pose, eye, rgb, a, alphaA); vertex(out, pose, eye, rgb, c, alphaC); vertex(out, pose, eye, rgb, b, alphaB);
