@@ -58,6 +58,12 @@ class PirateBrainTest {
         assertFalse(PirateBrain.lostContact(facts(288))); assertTrue(PirateBrain.lostContact(facts(289)));
         assertFalse(PirateBrain.abandoned(false, 288)); assertTrue(PirateBrain.abandoned(false, 289)); assertFalse(PirateBrain.abandoned(true, 1_000));
     }
+    @Test void aStealWhoseWriteFailsWaitsTenSecondsBeforeTheNextTry() {
+        assertTrue(PirateBrain.mayHook(0, Long.MIN_VALUE), "no failure yet");
+        long again = PirateBrain.hookBackoff(1_000);
+        assertFalse(PirateBrain.mayHook(1_001, again), "not the next tick"); assertFalse(PirateBrain.mayHook(1_199, again));
+        assertTrue(PirateBrain.mayHook(1_200, again));
+    }
     @Test void aPirateFleesForThreeMinutesAtMostWhoeverStaysNearIt() {
         int ticks = 0; for (int second = 0; second < 179; second++) ticks = PirateBrain.count(true, ticks);
         assertFalse(PirateBrain.ends(0, 0, 0, ticks), "still fleeing at 2 min 59 s");

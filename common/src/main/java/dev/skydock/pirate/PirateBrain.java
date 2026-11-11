@@ -87,6 +87,8 @@ public final class PirateBrain implements Autopilot.Controller {
     public static final double KNOCK_RANGE = 2;
     /** Ticks a due cannon waits before trying again when it cannot bear, is out of range or is held by the shot cap; its clock stays. */
     public static final int RETRY = 10;
+    /** Ticks a pirate waits to hook again after a stolen pod could not be written to disk, rather than a full write every tick. */
+    public static final int STEAL_BACKOFF = 200;
     /** How far out of its cell a pirate cannon's shot leaves, along the aim. */
     private static final double MUZZLE = 1;
     /** Pod cells tried for a line of sight before a cannon settles for the hull centre. */
@@ -147,6 +149,8 @@ public final class PirateBrain implements Autopilot.Controller {
     private long engagedAt = -1;
     /** Whether, at the last second's look, someone was aboard the target or near it. */
     private boolean witnessed;
+    /** The game time before which it does not try to hook a pod again, after a steal whose write failed. */
+    private long hookAgainAt = Long.MIN_VALUE;
 
     PirateBrain() { this(null); }
     PirateBrain(PirateEncounter encounter) { this.encounter = encounter; }
@@ -251,6 +255,10 @@ public final class PirateBrain implements Autopilot.Controller {
     static boolean due(long now, long last, int interval, long retryAt) { return now >= retryAt && reloaded(now, last, interval); }
     /** When a cannon that could not fire at {@code now} tries again: a short wait, never sooner than its reload. */
     static long retryAt(long now, long last, int interval) { return Math.max(now + RETRY, last + gap(interval)); }
+    /** Whether it may try to hook a pod at {@code now}, past any wait from a steal whose write failed. */
+    static boolean mayHook(long now, long hookAgainAt) { return now >= hookAgainAt; }
+    /** When it tries to hook again after a steal whose write failed at {@code now}. */
+    static long hookBackoff(long now) { return now + STEAL_BACKOFF; }
     /** Whether an aim point lies within a shot's flight. */
     static boolean inRange(double distance) { return distance <= CannonAim.RANGE; }
 
@@ -420,11 +428,16 @@ public final class PirateBrain implements Autopilot.Controller {
 
     /** In GRAB, every tick: a drifting pod within reach of the hull is taken aboard, and the pirate runs with it. */
     private void hook(MinecraftServer server, ServerLevel level, Ship ship) {
-        if (encounter.hooked) return;
+        long now = level.getGameTime();
+        if (encounter.hooked || !mayHook(now, hookAgainAt)) return;
         for (PodEntity p : level.getEntitiesOfClass(PodEntity.class, ship.hullWorldBounds().inflate(HOOK_RANGE), p -> p.drifting() && p.cargo() != null)) {
             PodCargo cargo = p.cargo();
             try { if (!NpcShips.steal(server, ship.id, cargo)) return; }
-            catch (RuntimeException e) { Skydock.LOGGER.error("Pirate ship {} could not hold a stolen pod; it stays adrift", ship.id, e); return; }
+            catch (RuntimeException e) {
+                Skydock.LOGGER.error("Pirate ship {} could not hold a stolen pod; it stays adrift and the pirate waits before trying again", ship.id, e);
+                hookAgainAt = hookBackoff(now);
+                return;
+            }
             p.discard();
             Map.Entry<UUID, Contract> holder = CargoSavedData.get(server).findContract(cargo.tag().contract());
             ServerPlayer online = holder == null ? null : server.getPlayerList().getPlayer(holder.getKey());
