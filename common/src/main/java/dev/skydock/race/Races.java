@@ -204,7 +204,7 @@ public final class Races {
 
     private static void start(MinecraftServer server, RaceSavedData data, Ship ship, Courses.Gate gate, double startTick, long now) {
         ServerPlayer pilot = server.getPlayerList().getPlayer(ship.pilot);
-        Optional<RaceSavedData.Course> found = data.courseAt(gate.pos());
+        Optional<RaceSavedData.Course> found = data.courseAt(gate.pos(), gate.owner());
         Courses.Assembly assembly = found.map(c -> Courses.assemble(gate, data.gates.values(), c.gates)).orElse(null);
         if (assembly == null || !assembly.raceable()) {
             Component status = assembly == null ? Component.translatable("gui.skydock.race_status_limit")
@@ -283,7 +283,7 @@ public final class Races {
 
     /** The fingerprint the course's gates make now, or 0 when they make no raceable course. */
     private static long liveFingerprint(RaceSavedData data, RaceSavedData.Course course) {
-        Courses.Gate start = data.gates.get(course.start);
+        Courses.Gate start = data.startOf(course).orElse(null);
         if (start == null) return 0;
         Courses.Assembly assembly = Courses.assemble(start, data.gates.values(), course.gates);
         return assembly.raceable() ? Courses.fingerprint(assembly.lap(), course.laps) : 0;
@@ -383,7 +383,7 @@ public final class Races {
             RaceSavedData data = RaceSavedData.get(server);
             GlobalPos at = GlobalPos.of(level.dimension(), pos);
             // Placed while its owner held the most courses: try again, keeping what the owner has set on the gate since.
-            if (gate.owner != null && data.courseAt(at).isEmpty()) {
+            if (gate.owner != null && data.courseAt(at, gate.owner).isEmpty()) {
                 RaceSavedData.Course course = open(server, data, at, gate.owner, gate.team);
                 if (course != null) {
                     course.channel = gate.channel; course.name = gate.courseName; course.laps = gate.laps;
@@ -391,7 +391,7 @@ public final class Races {
                 }
             }
             // A start gate with no course record (placed by a dispenser, or at its owner's course limit) checks nobody in.
-            if (data.courseAt(at).isPresent()) {
+            if (data.courseAt(at, gate.owner).isPresent()) {
                 CHECK_INS.put(player.getUUID(), new CheckIn(at, server.overworld().getGameTime()));
                 ShipManager.tell(player, "message.skydock.race_checked_in", courseName(gate.courseName));
             }
@@ -415,7 +415,7 @@ public final class Races {
         }
         RaceSavedData data = RaceSavedData.get(level.getServer());
         GlobalPos at = GlobalPos.of(level.dimension(), pos);
-        Optional<RaceSavedData.Course> found = data.courseAt(at);
+        Optional<RaceSavedData.Course> found = data.courseAt(at, gate.owner);
         if (found.isEmpty()) {
             RaceNetwork.send(player, new RaceNetwork.BoardView(pos, gate.courseName, gate.laps, "gui.skydock.race_status_limit", 0, editable, owner, 0, false, "", Map.of()).save());
             return;
@@ -430,8 +430,8 @@ public final class Races {
     private record Status(String key, int arg, int length, boolean medals) {}
 
     private static Status status(RaceSavedData data, RaceSavedData.Course course) {
-        Courses.Gate start = data.gates.get(course.start);
-        if (start == null || start.role() != Courses.Role.START) return new Status("message.skydock.race_list_start_missing", 0, 0, false);
+        Courses.Gate start = data.startOf(course).orElse(null);
+        if (start == null) return new Status("message.skydock.race_list_start_missing", 0, 0, false);
         Courses.Assembly assembly = Courses.assemble(start, data.gates.values(), course.gates);
         if (!assembly.raceable()) return new Status(assembly.problem(), assembly.problemArg(), 0, false);
         int rings = assembly.lap().size() - 1;
@@ -474,7 +474,7 @@ public final class Races {
             if (gate.owner != null) data.addGate(gate.gate(dimension));
         }
         if (gate.start()) {
-            Optional<RaceSavedData.Course> course = data.courseAt(GlobalPos.of(dimension, gate.getBlockPos()));
+            Optional<RaceSavedData.Course> course = data.courseAt(GlobalPos.of(dimension, gate.getBlockPos()), gate.owner);
             if (course.isPresent() && (course.get().channel != c || course.get().laps != l)) {
                 course.get().channel = c; course.get().laps = l;
                 data.setDirty();
@@ -489,7 +489,7 @@ public final class Races {
         String cleaned = Courses.cleanName(name);
         gate.courseName = cleaned;
         gate.setChanged();
-        data.courseAt(GlobalPos.of(dimension, gate.getBlockPos())).ifPresent(course -> {
+        data.courseAt(GlobalPos.of(dimension, gate.getBlockPos()), gate.owner).ifPresent(course -> {
             if (course.name.equals(cleaned)) return;
             course.name = cleaned;
             data.setDirty();
@@ -521,7 +521,7 @@ public final class Races {
         if (!menu.stillValid(player) || !(level.getBlockEntity(menu.gate) instanceof GateBlockEntity gate) || !gate.start()) return;
         if (!player.getUUID().equals(gate.owner)) { ShipManager.tell(player, "message.skydock.race_not_owner"); return; }
         RaceSavedData data = RaceSavedData.get(level.getServer());
-        Optional<RaceSavedData.Course> course = data.courseAt(GlobalPos.of(level.dimension(), menu.gate));
+        Optional<RaceSavedData.Course> course = data.courseAt(GlobalPos.of(level.dimension(), menu.gate), gate.owner);
         if (course.isEmpty()) return;
         UUID id = course.get().id;
         reset(data, RaceGhosts.peek(level.getServer(), id), id);

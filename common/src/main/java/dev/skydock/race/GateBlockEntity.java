@@ -85,7 +85,7 @@ public final class GateBlockEntity extends BlockEntity {
         CompoundTag tag = new CompoundTag();
         writeSettings(tag);
         if (start() && level instanceof ServerLevel server)
-            RaceSavedData.get(server.getServer()).courseAt(GlobalPos.of(level.dimension(), worldPosition)).flatMap(RaceSavedData.Course::record).ifPresent(r -> {
+            RaceSavedData.get(server.getServer()).courseAt(GlobalPos.of(level.dimension(), worldPosition), owner).flatMap(RaceSavedData.Course::record).ifPresent(r -> {
                 tag.putInt("RecordTime", r.time()); tag.putString("RecordHolder", r.playerName());
             });
         return tag;

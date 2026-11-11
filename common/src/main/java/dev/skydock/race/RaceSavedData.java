@@ -34,7 +34,7 @@ public final class RaceSavedData extends SavedData {
     /** One board entry; times in centiseconds, {@code day} the overworld day players see when it was set. */
     public record Row(UUID player, String playerName, String ship, int time, int bestLap, long day) {}
 
-    /** A course record, kept by its start gate's position. Its mutators do not mark the file dirty: their callers do. */
+    /** A course record, kept by its start gate's position and its owner. Its mutators do not mark the file dirty: their callers do. */
     public static final class Course {
         public final UUID id, owner;
         public String team;
@@ -145,29 +145,46 @@ public final class RaceSavedData extends SavedData {
 
     // ---- courses ----
 
-    public Optional<Course> courseAt(GlobalPos start) {
-        for (Course c : courses.values()) if (c.start.equals(start)) return Optional.of(c);
+    /** The owner's record at a start position; records are kept by start position and owner, so another owner's gate there never touches it. */
+    public Optional<Course> courseAt(GlobalPos start, UUID owner) {
+        if (owner == null) return Optional.empty();
+        for (Course c : courses.values()) if (c.start.equals(start) && c.owner.equals(owner)) return Optional.of(c);
         return Optional.empty();
     }
 
     /**
-     * The record for a start gate: the owner's own record there is kept with its board; another owner's is dropped and replaced. An owner
-     * holding {@link Courses#MAX_COURSES} records first loses their oldest one whose start gate is gone; when none is, {@code course} is null.
+     * The record of the start gate standing at a position, read by that gate's owner; where no gate stands (an operator naming a position),
+     * the first record there.
+     */
+    public Optional<Course> courseAt(GlobalPos start) {
+        Courses.Gate gate = gates.get(start);
+        if (gate != null) return courseAt(start, gate.owner());
+        for (Course c : courses.values()) if (c.start.equals(start)) return Optional.of(c);
+        return Optional.empty();
+    }
+
+    /** The record's own start gate: a start gate at its position placed by its owner, or empty while it is broken or another owner's stands there. */
+    public Optional<Courses.Gate> startOf(Course course) {
+        Courses.Gate gate = gates.get(course.start);
+        return gate != null && gate.role() == Courses.Role.START && gate.owner().equals(course.owner) ? Optional.of(gate) : Optional.empty();
+    }
+
+    /**
+     * The owner's record for a start gate: their own record there is kept with its board. Another owner's record at the same position is left
+     * alone, so breaking a gate and placing it back never costs its owner the course. An owner holding {@link Courses#MAX_COURSES} records first
+     * loses their oldest one whose own start gate is gone; when none is, {@code course} is null.
      */
     public OpenResult openCourse(GlobalPos start, UUID owner, String team) {
-        List<UUID> dropped = new ArrayList<>();
-        Optional<Course> existing = courseAt(start);
+        Optional<Course> existing = courseAt(start, owner);
         if (existing.isPresent()) {
             Course c = existing.get();
-            if (c.owner.equals(owner)) {
-                if (!c.team.equals(team)) { c.team = team; setDirty(); }
-                return new OpenResult(c, List.of());
-            }
-            drop(c.id); dropped.add(c.id);
+            if (!c.team.equals(team)) { c.team = team; setDirty(); }
+            return new OpenResult(c, List.of());
         }
+        List<UUID> dropped = new ArrayList<>();
         if (courses.values().stream().filter(c -> c.owner.equals(owner)).count() >= Courses.MAX_COURSES) {
-            Optional<Course> gone = courses.values().stream().filter(c -> c.owner.equals(owner) && !gates.containsKey(c.start)).findFirst();
-            if (gone.isEmpty()) return new OpenResult(null, List.copyOf(dropped));
+            Optional<Course> gone = courses.values().stream().filter(c -> c.owner.equals(owner) && startOf(c).isEmpty()).findFirst();
+            if (gone.isEmpty()) return new OpenResult(null, List.of());
             drop(gone.get().id); dropped.add(gone.get().id);
         }
         Course c = new Course(UUID.randomUUID(), owner, team, start);

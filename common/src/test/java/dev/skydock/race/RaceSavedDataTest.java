@@ -93,7 +93,42 @@ class RaceSavedDataTest {
         RaceSavedData data = new RaceSavedData(); UUID first = data.openCourse(START, A, "").course().id;
         assertEquals(first, data.openCourse(START, A, "").course().id);
         var taken = data.openCourse(START, B, "");
-        assertNotEquals(first, taken.course().id); assertEquals(List.of(first), taken.dropped());
+        assertNotEquals(first, taken.course().id); assertTrue(taken.dropped().isEmpty(), "another owner's gate there drops nothing");
+        assertTrue(data.courses.containsKey(first));
+    }
+    static Courses.Gate startGate(GlobalPos pos, UUID owner) { return new Courses.Gate(pos, owner, "", Courses.Role.START, 0, 1, 6, Direction.EAST); }
+    @Test void aStrangerPuttingBackAnOwnersStartGateLeavesTheirCourseWhole() {
+        RaceSavedData data = new RaceSavedData(); data.addGate(startGate(START, A));
+        Course a = data.openCourse(START, A, "").course(); a.name = "Loop"; a.adopt(42, 6); a.submit("scout", row("ann", 600)); data.setMedal(PILOT, a.id, "silver");
+        data.removeGate(START);
+        data.addGate(startGate(START, B));
+        var stranger = data.openCourse(START, B, "");
+        assertTrue(stranger.dropped().isEmpty()); assertNotEquals(a.id, stranger.course().id);
+        assertSame(a, data.courses.get(a.id), "the owner's record stays");
+        assertEquals(List.of("Loop", 42L, 1), List.of(a.name, a.fingerprint, a.boards.get("scout").size()));
+        assertEquals("silver", data.medal(PILOT, a.id).orElseThrow(), "and every medal won on it");
+        assertEquals(stranger.course().id, data.courseAt(START).orElseThrow().id, "the gate standing there reads its own owner's record");
+        assertTrue(data.startOf(a).isEmpty(), "the owner's course has no start gate while the stranger's stands there");
+        assertTrue(data.startOf(stranger.course()).isPresent());
+    }
+    @Test void anOwnerPuttingBackTheirStartGateAfterAStrangerRestoresTheBoard() {
+        RaceSavedData data = new RaceSavedData(); data.addGate(startGate(START, A));
+        Course a = data.openCourse(START, A, "").course(); a.adopt(42, 6); a.submit("scout", row("ann", 600)); data.setMedal(PILOT, a.id, "gold");
+        data.removeGate(START); data.addGate(startGate(START, B)); data.openCourse(START, B, "");
+        data.removeGate(START); data.addGate(startGate(START, A));
+        var back = data.openCourse(START, A, "");
+        assertSame(a, back.course()); assertTrue(back.dropped().isEmpty());
+        assertEquals(a, data.courseAt(START).orElseThrow()); assertTrue(data.startOf(a).isPresent());
+        assertEquals(600, a.record().orElseThrow().time()); assertEquals("gold", data.medal(PILOT, a.id).orElseThrow());
+    }
+    @Test void aCourseUnderAStrangersGateCountsAsGoneAtTheLimit() {
+        RaceSavedData data = new RaceSavedData();
+        for (int i = 0; i < 16; i++) { GlobalPos p = at(i * 100, 0); data.addGate(startGate(p)); data.openCourse(p, A, ""); }
+        UUID covered = data.courseAt(at(300, 0), A).orElseThrow().id;
+        data.removeGate(at(300, 0)); data.addGate(startGate(at(300, 0), B)); data.openCourse(at(300, 0), B, "");
+        var opened = data.openCourse(at(5000, 0), A, "");
+        assertNotNull(opened.course()); assertEquals(List.of(covered), opened.dropped(), "only the owner's own records count, as before");
+        assertTrue(data.courseAt(at(300, 0), B).isPresent(), "the stranger's record is theirs");
     }
     @Test void aNewCourseStartsAsANewGateDoes() {
         Course c = new RaceSavedData().openCourse(START, A, "blue").course();
