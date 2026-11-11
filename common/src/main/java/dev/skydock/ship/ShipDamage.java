@@ -110,7 +110,10 @@ public final class ShipDamage {
         if (rules.damageOtherShips()) for (Ship other : struck) {
             double relative = impactSpeed(velocity.subtract(other.velocity), turn, radius);
             ShipManager.wake(server, other);
-            damageHull(server, world, other, other.pose, cellsTouching(other, ship, pose), relative - rules.minSpeed(), velocity.reverse(), rules, ejected);
+            int rammed = damageHull(server, world, other, other.pose, cellsTouching(other, ship, pose), relative - rules.minSpeed(), velocity.reverse(), rules, ejected);
+            // A crew that rams a pirate earns credit for what it broke, as a cannon crew does.
+            if (rammed > 0 && ship.kind == ShipKind.PLAYER && ship.pilot != null && other.kind != ShipKind.PLAYER)
+                dev.skydock.pirate.PirateDirector.credit(server, other, ship.pilot, rammed);
         }
         // An ejected pod's cell must stop colliding on clients now, not at the next periodic hull sync.
         if (ejected[0]) dev.skydock.network.ShipNetwork.syncPlayers(server);

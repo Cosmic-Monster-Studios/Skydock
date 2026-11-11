@@ -246,18 +246,13 @@ public final class PirateBrain implements Autopilot.Controller {
             case GRAB -> pod != null && !pod.isRemoved() ? grab(me, pod.position(), ShipPhysics.installedMaxSpeed(ship))
                     : target == null ? null : approach(me, PirateDirector.centre(target), speedCap(ShipPhysics.installedMaxSpeed(target)));
             case FLEE -> {
-                ServerPlayer nearest = nearestPlayer(level, me);
+                ServerPlayer nearest = PirateDirector.nearestPlayer(level, me);
                 Vec3 threat = nearest != null ? nearest.position() : target != null ? PirateDirector.centre(target)
                         : me.subtract(ShipPose.rotate(new Vec3(0, 0, -1), ship.pose.yaw()));
                 yield flee(me, threat, encounter.fleeY);
             }
             case CRIPPLED -> null;
         };
-    }
-    private static ServerPlayer nearestPlayer(ServerLevel level, Vec3 at) {
-        ServerPlayer best = null; double bestSq = Double.POSITIVE_INFINITY;
-        for (ServerPlayer player : level.players()) { double d = player.position().distanceToSqr(at); if (d < bestSq) { bestSq = d; best = player; } }
-        return best;
     }
 
     private static boolean playerWithin(ServerLevel level, Vec3 at, double range) {

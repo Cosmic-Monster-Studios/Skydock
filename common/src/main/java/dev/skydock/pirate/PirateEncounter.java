@@ -31,6 +31,14 @@ public final class PirateEncounter {
     int launchBlocks, blocks, lostContactTicks, abandonedTicks, escapeTicks;
     /** Whether it has hooked a pod: it then runs for home. */
     boolean hooked;
+    /** Who broke its cells, for the credit when it sinks. */
+    final PirateCredit credit = new PirateCredit();
+    /** The overworld game time it was wrecked. */
+    long wreckedAt;
+    /** Ticks its wreck has had no player near. */
+    int aloneTicks;
+    /** Whether its wreck has warned that it will break up, and whether it has let its stolen pods go. */
+    boolean warned, released;
     /** The operator who called this pirate, told if the spawn fails; null for a pirate the roll sent. */
     UUID requestedBy;
 
