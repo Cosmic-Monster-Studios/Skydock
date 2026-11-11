@@ -97,7 +97,8 @@ public record ShipPattern(ResourceLocation id, String name, String description, 
                 throw new IllegalArgumentException("Pattern block has no inventory item: " + cell.state().getBlock());
             if (!occupied.add(pos)) throw new IllegalArgumentException("Duplicate pattern cell: " + pos);
             // A controller exported lit would never match the unlit one its empty block entity turns into while the engine is placed.
-            checked.add(new Block(pos, dev.skydock.engine.EngineControllerBlock.unlit(cell.state()), cell.decoration()));
+            // A crop, cauldron, composter, hive or anchor is held at its base so a dock never builds it grown or full for the price of one item.
+            checked.add(new Block(pos, restoredState(dev.skydock.engine.EngineControllerBlock.unlit(cell.state())), cell.decoration()));
         }
         if (checked.isEmpty()) throw new IllegalArgumentException("Pattern cannot be empty");
         blocks = List.copyOf(checked);

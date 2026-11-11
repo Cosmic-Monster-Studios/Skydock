@@ -57,6 +57,17 @@ class PatternJsonTest {
 
     private static ShipPattern parse(String text) { return PatternJson.parse(ID, json(text), STATES, HELM); }
 
+    @Test void growthAndFilledStatesLoadAtTheirBase() {
+        ShipPattern pattern = parse("""
+                {
+                  "name": "Garden", "tier": "scout",
+                  "palette": { "h": "minecraft:lectern", "w": "minecraft:wheat[age=7]", "c": "minecraft:lava_cauldron" },
+                  "layers": [ ["hwc"] ]
+                }""");
+        assertEquals(Blocks.WHEAT.defaultBlockState(), at(pattern, 1, 0, 0).state(), "wheat loads at age 0");
+        assertEquals(Blocks.CAULDRON.defaultBlockState(), at(pattern, 2, 0, 0).state(), "a lava cauldron loads as a plain cauldron");
+    }
+
     @Test void parsesLayersPaletteAndDecorations() {
         ShipPattern pattern = parse(VALID);
         assertEquals(ID, pattern.id());
