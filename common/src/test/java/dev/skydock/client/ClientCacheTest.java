@@ -117,4 +117,15 @@ class ClientCacheTest {
         ClientShipState.retain(Set.of(kept)); assertEquals(Set.of(kept), blink.keySet());
         ClientShipState.clear(); assertTrue(blink.isEmpty());
     }
+
+    @Test void syncedHarboursJoinTheSitesAndAreForgottenOnClear() {
+        GlobalPos at = GlobalPos.of(Level.OVERWORLD, new BlockPos(1300, 233, 0)); BlockPos pad = new BlockPos(1300, 233, -9);
+        CompoundTag tag = new CargoProfile().save(); ListTag harbours = new ListTag(); CompoundTag h = new CompoundTag();
+        h.put("Pos", GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, at).getOrThrow()); h.putLong("Pad", pad.asLong()); h.putBoolean("Predicted", true);
+        harbours.add(h); harbours.add(new CompoundTag());   // unreadable: skipped
+        tag.put("Harbours", harbours);
+        ClientCargo.receive(new CargoNetwork.Sync(tag, List.of()));
+        assertEquals(List.of(new ClientCargo.Site(at, pad, true, true)), ClientCargo.sites());
+        ClientCargo.clear(); assertTrue(ClientCargo.sites().isEmpty());
+    }
 }

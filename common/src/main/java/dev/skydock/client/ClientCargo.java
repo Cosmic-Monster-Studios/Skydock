@@ -18,7 +18,7 @@ public final class ClientCargo {
     private static List<Site> sites = List.of();
     private ClientCargo() {}
 
-    /** A terminal the chart shows; {@code harbour} and {@code predicted} are false for the registered terminals this sync carries. */
+    /** A terminal the chart shows: a registered outpost from the sync's {@code Terminals}, or a known harbour (generated or {@code predicted}) from its {@code Harbours}. */
     public record Site(net.minecraft.core.GlobalPos pos, net.minecraft.core.BlockPos pad, boolean harbour, boolean predicted) {}
     public static List<Site> sites() { return sites; }
 
@@ -47,6 +47,12 @@ public final class ClientCargo {
             CompoundTag entry = terminals.getCompound(i);
             net.minecraft.core.GlobalPos at = net.minecraft.core.GlobalPos.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, entry.get("Pos")).result().orElse(null);
             if (at != null && entry.contains("Pad", Tag.TAG_LONG)) known.add(new Site(at, net.minecraft.core.BlockPos.of(entry.getLong("Pad")), false, false));
+        }
+        ListTag harbours = tag.getList("Harbours", Tag.TAG_COMPOUND);
+        for (int i = 0; i < Math.min(harbours.size(), dev.skydock.harbour.Harbours.SYNC_LIMIT); i++) {
+            CompoundTag entry = harbours.getCompound(i);
+            net.minecraft.core.GlobalPos at = net.minecraft.core.GlobalPos.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, entry.get("Pos")).result().orElse(null);
+            if (at != null && entry.contains("Pad", Tag.TAG_LONG)) known.add(new Site(at, net.minecraft.core.BlockPos.of(entry.getLong("Pad")), true, entry.getBoolean("Predicted")));
         }
         sites = List.copyOf(known);
         profile = CargoProfile.load(tag); destinations = List.copyOf(sync.destinations()); ranks = ladder.isEmpty() ? CargoRanks.defaults() : List.copyOf(ladder);

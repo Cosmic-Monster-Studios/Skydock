@@ -34,6 +34,7 @@ public final class Skydock {
         dev.skydock.gun.GunRules.init();
         dev.skydock.engine.AetherGrowth.init();
         dev.skydock.ship.Gardens.init();
+        dev.skydock.harbour.Harbours.init();
         ShipNetwork.init();
         DockNetwork.init();
         PartNetwork.init();

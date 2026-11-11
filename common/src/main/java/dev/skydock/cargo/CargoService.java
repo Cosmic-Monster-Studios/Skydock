@@ -368,15 +368,21 @@ public final class CargoService {
     /** The most terminals the chart is told of, and how far from the player (blocks, horizontally) it hears of them. */
     public static final int KNOWN_SITES = 32, KNOWN_RANGE = 6000;
 
-    /** The registered (generated) terminals in {@code from}'s dimension within {@link #KNOWN_RANGE}, nearest first, at most {@link #KNOWN_SITES}. */
+    /**
+     * The registered (generated) outposts in {@code from}'s dimension within {@link #KNOWN_RANGE}, nearest first, at most
+     * {@link #KNOWN_SITES}; harbours travel in their own list ({@link dev.skydock.harbour.Harbours#syncList}).
+     */
     static List<CargoSavedData.Terminal> knownSites(java.util.Collection<CargoSavedData.Terminal> terminals, GlobalPos from) {
         return terminals.stream()
-            .filter(t -> t.generated() && t.pos().dimension().equals(from.dimension()) && Offers.distance(t.pos().pos(), from.pos()) <= KNOWN_RANGE)
+            .filter(t -> t.generated() && t.kind() == CargoSavedData.TerminalKind.OUTPOST && t.pos().dimension().equals(from.dimension()) && Offers.distance(t.pos().pos(), from.pos()) <= KNOWN_RANGE)
             .sorted(java.util.Comparator.comparingDouble(t -> Offers.distance(t.pos().pos(), from.pos())))
             .limit(KNOWN_SITES).toList();
     }
 
-    /** Sends the player's profile (an empty one, not stored, for a player who has none), the rank ladder, the shop stock (pattern entries carry the pattern's name) and each active contract's destination pad. */
+    /**
+     * Sends the player's profile (an empty one, not stored, for a player who has none), the rank ladder, the shop stock (pattern entries
+     * carry the pattern's name), the known outposts and harbours near the player, and each active contract's destination pad.
+     */
     public static void sync(ServerPlayer player) {
         CargoSavedData data = CargoSavedData.get(player.getServer()); CargoProfile p = data.peek(player.getUUID());
         CompoundTag tag = p.save(); ListTag ranks = new ListTag(); CargoRanks.ranks().forEach(r -> ranks.add(r.save())); tag.put("Ranks", ranks);
@@ -392,6 +398,7 @@ public final class CargoService {
             CompoundTag site = new CompoundTag(); site.put("Pos", Contract.savePos(t.pos())); site.putLong("Pad", t.pad().asLong()); known.add(site);
         }
         tag.put("Terminals", known);
+        tag.put("Harbours", dev.skydock.harbour.Harbours.listFor(player, data.terminals.values()));
         List<CargoNetwork.Destination> destinations = new ArrayList<>();
         for (Contract c : p.contracts.values()) {
             GlobalPos at = resolveDestination(data.terminals, c.destination);

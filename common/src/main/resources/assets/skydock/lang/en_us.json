@@ -494,6 +494,7 @@
   "gui.skydock.cannon_man": "Man the cannon",
   "gui.skydock.cannon_stand": "Stand down (%s)",
   "hud.skydock.alert_pirate": "PIRATE %s %s %s",
+  "hud.skydock.alert_low_fuel": "LOW FUEL · harbour %s m, %s° %s, Δy %s",
   "hud.skydock.hint_pirate": "Fire: %s. Catch ejected pods by hand or with nets",
   "hud.skydock.title": "SKYDOCK",
   "hud.skydock.title_named": "SKYDOCK · %s",

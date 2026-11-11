@@ -86,6 +86,7 @@ public final class SkydockClient {
         LandingHud.init();
         DockingGhosts.init();
         PirateHud.init();
+        HarbourHud.init();
         SearchlightBeams.init();
         dev.skydock.engine.EngineControllerBlock.clientGhost = EngineGhost::use;
         TranslucentPass.register(EngineGhost::draw);

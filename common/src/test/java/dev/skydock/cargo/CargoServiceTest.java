@@ -203,4 +203,9 @@ class CargoServiceTest {
         assertFalse(CargoService.inDeliveryRange(TerminalKind.OUTPOST, alongside, pad)); assertFalse(CargoService.inDeliveryRange(TerminalKind.OUTPOST, endOn, pad));
         assertTrue(CargoService.inDeliveryRange(TerminalKind.OUTPOST, new AABB(-5, 233, -5, 6, 240, 6), pad), "a skiff on an outpost pad, as today");
     }
+    @Test void theTerminalsListLeavesHarboursToTheirOwnList() {
+        var outpost = new CargoSavedData.Terminal(THERE, THERE.pos(), true);
+        var harbour = new CargoSavedData.Terminal(GlobalPos.of(Level.OVERWORLD, new BlockPos(900, 233, 0)), new BlockPos(900, 233, -9), true, CargoSavedData.TerminalKind.HARBOUR);
+        assertEquals(java.util.List.of(outpost), CargoService.knownSites(java.util.List.of(harbour, outpost), HERE), "a harbour in both lists would show twice on the chart");
+    }
 }

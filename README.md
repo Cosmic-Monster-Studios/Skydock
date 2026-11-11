@@ -165,6 +165,8 @@ A harbour's Repair Gantry serves a ship moored with its hull within 32 blocks of
 
 At a harbour master, Mates and above see only premium offers, tagged Premium: 1.5× the reputation per pod, a crate one rank higher up to Aether, one more pod up to four, and one more day before the deadline. A premium offer is bound for another harbour where the rank's band holds one, else an outpost. Deckhands see an ordinary board there, which may send cargo to a harbour or an outpost; an outpost's board sends cargo only to outposts. A harbour takes pods aboard your moored ships whose hull comes within 64 blocks of its pad, so a long ship moored at an arm's post still delivers; an outpost needs the hull's centre within 32 blocks of its pad.
 
+A harbour becomes known when a terminal board's search predicts it or its harbour master loads. Your client keeps the 16 nearest known harbours within 6,000 blocks, refreshed as you travel, and the chart table marks them. With under five minutes of fuel, the helm's alert slot names the nearest known harbour's distance, bearing and height difference; with none known it shows nothing.
+
 Using a Fuel Pump or the Repair Gantry opens its screen before anything is done. The pump's screen lists the engines and bunkers aboard with their minutes of fuel, the stores it does not sell marked so; the gantry's lists the missing blocks and the items they need. Both show the fee and your balance, and the one button says why it will not go ahead when it will not.
 
 ## Shipyard and devices
@@ -372,7 +374,7 @@ A ship's bell reaches the other players tracking the ship as a small part event 
 
 Each chart is its own saved-data file beside a small least-recently-used index, at most 128 charts of 16 tiles; tiles go to an open chart on demand, never with the pose.
 
-Every cargo terminal is an outpost or a harbour, and predictions, retired sites and contract destinations match only terminals of their own kind, so a harbour and an outpost within 64 blocks of each other stay apart.
+Every cargo terminal is an outpost or a harbour, and predictions, retired sites and contract destinations match only terminals of their own kind, so a harbour and an outpost within 64 blocks of each other stay apart. The cargo sync also carries the nearest known harbours, and is resent once a player is 1,000 blocks from where they were listed.
 
 Race gates, courses, boards and medals are kept in the `skydock_races` saved data, and each course's ghosts (at most 64) in its own `skydock_race_<course id>` file, which is emptied rather than deleted when its course is dropped.
 
