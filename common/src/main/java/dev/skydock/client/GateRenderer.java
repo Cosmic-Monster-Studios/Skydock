@@ -129,20 +129,24 @@ public final class GateRenderer implements BlockEntityRenderer<GateBlockEntity> 
         }
     }
 
+    /** One quad's four corners as x, y, z triples, reused for every glow and chevron quad; gate rendering runs on the render thread only. */
+    private static final float[] QUAD = new float[12];
+
     /** A thin band just inside the hoop, in the ring's plane, seen from both sides. */
     private static void drawGlow(VertexConsumer consumer, Matrix4f matrix, Ring ring, int argb, float alpha) {
         int n = ring.segments();
         float inner = ring.radius() - GLOW_INNER, outer = ring.radius() - GLOW_OUTER;
+        double cx = ring.centre().x, cy = ring.centre().y, cz = ring.centre().z, ux = ring.ux(), uz = ring.uz();
+        double c0 = 1, s0 = 0;
         for (int i = 0; i < n; i++) {
-            double a0 = 2 * Math.PI * i / n, a1 = 2 * Math.PI * (i + 1) / n;
-            float[] p0 = onRing(ring, inner, a0), p1 = onRing(ring, outer, a0), p2 = onRing(ring, outer, a1), p3 = onRing(ring, inner, a1);
-            quad(consumer, matrix, p0, p1, p2, p3, argb, alpha);
+            double a1 = 2 * Math.PI * (i + 1) / n, c1 = Math.cos(a1), s1 = Math.sin(a1);
+            corner(0, cx + inner * c0 * ux, cy + inner * s0, cz + inner * c0 * uz);
+            corner(1, cx + outer * c0 * ux, cy + outer * s0, cz + outer * c0 * uz);
+            corner(2, cx + outer * c1 * ux, cy + outer * s1, cz + outer * c1 * uz);
+            corner(3, cx + inner * c1 * ux, cy + inner * s1, cz + inner * c1 * uz);
+            quad(consumer, matrix, argb, alpha);
+            c0 = c1; s0 = s1;
         }
-    }
-
-    private static float[] onRing(Ring ring, float rho, double angle) {
-        double c = Math.cos(angle), s = Math.sin(angle);
-        return new float[]{(float) (ring.centre().x + rho * c * ring.ux()), (float) (ring.centre().y + rho * s), (float) (ring.centre().z + rho * c * ring.uz())};
     }
 
     /** Three flat chevrons inside the bottom of the ring and three under its top, pointing along FACING, pulsing forwards. */
@@ -155,23 +159,31 @@ public final class GateRenderer implements BlockEntityRenderer<GateBlockEntity> 
                 double along = -.9 + j * .7;
                 float alpha = .3f + .6f * (.5f + .5f * (float) Math.sin(time * .3f - j * 1.3f));
                 for (int arm = -1; arm <= 1; arm += 2) {
-                    float[] backOuter = chevronPoint(ring, arm * halfWidth, along, y), backInner = chevronPoint(ring, arm * halfWidth, along + thickness, y);
-                    float[] tipInner = chevronPoint(ring, 0, along + depth + thickness, y), tip = chevronPoint(ring, 0, along + depth, y);
-                    quad(consumer, matrix, backOuter, backInner, tipInner, tip, argb, alpha);
+                    chevronCorner(0, ring, arm * halfWidth, along, y);
+                    chevronCorner(1, ring, arm * halfWidth, along + thickness, y);
+                    chevronCorner(2, ring, 0, along + depth + thickness, y);
+                    chevronCorner(3, ring, 0, along + depth, y);
+                    quad(consumer, matrix, argb, alpha);
                 }
             }
         }
     }
 
-    private static float[] chevronPoint(Ring ring, double across, double along, double y) {
-        return new float[]{(float) (ring.centre().x + across * ring.ux() + along * ring.nx()), (float) y, (float) (ring.centre().z + across * ring.uz() + along * ring.nz())};
+    private static void chevronCorner(int corner, Ring ring, double across, double along, double y) {
+        corner(corner, ring.centre().x + across * ring.ux() + along * ring.nx(), y, ring.centre().z + across * ring.uz() + along * ring.nz());
     }
 
-    /** A quad drawn with both windings, since the lightning type culls back faces. */
-    private static void quad(VertexConsumer consumer, Matrix4f matrix, float[] a, float[] b, float[] c, float[] d, int argb, float alpha) {
-        float r = (argb >> 16 & 0xFF) / 255f, g = (argb >> 8 & 0xFF) / 255f, bl = (argb & 0xFF) / 255f;
-        float[][] order = {a, b, c, d, d, c, b, a};
-        for (float[] p : order) consumer.addVertex(matrix, p[0], p[1], p[2]).setColor(r, g, bl, alpha);
+    private static void corner(int corner, double x, double y, double z) {
+        QUAD[corner * 3] = (float) x; QUAD[corner * 3 + 1] = (float) y; QUAD[corner * 3 + 2] = (float) z;
+    }
+
+    /** The quad in {@link #QUAD} drawn with both windings, since the lightning type culls back faces. */
+    private static void quad(VertexConsumer consumer, Matrix4f matrix, int argb, float alpha) {
+        float r = (argb >> 16 & 0xFF) / 255f, g = (argb >> 8 & 0xFF) / 255f, b = (argb & 0xFF) / 255f;
+        for (int k = 0; k < 8; k++) {
+            int c = (k < 4 ? k : 7 - k) * 3;
+            consumer.addVertex(matrix, QUAD[c], QUAD[c + 1], QUAD[c + 2]).setColor(r, g, b, alpha);
+        }
     }
 
     /** The course name and record on the start gate's scoreboard, which faces the way racers come from, scaled to its width. */
