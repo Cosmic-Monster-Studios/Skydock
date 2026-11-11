@@ -1,7 +1,6 @@
 package dev.skydock.pirate;
 
 import dev.skydock.Skydock;
-import dev.skydock.block.SkydockBlocks;
 import dev.skydock.block.SkydockSounds;
 import dev.skydock.cargo.CargoPodBlockEntity;
 import dev.skydock.cargo.CargoPodItem;
@@ -303,9 +302,9 @@ public final class PirateDirector {
     private static List<PodTag> pods(MinecraftServer server, Ship ship, List<ServerPlayer> crew) {
         List<PodTag> pods = new ArrayList<>();
         ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
-        if (yard != null && ship.yard != null) for (Map.Entry<BlockPos, BlockState> cell : ship.blocks.entrySet())
-            if (cell.getValue().is(SkydockBlocks.CARGO_POD.get()) && yard.getBlockEntity(ship.yard.offset(cell.getKey())) instanceof CargoPodBlockEntity pod && pod.cargo() != null)
-                pods.add(pod.cargo().tag());
+        // the pod cells cached on the hull, not a walk of every block
+        if (yard != null && ship.yard != null) for (BlockPos cell : ship.podPositions())
+            if (yard.getBlockEntity(ship.yard.offset(cell)) instanceof CargoPodBlockEntity pod && pod.cargo() != null) pods.add(pod.cargo().tag());
         for (ServerPlayer player : podCarriers(crew, p -> ShipManager.permitted(p, ship))) {
             Inventory inventory = player.getInventory();
             for (int i = 0; i < inventory.getContainerSize(); i++) CargoPodItem.tag(inventory.getItem(i)).ifPresent(pods::add);
