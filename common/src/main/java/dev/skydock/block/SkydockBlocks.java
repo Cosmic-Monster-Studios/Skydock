@@ -49,6 +49,9 @@ import dev.skydock.part.SearchlightBlock;
 import dev.skydock.part.SmokestackBlock;
 import dev.skydock.part.SpeedPennantBlock;
 import dev.skydock.part.StabiliserBlock;
+import dev.skydock.race.Courses;
+import dev.skydock.race.GateBlock;
+import dev.skydock.race.GateBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
@@ -263,7 +266,14 @@ public final class SkydockBlocks {
     static { for (dev.skydock.cargo.CrateRank rank : dev.skydock.cargo.CrateRank.values()) CRATES.put(rank, register(rank.name().toLowerCase(Locale.ROOT) + "_crate", () -> new dev.skydock.cargo.CrateBlock(rank))); }
     public static final RegistrySupplier<BlockEntityType<dev.skydock.cargo.CrateBlockEntity>> CRATE_ENTITY = ENTITIES.register("crate", () ->
             BlockEntityType.Builder.of(dev.skydock.cargo.CrateBlockEntity::new, CRATES.values().stream().map(Supplier::get).toArray(Block[]::new)).build(null));
-    public static final RegistrySupplier<net.minecraft.world.entity.EntityType<dev.skydock.cargo.PodEntity>> POD = ENTITY_TYPES.register("pod", () ->
+    /** A race course's start: a chequered plinth with a scoreboard; it forms a course from its owner's ring gates on its channel. */
+    public static final RegistrySupplier<GateBlock> START_GATE = register("start_gate", () -> new GateBlock(Courses.Role.START, props().strength(3)));
+    /** A numbered ring on a race course: a slim pylon under a ring with no collision. */
+    public static final RegistrySupplier<GateBlock> RING_GATE = register("ring_gate", () -> new GateBlock(Courses.Role.RING, props().strength(3)));
+    public static final RegistrySupplier<BlockEntityType<GateBlockEntity>> GATE_ENTITY = ENTITIES.register("race_gate", () ->
+            BlockEntityType.Builder.of(GateBlockEntity::new, START_GATE.get(), RING_GATE.get()).build(null));
+    public static final RegistrySupplier<Block> RING_GATE_SEGMENT = piece("ring_gate_segment");
+    public static final RegistrySupplier<net.minecraft.world.entity.EntityType<dev.skydock.cargo.PodEntity>> POD =ENTITY_TYPES.register("pod", () ->
             net.minecraft.world.entity.EntityType.Builder.<dev.skydock.cargo.PodEntity>of(dev.skydock.cargo.PodEntity::new, net.minecraft.world.entity.MobCategory.MISC)
                     .sized(.9f, .9f).fireImmune().clientTrackingRange(16).updateInterval(2).build("pod"));
     public static final RegistrySupplier<net.minecraft.world.entity.EntityType<dev.skydock.gun.AetherShot>> AETHER_SHOT = ENTITY_TYPES.register("aether_shot", () ->

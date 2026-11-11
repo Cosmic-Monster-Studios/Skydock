@@ -19,6 +19,8 @@
     "skydock:aether_crate",
     "skydock:mooring_post",
     "skydock:harbour_mooring_post",
-    "skydock:budding_aether"
+    "skydock:budding_aether",
+    "skydock:start_gate",
+    "skydock:ring_gate"
   ]
 }

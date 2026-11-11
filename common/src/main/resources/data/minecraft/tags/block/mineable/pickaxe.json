@@ -61,6 +61,8 @@
     "skydock:figurehead",
     "skydock:riveted_plating",
     "skydock:armour_plate",
-    "skydock:aether_cannon"
+    "skydock:aether_cannon",
+    "skydock:start_gate",
+    "skydock:ring_gate"
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "skydock:ring_gate"
+    },
+    {
+      "item": "minecraft:lodestone"
+    },
+    {
+      "tag": "minecraft:signs"
+    }
+  ],
+  "result": {
+    "id": "skydock:start_gate",
+    "count": 1
+  }
+}

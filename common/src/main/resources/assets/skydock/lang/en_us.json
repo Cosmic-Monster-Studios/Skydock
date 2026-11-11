@@ -92,6 +92,9 @@
   "block.skydock.aether_cannon": "Aether Cannon",
   "block.skydock.aether_cannon_barrel": "Aether Cannon Barrel",
   "block.skydock.aether_cannon_barrel_glow": "Aether Cannon Barrel Glow",
+  "block.skydock.start_gate": "Start Gate",
+  "block.skydock.ring_gate": "Ring Gate",
+  "block.skydock.ring_gate_segment": "Ring Gate Segment",
   "block.skydock.rope_net": "Rope Net",
   "block.skydock.rope_ladder": "Rope Ladder",
   "block.skydock.chart_table": "Chart Table",
@@ -800,5 +803,6 @@
   "message.skydock.race_void_helm": "Run void: you left the helm",
   "message.skydock.race_void_dimension": "Run void: the ship left this dimension",
   "message.skydock.race_void_jump": "Run void: the ship jumped",
-  "message.skydock.race_void_timeout": "Run void: two minutes without reaching the next gate"
+  "message.skydock.race_void_timeout": "Run void: two minutes without reaching the next gate",
+  "message.skydock.race_course_limit": "You already have %s race courses. Break an old start gate first."
 }

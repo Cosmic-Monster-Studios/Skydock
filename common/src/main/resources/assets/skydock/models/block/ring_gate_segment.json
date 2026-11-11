@@ -1,0 +1,897 @@
+{
+  "credit": "Made with Blockbench",
+  "textures": {
+    "0": "skydock:block/engine/brass_band",
+    "1": "skydock:block/engine/brass_plate",
+    "2": "skydock:block/race/ring_lamp",
+    "3": "skydock:block/engine/brass",
+    "4": "skydock:block/race/copper_coil",
+    "5": "skydock:block/engine/violet_crystal",
+    "particle": "skydock:block/engine/brass_band"
+  },
+  "elements": [
+    {
+      "name": "spine",
+      "from": [
+        -2.5,
+        10.5,
+        5.75
+      ],
+      "to": [
+        18.5,
+        11.5,
+        10.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          11,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            4.5,
+            16,
+            5.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0,
+            4.5,
+            16,
+            5.5
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            0,
+            5.75,
+            16,
+            10.25
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0,
+            5.75,
+            16,
+            10.25
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "inner lip",
+      "from": [
+        -2.5,
+        4.75,
+        5.75
+      ],
+      "to": [
+        18.5,
+        5.5,
+        10.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          5.125,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            10.5,
+            16,
+            11.25
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            0,
+            10.5,
+            16,
+            11.25
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            0,
+            5.75,
+            16,
+            10.25
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            0,
+            5.75,
+            16,
+            10.25
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "lamp",
+      "from": [
+        -2.5,
+        5.5,
+        6.25
+      ],
+      "to": [
+        18.5,
+        10.5,
+        9.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            5.5,
+            16,
+            10.5
+          ],
+          "texture": "#2",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            5.5,
+            16,
+            10.5
+          ],
+          "texture": "#2",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "rib 4.25",
+      "from": [
+        4.25,
+        5.5,
+        6
+      ],
+      "to": [
+        5.25,
+        10.5,
+        10
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          4.75,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            10.75,
+            5.5,
+            11.75,
+            10.5
+          ],
+          "texture": "#3"
+        },
+        "east": {
+          "uv": [
+            6,
+            5.5,
+            10,
+            10.5
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            5.5,
+            5.25,
+            10.5
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            6,
+            5.5,
+            10,
+            10.5
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "rib 11.25",
+      "from": [
+        11.25,
+        5.5,
+        6
+      ],
+      "to": [
+        12.25,
+        10.5,
+        10
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11.75,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3.75,
+            5.5,
+            4.75,
+            10.5
+          ],
+          "texture": "#3"
+        },
+        "east": {
+          "uv": [
+            6,
+            5.5,
+            10,
+            10.5
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            11.25,
+            5.5,
+            12.25,
+            10.5
+          ],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [
+            6,
+            5.5,
+            10,
+            10.5
+          ],
+          "texture": "#3"
+        }
+      }
+    },
+    {
+      "name": "collar west",
+      "from": [
+        -4,
+        4,
+        5.25
+      ],
+      "to": [
+        -2.5,
+        12,
+        10.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          -3.25,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14.5,
+            4,
+            16,
+            12
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            5.25,
+            4,
+            10.75,
+            12
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            0,
+            4,
+            1.5,
+            12
+          ],
+          "texture": "#4"
+        },
+        "west": {
+          "uv": [
+            5.25,
+            4,
+            10.75,
+            12
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            0,
+            5.25,
+            1.5,
+            10.75
+          ],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [
+            0,
+            5.25,
+            1.5,
+            10.75
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "collar stud west north",
+      "from": [
+        -3.75,
+        7.5,
+        5
+      ],
+      "to": [
+        -2.75,
+        8.5,
+        5.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          -3.25,
+          8,
+          5.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            7.5,
+            16,
+            8.5
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            10.75,
+            7.5,
+            11,
+            8.5
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            5,
+            7.5,
+            5.25,
+            8.5
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            0,
+            5,
+            1,
+            5.25
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            0,
+            10.75,
+            1,
+            11
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "collar stud west south",
+      "from": [
+        -3.75,
+        7.5,
+        10.75
+      ],
+      "to": [
+        -2.75,
+        8.5,
+        11
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          -3.25,
+          8,
+          10.875
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            5,
+            7.5,
+            5.25,
+            8.5
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            0,
+            7.5,
+            1,
+            8.5
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            10.75,
+            7.5,
+            11,
+            8.5
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            0,
+            10.75,
+            1,
+            11
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            1,
+            5.25
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "collar east",
+      "from": [
+        18.5,
+        4,
+        5.25
+      ],
+      "to": [
+        20,
+        12,
+        10.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          19.25,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            4,
+            1.5,
+            12
+          ],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [
+            5.25,
+            4,
+            10.75,
+            12
+          ],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [
+            14.5,
+            4,
+            16,
+            12
+          ],
+          "texture": "#4"
+        },
+        "west": {
+          "uv": [
+            5.25,
+            4,
+            10.75,
+            12
+          ],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [
+            14.5,
+            5.25,
+            16,
+            10.75
+          ],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [
+            14.5,
+            5.25,
+            16,
+            10.75
+          ],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "name": "collar stud east north",
+      "from": [
+        18.75,
+        7.5,
+        5
+      ],
+      "to": [
+        19.75,
+        8.5,
+        5.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          19.25,
+          8,
+          5.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            7.5,
+            1,
+            8.5
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            10.75,
+            7.5,
+            11,
+            8.5
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            5,
+            7.5,
+            5.25,
+            8.5
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            15,
+            5,
+            16,
+            5.25
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            15,
+            10.75,
+            16,
+            11
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "collar stud east south",
+      "from": [
+        18.75,
+        7.5,
+        10.75
+      ],
+      "to": [
+        19.75,
+        8.5,
+        11
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          19.25,
+          8,
+          10.875
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            5,
+            7.5,
+            5.25,
+            8.5
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            15,
+            7.5,
+            16,
+            8.5
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            10.75,
+            7.5,
+            11,
+            8.5
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            15,
+            10.75,
+            16,
+            11
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            15,
+            5,
+            16,
+            5.25
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "amethyst bead",
+      "from": [
+        7.5,
+        11.5,
+        7.5
+      ],
+      "to": [
+        8.5,
+        12,
+        8.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          11.75,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            4,
+            8.5,
+            4.5
+          ],
+          "texture": "#5"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            4,
+            8.5,
+            4.5
+          ],
+          "texture": "#5"
+        },
+        "south": {
+          "uv": [
+            7.5,
+            4,
+            8.5,
+            4.5
+          ],
+          "texture": "#5"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            4,
+            8.5,
+            4.5
+          ],
+          "texture": "#5"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            7.5,
+            8.5,
+            8.5
+          ],
+          "texture": "#5"
+        }
+      }
+    }
+  ],
+  "parent": "block/block",
+  "gui_light": "front",
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

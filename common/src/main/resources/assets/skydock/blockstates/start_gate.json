@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "skydock:block/start_gate"
+    },
+    "facing=east": {
+      "model": "skydock:block/start_gate",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "skydock:block/start_gate",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "skydock:block/start_gate",
+      "y": 270
+    }
+  }
+}
