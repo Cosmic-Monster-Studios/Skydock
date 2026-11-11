@@ -315,13 +315,13 @@ public final class PirateBrain implements Autopilot.Controller {
         return bearing(target.pivot(), pirate.pivot());
     }
     /**
-     * Any command flown close beside its target: with less than {@link #LANE_MARGIN} of open air between the hulls (fresh from a grab,
-     * or still in the lane) its heading goes through {@link #clearHeading}, so the turn onto it never swings the hull into the target.
+     * Any command flown near its target: its heading goes through {@link #clearHeading}, so the turn onto it never swings the hull into
+     * the target, fresh from a grab or stepping out of the lane. How near is {@code clearHeading}'s to judge: far enough off that no turn
+     * or run could close the hulls (a large hull's turn swings its ends far further than a small one's), the heading stands as given.
      * A telegraph command is checked at the speed it is making.
      */
     static Command steered(Command c, Body pirate, Body target) {
         if (c == null || target == null) return c;
-        if (clearance(pirate.pivot(), pirate.yaw(), pirate.hull(), target.pivot(), target.yaw(), target.hull()) >= LANE_MARGIN) return c;
         double speed = Double.isNaN(c.cruiseSpeed()) ? pirate.velocity().horizontalDistance() : c.cruiseSpeed();
         return new Command(clearHeading(pirate, c.heading(), speed, target), c.altitude(), c.cruiseSpeed(), c.telegraph());
     }

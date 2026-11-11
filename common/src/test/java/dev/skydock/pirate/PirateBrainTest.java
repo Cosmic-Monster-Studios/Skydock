@@ -257,7 +257,7 @@ class PirateBrainTest {
     @Test void steeringLeavesACommandAloneOnceClearOfTheLane() {
         PirateBrain.Body them = new PirateBrain.Body(new Vec3(0, 100, 0), 0, PEREGRINE, Vec3.ZERO);
         Command away = PirateBrain.flee(new Vec3(40, 104, 0), new Vec3(0, 100, 0), 104);
-        assertSame(away, PirateBrain.steered(away, new PirateBrain.Body(new Vec3(40, 104, 0), 0, MAGPIE, Vec3.ZERO), them), "32 blocks of air: its own course");
+        assertEquals(away, PirateBrain.steered(away, new PirateBrain.Body(new Vec3(40, 104, 0), 90, MAGPIE, Vec3.ZERO), them), "32 blocks of air, already turned: its own course");
         assertSame(away, PirateBrain.steered(away, new PirateBrain.Body(new Vec3(40, 104, 0), 0, MAGPIE, Vec3.ZERO), null));
         Command close = PirateBrain.steered(away, new PirateBrain.Body(new Vec3(4 + 3.5 + 4, 104, 0), 0, MAGPIE, new Vec3(0, 0, -.2)), them);
         assertNotEquals(90, close.heading(), 1e-9, "4 blocks off, it does not swing its stern in to run straight away");
@@ -269,6 +269,61 @@ class PirateBrainTest {
         assertFalse(PirateBrain.beatenPowerless(ticks), "59 seconds powerless");
         assertTrue(PirateBrain.beatenPowerless(PirateBrain.count(true, ticks)), "a minute");
         assertEquals(0, PirateBrain.count(false, ticks), "an engine back starts the clock again");
+    }
+    @Test void clearanceReadsHullsSideBySideAsApart() {
+        assertEquals(6, PirateBrain.clearance(new Vec3(13.5, 0, -16), 0, MAGPIE, Vec3.ZERO, 0, PEREGRINE), 1e-9, "beside it and out of line, 6 apart");
+        assertTrue(PirateBrain.gap(new Vec3(13.5, 0, -16), 0, MAGPIE, Vec3.ZERO, 0, PEREGRINE) < 0, "the pivot-line gap reads them as touching");
+        assertEquals(32, PirateBrain.clearance(new Vec3(64, 104, 0), 0, LEVIATHAN, Vec3.ZERO, 0, ARK), 1e-9);
+        assertEquals(32, PirateBrain.clearance(new Vec3(0, 0, 64), 90, LEVIATHAN, Vec3.ZERO, 90, ARK), 1e-9, "the same, both turned east");
+        assertTrue(PirateBrain.clearance(new Vec3(10, 0, 0), 90, MAGPIE, Vec3.ZERO, 0, PEREGRINE) < 0, "bow into its side");
+        assertEquals(PirateBrain.clearance(new Vec3(10, 0, 3), 37, MAGPIE, Vec3.ZERO, 0, PEREGRINE),
+                PirateBrain.clearance(Vec3.ZERO, 0, PEREGRINE, new Vec3(10, 0, 3), 37, MAGPIE), 1e-9, "the same from either hull");
+    }
+    /**
+     * A Leviathan parallel to a stopped Peregrine with {@code air} blocks between their sides, its pivot {@code along} blocks astern of
+     * the target's (negative: ahead, so its stern quarter lies alongside), is handed a command, with a ship's lag (2°/t
+     * of turn, .01 b/t of speed a tick): stepping out of the lane in ENGAGE (90° out at a stopped target) or fleeing from a player on the
+     * target's deck. Its stern must never swing into the target.
+     */
+    private static void handOver(double air, double along, boolean flee, double max) {
+        Vec3 target = new Vec3(0, 100, 0), pirate = new Vec3(PEREGRINE.halfBeam() + air + LEVIATHAN.halfBeam(), 104, along), velocity = new Vec3(0, 0, -.1);
+        double yaw = 0;
+        double turn = 0;
+        String label = "Leviathan " + air + " off and " + along + " along, " + (flee ? "fleeing" : "stepping out") + " at " + max;
+        for (int tick = 0; tick < 600; tick++) {
+            PirateBrain.Body self = new PirateBrain.Body(pirate, yaw, LEVIATHAN, velocity), them = new PirateBrain.Body(target, 0, PEREGRINE, Vec3.ZERO);
+            Command c = PirateBrain.steered(flee ? PirateBrain.flee(pirate, target, 104) : PirateBrain.engage(pirate, LEVIATHAN, target, PEREGRINE, 0, 0, max), self, them);
+            double cruise = Double.isNaN(c.cruiseSpeed()) ? max : c.cruiseSpeed(), speed = velocity.horizontalDistance();
+            // a heading lock with momentum: the turn rate builds and dies .2°/t a tick, up to 2°/t
+            turn += Math.clamp(Math.clamp(net.minecraft.util.Mth.wrapDegrees(c.heading() - yaw) * .1, -2, 2) - turn, -.2, .2);
+            yaw += turn;
+            speed += Math.clamp(cruise - speed, -.01, .01);
+            velocity = dev.skydock.ship.ShipPose.rotate(new Vec3(0, 0, -1), yaw).scale(speed);
+            pirate = pirate.add(velocity);
+            assertFalse(overlap(pirate, yaw, LEVIATHAN, target, 0, PEREGRINE), label + ": the hulls touched at tick " + tick);
+            assertTrue(PirateBrain.clearance(pirate, yaw, LEVIATHAN, target, 0, PEREGRINE) > 1, label + ": open air stays at tick " + tick);
+        }
+        // fleeing it gets well clear; stepping out at a stopped target it may come to rest short of station (ENGAGE asks no speed of a
+        // pirate ahead of its station), its stern held clear rather than swung in
+        double end = PirateBrain.clearance(pirate, yaw, LEVIATHAN, target, 0, PEREGRINE);
+        assertTrue(flee ? end > air : end >= Math.min(air, PirateBrain.GRAB_CLEARANCE) - 1e-6, label + ": it ends clear, at " + pirate + " yaw " + yaw + " clearance " + end);
+    }
+    @Test void aLeviathanHandedOverCloseInNeverSwingsItsSternIntoTheTarget() {
+        // the heading it is handed, turned onto in place from parallel, keeps its stern GRAB_CLEARANCE off: 10 blocks of air is less
+        // than the 18 a Leviathan's turn swings its stern quarter in, though more than the lane margin
+        PirateBrain.Body them = new PirateBrain.Body(new Vec3(0, 100, 0), 0, PEREGRINE, Vec3.ZERO);
+        Vec3 at = new Vec3(PEREGRINE.halfBeam() + 10 + LEVIATHAN.halfBeam(), 104, -20);
+        PirateBrain.Body self = new PirateBrain.Body(at, 0, LEVIATHAN, new Vec3(0, 0, -.1));
+        for (Command c : List.of(PirateBrain.engage(at, LEVIATHAN, them.pivot(), PEREGRINE, 0, 0, .4), PirateBrain.flee(at, them.pivot(), 104))) {
+            assertTrue(c.heading() > 45 && c.heading() <= 90, "unsteered, it would turn well out: " + c.heading());
+            double heading = PirateBrain.steered(c, self, them).heading(), sweep = net.minecraft.util.Mth.wrapDegrees(heading);
+            for (int i = 0; i <= 100; i++)
+                assertTrue(PirateBrain.clearance(at, sweep * i / 100, LEVIATHAN, them.pivot(), 0, PEREGRINE) >= PirateBrain.GRAB_CLEARANCE - 1e-6,
+                        "the turn onto " + heading + " swings its stern in at " + sweep * i / 100 + "°");
+        }
+        for (double air : new double[] {5, 10, 13}) for (double along : new double[] {-20, 0, 20}) for (double max : new double[] {.25, .45}) {
+            handOver(air, along, false, max); handOver(air, along, true, max);
+        }
     }
     @Test void aGrabNeverSteersIntoTheTarget() {
         PirateBrain.Body them = new PirateBrain.Body(new Vec3(0, 100, 0), 0, PEREGRINE, Vec3.ZERO);
