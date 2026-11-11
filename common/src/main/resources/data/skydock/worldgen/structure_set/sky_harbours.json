@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 20261104,
+    "separation": 48,
+    "spacing": 80
+  },
+  "structures": [
+    {
+      "structure": "skydock:sky_harbour",
+      "weight": 1
+    }
+  ]
+}
