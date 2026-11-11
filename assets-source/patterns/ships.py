@@ -2915,160 +2915,148 @@ def bastion(steam=False):
 
 
 def dragonfly(steam=False):
-    """A turbine racer, 9 x 7 x 23, in red and white: a needle nose, a bubble canopy of glass over the helm, a fuselage only seven wide
-    whose after half is the medium turbine itself, its casing bare down both flanks, and a tail of stub wings and twin fins. The pilot
-    sits low in the cockpit at the bow with the instrument panel and the telegraph either side of the helm and the mooring clamp at
-    their back; two steps down, a lobby with a door each side opens onto the engine's controls, the Oil Tank beside them. Five aether
-    envelopes ride in a keel pod under the cockpit and five lift cells run on aft under the lobby. Exhaust trunks from the turbine's
-    outlets cross the tail to a side jet in each wingtip nacelle, far enough aft to turn the ship as well as slide it, and to two jets
-    in the transom; a red cheat line runs the length of the white flanks, a red stripe down the spine, and four speed pennants fly on
-    railing masts at the tips of the canards and the wings, with red and green lights on the wingtips and a white one between the fins.
-    The steam twin lays the same hull with a medium steam engine in the turbine's place, steam pipes from its low outlets to the same
-    four jet cells, and a Fuel Bunker for the Oil Tank; its engine rises a row higher, so the turbine's dorsal fairing is left off and
-    its smoke goes straight up."""
+    """A turbine racer, 9 x 7 x 23, in red and white, whose top line climbs from a needle nose over a bubble canopy and a low dorsal
+    roof to the engine and the twin fins. The fuselage is five wide forward and seven over the medium turbine, whose casing is bare down
+    both flanks behind the side scoops. The pilot stands in the bubble over the bow with the instrument panel and the telegraph either
+    side of the helm and the mooring clamp at their back; one step down, a lobby with a door each side opens onto the engine's
+    controls, the Oil Tank beside them. Five aether envelopes ride in a keel pod under the cockpit and five lift cells run on aft under
+    the lobby. Exhaust trunks from the turbine's outlets cross the tail to a side jet in each wingtip nacelle, far enough aft to turn the
+    ship as well as slide it, and to two jets in the transom, between red cheeks. A red chine runs the length of the white flanks, and a
+    red stripe down the spine ends in a chequered band before the engine; four speed pennants fly on railing masts at the tips of the
+    swept canards and the wings, with red and green lights on the wingtips and a white one between the fins. The steam twin lays the
+    same hull with a medium steam engine in the turbine's place, its casing a row higher and its smoke straight up, steam pipes from its
+    low outlets to the same four jet cells, and a Fuel Bunker for the Oil Tank."""
     id, twin_of = steam_variant("dragonfly", steam)
     ship = Ship(id, "scout", (9, 7, 23), unlock="prize", steam_twin_of=twin_of)
     design = "steam_engine_medium" if steam else "turbine_engine_medium"
     era = DESIGNS[design][0]
     length, cx = 23, 4
     keel, floor, eye, roof = 0, 1, 2, 4
-    lobby0, ze = 10, 14   # the lobby z 10-13; the engine's controls at z 14, its body z 14-17, outlets on its after face
+    c0, c1, ze = 4, 9, 14   # the cockpit z 4-9, the lobby z 10-13, the engine's controls at z 14 and its body z 14-17
 
     def skin(x, y, z):
-        """The livery: a red nose cone and belly, a red cheat line along y 1, a red spine stripe, white elsewhere."""
-        if z <= 2 or y == keel or y == floor or x == cx and y >= roof:
-            return "red"
-        return "white"
+        """The livery: a red nose cone, belly and chine (y 1), a red stripe along the spine, white elsewhere."""
+        return "red" if z <= 2 or y <= floor or x == cx and y >= roof else "white"
 
-    # The nose: a needle that thickens into the cockpit's front, red to the windshield.
-    for x, y, z in ((cx, 1, 0), (cx, 2, 0), (cx - 1, 1, 1), (cx, 1, 1), (cx + 1, 1, 1), (cx - 1, 2, 1), (cx, 2, 1), (cx + 1, 2, 1),
-                    (cx, 0, 2), (cx, 3, 2)):
-        ship.put(x, y, z, "red")
+    # The nose: a needle at y 1 that thickens, row by row, into the cockpit's front.
+    ship.put(cx, floor, 0, "red")
     for x in range(cx - 1, cx + 2):
-        for y in (1, 2):
+        ship.put(x, floor, 1, "red")
+        for y in (floor, eye):
             ship.put(x, y, 2, "red")
+        ship.put(x, keel, 3, "red")
+        ship.put(x, eye, 3, skin(x, eye, 3))
+    ship.put(cx, eye, 1, "red")
+    ship.put(cx, keel, 2, "red")
     for x in range(cx - 2, cx + 3):
-        for y in (1, 2):
-            ship.put(x, y, 3, skin(x, y, 3))
-    for x in range(cx - 1, cx + 2):
-        ship.put(x, 0, 3, "red")
-        ship.put(x, 3, 3, "white" if x != cx else "red")
-    ship.put(cx, 3, 1, "minecraft:iron_trapdoor", facing="north", half="bottom", open="false", powered="false", waterlogged="false")
+        ship.put(x, floor, 3, "red")
+    for x in (cx - 2, cx + 2):
+        ship.put(x, eye, 3, "white")
 
-    # The belly: red plating under the cockpit and lobby, x 3-5 forward and x 1-7 from the canards aft; the keel pod of five envelopes
-    # runs down its middle under the cockpit and five lift cells on aft under the lobby, the last of them the floor before the controls.
-    for z in range(4, ze + 4):
-        half = 1 if z < 8 else 3
-        for x in range(cx - half, cx + half + 1):
-            ship.put(x, keel, z, "red")
-    for z in range(4, 9):
-        ship.put(cx, keel, z, "envelope", replace=True)
-    for z in range(9, 14):
-        ship.put(cx, keel, z, "lift", replace=True)
-
-    # The cockpit, x 2-6 and z 4-9: a spruce floor at y 1 with white sills along both sides, a band of canopy glass at eye height and a
-    # bubble over it: glass stairs curving in from the sills, glass across the top and a ridge of glass slabs along the middle. The
-    # windshield slopes up from the red dash at z 4. The helm stands at the front, the instrument panel to port and the telegraph to
-    # starboard of it, the clamp and a lantern behind the pilot.
-    c0, c1 = 4, 9
-    for z in range(c0, c1 + 1):
+    # The fuselage, z 4-13: sides x 2 and 6 with the red chine at y 1 and white above, the belly x 3-5 under them with the keel pod of
+    # five envelopes down its middle under the cockpit and five lift cells on aft, the last of them the floor before the controls.
+    for z in range(c0, ze):
+        for x in (cx - 2, cx + 2):
+            for y in range(floor, eye + 1 if z <= c1 else roof):
+                ship.put(x, y, z, skin(x, y, z))
+        for x in range(cx - 1, cx + 2):
+            ship.put(x, keel, z, "envelope" if x == cx and z < c1 else "lift" if x == cx else "red")
+    for z in range(ze, ze + 4):   # the belly under the engine
         for x in range(cx - 2, cx + 3):
-            side = x in (cx - 2, cx + 2)
-            ship.put(x, floor, z, "red" if side or z == c0 else "plank")
-            if side:
-                ship.put(x, eye, z, "white")
-                ship.put(x, eye + 1, z, "canopy")
-                ship.put(x, roof, z, "glass_stairs", facing="east" if x < cx else "west")
-            elif z == c0:
+            ship.put(x, keel, z, "red")
+
+    # The cockpit: a spruce floor behind a red dash, and the bubble over it: a raked windscreen of glass stairs, glass stairs curving in
+    # along both sides from the shoulders and a ridge of glass slabs over the pilot's head. The helm stands at the front, the instrument
+    # panel to port and the telegraph to starboard of it, the clamp and a lantern behind the pilot.
+    for z in range(c0, c1 + 1):
+        for x in range(cx - 1, cx + 2):
+            ship.put(x, floor, z, "red" if z == c0 else "plank")
+            if z == c0:
                 ship.put(x, eye, z, "red")
                 ship.put(x, eye + 1, z, "glass_stairs", facing="south")
-            else:
-                ship.put(x, roof, z, "canopy")
-        if c0 < z < c1:
-            ship.put(cx, roof + 1, z, "glass_slab")
-    ship.put(cx, eye, 6, "helm")
-    ship.put(cx - 1, eye, 6, "panel")
-    ship.put(cx + 1, eye, 6, "telegraph")
-    ship.put(cx + 1, eye, 8, "clamp")
-    ship.put(cx - 1, eye, 8, "hull_lantern")
+        if z > c0:
+            ship.put(cx - 1, eye + 1, z, "glass_stairs", facing="east")
+            ship.put(cx + 1, eye + 1, z, "glass_stairs", facing="west")
+            ship.put(cx, roof, z, "glass_slab")
     for x in range(cx - 1, cx + 2):
-        ship.put(x, eye, 5, "red")
+        ship.put(x, eye, c0 + 1, "white")
+    for x in (cx - 2, cx + 2):   # the shoulders rise behind the bubble into the lobby's walls
+        ship.put(x, eye + 1, c1, "white")
+    ship.put(cx, eye, c0 + 2, "helm")
+    ship.put(cx - 1, eye, c0 + 2, "panel")
+    ship.put(cx + 1, eye, c0 + 2, "telegraph")
+    ship.put(cx + 1, eye, c0 + 4, "clamp")
+    ship.put(cx - 1, eye, c0 + 4, "hull_lantern")
 
-    # The canards at z 8-9: red-tipped planes either side of the cockpit at the cheat line, each with a railing mast and a pennant.
-    for z in (8, 9):
-        for x in (0, 1, 7, 8):
-            ship.put(x, floor, z, "red" if x in (0, 8) else "white")
+    # The canards: swept planes at the chine either side of the cockpit's after end, red at the tips, each with a railing mast and a
+    # speed pennant.
+    for x, z in ((1, c1 - 2), (1, c1 - 1), (1, c1), (0, c1), (7, c1 - 2), (7, c1 - 1), (7, c1), (8, c1)):
+        ship.put(x, floor, z, "red" if x in (0, 8) else "white")
     for x in (0, 8):
-        ship.put(x, floor + 1, 9, "railing")
-        ship.put(x, floor + 2, 9, "railing")
-        ship.put(x, floor + 3, 9, "pennant")
+        ship.put(x, eye, c1, "railing")
+        ship.put(x, eye + 1, c1, "railing")
+        ship.put(x, roof, c1, "pennant")
 
-    # The lobby, z 10-13 between the cockpit and the engine: white walls x 1 and 7 over the red cheat line, a door each side, iron
-    # trapdoor air scoops above them, a roof stepping up from the canopy to the engine's top, and a stair up into the cockpit.
-    for z in range(lobby0, ze):
-        for x in (1, 7):
-            for y in range(floor, roof + 1):
-                ship.put(x, y, z, skin(x, y, z))
-        top = roof if z == lobby0 else roof + 1
-        for x in range(2, 7):
-            if z == lobby0 and abs(x - cx) <= 1:
-                continue
-            ship.put(x, top, z, "red" if x == cx else "white")
-        if top > roof:
-            for x in (1, 7):
-                ship.put(x, top, z, "white")
-    for x in (cx - 1, cx, cx + 1):   # the canopy's tail fairs into the lobby roof
-        ship.put(x, roof, lobby0, "glass_slab" if x == cx else "white")
-    for x in (2, 6):   # the lobby's front wall either side of the cockpit's opening
-        for y in (eye, eye + 1):
-            ship.put(x, y, lobby0, "white")
-    for x, facing in ((1, "east"), (7, "west")):
-        for y, half in ((floor, "lower"), (floor + 1, "upper")):
+    # The lobby, z 10-13: the fuselage's sides three high under a roof at y 4 that carries the canopy's line aft to the engine, a door
+    # each side, a stair up into the cockpit, and side scoops of iron trapdoors before the engine's bare flanks.
+    for z in range(c1 + 1, ze):
+        for x in range(cx - 2, cx + 3):
+            chequer = z == ze - 1 and x % 2 == 1   # a chequered band across the roof's after edge
+            ship.put(x, roof, z, "red" if chequer else "white" if z == ze - 1 else skin(x, roof, z))
+    for x, facing in ((cx - 2, "east"), (cx + 2, "west")):
+        for y, half in ((floor, "lower"), (eye, "upper")):
             ship.put(x, y, 11, "minecraft:birch_door", replace=True, facing=facing, half=half, hinge="left", open="false", powered="false")
-        ship.put(x, roof, 12, "minecraft:iron_trapdoor", replace=True, facing=facing, half="top", open="true", powered="false", waterlogged="false")
-    ship.put(cx, floor, lobby0, "stairs", facing="north")
-    ship.put(cx + 2, floor, 12, "hull_lantern")
+    ship.put(cx, floor, c1 + 1, "stairs", facing="north")
+    ship.put(cx + 1, floor, 12, "hull_lantern")
+    for x in (1, 7):
+        ship.put(x, floor, ze - 1, "red")
+        for y in (eye, eye + 1):
+            ship.put(x, y, ze - 1, "minecraft:iron_trapdoor", facing="south", half="bottom", open="true", powered="false", waterlogged="false")
+        ship.put(x, roof, ze - 1, "white")
 
     # The drive: the engine with its controls to the bow and a clear cell before them, the fuel store beside them with a lantern on it.
     # The turbine's outlets are high on its after face, the steam engine's low; each one's riser climbs or drops to y 3, where a run
     # across the tail feeds a side jet in each wingtip nacelle and a run down the middle the two transom jets.
     outlets = engine(ship, design, cx, floor, ze, facing="north")
-    store(ship, era, cx - 2, floor, ze - 1)
-    ship.put(cx - 2, floor + 1, ze - 1, "hull_lantern")
+    store(ship, era, cx - 1, floor, ze - 1)
+    ship.put(cx - 1, eye, ze - 1, "hull_lantern")
     ox, oy, oz = keel_outlet(outlets, cx)
     jy, side_z = 3, oz + 2
     riser = [(ox, y, oz + 1) for y in range(min(oy, jy), max(oy, jy) + 1)]
 
-    # The tail, z 18-22: a white shell x 2-6 tapering to the transom, the stub wings at y 3 out to the nacelles, and the twin fins.
+    # The tail, z 18-22: a white shell x 2-6 over a red floor, tapering to the transom, the stub wings at y 3 out to the nacelles, and
+    # the twin fins.
     for z in range(oz + 1, length):
         lo, hi = (cx - 2, cx + 2) if z < length - 1 else (cx - 1, cx + 1)
         top = 5 if z < oz + 3 else 4
-        bottom = 1 if z < length - 1 else 2
+        bottom = floor if z < length - 1 else eye
         for x in range(lo, hi + 1):
             for y in range(bottom, top + 1):
                 if x in (lo, hi) or y in (bottom, top) or z == length - 1:
-                    ship.put(x, y, z, skin(x, y, z) if y > floor else "red")
-    for z in (oz + 1, side_z, oz + 3):
+                    ship.put(x, y, z, skin(x, y, z))
+    for z in range(oz, oz + 5):
         for x in (0, 1, 7, 8):
-            ship.put(x, jy, z, "red" if x in (0, 8) else "white")
-    ship.put(1, jy, oz + 4, "white")
-    ship.put(7, jy, oz + 4, "white")
+            if (x, jy, z) not in ship.cells and (z > oz or x in (0, 8)) and (z < oz + 4 or x in (1, 7)):
+                ship.put(x, jy, z, "red" if x in (0, 8) else "white")
+    for x in (0, 8):   # each side jet's nacelle, a pod round the jet's mouth on the wingtip
+        for y in (jy - 1, jy + 1):
+            ship.put(x, y, side_z, "red")
+    for z in range(oz + 1, oz + 4):   # a red ventral strake under the tail
+        ship.put(cx, keel, z, "red")
     duct(ship, era, riser + [(x, jy, side_z) for x in range(1, 8)] + [(cx, jy, z) for z in range(side_z, length - 1)]
          + [(cx - 1, jy, length - 2), (cx + 1, jy, length - 2)], replace=True)
     jet(ship, era, 0, jy, side_z, "west", replace=True)
     jet(ship, era, 8, jy, side_z, "east", replace=True)
     for x in (cx - 1, cx + 1):
         jet(ship, era, x, jy, length - 1, "south", replace=True)
+    for x in (cx - 2, cx + 2):   # red cheeks either side of the transom jets
+        ship.put(x, jy, length - 1, "red")
     for x in (cx - 2, cx + 2):
         ship.put(x, 5, length - 3, "white")
         ship.put(x, 5, length - 2, "red")
         ship.put(x, 6, length - 2, "red")
+        ship.put(x, 6, length - 1, "red")
         ship.put(x, 5, length - 1, "rudder")
-
-    # The dorsal fairing: a red-striped spine over the turbine's top, where the steam engine's taller casing rises in the twin.
-    if not steam:
-        for z in range(ze, oz + 1):
-            ship.put(cx, 6, z, "red")
 
     # Masts, pennants and lights at the wingtips, the white light between the fins and the nameplate under the transom.
     for x in (0, 8):
@@ -3078,7 +3066,7 @@ def dragonfly(steam=False):
     ship.put(0, jy + 1, oz + 1, "red_light")
     ship.put(8, jy + 1, oz + 1, "green_light")
     ship.put(cx, 5, length - 2, "white_light")
-    ship.put(cx, 1, length - 1, "nameplate")
+    ship.put(cx, floor, length - 1, "nameplate")
 
     resolve_neighbours(ship)
     return ship
