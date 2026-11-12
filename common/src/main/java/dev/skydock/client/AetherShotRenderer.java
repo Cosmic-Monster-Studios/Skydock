@@ -24,6 +24,8 @@ public final class AetherShotRenderer extends EntityRenderer<AetherShot> {
     static final float LENGTH = 3f, WIDTH = .16f, CORE = .06f, GROWTH = .012f, FLARE = 2f, SLENDER = 5f, BODY = .7f;
     /** The glow sits this share of the streak's half-width nearer the camera than the body, so the two never share a depth. */
     static final float LIFT = .5f;
+    /** The glow is drawn twice a frame, each time at this share of its strength. */
+    static final float SHARE = .5f;
     /** The flare is a disc of this many wedges, enough to read as round. */
     private static final int FLARE_SIDES = 16;
     /** This frame's glows by shot, kept until the translucent pass; a shot drawn twice in a frame (a shader's shadow pass) keeps one. */
@@ -52,13 +54,15 @@ public final class AetherShotRenderer extends EntityRenderer<AetherShot> {
         super.render(shot, yaw, partialTick, poses, buffers, light);
     }
 
-    public static void init() { TranslucentPass.register(AetherShotRenderer::drawGlows); }
+    public static void init() { TranslucentPass.register((poses, buffers, camera, partialTick) -> drawGlows(poses, buffers, camera, true)); }
 
     /**
-     * The streak, core and flare of every shot drawn this frame. They write no depth, so they leave clouds whole behind them, and
-     * they are drawn here, after the ships, so a hull behind a shot does not paint over them.
+     * The streak, core and flare of every shot drawn this frame, at {@link #SHARE} of their strength. They write no depth, so they
+     * leave clouds whole behind them. They are drawn twice, after the ships so a hull behind a shot does not paint over them: once
+     * before translucent terrain, which shows through glass and water in front of a shot, and once after ({@code last}), which shows
+     * over glass and water behind it. {@code poses} is an identity stack moved by minus the camera position.
      */
-    private static void drawGlows(PoseStack poses, MultiBufferSource.BufferSource buffers, Camera camera, float partialTick) {
+    static void drawGlows(PoseStack poses, MultiBufferSource.BufferSource buffers, Camera camera, boolean last) {
         if (GLOWS.isEmpty()) return;
         Vec3 eye = camera.getPosition(), right = new Vec3(camera.getLeftVector()), up = new Vec3(camera.getUpVector());
         poses.translate(eye.x, eye.y, eye.z);
@@ -69,13 +73,13 @@ public final class AetherShotRenderer extends EntityRenderer<AetherShot> {
             poses.pushPose();
             poses.translate(at.x, at.y, at.z);
             Matrix4f pose = poses.last().pose();
-            ribbon(out, pose, glow.lift(), glow.tail(), glow.across().scale(width), 0.55f, 0.25f, 1f, .55f);
-            ribbon(out, pose, glow.lift(), glow.tail(), glow.across().scale(core), 0.85f, 0.75f, 1f, .9f);
+            ribbon(out, pose, glow.lift(), glow.tail(), glow.across().scale(width), 0.55f, 0.25f, 1f, .55f * SHARE);
+            ribbon(out, pose, glow.lift(), glow.tail(), glow.across().scale(core), 0.85f, 0.75f, 1f, .9f * SHARE);
             flare(out, pose, glow.lift(), right.scale(width * FLARE), up.scale(width * FLARE));
             poses.popPose();
         }
         buffers.endBatch(RenderType.dragonRays());
-        GLOWS.clear();
+        if (last) GLOWS.clear();
     }
 
     /** A half-width at {@code distance} blocks from the camera: {@code near} up close, growing with distance. */
@@ -98,7 +102,7 @@ public final class AetherShotRenderer extends EntityRenderer<AetherShot> {
         for (int i = 1; i <= FLARE_SIDES; i++) {
             double turn = 2 * Math.PI * i / FLARE_SIDES;
             Vec3 rim = center.add(right.scale(Math.cos(turn))).add(up.scale(Math.sin(turn)));
-            triangle(out, pose, center, .8f, previous, 0, rim, 0, 0.85f, 0.75f, 1f);
+            triangle(out, pose, center, .8f * SHARE, previous, 0, rim, 0, 0.85f, 0.75f, 1f);
             previous = rim;
         }
     }

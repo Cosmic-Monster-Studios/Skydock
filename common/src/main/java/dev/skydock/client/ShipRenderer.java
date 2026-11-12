@@ -304,6 +304,8 @@ public final class ShipRenderer {
             LevelRenderer.renderLineBox(selection, buffers.getBuffer(RenderType.lines()), new AABB(hit.localHit().getBlockPos()).inflate(.003), .9f, 1, 1, .9f);
         }
         buffers.endBatch(RenderType.lines());
+        PoseStack glows = new PoseStack(); glows.translate(-eye.x, -eye.y, -eye.z);
+        AetherShotRenderer.drawGlows(glows, buffers, camera, false);
     }
     /**
      * The translucent stage, after translucent terrain and particles: the docking ghost, then every {@link TranslucentPass} drawer.
