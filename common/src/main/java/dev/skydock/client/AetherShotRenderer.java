@@ -20,6 +20,8 @@ import org.joml.Matrix4f;
  */
 public final class AetherShotRenderer extends EntityRenderer<AetherShot> {
     static final float LENGTH = 3f, WIDTH = .16f, CORE = .06f, GROWTH = .012f, FLARE = 2f, SLENDER = 5f;
+    /** The flare is a disc of this many wedges, enough to read as round. */
+    private static final int FLARE_SIDES = 16;
     public AetherShotRenderer(EntityRendererProvider.Context context) { super(context); shadowRadius = 0; }
 
     @Override public void render(AetherShot shot, float yaw, float partialTick, PoseStack poses, MultiBufferSource buffers, int light) {
@@ -53,16 +55,21 @@ public final class AetherShotRenderer extends EntityRenderer<AetherShot> {
     /** The streak's length for a half-width of {@code width}: as authored up close, and never stubbier than {@link #SLENDER} half-widths. */
     static float length(float width) { return Math.max(LENGTH, SLENDER * width); }
 
-    /** A glow facing the camera at the head (the origin): bright in the middle, fading to nothing at {@code right} and {@code up}, drawn both ways round. */
+    /** A glow facing the camera at the head (the origin): bright in the middle, fading to nothing at a rim {@code right} wide and {@code up} tall, drawn both ways round. */
     private static void flare(VertexConsumer out, Matrix4f pose, Vec3 right, Vec3 up) {
-        Vec3[] rim = {right.add(up), up.subtract(right), right.add(up).reverse(), right.subtract(up)};
-        for (int i = 0; i < 4; i++) {
+        Vec3[] rim = new Vec3[FLARE_SIDES];
+        for (int i = 0; i < FLARE_SIDES; i++) {
+            double turn = 2 * Math.PI * i / FLARE_SIDES;
+            rim[i] = right.scale(Math.cos(turn)).add(up.scale(Math.sin(turn)));
+        }
+        for (int i = 0; i < FLARE_SIDES; i++) {
+            Vec3 from = rim[i], to = rim[(i + 1) % FLARE_SIDES];
             vertex(out, pose, Vec3.ZERO, 0.85f, 0.75f, 1f, .8f);
             vertex(out, pose, Vec3.ZERO, 0.85f, 0.75f, 1f, .8f);
-            vertex(out, pose, rim[i], 0.55f, 0.25f, 1f, 0);
-            vertex(out, pose, rim[(i + 1) % 4], 0.55f, 0.25f, 1f, 0);
-            vertex(out, pose, rim[(i + 1) % 4], 0.55f, 0.25f, 1f, 0);
-            vertex(out, pose, rim[i], 0.55f, 0.25f, 1f, 0);
+            vertex(out, pose, from, 0.55f, 0.25f, 1f, 0);
+            vertex(out, pose, to, 0.55f, 0.25f, 1f, 0);
+            vertex(out, pose, to, 0.55f, 0.25f, 1f, 0);
+            vertex(out, pose, from, 0.55f, 0.25f, 1f, 0);
             vertex(out, pose, Vec3.ZERO, 0.85f, 0.75f, 1f, .8f);
             vertex(out, pose, Vec3.ZERO, 0.85f, 0.75f, 1f, .8f);
         }
