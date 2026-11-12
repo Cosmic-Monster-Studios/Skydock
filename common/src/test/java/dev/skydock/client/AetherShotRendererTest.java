@@ -1,5 +1,6 @@
 package dev.skydock.client;
 
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -30,5 +31,20 @@ class AetherShotRendererTest {
             float width = AetherShotRenderer.width(AetherShotRenderer.WIDTH, distance);
             assertTrue(AetherShotRenderer.length(width) >= AetherShotRenderer.SLENDER * width - 1e-6, "at " + distance);
         }
+    }
+    @Test void theStreakWidensSquareToItsFlightAndToTheCamera() {
+        Vec3 d = new Vec3(0, 0, 1), toCamera = new Vec3(3, 4, -2);
+        Vec3 across = AetherShotRenderer.across(d, toCamera);
+        assertEquals(1, across.length(), 1e-9);
+        assertEquals(0, across.dot(d), 1e-9);
+        assertEquals(0, across.dot(toCamera), 1e-9);
+    }
+    @Test void aShotFlyingAtTheCameraStillHasAWidth() {
+        for (Vec3 d : new Vec3[]{new Vec3(0, 0, 1), new Vec3(0, 1, 0)}) {
+            Vec3 across = AetherShotRenderer.across(d, d.scale(-7));
+            assertEquals(1, across.length(), 1e-9);
+            assertEquals(0, across.dot(d), 1e-9);
+        }
+        assertEquals(1, AetherShotRenderer.across(new Vec3(1, 0, 0), Vec3.ZERO).length(), 1e-9);
     }
 }

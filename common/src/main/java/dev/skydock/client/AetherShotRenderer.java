@@ -15,11 +15,13 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
- * An aether shot: a violet streak trailing back along its flight, drawn at full brightness over a plain violet body, with a paler
- * core and a flare at its head. The streak and flare widen with distance from the camera, so a far shot still shows.
+ * An aether shot: a violet dart tapering back along its flight, under a streak and a paler core drawn at full brightness, with a
+ * flare at its head. All of it faces the camera and widens with distance from it, so a far shot still shows.
  */
 public final class AetherShotRenderer extends EntityRenderer<AetherShot> {
     static final float LENGTH = 3f, WIDTH = .16f, CORE = .06f, GROWTH = .012f, FLARE = 2f, SLENDER = 5f, BODY = .7f;
+    /** The glow sits this share of the streak's half-width nearer the camera than the body, so the two never share a depth. */
+    static final float LIFT = .5f;
     /** The flare is a disc of this many wedges, enough to read as round. */
     private static final int FLARE_SIDES = 16;
     public AetherShotRenderer(EntityRendererProvider.Context context) { super(context); shadowRadius = 0; }
@@ -28,27 +30,25 @@ public final class AetherShotRenderer extends EntityRenderer<AetherShot> {
         Vec3 flight = shot.getDeltaMovement();
         if (flight.lengthSqr() < 1e-8) return;
         Vec3 d = flight.normalize();
-        Vec3 side = d.cross(new Vec3(0, 1, 0));
-        if (side.lengthSqr() < 1e-6) side = new Vec3(1, 0, 0);
-        side = side.normalize();
-        Vec3 up = side.cross(d).normalize();
         poses.pushPose();
         poses.translate(0, shot.getBbHeight() / 2, 0);
         Matrix4f pose = poses.last().pose();
         Camera camera = entityRenderDispatcher.camera;
-        double distance = camera.getPosition().distanceTo(shot.getPosition(partialTick));
+        Vec3 toCamera = camera.getPosition().subtract(shot.getPosition(partialTick).add(0, shot.getBbHeight() / 2, 0));
+        double distance = toCamera.length();
         float width = width(WIDTH, distance), core = width(CORE, distance);
-        Vec3 tail = d.scale(-length(width));
-        Vec3[] acrosses = {side, up};
+        Vec3 tail = d.scale(-length(width)), across = across(d, toCamera);
         // A plain violet body under the glow: the glow alone adds to what is behind it, and against a day sky that comes out white.
+        // It tapers instead of fading, since it writes depth and a faded part would hide the clouds behind it.
         VertexConsumer body = buffers.getBuffer(RenderType.debugQuads());
-        for (Vec3 across : acrosses) ribbon(body, pose, tail, across.scale(width * BODY), 0.4f, 0.12f, 0.8f, .7f);
-        VertexConsumer out = buffers.getBuffer(RenderType.lightning());
-        for (Vec3 across : acrosses) {
-            ribbon(out, pose, tail, across.scale(width), 0.55f, 0.25f, 1f, .55f);
-            ribbon(out, pose, tail, across.scale(core), 0.85f, 0.75f, 1f, .9f);
-        }
-        flare(out, pose, new Vec3(camera.getLeftVector()).scale(width * FLARE), new Vec3(camera.getUpVector()).scale(width * FLARE));
+        Vec3 half = across.scale(width * BODY);
+        for (Vec3 corner : new Vec3[]{half, half.reverse(), tail, tail}) vertex(body, pose, corner, 0.4f, 0.12f, 0.8f, .7f);
+        // The glow writes no depth, so it leaves clouds and whatever else is drawn later behind it whole.
+        VertexConsumer out = buffers.getBuffer(RenderType.dragonRays());
+        Vec3 lift = distance < 1e-6 ? Vec3.ZERO : toCamera.scale(width * LIFT / distance);
+        ribbon(out, pose, lift, tail, across.scale(width), 0.55f, 0.25f, 1f, .55f);
+        ribbon(out, pose, lift, tail, across.scale(core), 0.85f, 0.75f, 1f, .9f);
+        flare(out, pose, lift, new Vec3(camera.getLeftVector()).scale(width * FLARE), new Vec3(camera.getUpVector()).scale(width * FLARE));
         poses.popPose();
         super.render(shot, yaw, partialTick, poses, buffers, light);
     }
@@ -59,31 +59,36 @@ public final class AetherShotRenderer extends EntityRenderer<AetherShot> {
     /** The streak's length for a half-width of {@code width}: as authored up close, and never stubbier than {@link #SLENDER} half-widths. */
     static float length(float width) { return Math.max(LENGTH, SLENDER * width); }
 
-    /** A glow facing the camera at the head (the origin): bright in the middle, fading to nothing at a rim {@code right} wide and {@code up} tall, drawn both ways round. */
-    private static void flare(VertexConsumer out, Matrix4f pose, Vec3 right, Vec3 up) {
-        Vec3[] rim = new Vec3[FLARE_SIDES];
-        for (int i = 0; i < FLARE_SIDES; i++) {
+    /** The unit vector a streak flying along {@code d} widens along so it faces a camera {@code toCamera} away; any perpendicular when the flight points at the camera. */
+    static Vec3 across(Vec3 d, Vec3 toCamera) {
+        Vec3 across = d.cross(toCamera);
+        if (across.lengthSqr() < 1e-8) across = d.cross(new Vec3(0, 1, 0));
+        if (across.lengthSqr() < 1e-8) across = new Vec3(1, 0, 0);
+        return across.normalize();
+    }
+
+    /** A glow facing the camera round {@code center}: bright in the middle, fading to nothing at a rim {@code right} wide and {@code up} tall. */
+    private static void flare(VertexConsumer out, Matrix4f pose, Vec3 center, Vec3 right, Vec3 up) {
+        Vec3 previous = center.add(right);
+        for (int i = 1; i <= FLARE_SIDES; i++) {
             double turn = 2 * Math.PI * i / FLARE_SIDES;
-            rim[i] = right.scale(Math.cos(turn)).add(up.scale(Math.sin(turn)));
-        }
-        for (int i = 0; i < FLARE_SIDES; i++) {
-            Vec3 from = rim[i], to = rim[(i + 1) % FLARE_SIDES];
-            vertex(out, pose, Vec3.ZERO, 0.85f, 0.75f, 1f, .8f);
-            vertex(out, pose, Vec3.ZERO, 0.85f, 0.75f, 1f, .8f);
-            vertex(out, pose, from, 0.55f, 0.25f, 1f, 0);
-            vertex(out, pose, to, 0.55f, 0.25f, 1f, 0);
-            vertex(out, pose, to, 0.55f, 0.25f, 1f, 0);
-            vertex(out, pose, from, 0.55f, 0.25f, 1f, 0);
-            vertex(out, pose, Vec3.ZERO, 0.85f, 0.75f, 1f, .8f);
-            vertex(out, pose, Vec3.ZERO, 0.85f, 0.75f, 1f, .8f);
+            Vec3 rim = center.add(right.scale(Math.cos(turn))).add(up.scale(Math.sin(turn)));
+            triangle(out, pose, center, .8f, previous, 0, rim, 0, 0.85f, 0.75f, 1f);
+            previous = rim;
         }
     }
 
-    /** One quad from the head (the origin) back to {@code tail}, {@code half} to each side, drawn both ways round. */
-    private static void ribbon(VertexConsumer out, Matrix4f pose, Vec3 tail, Vec3 half, float r, float g, float b, float a) {
-        Vec3[] corners = {half, half.reverse(), tail.subtract(half), tail.add(half)};
-        for (int i = 0; i < 4; i++) vertex(out, pose, corners[i], r, g, b, i < 2 ? a : 0);
-        for (int i = 3; i >= 0; i--) vertex(out, pose, corners[i], r, g, b, i < 2 ? a : 0);
+    /** A strip from {@code head} back along {@code tail}, {@code half} to each side, fading from {@code a} at the head to nothing. */
+    private static void ribbon(VertexConsumer out, Matrix4f pose, Vec3 head, Vec3 tail, Vec3 half, float r, float g, float b, float a) {
+        Vec3 end = head.add(tail);
+        triangle(out, pose, head.add(half), a, head.subtract(half), a, end.subtract(half), 0, r, g, b);
+        triangle(out, pose, head.add(half), a, end.subtract(half), 0, end.add(half), 0, r, g, b);
+    }
+
+    /** One triangle emitted in both windings, since the render type culls back faces. */
+    private static void triangle(VertexConsumer out, Matrix4f pose, Vec3 a, float alphaA, Vec3 b, float alphaB, Vec3 c, float alphaC, float red, float green, float blue) {
+        vertex(out, pose, a, red, green, blue, alphaA); vertex(out, pose, b, red, green, blue, alphaB); vertex(out, pose, c, red, green, blue, alphaC);
+        vertex(out, pose, a, red, green, blue, alphaA); vertex(out, pose, c, red, green, blue, alphaC); vertex(out, pose, b, red, green, blue, alphaB);
     }
     private static void vertex(VertexConsumer out, Matrix4f pose, Vec3 at, float r, float g, float b, float a) {
         out.addVertex(pose, (float) at.x, (float) at.y, (float) at.z).setColor(r, g, b, a).setLight(LightTexture.FULL_BRIGHT);
