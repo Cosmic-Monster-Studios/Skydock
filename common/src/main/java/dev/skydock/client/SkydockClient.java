@@ -88,6 +88,7 @@ public final class SkydockClient {
         PirateHud.init();
         HarbourHud.init();
         SearchlightBeams.init();
+        AetherShotRenderer.init();
         dev.skydock.engine.EngineControllerBlock.clientGhost = EngineGhost::use;
         TranslucentPass.register(EngineGhost::draw);
         ClientRace.init();

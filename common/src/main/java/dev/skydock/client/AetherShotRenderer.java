@@ -13,6 +13,8 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * An aether shot: a violet dart tapering back along its flight, under a streak and a paler core drawn at full brightness, with a
@@ -24,33 +26,56 @@ public final class AetherShotRenderer extends EntityRenderer<AetherShot> {
     static final float LIFT = .5f;
     /** The flare is a disc of this many wedges, enough to read as round. */
     private static final int FLARE_SIDES = 16;
+    /** This frame's glows by shot, kept until the translucent pass; a shot drawn twice in a frame (a shader's shadow pass) keeps one. */
+    private static final Map<Integer, Glow> GLOWS = new HashMap<>();
+    private record Glow(Vec3 head, Vec3 tail, Vec3 across, Vec3 lift, double distance) {}
     public AetherShotRenderer(EntityRendererProvider.Context context) { super(context); shadowRadius = 0; }
 
     @Override public void render(AetherShot shot, float yaw, float partialTick, PoseStack poses, MultiBufferSource buffers, int light) {
         Vec3 flight = shot.getDeltaMovement();
         if (flight.lengthSqr() < 1e-8) return;
         Vec3 d = flight.normalize();
-        poses.pushPose();
-        poses.translate(0, shot.getBbHeight() / 2, 0);
-        Matrix4f pose = poses.last().pose();
         Camera camera = entityRenderDispatcher.camera;
-        Vec3 toCamera = camera.getPosition().subtract(shot.getPosition(partialTick).add(0, shot.getBbHeight() / 2, 0));
+        Vec3 head = shot.getPosition(partialTick).add(0, shot.getBbHeight() / 2, 0), toCamera = camera.getPosition().subtract(head);
         double distance = toCamera.length();
-        float width = width(WIDTH, distance), core = width(CORE, distance);
+        float width = width(WIDTH, distance);
         Vec3 tail = d.scale(-length(width)), across = across(d, toCamera);
         // A plain violet body under the glow: the glow alone adds to what is behind it, and against a day sky that comes out white.
         // It tapers instead of fading, since it writes depth and a faded part would hide the clouds behind it.
+        poses.pushPose();
+        poses.translate(0, shot.getBbHeight() / 2, 0);
         VertexConsumer body = buffers.getBuffer(RenderType.debugQuads());
         Vec3 half = across.scale(width * BODY);
-        for (Vec3 corner : new Vec3[]{half, half.reverse(), tail, tail}) vertex(body, pose, corner, 0.4f, 0.12f, 0.8f, .7f);
-        // The glow writes no depth, so it leaves clouds and whatever else is drawn later behind it whole.
-        VertexConsumer out = buffers.getBuffer(RenderType.dragonRays());
-        Vec3 lift = distance < 1e-6 ? Vec3.ZERO : toCamera.scale(width * LIFT / distance);
-        ribbon(out, pose, lift, tail, across.scale(width), 0.55f, 0.25f, 1f, .55f);
-        ribbon(out, pose, lift, tail, across.scale(core), 0.85f, 0.75f, 1f, .9f);
-        flare(out, pose, lift, new Vec3(camera.getLeftVector()).scale(width * FLARE), new Vec3(camera.getUpVector()).scale(width * FLARE));
+        for (Vec3 corner : new Vec3[]{half, half.reverse(), tail, tail}) vertex(body, poses.last().pose(), corner, 0.4f, 0.12f, 0.8f, .7f);
         poses.popPose();
+        GLOWS.put(shot.getId(), new Glow(head, tail, across, distance < 1e-6 ? Vec3.ZERO : toCamera.scale(width * LIFT / distance), distance));
         super.render(shot, yaw, partialTick, poses, buffers, light);
+    }
+
+    public static void init() { TranslucentPass.register(AetherShotRenderer::drawGlows); }
+
+    /**
+     * The streak, core and flare of every shot drawn this frame. They write no depth, so they leave clouds whole behind them, and
+     * they are drawn here, after the ships, so a hull behind a shot does not paint over them.
+     */
+    private static void drawGlows(PoseStack poses, MultiBufferSource.BufferSource buffers, Camera camera, float partialTick) {
+        if (GLOWS.isEmpty()) return;
+        Vec3 eye = camera.getPosition(), right = new Vec3(camera.getLeftVector()), up = new Vec3(camera.getUpVector());
+        poses.translate(eye.x, eye.y, eye.z);
+        VertexConsumer out = buffers.getBuffer(RenderType.dragonRays());
+        for (Glow glow : GLOWS.values()) {
+            float width = width(WIDTH, glow.distance()), core = width(CORE, glow.distance());
+            Vec3 at = glow.head().subtract(eye);
+            poses.pushPose();
+            poses.translate(at.x, at.y, at.z);
+            Matrix4f pose = poses.last().pose();
+            ribbon(out, pose, glow.lift(), glow.tail(), glow.across().scale(width), 0.55f, 0.25f, 1f, .55f);
+            ribbon(out, pose, glow.lift(), glow.tail(), glow.across().scale(core), 0.85f, 0.75f, 1f, .9f);
+            flare(out, pose, glow.lift(), right.scale(width * FLARE), up.scale(width * FLARE));
+            poses.popPose();
+        }
+        buffers.endBatch(RenderType.dragonRays());
+        GLOWS.clear();
     }
 
     /** A half-width at {@code distance} blocks from the camera: {@code near} up close, growing with distance. */
