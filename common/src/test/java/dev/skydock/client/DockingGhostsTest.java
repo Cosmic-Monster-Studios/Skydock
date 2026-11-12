@@ -54,4 +54,12 @@ class DockingGhostsTest {
         assertEquals(List.of(new Vec3(2, 0, 0), new Vec3(4, 0, 0), new Vec3(6, 0, 0), new Vec3(8, 0, 0)), DockingGhosts.chevrons(Vec3.ZERO, new Vec3(10, 0, 0)));
         assertEquals(64, DockingGhosts.dashes(Vec3.ZERO, new Vec3(200, 0, 0)).size()); assertEquals(32, DockingGhosts.chevrons(Vec3.ZERO, new Vec3(200, 0, 0)).size());
     }
+    @Test void aHullStandingInItsGhostShowsNone() {
+        ShipPose berth = new ShipPose(0, 64, 0, 90);
+        assertTrue(DockingGhosts.inPlace(berth, berth));
+        assertTrue(DockingGhosts.inPlace(new ShipPose(.5, 64.5, .5, 94), berth));
+        assertTrue(DockingGhosts.inPlace(new ShipPose(0, 64, 0, -266), berth), "headings compare around the circle");
+        assertFalse(DockingGhosts.inPlace(new ShipPose(0, 65.5, 0, 90), berth), "a hull lifted clear sees its berth");
+        assertFalse(DockingGhosts.inPlace(new ShipPose(0, 64, 0, 100), berth), "a hull turned away sees its berth");
+    }
 }

@@ -36,6 +36,8 @@ public final class DockingGhosts {
     public static final int REFRESH = 5;
     /** Client ticks per chevron pulse. */
     public static final int PULSE = 40;
+    /** How near its ghost, in blocks and in degrees of heading, a hull is taken to stand in it already. */
+    public static final double IN_PLACE = 1, IN_PLACE_YAW = 5;
     private static final int MAX_DASHES = 64, MAX_CHEVRONS = 32;
     private static final double DASH = .5, CHEVRON_SPACING = 2, CHEVRON = .4;
     private static final float LINE_ALPHA = .85f;
@@ -144,13 +146,20 @@ public final class DockingGhosts {
         return Navigation.redockReady(Navigation.berth(ship.pose, new Vec3(berth.x(), berth.y(), berth.z()), berth.yaw()), ship.velocity.length());
     }
 
-    /** Draws the viewer ship's ghost, when it has one in view, as one translucent mesh draw. */
+    /** Whether a hull at {@code pose} already stands in a ghost at {@code ghost}, where the ghost would only double the hull. */
+    static boolean inPlace(ShipPose pose, ShipPose ghost) {
+        double dx = ghost.x() - pose.x(), dy = ghost.y() - pose.y(), dz = ghost.z() - pose.z();
+        return dx * dx + dy * dy + dz * dz <= IN_PLACE * IN_PLACE && Math.abs(net.minecraft.util.Mth.wrapDegrees(ghost.yaw() - pose.yaw())) <= IN_PLACE_YAW;
+    }
+
+    /** Draws the viewer ship's ghost, when it has one in view and does not already stand in it, as one translucent mesh draw. */
     static void drawHullGhost(Matrix4f view, Matrix4f projection, Vec3 eye, Frustum frustum, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         Ship ship = viewer(mc);
         Optional<Glide.Target> ghost = guide(mc, ship).flatMap(Guide::ghost);
         if (ghost.isEmpty()) return;
         ShipPose pose = ghost.get().pose();
+        if (inPlace(ship.pose, pose)) return;
         if (frustum != null && !frustum.isVisible(pose.toWorld(ship.hullBounds()).inflate(2 + TiltMath.cullSweep(ship.hullBounds())))) return;
         int rgb = ghost.get().kind() == Glide.Kind.BERTH && berthReady(ship, pose) ? GREEN : CYAN;
         ShipRenderer.drawGhost(ship, pose, ALPHA, rgb, view, projection, eye);
