@@ -3,6 +3,7 @@ package dev.skydock.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.skydock.gun.AetherShot;
+import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -13,9 +14,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
-/** An aether shot: a short violet streak trailing back along its flight, drawn at full brightness, with a paler core. */
+/**
+ * An aether shot: a violet streak trailing back along its flight, drawn at full brightness, with a paler core and a flare at its
+ * head. The streak and flare widen with distance from the camera, so a far shot still shows.
+ */
 public final class AetherShotRenderer extends EntityRenderer<AetherShot> {
-    static final float LENGTH = .75f, WIDTH = .14f, CORE = .05f;
+    static final float LENGTH = 3f, WIDTH = .16f, CORE = .06f, GROWTH = .012f, FLARE = 2f;
     public AetherShotRenderer(EntityRendererProvider.Context context) { super(context); shadowRadius = 0; }
 
     @Override public void render(AetherShot shot, float yaw, float partialTick, PoseStack poses, MultiBufferSource buffers, int light) {
@@ -30,13 +34,31 @@ public final class AetherShotRenderer extends EntityRenderer<AetherShot> {
         poses.translate(0, shot.getBbHeight() / 2, 0);
         Matrix4f pose = poses.last().pose();
         VertexConsumer out = buffers.getBuffer(RenderType.lightning());
+        Camera camera = entityRenderDispatcher.camera;
+        double distance = camera.getPosition().distanceTo(shot.getPosition(partialTick));
+        float width = width(WIDTH, distance), core = width(CORE, distance);
         Vec3 tail = d.scale(-LENGTH);
         for (Vec3 across : new Vec3[]{side, up}) {
-            ribbon(out, pose, tail, across.scale(WIDTH), 0.55f, 0.25f, 1f, .55f);
-            ribbon(out, pose, tail, across.scale(CORE), 0.85f, 0.75f, 1f, .9f);
+            ribbon(out, pose, tail, across.scale(width), 0.55f, 0.25f, 1f, .55f);
+            ribbon(out, pose, tail, across.scale(core), 0.85f, 0.75f, 1f, .9f);
         }
+        flare(out, pose, new Vec3(camera.getLeftVector()).scale(width * FLARE), new Vec3(camera.getUpVector()).scale(width * FLARE));
         poses.popPose();
         super.render(shot, yaw, partialTick, poses, buffers, light);
+    }
+
+    /** A half-width at {@code distance} blocks from the camera: {@code near} up close, growing with distance. */
+    static float width(float near, double distance) { return near * (1 + GROWTH / WIDTH * (float) Math.max(0, distance)); }
+
+    /** A glow facing the camera at the head (the origin): bright in the middle, fading to nothing at {@code right} and {@code up}. */
+    private static void flare(VertexConsumer out, Matrix4f pose, Vec3 right, Vec3 up) {
+        Vec3[] rim = {right.add(up), up.subtract(right), right.add(up).reverse(), right.subtract(up)};
+        for (int i = 0; i < 4; i++) {
+            vertex(out, pose, Vec3.ZERO, 0.85f, 0.75f, 1f, .8f);
+            vertex(out, pose, Vec3.ZERO, 0.85f, 0.75f, 1f, .8f);
+            vertex(out, pose, rim[i], 0.55f, 0.25f, 1f, 0);
+            vertex(out, pose, rim[(i + 1) % 4], 0.55f, 0.25f, 1f, 0);
+        }
     }
 
     /** One quad from the head (the origin) back to {@code tail}, {@code half} to each side, drawn both ways round. */

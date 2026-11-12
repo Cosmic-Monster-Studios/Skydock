@@ -2,6 +2,8 @@ package dev.skydock.client;
 
 import dev.skydock.client.part.EngineRenderer;
 import dev.skydock.engine.EngineControllerBlock;
+import dev.skydock.part.RunningLightBlock;
+import dev.skydock.part.SearchlightBlock;
 import dev.skydock.ship.Ship;
 import dev.skydock.ship.ShipPose;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -37,6 +39,8 @@ public final class ShipRenderView implements BlockAndTintGetter {
     private final ShipPose.Transform transform;
     private final Vec3 center;
     private Map<BlockPos, Integer> blockLight;
+    /** The block light a running light and a lit searchlight spread over the hull aboard. */
+    static final int RUNNING_LIGHT_GLOW = 8, SEARCHLIGHT_GLOW = 12;
     /** Whether the formed engines aboard light the hull ({@link EngineRenderer#litAboard}), as of when the view was taken. */
     private final boolean enginesLit;
 
@@ -69,9 +73,12 @@ public final class ShipRenderView implements BlockAndTintGetter {
 
     /**
      * The light {@code state} gives aboard: a formed engine controller's follows {@code enginesLit}, as the engine's own glow does,
-     * not its {@code LIT}, which is never written aboard and so stays as it was launched; any other block's is its own.
+     * not its {@code LIT}, which is never written aboard and so stays as it was launched. A running light and a lit searchlight
+     * light the hull around them, though as blocks they give none; any other block's is its own.
      */
     public static int emission(BlockState state, boolean enginesLit) {
+        if (state.getBlock() instanceof RunningLightBlock) return RUNNING_LIGHT_GLOW;
+        if (state.getBlock() instanceof SearchlightBlock) return state.getValue(SearchlightBlock.LIT) ? SEARCHLIGHT_GLOW : 0;
         if (!(state.getBlock() instanceof EngineControllerBlock controller)) return state.getLightEmission();
         return EngineControllerBlock.design(state) != null && enginesLit ? EngineControllerBlock.light(controller.era()) : 0;
     }
