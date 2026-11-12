@@ -21,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.ToIntFunction;
 
 /**
  * A hull as seen by the mesh builder, safe to read off the render thread: the ship's own blocks, full sky
@@ -39,8 +40,8 @@ public final class ShipRenderView implements BlockAndTintGetter {
     private final ShipPose.Transform transform;
     private final Vec3 center;
     private Map<BlockPos, Integer> blockLight;
-    /** The block light a running light and a lit searchlight spread over the hull aboard. */
-    static final int RUNNING_LIGHT_GLOW = 12, SEARCHLIGHT_GLOW = 15;
+    /** The block light a running light and a lit searchlight spread over the hull aboard, and how much it drops per block: a pool round each lamp. */
+    static final int RUNNING_LIGHT_GLOW = 13, SEARCHLIGHT_GLOW = 15, LAMP_FALLOFF = 2;
     /** Whether the formed engines aboard light the hull ({@link EngineRenderer#litAboard}), as of when the view was taken. */
     private final boolean enginesLit;
 
@@ -89,27 +90,41 @@ public final class ShipRenderView implements BlockAndTintGetter {
         return false;
     }
 
+    /** How much {@code state}'s light drops per block aboard: a lamp's glow falls off faster than a block light, so it stays a pool round the lamp. */
+    static int falloff(BlockState state) {
+        return state.getBlock() instanceof RunningLightBlock || state.getBlock() instanceof SearchlightBlock ? LAMP_FALLOFF : 1;
+    }
+
     /** Block light spread from the hull's own light sources, so a lantern lights the hold around it; worked out on first use, off the render thread. */
     private Map<BlockPos, Integer> blockLight() {
         if (blockLight != null) return blockLight;
-        Map<BlockPos, Integer> light = new HashMap<>();
-        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        Map<BlockPos, Integer> lights = new HashMap<>(), lamps = new HashMap<>();
         for (Map.Entry<BlockPos, BlockState> cell : blocks.entrySet()) {
             int glow = emission(cell.getValue(), enginesLit);
-            if (glow > 0 && glow > light.getOrDefault(cell.getKey(), 0)) { light.put(cell.getKey(), glow); queue.add(cell.getKey()); }
+            if (glow > 0) (falloff(cell.getValue()) == 1 ? lights : lamps).put(cell.getKey(), glow);
         }
+        ToIntFunction<BlockPos> opacity = pos -> getBlockState(pos).getLightBlock(this, pos);
+        Map<BlockPos, Integer> light = spread(lights, 1, opacity);
+        spread(lamps, LAMP_FALLOFF, opacity).forEach((pos, glow) -> light.merge(pos, glow, Math::max));
+        return blockLight = light;
+    }
+
+    /** Light spread from {@code sources} through cells of the given {@code opacity}, dropping {@code falloff} (or the opacity, if more) per block; 15 stops it. */
+    static Map<BlockPos, Integer> spread(Map<BlockPos, Integer> sources, int falloff, ToIntFunction<BlockPos> opacity) {
+        Map<BlockPos, Integer> light = new HashMap<>(sources);
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>(sources.keySet());
         while (!queue.isEmpty()) {
             BlockPos pos = queue.poll();
             int here = light.get(pos);
             for (Direction direction : Direction.values()) {
                 BlockPos next = pos.relative(direction);
-                int opacity = getBlockState(next).getLightBlock(this, next);
-                int there = here - Math.max(1, opacity);
-                if (opacity >= 15 || there <= light.getOrDefault(next, 0)) continue;
+                int dims = opacity.applyAsInt(next);
+                int there = here - Math.max(falloff, dims);
+                if (dims >= 15 || there <= light.getOrDefault(next, 0)) continue;
                 light.put(next, there);
                 queue.add(next);
             }
         }
-        return blockLight = light;
+        return light;
     }
 }

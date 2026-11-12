@@ -15,11 +15,11 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
- * An aether shot: a violet streak trailing back along its flight, drawn at full brightness, with a paler core and a flare at its
- * head. The streak and flare widen with distance from the camera, so a far shot still shows.
+ * An aether shot: a violet streak trailing back along its flight, drawn at full brightness over a plain violet body, with a paler
+ * core and a flare at its head. The streak and flare widen with distance from the camera, so a far shot still shows.
  */
 public final class AetherShotRenderer extends EntityRenderer<AetherShot> {
-    static final float LENGTH = 3f, WIDTH = .16f, CORE = .06f, GROWTH = .012f, FLARE = 2f, SLENDER = 5f;
+    static final float LENGTH = 3f, WIDTH = .16f, CORE = .06f, GROWTH = .012f, FLARE = 2f, SLENDER = 5f, BODY = .7f;
     /** The flare is a disc of this many wedges, enough to read as round. */
     private static final int FLARE_SIDES = 16;
     public AetherShotRenderer(EntityRendererProvider.Context context) { super(context); shadowRadius = 0; }
@@ -35,12 +35,16 @@ public final class AetherShotRenderer extends EntityRenderer<AetherShot> {
         poses.pushPose();
         poses.translate(0, shot.getBbHeight() / 2, 0);
         Matrix4f pose = poses.last().pose();
-        VertexConsumer out = buffers.getBuffer(RenderType.lightning());
         Camera camera = entityRenderDispatcher.camera;
         double distance = camera.getPosition().distanceTo(shot.getPosition(partialTick));
         float width = width(WIDTH, distance), core = width(CORE, distance);
         Vec3 tail = d.scale(-length(width));
-        for (Vec3 across : new Vec3[]{side, up}) {
+        Vec3[] acrosses = {side, up};
+        // A plain violet body under the glow: the glow alone adds to what is behind it, and against a day sky that comes out white.
+        VertexConsumer body = buffers.getBuffer(RenderType.debugQuads());
+        for (Vec3 across : acrosses) ribbon(body, pose, tail, across.scale(width * BODY), 0.4f, 0.12f, 0.8f, .7f);
+        VertexConsumer out = buffers.getBuffer(RenderType.lightning());
+        for (Vec3 across : acrosses) {
             ribbon(out, pose, tail, across.scale(width), 0.55f, 0.25f, 1f, .55f);
             ribbon(out, pose, tail, across.scale(core), 0.85f, 0.75f, 1f, .9f);
         }
