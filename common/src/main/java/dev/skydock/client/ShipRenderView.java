@@ -40,7 +40,7 @@ public final class ShipRenderView implements BlockAndTintGetter {
     private final Vec3 center;
     private Map<BlockPos, Integer> blockLight;
     /** The block light a running light and a lit searchlight spread over the hull aboard. */
-    static final int RUNNING_LIGHT_GLOW = 8, SEARCHLIGHT_GLOW = 12;
+    static final int RUNNING_LIGHT_GLOW = 12, SEARCHLIGHT_GLOW = 15;
     /** Whether the formed engines aboard light the hull ({@link EngineRenderer#litAboard}), as of when the view was taken. */
     private final boolean enginesLit;
 
