@@ -11,7 +11,10 @@ import net.minecraft.world.phys.shapes.*;
 import java.util.*;
 import java.util.function.Predicate;
 
-/** Broad phase is the rotated occupied hull box; narrow phase samples nearby hull voxel shapes. */
+/**
+ * Broad phase is the rotated occupied hull box; narrow phase samples nearby hull voxel shapes. Entities collide in each hull's
+ * own frame, where its boxes keep their size at any heading; ship flight collision uses world boxes that enclose the turned cells.
+ */
 public final class ShipCollision {
     public static final double ATTACHMENT_HEIGHT = 2.5;
     /** The deepest an entity can have sunk into the top of a hull and still be set back on it: about four ticks of falling. */
@@ -72,16 +75,47 @@ public final class ShipCollision {
         }
         return result;
     }
+    /**
+     * {@code box} as a hull at {@code transform} sees it, pivot-relative: the same size about the same centre, square to the hull's
+     * axes. An entity's box does not turn with the hull, so a doorway one block wide stays one block wide at every heading.
+     */
+    static AABB localBox(ShipPose.Transform transform, AABB box) {
+        double cx = (box.minX + box.maxX) / 2 - transform.x(), cz = (box.minZ + box.maxZ) / 2 - transform.z();
+        double lx = transform.cos() * cx + transform.sin() * cz, lz = -transform.sin() * cx + transform.cos() * cz;
+        boolean quarter = Math.abs(transform.sin()) > Math.abs(transform.cos());
+        double hx = (quarter ? box.getZsize() : box.getXsize()) / 2, hz = (quarter ? box.getXsize() : box.getZsize()) / 2;
+        return new AABB(lx - hx, box.minY - transform.y(), lz - hz, lx + hx, box.maxY - transform.y(), lz + hz);
+    }
+    /** The hull's and its deployed boarding ramps' collision meeting the pivot-relative {@code query}, unturned. */
+    static List<VoxelShape> localShapes(Ship ship, AABB query) {
+        if (!ship.collisionBounds().inflate(.05).intersects(query)) return List.of();
+        List<VoxelShape> result = new ArrayList<>();
+        for (AABB tread : ship.rampBoxes()) if (tread.intersects(query)) result.add(Shapes.create(tread));
+        Vec3 center = ship.center();
+        AABB cells = query.move(center.x, 0, center.z).inflate(1);
+        ShipBlockView view = new ShipBlockView(ship);
+        for (BlockPos p : BlockPos.betweenClosed(
+                new BlockPos(Math.max(0, Mth.floor(cells.minX)), Math.max(0, Mth.floor(cells.minY)), Math.max(0, Mth.floor(cells.minZ))),
+                new BlockPos(Math.min(ship.tier.width - 1, Mth.floor(cells.maxX)), Math.min(ship.tier.height - 1, Mth.floor(cells.maxY)), Math.min(ship.tier.length - 1, Mth.floor(cells.maxZ))))) {
+            BlockState state = ship.state(p); if (state.isAir()) continue;
+            for (AABB box : state.getCollisionShape(view, p).toAabbs()) {
+                AABB local = box.move(p.getX() - center.x, p.getY(), p.getZ() - center.z);
+                if (local.intersects(query)) result.add(Shapes.create(local));
+            }
+        }
+        return result;
+    }
+    private static ShipPose.Transform transform(Ship ship, ShipPose pose) { return pose == ship.pose ? ship.transform() : pose.transform(); }
     public static boolean supported(Ship ship, ShipPose pose, AABB entity) {
         AABB feet = new AABB(entity.minX + .03, entity.minY - .08, entity.minZ + .03, entity.maxX - .03, entity.minY + .001, entity.maxZ - .03);
-        return !shapes(ship, pose, feet).isEmpty();
+        return !localShapes(ship, localBox(transform(ship, pose), feet)).isEmpty();
     }
     /** Keeps an airborne entity in the ship frame only while real hull collision remains below its footprint. */
     public static boolean aboveHull(Ship ship, ShipPose pose, AABB entity) {
         AABB column = new AABB(entity.minX + .03, entity.minY - ATTACHMENT_HEIGHT, entity.minZ + .03,
                 entity.maxX - .03, entity.minY + .08, entity.maxZ - .03);
-        for (VoxelShape shape : shapes(ship, pose, column)) {
-            double top = shape.bounds().maxY;
+        for (VoxelShape shape : localShapes(ship, localBox(transform(ship, pose), column))) {
+            double top = shape.bounds().maxY + pose.y();
             if (top <= entity.minY + .08 && top >= entity.minY - ATTACHMENT_HEIGHT) return true;
         }
         return false;
@@ -119,20 +153,50 @@ public final class ShipCollision {
         if (entity.noPhysics || entity.isSpectator() || requested.lengthSqr() == 0 || entity instanceof dev.skydock.cargo.PodEntity
                 || entity instanceof dev.skydock.gun.AetherShot) return requested;
         AABB box = entity.getBoundingBox();
-        List<VoxelShape> shapes = new ArrayList<>(), landing = new ArrayList<>();
+        double reach = entity.maxUpStep() + .05;
         // Reaching EMBED_LIFT above the box finds any ceiling over a lifted box; the step-up needs no more than before.
-        AABB area = box.expandTowards(requested).inflate(entity.maxUpStep() + .05).expandTowards(0, EMBED_LIFT, 0);
+        AABB area = box.expandTowards(requested).inflate(reach).expandTowards(0, EMBED_LIFT, 0);
+        List<Frame> frames = new ArrayList<>();
         for (Ship ship : ShipManager.ships(entity.level())) {
-            List<VoxelShape> hull = shapes(ship, ship.pose, area);
-            shapes.addAll(hull);
-            if (ship.landingTicks > 0) landing.addAll(hull);
+            if (!ship.collisionWorldBounds().inflate(.05).intersects(area)) continue;
+            ShipPose.Transform transform = ship.transform();
+            AABB query = localBox(transform, box).expandTowards(toLocal(transform, requested)).inflate(reach).expandTowards(0, EMBED_LIFT, 0);
+            List<VoxelShape> hull = localShapes(ship, query);
+            if (!hull.isEmpty()) frames.add(new Frame(transform, hull, ship.landingTicks > 0));
         }
-        if (shapes.isEmpty()) return requested;
-        for (VoxelShape shape : entity.level().getBlockCollisions(entity, area)) shapes.add(shape);
-        return resolveMotion(box, requested, shapes, landing, entity.maxUpStep(), entity.onGround());
+        if (frames.isEmpty()) return requested;
+        List<VoxelShape> terrain = new ArrayList<>();
+        for (VoxelShape shape : entity.level().getBlockCollisions(entity, area)) terrain.add(shape);
+        return resolveFrames(box, requested, frames, terrain, entity.maxUpStep(), entity.onGround());
+    }
+    /** One hull near an entity: its pose, its pivot-relative shapes, and whether it is still in its {@link #LANDING_TICKS}. */
+    record Frame(ShipPose.Transform transform, List<VoxelShape> shapes, boolean landing) {}
+    private static Vec3 toLocal(ShipPose.Transform t, Vec3 v) { return new Vec3(t.cos() * v.x + t.sin() * v.z, v.y, -t.sin() * v.x + t.cos() * v.z); }
+    /**
+     * The motion every hull in {@code frames} and the {@code terrain} allow {@code box}. Each hull resolves the motion in its own
+     * frame, then terrain clips what is left. A clip can turn a slide along a turned wall into that wall, so the hulls see the
+     * clipped motion once more, and a motion terrain clips a second time keeps only its vertical part.
+     */
+    static Vec3 resolveFrames(AABB box, Vec3 requested, List<Frame> frames, List<VoxelShape> terrain, double maxUpStep, boolean onGround) {
+        Vec3 motion = requested;
+        for (int pass = 0; pass < 3; pass++) {
+            if (pass == 2) motion = new Vec3(0, motion.y, 0);
+            for (Frame frame : frames) motion = inFrame(box, motion, frame, maxUpStep, onGround);
+            Vec3 clipped = terrain.isEmpty() ? motion : resolve(box, motion, terrain);
+            if (clipped.equals(motion)) return motion;
+            motion = clipped;
+        }
+        return motion;
+    }
+    /** {@code motion} as {@code frame}'s hull allows it; a motion the hull leaves alone comes back exactly as given. */
+    private static Vec3 inFrame(AABB box, Vec3 motion, Frame frame, double maxUpStep, boolean onGround) {
+        ShipPose.Transform t = frame.transform();
+        Vec3 local = toLocal(t, motion);
+        Vec3 result = resolveMotion(localBox(t, box), local, frame.shapes(), frame.landing() ? frame.shapes() : List.of(), maxUpStep, onGround);
+        return result.equals(local) ? motion : new Vec3(t.cos() * result.x - t.sin() * result.z, result.y, t.sin() * result.x + t.cos() * result.z);
     }
     /**
-     * The motion {@code collide} allows {@code box}, given every hull and terrain shape near it and the shapes of hulls
+     * The motion one frame allows {@code box}, given every shape near it and the shapes of hulls
      * still in their {@link #LANDING_TICKS}. A hull that reached this client a few ticks late (after a long teleport)
      * finds the entity already sunk into its deck, where collision alone would let it fall on through; it is first set
      * back on the deck's top. The lift counts toward the motion asked for, so a move that already climbs out (the server
