@@ -34,4 +34,11 @@ class SightGlassTest {
         assertFalse(glass.due(6, 20), "back at the level sent, so nothing goes");
         assertTrue(glass.due(7, 30));
     }
+    @Test void aboardTheFirstLookIsSentToo() {
+        SightGlass glass = new SightGlass();
+        assertTrue(glass.dueAboard(5, 0), "players tracking a ship were sent no chunk, so a tank that starts ticking says its level");
+        assertFalse(glass.dueAboard(5, 1), "and then only changes go");
+        assertFalse(glass.dueAboard(6, 2), "held back by the gap");
+        assertTrue(glass.dueAboard(6, 10));
+    }
 }

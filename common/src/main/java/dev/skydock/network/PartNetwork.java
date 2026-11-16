@@ -15,11 +15,11 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * One-off events of a part aboard a launched ship (a bell rung, a cannon fired), sent to every player tracking the ship rather than
+ * Events of a part aboard a launched ship (a bell rung, a cannon fired, an Oil Tank's sight glass at a new level), sent to every player tracking the ship rather than
  * resending its hull. In the world the same ids travel as block events to the part's {@link dev.skydock.block.PartBlockEntity}.
  */
 public final class PartNetwork {
-    public static final int BELL = 1, CANNON_FIRE = 2;
+    public static final int BELL = 1, CANNON_FIRE = 2, OIL_LEVEL = 3;
     public static Consumer<PartEvent> clientReceiver = ignored -> {};
     private PartNetwork() {}
 
@@ -42,5 +42,10 @@ public final class PartNetwork {
     public static void send(MinecraftServer server, Ship ship, BlockPos cell, int event, int data) {
         PartEvent packet = new PartEvent(ship.id, cell.immutable(), event, data);
         for (ServerPlayer player : ShipNetwork.trackers(server, ship)) NetworkManager.sendToPlayer(player, packet);
+    }
+
+    /** Tells {@code player} alone, who has just been sent {@code ship}'s hull, the state {@code event} carries for the part at {@code cell}. */
+    public static void sendTo(ServerPlayer player, Ship ship, BlockPos cell, int event, int data) {
+        NetworkManager.sendToPlayer(player, new PartEvent(ship.id, cell.immutable(), event, data));
     }
 }

@@ -1,19 +1,24 @@
 package dev.skydock.engine;
 
 import dev.skydock.block.SkydockBlocks;
+import dev.skydock.network.PartNetwork;
+import dev.skydock.ship.Ship;
+import dev.skydock.ship.ShipManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 
 /**
  * An Oil Tank's 32,000 mB of one fuel oil, which turbines aboard draw once their own tanks run short. Buckets and pipes fill it; breaking
- * it loses the oil, as a cauldron loses its water. NBT {@code Fluid: {Id, Amount}}, also in the update tag for the sight glass.
+ * it loses the oil, as a cauldron loses its water. An empty-hand use reads it, and its sight glass shows its level. NBT {@code Fluid: {Id, Amount}}, also in the update tag for the sight glass.
  */
 public final class OilTankBlockEntity extends BlockEntity implements OilStore {
     public static final int CAPACITY = 32_000;
@@ -31,8 +36,28 @@ public final class OilTankBlockEntity extends BlockEntity implements OilStore {
     @Override public int fill(Fluid fluid, int mb, boolean simulate) { return tank.fill(fluid, mb, simulate); }
     @Override public int drain(int mb, boolean simulate) { return tank.drain(mb, simulate); }
 
-    /** One server tick: the sight glass reaches clients when the level it shows changed, at most every ten ticks. */
-    void serverTick() { glass.send(this, tank); }
+    /** The level the sight glass shows, 0 empty to {@link SightGlass#STEPS} full. */
+    public int glassLevel() { return SightGlass.level(tank.amount(), tank.capacity()); }
+
+    /**
+     * One server tick: the sight glass reaches clients when the level it shows changed, at most every ten ticks. Aboard a ship it goes
+     * to the players tracking the ship as a part event, since none of them watches the shipyard.
+     */
+    void serverTick() {
+        if (!(level instanceof ServerLevel server)) return;
+        if (!server.dimension().equals(ShipManager.SHIPYARD)) { glass.send(this, tank); return; }
+        if (!glass.dueAboard(glassLevel(), server.getGameTime())) return;
+        Ship ship = ShipManager.byYard(server.getServer(), worldPosition);
+        if (ship != null) PartNetwork.send(server.getServer(), ship, worldPosition.subtract(ship.yard), PartNetwork.OIL_LEVEL, glassLevel());
+    }
+
+    /** Tells {@code player}, who has just been sent {@code ship}'s whole hull, the level of every Oil Tank aboard. */
+    public static void sendLevels(ServerPlayer player, Ship ship) {
+        ServerLevel yard = player.getServer().getLevel(ShipManager.SHIPYARD);
+        if (yard == null) return;
+        for (BlockPos cell : ship.oilTankPositions())
+            if (yard.getBlockEntity(ship.yard.offset(cell)) instanceof OilTankBlockEntity tank) PartNetwork.sendTo(player, ship, cell, PartNetwork.OIL_LEVEL, tank.glassLevel());
+    }
 
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);

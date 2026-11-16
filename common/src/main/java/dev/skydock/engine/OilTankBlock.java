@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BucketItem;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -32,6 +34,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.List;
+import java.util.Locale;
 
 /** A drum of fuel oil aboard a ship; its sight glass looks out along {@code FACING}, toward whoever placed it. */
 public final class OilTankBlock extends HorizontalDirectionalBlock implements EntityBlock {
@@ -95,6 +98,31 @@ public final class OilTankBlock extends HorizontalDirectionalBlock implements En
         BlockState state = level.getBlockState(pos);
         level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
         return ItemInteractionResult.CONSUME;
+    }
+
+    /** A use with anything but a bucket reads the tank to the player, above the hotbar. */
+    @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (level.getBlockEntity(pos) instanceof OilTankBlockEntity tank) player.displayClientMessage(reading(tank), true);
+        return InteractionResult.CONSUME;
+    }
+
+    /** What {@code tank} holds, as a use reads it out: its oil's name and its amount against its capacity, or that it is empty. */
+    static Component reading(OilStore tank) {
+        String capacity = thousands(tank.capacity());
+        if (tank.amount() <= 0 || tank.fluid() == Fluids.EMPTY) return Component.translatable("message.skydock.oil_tank_empty", capacity);
+        return Component.translatable("message.skydock.oil_tank_level", name(tank.fluid()), thousands(tank.amount()), capacity);
+    }
+
+    private static String thousands(int mb) { return String.format(Locale.ROOT, "%,d", mb); }
+
+    /** A fluid's name: its block's, else its bucket's, else plain "Oil", since the loader's own fluid names are out of this module's reach. */
+    private static Component name(Fluid fluid) {
+        Block block = fluid.defaultFluidState().createLegacyBlock().getBlock();
+        if (block != Blocks.AIR) return block.getName();
+        Item bucket = fluid.getBucket();
+        if (bucket != Items.AIR) return bucket.getDescription();
+        return Component.translatable("message.skydock.oil_tank_unnamed");
     }
 
     /**

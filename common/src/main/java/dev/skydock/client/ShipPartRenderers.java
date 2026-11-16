@@ -10,6 +10,7 @@ import dev.skydock.client.part.BrassConduitRenderer;
 import dev.skydock.client.part.EngineRenderer;
 import dev.skydock.client.part.EngineTelegraphRenderer;
 import dev.skydock.client.part.FuelBunkerRenderer;
+import dev.skydock.client.part.OilTankRenderer;
 import dev.skydock.client.part.HarbourBeaconRenderer;
 import dev.skydock.client.part.InstrumentPanelRenderer;
 import dev.skydock.client.part.NameplateRenderer;
@@ -75,6 +76,7 @@ public final class ShipPartRenderers {
         SkydockBlocks.RUDDER_FIN.listen(block -> register(block, new RudderFinRenderer()));
         SkydockBlocks.STABILISER.listen(block -> register(block, new StabiliserRenderer()));
         SkydockBlocks.FUEL_BUNKER.listen(block -> register(block, new FuelBunkerRenderer()));
+        SkydockBlocks.OIL_TANK.listen(block -> register(block, new OilTankRenderer()));
         SkydockBlocks.SPEED_PENNANT.listen(block -> register(block, new SpeedPennantRenderer()));
         SkydockBlocks.BRASS_CONDUIT.listen(block -> register(block, new BrassConduitRenderer()));
         SkydockBlocks.BOARDING_RAMP.listen(block -> register(block, new BoardingRampRenderer()));
@@ -95,6 +97,7 @@ public final class ShipPartRenderers {
         SkydockBlocks.HARBOUR_BEACON.listen(block -> register(block, new HarbourBeaconRenderer()));
         SkydockBlocks.PART_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.FUEL_BUNKER_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
+        SkydockBlocks.OIL_TANK_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.ENGINE_CONTROLLER_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.NAMEPLATE_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));
         SkydockBlocks.CANNON_ENTITY.listen(type -> BlockEntityRendererRegistry.register(type, PartBlockEntityRenderer::new));

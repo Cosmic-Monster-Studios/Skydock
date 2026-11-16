@@ -6,9 +6,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 /**
  * When a tank's sight glass is sent to clients: only when the level it shows (sixteenths, empty only when empty) differs from the
  * level last sent, and at most every {@value #GAP} ticks. A change held back goes once the gap has passed, with no further change.
+ * In the world the level travels in the block entity's update; aboard a ship, as a part event to the players tracking it.
  */
-final class SightGlass {
-    static final int STEPS = 16, GAP = 10;
+public final class SightGlass {
+    public static final int STEPS = 16;
+    static final int GAP = 10;
     private int shown = -1;
     private long sentAt = Long.MIN_VALUE / 2;
 
@@ -16,6 +18,14 @@ final class SightGlass {
     static int level(int amount, int capacity) {
         if (amount <= 0 || capacity <= 0) return 0;
         return Math.clamp((long) Math.ceil(amount * (double) STEPS / capacity), 1, STEPS);
+    }
+
+    /**
+     * {@link #due} for a tank aboard a ship, whose players were sent no chunk to learn its level from: the first call is due too.
+     */
+    boolean dueAboard(int level, long now) {
+        if (shown < 0) { shown = level; sentAt = now; return true; }
+        return due(level, now);
     }
 
     /** Sends {@code be}'s update to the players watching it when {@link #due} for {@code tank}'s level now. */
