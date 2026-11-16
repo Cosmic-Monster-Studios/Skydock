@@ -15,7 +15,8 @@ public final class GunRules {
     public static final GameRules.Key<GameRules.BooleanValue> PVP_RULE =
             GameRules.register("skydockShipPvp", GameRules.Category.MISC, GameRules.BooleanValue.create(false));
     public static final ResourceKey<DamageType> SHOT = ResourceKey.create(Registries.DAMAGE_TYPE, Skydock.id("aether_shot"));
-    public static final float DAMAGE = 8;
+    /** What the deck cannon's shot does to a creature unless a mass file says otherwise. */
+    public static final float DAMAGE = (float) dev.skydock.data.WeaponRules.DEFAULT.creatureDamage();
 
     private GunRules() {}
 

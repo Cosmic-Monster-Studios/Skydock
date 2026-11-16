@@ -147,7 +147,8 @@ public final class PilotFire {
         if (cannon.charges() <= 0) return Shot.EMPTY;
         if (!CannonAim.ready(now, cannon.lastFired, CannonAim.RELOAD)) return Shot.RELOADING;
         Vec3 muzzle = ship.blockToWorld(muzzle(cell, dir));
-        AetherShot shot = AetherShot.fire(world, muzzle, ShipPose.rotate(dir, ship.pose.yaw()), ship.velocity, ship.id, player, null);
+        AetherShot shot = AetherShot.fire(world, muzzle, ShipPose.rotate(dir, ship.pose.yaw()), ship.velocity, ship.id, player, null,
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(ship.state(cell).getBlock()));
         if (shot == null) return Shot.CAPPED;
         cannon.takeCharge();
         cannon.lastFired = now;

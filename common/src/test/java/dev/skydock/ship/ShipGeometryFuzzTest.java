@@ -247,16 +247,18 @@ class ShipGeometryFuzzTest {
 
     // ---------------------------------------------------------------- collision damage
 
-    @Test void impactBudgetsGrowWithSpeedAndMassAndStayCapped() {
-        Fuzz.check("ShipDamage.budget", 20000, (r, log) -> {
-            dev.skydock.data.CollisionRules rules = new dev.skydock.data.CollisionRules(1 + r.nextDouble() * 5, .1 + r.nextDouble() * 5, r.nextDouble() * 10, r.nextInt(4097), r.nextDouble() * 5, r.nextBoolean());
+    @Test void impactEnergyGrowsWithSpeedAndMass() {
+        Fuzz.check("ShipDamage.energy", 20000, (r, log) -> {
+            dev.skydock.data.CollisionRules rules = new dev.skydock.data.CollisionRules(1 + r.nextDouble() * 5, .1 + r.nextDouble() * 5, .001 + r.nextDouble() * 1e5, r.nextInt(4097), r.nextDouble() * 5, r.nextBoolean(), r.nextDouble() * 5, r.nextInt(1025));
             double speed = (r.nextDouble() - .2) * 40, mass = r.nextDouble() * Fuzz.pick(r, 1e3, 1e5, 2.5e6);
             log.append(rules).append(' ').append(speed).append(' ').append(mass);
-            int budget = ShipDamage.budget(rules, speed, mass);
-            assertTrue(budget >= 0 && budget <= rules.maxBlocks(), "budget " + budget);
-            if (speed > 0 && rules.maxBlocks() > 0) assertTrue(budget >= 1, "any impact over the safe speed may break a block");
-            assertTrue(ShipDamage.budget(rules, speed + r.nextDouble(), mass) >= budget, "faster breaks no fewer");
-            assertTrue(ShipDamage.budget(rules, speed, mass * 2) >= budget, "heavier breaks no fewer");
+            double points = ShipDamage.points(rules, ShipDamage.energy(mass, speed));
+            assertTrue(points >= 0 && Double.isFinite(points), "points " + points);
+            if (speed > 0 && mass > 0) assertTrue(points > 0, "any impact over the safe speed carries energy");
+            assertTrue(ShipDamage.energy(mass, speed + r.nextDouble()) >= ShipDamage.energy(mass, speed), "faster carries no less");
+            assertTrue(ShipDamage.energy(mass * 2, speed) >= ShipDamage.energy(mass, speed), "heavier carries no less");
+            double scale = ShipDamage.ploughScale(speed + rules.minSpeed(), rules.minSpeed(), r.nextDouble() * 2 * points, points);
+            assertTrue(scale > 0 && scale <= 1, "ploughing only ever slows: " + scale);
             float hardness = (float) (r.nextDouble() * 60 - 1);
             if (ShipDamage.breaks(rules, speed, hardness)) assertTrue(ShipDamage.breaks(rules, speed + 1, hardness), "a faster impact breaks what a slower one did");
             assertFalse(ShipDamage.breaks(rules, speed, -1), "unbreakable blocks never break");

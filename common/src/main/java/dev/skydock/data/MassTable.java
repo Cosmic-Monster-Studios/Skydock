@@ -20,6 +20,7 @@ public final class MassTable extends SimpleJsonResourceReloadListener {
     private static int blocksPerCell = 128;
     private static Map<String, Integer> caps = Map.of();
     private static CollisionRules collision = CollisionRules.DEFAULT;
+    private static Map<ResourceLocation, WeaponRules> weapons = Map.of();
     /** Whether a block id in a rule file names a real block; tests widen it for blocks that are not registered outside the game. */
     static Predicate<ResourceLocation> knownBlock = BuiltInRegistries.BLOCK::containsKey;
     public MassTable() { super(new Gson(), "skydock_mass"); }
@@ -46,6 +47,7 @@ public final class MassTable extends SimpleJsonResourceReloadListener {
     static void apply(Map<ResourceLocation, JsonElement> files, Supplier<JsonElement> bundled) {
         Map<ResourceLocation, Double> next = new HashMap<>(), nextLifts = new HashMap<>();
         Map<String, Integer> nextCaps = new HashMap<>();
+        Map<ResourceLocation, WeaponRules> nextWeapons = new HashMap<>();
         double nextDefault = 10, nextLift = 1000; int nextSlice = 128;
         CollisionRules nextCollision = CollisionRules.DEFAULT;
         Map<ResourceLocation, JsonElement> ordered = new TreeMap<>(files);
@@ -83,7 +85,12 @@ public final class MassTable extends SimpleJsonResourceReloadListener {
                         if (json.getAsJsonObject("dock_caps").has(tier.key())) fileCaps.put(tier.key(),
                                 (int) Math.min(24576, positive(json.getAsJsonObject("dock_caps").get(tier.key()).getAsInt())));
                     }
-                    next.putAll(fileMasses); nextLifts.putAll(fileLifts); nextCaps.putAll(fileCaps);
+                    Map<ResourceLocation, WeaponRules> fileWeapons = new HashMap<>();
+                    if (json.has("weapons")) for (var e : json.getAsJsonObject("weapons").entrySet()) {
+                        ResourceLocation id = ResourceLocation.parse(e.getKey());
+                        fileWeapons.put(id, WeaponRules.parse(e.getValue().getAsJsonObject(), nextWeapons.getOrDefault(id, WeaponRules.DEFAULT)));
+                    }
+                    next.putAll(fileMasses); nextLifts.putAll(fileLifts); nextCaps.putAll(fileCaps); nextWeapons.putAll(fileWeapons);
                     nextDefault = fileDefault; nextLift = fileLift; nextSlice = fileSlice; nextCollision = fileCollision;
                     break;
                 } catch (RuntimeException ex) {
@@ -97,8 +104,11 @@ public final class MassTable extends SimpleJsonResourceReloadListener {
         }
         masses = Map.copyOf(next); lifts = Map.copyOf(nextLifts); caps = Map.copyOf(nextCaps);
         defaultMass = nextDefault; liftPerCell = nextLift; blocksPerCell = nextSlice; collision = nextCollision;
+        weapons = Map.copyOf(nextWeapons);
     }
     public static CollisionRules collision() { return collision; }
+    /** The rules of the weapon {@code id} names; a weapon no file lists strikes as the deck cannon does. */
+    public static WeaponRules weapon(ResourceLocation id) { return weapons.getOrDefault(id, WeaponRules.DEFAULT); }
     private static double positive(double value) {
         if (!Double.isFinite(value) || value <= 0 || value > 1e9) throw new IllegalArgumentException("Value must be finite, positive, and at most 1,000,000,000");
         return value;

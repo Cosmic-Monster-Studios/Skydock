@@ -700,7 +700,7 @@ public final class PirateBrain implements Autopilot.Controller {
             float[] look = jittered(facing, local, (random.nextDouble() * 2 - 1) * spread, (random.nextDouble() * 2 - 1) * spread);
             Vec3 dir = ShipPose.rotate(Vec3.directionFromRotation(look[1], look[0]), ship.pose.yaw());
             Vec3 muzzle = from.add(dir.scale(MUZZLE));
-            if (AetherShot.fire(level, muzzle, dir, ship.velocity, ship.id, null, target.id) == null) { retry.put(cell, retryAt(now, last, interval)); continue; }
+            if (AetherShot.fire(level, muzzle, dir, ship.velocity, ship.id, null, target.id, AetherShot.CANNON) == null) { retry.put(cell, retryAt(now, last, interval)); continue; }
             fired.put(cell, now);
             retry.remove(cell);
             level.playSound(null, muzzle.x, muzzle.y, muzzle.z, SkydockSounds.CANNON_FIRE.get(), SoundSource.NEUTRAL, 1f, .9f + random.nextFloat() * .2f);

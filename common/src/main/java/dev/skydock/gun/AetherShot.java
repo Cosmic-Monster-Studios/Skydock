@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -42,7 +43,10 @@ public final class AetherShot extends Entity {
     public static final int MAX_LIVE = 64;
     /** The shots in flight on the server, across every level; each level holds at most {@link #MAX_LIVE}. */
     private static final Set<AetherShot> LIVE = new HashSet<>();
+    /** The deck cannon's weapon id; every shot strikes by the rules the mass files give its weapon. */
+    public static final ResourceLocation CANNON = dev.skydock.Skydock.id("aether_cannon");
     private UUID ship = new UUID(0, 0), shooter, hunted;
+    private ResourceLocation weapon = CANNON;
     private double travelled;
 
     public AetherShot(EntityType<? extends AetherShot> type, Level level) {
@@ -53,9 +57,10 @@ public final class AetherShot extends Entity {
 
     /**
      * Fires a shot from {@code from} along {@code direction} at {@link CannonAim#SPEED} blocks a tick plus the firing ship's velocity.
-     * Returns null, firing nothing, when the level already holds {@link #MAX_LIVE} shots.
+     * The shot strikes as {@code weapon}'s rules say. Returns null, firing nothing, when the level already holds {@link #MAX_LIVE} shots.
      */
-    public static AetherShot fire(ServerLevel world, Vec3 from, Vec3 direction, Vec3 shipVelocity, UUID firingShip, ServerPlayer shooter, UUID hunted) {
+    public static AetherShot fire(ServerLevel world, Vec3 from, Vec3 direction, Vec3 shipVelocity, UUID firingShip, ServerPlayer shooter, UUID hunted,
+                                  ResourceLocation weapon) {
         LIVE.removeIf(Entity::isRemoved);
         int live = 0;
         for (AetherShot shot : LIVE) if (shot.level() == world) live++;
@@ -64,6 +69,7 @@ public final class AetherShot extends Entity {
         shot.ship = firingShip;
         shot.shooter = shooter == null ? null : shooter.getUUID();
         shot.hunted = hunted;
+        shot.weapon = weapon;
         shot.setPos(from);
         Vec3 velocity = direction.normalize().scale(CannonAim.SPEED).add(shipVelocity);
         shot.setDeltaMovement(velocity);
@@ -137,7 +143,7 @@ public final class AetherShot extends Entity {
                 // A pirate credits the cells a player's shot removed, not the armour it only dented.
                 boolean credits = player != null && target.kind != ShipKind.PLAYER;
                 int before = credits ? dev.skydock.pirate.PirateDirector.cells(target) : 0;
-                ShipDamage.strike(server, world, target, hit.cell(), delta.normalize(), ShipDamage.strikeRules(target));
+                ShipDamage.strike(server, world, target, hit.cell(), delta.normalize(), ShipDamage.strikeRules(target, dev.skydock.data.MassTable.weapon(weapon)));
                 if (credits) dev.skydock.pirate.PirateDirector.credit(server, target, player.getUUID(), before - dev.skydock.pirate.PirateDirector.cells(target));
             }
             GunNetwork.send(world, point, new GunNetwork.Impact(target.id, target.worldToBlock(point), GunNetwork.HULL));
@@ -145,7 +151,7 @@ public final class AetherShot extends Entity {
             point = p.add(delta.normalize().scale(creatureAt));
             if (!orphaned && GunRules.mayHurt(collision, false, hunted != null, hunted != null && onShip(creature.getEntity(), ShipManager.get(server, hunted)))) {
                 Holder<DamageType> type = world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolder(GunRules.SHOT).orElse(null);
-                if (type != null) creature.getEntity().hurt(new DamageSource(type, this, player), GunRules.DAMAGE);
+                if (type != null) creature.getEntity().hurt(new DamageSource(type, this, player), (float) dev.skydock.data.MassTable.weapon(weapon).creatureDamage());
             }
             GunNetwork.send(world, point, new GunNetwork.Impact(null, point, GunNetwork.CREATURE));
         } else {
@@ -184,11 +190,14 @@ public final class AetherShot extends Entity {
         if (shooter != null) tag.putUUID("Shooter", shooter);
         if (hunted != null) tag.putUUID("Hunted", hunted);
         tag.putDouble("Travelled", travelled);
+        tag.putString("Weapon", weapon.toString());
     }
     @Override protected void readAdditionalSaveData(CompoundTag tag) {
         if (tag.hasUUID("Ship")) ship = tag.getUUID("Ship");
         shooter = tag.hasUUID("Shooter") ? tag.getUUID("Shooter") : null;
         hunted = tag.hasUUID("Hunted") ? tag.getUUID("Hunted") : null;
         travelled = tag.getDouble("Travelled");
+        ResourceLocation saved = ResourceLocation.tryParse(tag.getString("Weapon"));
+        weapon = saved == null || tag.getString("Weapon").isEmpty() ? CANNON : saved;
     }
 }

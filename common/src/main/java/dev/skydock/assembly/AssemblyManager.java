@@ -16,10 +16,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ambient.AmbientCreature;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.Npc;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
@@ -27,6 +32,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
@@ -113,17 +119,48 @@ public final class AssemblyManager {
     }
 
     /**
-     * Things that can move out of the way on their own, so a running assembly waits for them rather than failing. Monsters
-     * and bats that spawned in the half-built hull's dark are removed instead, so they never stall it.
+     * What holds a build up: players, kept mobs (named, tamed, leashed, ridden, persistent, villagers), vehicles and fixtures.
+     * Monsters and bats that spawned in the half-built hull's dark are removed, any other wild mob is set down just outside
+     * the footprint, and loose items, experience and spent projectiles are ignored, so none of those stall it.
      */
     private static String occupant(ServerLevel level, AABB footprint) {
         for (Entity entity : level.getEntities((Entity) null, footprint, entity -> !entity.isSpectator())) {
-            if (entity instanceof Mob mob && clearable(mob.getClass(), mob.isPersistenceRequired(), mob.hasCustomName())) { mob.discard(); continue; }
+            if (entity instanceof ItemEntity || entity instanceof ExperienceOrb || entity instanceof Projectile) continue;
+            if (entity instanceof Mob mob) {
+                if (clearable(mob.getClass(), mob.isPersistenceRequired(), mob.hasCustomName())) { mob.discard(); continue; }
+                boolean owned = mob instanceof OwnableEntity pet && pet.getOwnerUUID() != null;
+                boolean tethered = mob.isLeashed() || mob.isVehicle() || mob.isPassenger();
+                if (stray(mob.getClass(), mob.isPersistenceRequired(), mob.hasCustomName(), owned, tethered) && moveOut(level, mob, footprint)) continue;
+            }
             return "error.skydock.assembly_entities";
         }
         for (Ship ship : ShipManager.ships(level)) if (ship.pose.toWorld(ship.hullBounds()).intersects(footprint))
             return "error.skydock.assembly_ship";
         return null;
+    }
+
+    /** A wild mob nobody keeps: an animal, a fish, another mod's insect. It is moved out of a build's way rather than waited on. */
+    static boolean stray(Class<?> type, boolean persistent, boolean named, boolean owned, boolean tethered) {
+        return Mob.class.isAssignableFrom(type) && !Npc.class.isAssignableFrom(type) && !persistent && !named && !owned && !tethered;
+    }
+
+    /** Sets {@code mob} on the ground just past the nearest side of the footprint that has standing room; false when no side does. */
+    private static boolean moveOut(ServerLevel level, Mob mob, AABB footprint) {
+        double x = mob.getX(), z = mob.getZ(), gap = mob.getBbWidth() / 2 + 1;
+        double[][] spots = {{footprint.minX - gap, z}, {footprint.maxX + gap, z}, {x, footprint.minZ - gap}, {x, footprint.maxZ + gap}};
+        java.util.Arrays.sort(spots, java.util.Comparator.comparingDouble(spot -> (spot[0] - x) * (spot[0] - x) + (spot[1] - z) * (spot[1] - z)));
+        for (double[] spot : spots) {
+            BlockPos column = BlockPos.containing(spot[0], 0, spot[1]);
+            if (!level.isLoaded(column)) continue;
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
+            if (y <= level.getMinBuildHeight()) continue; // open sky below: nothing to stand on
+            AABB box = mob.getDimensions(mob.getPose()).makeBoundingBox(spot[0], y, spot[1]);
+            if (box.intersects(footprint) || !level.noCollision(mob, box)) continue;
+            mob.getNavigation().stop();
+            mob.teleportTo(spot[0], y, spot[1]);
+            return true;
+        }
+        return false;
     }
 
     public static boolean start(ServerPlayer player, DockBlockEntity dock) {

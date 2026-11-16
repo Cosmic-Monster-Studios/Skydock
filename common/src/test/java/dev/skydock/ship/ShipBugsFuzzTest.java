@@ -4,6 +4,8 @@ import dev.skydock.data.CollisionRules;
 import dev.skydock.data.DockTier;
 import dev.skydock.fuzz.Fuzz;
 import dev.skydock.fuzz.NbtFuzz;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -76,18 +78,22 @@ class ShipBugsFuzzTest {
     }
 
     /**
-     * ShipDamage.budget adds 1 to {@code (int) Math.floor(...)}, which saturates at Integer.MAX_VALUE for a fast, heavy hull with
-     * a high {@code blocks_per_speed}; the sum wraps to Integer.MIN_VALUE and the budget comes out negative, so damageHull breaks
-     * nothing for the hardest impacts. Every input is one the mass rules loader accepts (blocks_per_speed up to 1e6, block masses up
-     * to 1e9). Minimal reproducer: budget(rules with blocks_per_speed 1e6, excess speed 20, mass 1e10) == Integer.MIN_VALUE.
+     * The old block budget wrapped negative for a fast, heavy hull. The energy that replaced it is a double: for every mass and rule the
+     * loader accepts it stays finite and never negative, and the crush it pays for never breaks more than {@code max_blocks}.
      */
-    @Test void impactBudgetsNeverGoNegativeForAcceptedRules() {
-        Fuzz.check("ShipDamage.budget overflow", 5000, (r, log) -> {
-            CollisionRules rules = new CollisionRules(3, 1.5, Fuzz.pick(r, 1.0, 1e3, 1e6, r.nextDouble() * 1e6), 1 + r.nextInt(4096), 1, true);
+    @Test void impactEnergyNeverGoesNegativeOrBreaksMoreThanTheCap() {
+        Map<BlockPos, BlockState> hull = new java.util.HashMap<>();
+        for (BlockPos p : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(5, 5, 5))) hull.put(p.immutable(), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
+        Fuzz.check("ShipDamage.energy", 3000, (r, log) -> {
+            CollisionRules rules = new CollisionRules(3, 1.5, Fuzz.pick(r, 1e-3, 1.0, 4000.0, 1e6), 1 + r.nextInt(300), 1, true, 2, 64);
             double speed = r.nextDouble() * 40, mass = Fuzz.pick(r, 1e4, 1e8, 1e10, r.nextDouble() * DockTier.DREADNOUGHT.defaultCap * 1e9);
-            log.append("blocks_per_speed=").append(rules.blocksPerSpeed()).append(" max_blocks=").append(rules.maxBlocks()).append(" speed=").append(speed).append(" mass=").append(mass);
-            int budget = ShipDamage.budget(rules, speed, mass);
-            assertTrue(budget >= 0 && budget <= rules.maxBlocks(), "budget " + budget);
+            log.append("energy_per_toughness=").append(rules.energyPerToughness()).append(" max_blocks=").append(rules.maxBlocks()).append(" speed=").append(speed).append(" mass=").append(mass);
+            double points = ShipDamage.points(rules, ShipDamage.energy(mass, speed));
+            assertTrue(points >= 0 && !Double.isNaN(points), "points " + points);
+            double share = ShipDamage.ramEnergy(mass, Fuzz.pick(r, 1.0, 1e4, 1e13), speed);
+            assertTrue(share >= 0 && share <= ShipDamage.energy(mass, speed), "share " + share);
+            int broken = ShipDamage.crumple(hull, List.of(new BlockPos(r.nextInt(6), r.nextInt(6), 5)), new net.minecraft.world.phys.Vec3(0, 0, 1), points, rules.maxBlocks(), s -> 2).size();
+            assertTrue(broken <= rules.maxBlocks() && broken <= hull.size(), "broken " + broken);
         });
     }
 }

@@ -28,15 +28,16 @@ class StrikeTest {
         for (BlockPos p : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(4, 4, 4))) hull.put(p.immutable(), PLANK);
         return hull;
     }
-    private static List<BlockPos> strike(Map<BlockPos, BlockState> hull, BlockPos hit, int budget) {
-        return ShipDamage.strikeCells(hull, hit, new Vec3(0, 0, 1), 1.5, budget, HARDNESS, 4, s -> s.is(Blocks.NETHERITE_BLOCK));
+    private static List<BlockPos> strike(Map<BlockPos, BlockState> hull, BlockPos hit, int budget) { return strike(hull, hit, budget, 6); }
+    private static List<BlockPos> strike(Map<BlockPos, BlockState> hull, BlockPos hit, int budget, double damage) {
+        return ShipDamage.strikeCells(hull, hit, new Vec3(0, 0, 1), 1.5, budget, damage, HARDNESS, s -> s.is(Blocks.NETHERITE_BLOCK));
     }
 
     @Test void aShotBreaksThreeCellsNearestFirstAndDeeperOnTies() {
         assertEquals(List.of(HIT, new BlockPos(2, 2, 1), new BlockPos(2, 1, 0)), strike(cube(), HIT, 3));
     }
     @Test void theStrikeStaysWithinOneAndAHalfBlocks() {
-        List<BlockPos> all = strike(cube(), new BlockPos(2, 2, 2), 100);
+        List<BlockPos> all = strike(cube(), new BlockPos(2, 2, 2), 100, 1000);
         assertEquals(19, all.size(), "the hit cell, six face and twelve edge neighbours");
         assertFalse(all.contains(new BlockPos(3, 3, 3)), "a corner neighbour is 1.73 away");
     }
@@ -44,7 +45,17 @@ class StrikeTest {
         Map<BlockPos, BlockState> hull = cube(); hull.put(new BlockPos(2, 2, 1), IRON);
         assertEquals(List.of(HIT), strike(hull, HIT, 3), "iron (5) behind the hit ends the walk");
         hull.put(HIT, IRON);
-        assertEquals(List.of(), strike(hull, HIT, 3), "a hard hit cell breaks nothing");
+        assertEquals(List.of(HIT), strike(hull, HIT, 3), "the cannon's 6 points pay for an iron hit cell and nothing after it");
+        assertEquals(List.of(), strike(hull, HIT, 3, 4), "a weaker weapon leaves it whole");
+    }
+    @Test void aShotSpendsItsDamageCellByCell() {
+        assertEquals(1, strike(cube(), HIT, 3, 2).size(), "2 points pay for one plank");
+        assertEquals(1, strike(cube(), HIT, 3, 3.9).size());
+        assertEquals(2, strike(cube(), HIT, 3, 4).size());
+        assertEquals(0, strike(cube(), HIT, 3, 1.9).size(), "a shot too weak for the hit cell breaks nothing");
+        assertEquals(8, strike(cube(), HIT, 8, 1000).size(), "a heavy gun is still held to its cell count");
+        Map<BlockPos, BlockState> canvas = cube(); canvas.replaceAll((p, s) -> Blocks.OAK_LEAVES.defaultBlockState());
+        assertEquals(3, strike(canvas, HIT, 3, .75).size(), "a soft cell costs its hardness, never under a quarter point");
     }
     @Test void anUnbreakableBlockShieldsWhatLiesBehindIt() {
         Map<BlockPos, BlockState> hull = cube(); hull.put(new BlockPos(2, 2, 1), Blocks.BEDROCK.defaultBlockState());
@@ -55,10 +66,10 @@ class StrikeTest {
     @Test void anNpcHullsLootChestIsPassedOverLikeTheHelm() {
         Map<BlockPos, BlockState> hull = cube(); hull.put(HIT, Blocks.CHEST.defaultBlockState());
         ToDoubleFunction<BlockState> npc = s -> ShipDamage.strikeHardness(s, ShipDamage.spared(ShipKind.PIRATE, h -> h.is(Blocks.LECTERN)));
-        List<BlockPos> cells = ShipDamage.strikeCells(hull, HIT, new Vec3(0, 0, 1), 1.5, 3, npc, 4, s -> false);
+        List<BlockPos> cells = ShipDamage.strikeCells(hull, HIT, new Vec3(0, 0, 1), 1.5, 3, 6, npc, s -> false);
         assertFalse(cells.contains(HIT), "the loot chest stays"); assertEquals(3, cells.size(), "the shot takes the cells round it instead");
         ToDoubleFunction<BlockState> player = s -> ShipDamage.strikeHardness(s, ShipDamage.spared(ShipKind.PLAYER, h -> h.is(Blocks.LECTERN)));
-        assertTrue(ShipDamage.strikeCells(hull, HIT, new Vec3(0, 0, 1), 1.5, 3, player, 4, s -> false).contains(HIT), "a player's chest breaks as before");
+        assertTrue(ShipDamage.strikeCells(hull, HIT, new Vec3(0, 0, 1), 1.5, 3, 6, player, s -> false).contains(HIT), "a player's chest breaks as before");
         assertTrue(ShipDamage.spared(ShipKind.PIRATE, h -> h.is(Blocks.LECTERN)).test(HELM), "the helm stays on both");
         assertFalse(ShipDamage.spared(ShipKind.PIRATE, h -> h.is(Blocks.LECTERN)).test(Blocks.BARREL.defaultBlockState()), "a barrel is no loot chest");
     }
@@ -73,7 +84,7 @@ class StrikeTest {
         assertEquals(List.of(new BlockPos(2, 2, 1), new BlockPos(2, 1, 0), new BlockPos(1, 2, 0)), strike(hull, HIT, 3));
     }
     @Test void playerHullsUseTheSpecRules() {
-        assertEquals(new ShipDamage.StrikeRules(3, 1.5, 4, true, false), ShipDamage.strikeRules(new Ship()));
+        assertEquals(new ShipDamage.StrikeRules(6, 3, 1.5, 1, true, false), ShipDamage.strikeRules(new Ship()));
     }
     private static Ship pirate() {
         Ship ship = new Ship(); ship.kind = ShipKind.PIRATE; ship.tier = dev.skydock.data.DockTier.BRIG;
@@ -84,15 +95,20 @@ class StrikeTest {
     }
     private static Ship playerShip() { Ship ship = pirate(); ship.kind = ShipKind.PLAYER; return ship; }
     @Test void pirateHullsAlwaysTakeStrikesAndDropNothing() {
-        assertEquals(new ShipDamage.StrikeRules(3, 1.5, 4, false, true), ShipDamage.strikeRules(pirate()));
-        assertEquals(new ShipDamage.StrikeRules(3, 1.5, 4, true, false), ShipDamage.strikeRules(playerShip()), "unchanged for players");
+        assertEquals(new ShipDamage.StrikeRules(6, 3, 1.5, 1, false, true), ShipDamage.strikeRules(pirate()));
+        assertEquals(new ShipDamage.StrikeRules(6, 3, 1.5, 1, true, false), ShipDamage.strikeRules(playerShip()), "unchanged for players");
+    }
+    @Test void aHeavierWeaponStrikesByItsOwnRules() {
+        dev.skydock.data.WeaponRules heavy = new dev.skydock.data.WeaponRules(40, 2.5, 12, 2, 20);
+        assertEquals(new ShipDamage.StrikeRules(40, 12, 2.5, 2, true, false), ShipDamage.strikeRules(playerShip(), heavy));
+        assertEquals(new ShipDamage.StrikeRules(40, 12, 2.5, 2, false, true), ShipDamage.strikeRules(pirate(), heavy));
     }
     @Test void aShipThatCannotBeEditedIsNeverStruck() {
         // The gate comes first, so neither the server nor the world is read.
         Ship moving = new Ship(); moving.phase = "launching";
         assertEquals(0, ShipDamage.strike(null, null, moving, HIT, new Vec3(0, 0, 1), ShipDamage.strikeRules(moving)));
         Ship lost = new Ship(); lost.yardLost = true;
-        assertEquals(0, ShipDamage.strike(null, null, lost, HIT, new Vec3(0, 0, 1), new ShipDamage.StrikeRules(3, 1.5, 4, true, true)));
+        assertEquals(0, ShipDamage.strike(null, null, lost, HIT, new Vec3(0, 0, 1), new ShipDamage.StrikeRules(6, 3, 1.5, 1, true, true)));
     }
     @Test void struckShipsAreRefreshedOncePerTick() throws IOException {
         ShipDamage.clear();

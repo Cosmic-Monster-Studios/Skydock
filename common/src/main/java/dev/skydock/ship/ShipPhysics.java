@@ -144,6 +144,13 @@ public final class ShipPhysics {
             ShipPose next = new ShipPose(ship.pose.x() + velocity.x / steps, ship.pose.y() + velocity.y / steps,
                     ship.pose.z() + velocity.z / steps, ship.pose.yaw() + turn / steps);
             if (!clear && collides(world, ship, next, terrain == Terrain.SOLID, neighbors, inside)) {
+                // With terrain damage on, a fast hull breaks the soft blocks it meets; if that clears the way it flies on, slower.
+                double ploughed = terrain == Terrain.SOLID ? ShipDamage.plough(world, ship, next, velocity, turn) : 0;
+                if (ploughed > 0 && !collides(world, ship, next, true, neighbors, inside)) {
+                    velocity = ShipDamage.ploughed(ship, velocity, turn, ploughed);
+                    ship.pose = next;
+                    continue;
+                }
                 Vec3 impact = velocity;
                 // Classified before the resets; ship.pose is still the pose the ship comes to rest at.
                 List<BlockPos> skids = skidContacts(world, ship, next, impact, arc, neighbors);
@@ -151,7 +158,7 @@ public final class ShipPhysics {
                 ship.telegraph = Telegraph.STOP;
                 ship.holdAltitude = ship.headingLock = Double.NaN;
                 if (skids != null) { if (!ship.landed) settle(world, ship, ship.pose, skids); ship.landed = true; ship.blocked = false; Autopilot.touchedDown(server, ship); }
-                else { Autopilot.collided(server, ship); ShipDamage.impact(server, world, ship, next, impact, turn, neighbors); }
+                else { Autopilot.collided(server, ship); ShipDamage.impact(server, world, ship, next, impact, turn, neighbors, ploughed); }
                 break;
             }
             ship.pose = next;

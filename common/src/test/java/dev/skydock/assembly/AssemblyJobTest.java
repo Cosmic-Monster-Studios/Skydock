@@ -79,6 +79,19 @@ class AssemblyJobTest {
                 "a paid build with no escrow still cannot place a block");
     }
 
+    /** Wild animals and other mods' creatures are moved out of a build's way; a pet, a villager or a kept, named or ridden mob still pauses it. */
+    @Test void onlyWildUnkeptMobsAreMovedOutOfTheFootprint() {
+        assertTrue(AssemblyManager.stray(net.minecraft.world.entity.animal.Cow.class, false, false, false, false));
+        assertTrue(AssemblyManager.stray(net.minecraft.world.entity.animal.Bee.class, false, false, false, false));
+        assertTrue(AssemblyManager.stray(net.minecraft.world.entity.animal.Wolf.class, false, false, false, false), "an untamed wolf");
+        org.junit.jupiter.api.Assertions.assertFalse(AssemblyManager.stray(net.minecraft.world.entity.animal.Wolf.class, false, false, true, false), "a tamed wolf");
+        org.junit.jupiter.api.Assertions.assertFalse(AssemblyManager.stray(net.minecraft.world.entity.animal.Cow.class, true, false, false, false), "a fed cow");
+        org.junit.jupiter.api.Assertions.assertFalse(AssemblyManager.stray(net.minecraft.world.entity.animal.Cow.class, false, true, false, false), "a named cow");
+        org.junit.jupiter.api.Assertions.assertFalse(AssemblyManager.stray(net.minecraft.world.entity.animal.Cow.class, false, false, false, true), "a leashed cow");
+        org.junit.jupiter.api.Assertions.assertFalse(AssemblyManager.stray(net.minecraft.world.entity.npc.Villager.class, false, false, false, false));
+        org.junit.jupiter.api.Assertions.assertFalse(AssemblyManager.stray(net.minecraft.world.entity.player.Player.class, false, false, false, false));
+    }
+
     /** Wild monsters and bats that spawn in a half-built hull are cleared; anyone's pet, villager or named mob still pauses the build. */
     @Test void onlyWildMonstersAndBatsAreClearedFromTheFootprint() {
         assertTrue(AssemblyManager.clearable(net.minecraft.world.entity.monster.Zombie.class, false, false));

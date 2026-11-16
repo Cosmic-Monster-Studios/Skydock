@@ -61,9 +61,20 @@
   "collision": {
     "min_speed": 3.0,
     "speed_per_hardness": 1.5,
-    "blocks_per_speed": 1.0,
-    "max_blocks": 32,
+    "energy_per_toughness": 4000.0,
+    "max_blocks": 200,
     "entity_damage_per_speed": 1.0,
-    "damage_other_ships": true
+    "damage_other_ships": true,
+    "terrain_hardness": 2.0,
+    "terrain_blocks": 64
+  },
+  "weapons": {
+    "skydock:aether_cannon": {
+      "damage": 6.0,
+      "radius": 1.5,
+      "max_cells": 3,
+      "armour_dents": 1,
+      "creature_damage": 8.0
+    }
   }
 }
