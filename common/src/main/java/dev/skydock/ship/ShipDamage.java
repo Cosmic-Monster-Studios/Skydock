@@ -86,7 +86,7 @@ public final class ShipDamage {
     static double toughness(double hardness, boolean armour) {
         return hardness < 0 ? Double.POSITIVE_INFINITY : Math.max(MIN_TOUGHNESS, hardness) * (armour ? ARMOUR_TOUGHNESS : 1);
     }
-    /** Harder blocks need a faster impact; unbreakable blocks (negative hardness) never break. */
+    /** Harder terrain needs a faster impact to plough; unbreakable blocks (negative hardness) never break. Hull cells answer to energy alone. */
     static boolean breaks(CollisionRules rules, double excessSpeed, float hardness) {
         return hardness >= 0 && excessSpeed > 0 && excessSpeed >= hardness * rules.speedPerHardness();
     }
@@ -172,18 +172,17 @@ public final class ShipDamage {
         // Terrain takes none of the blow, so the hull takes it all; two hulls share what their meeting loses.
         double excess = terrain[0] ? speed - rules.minSpeed() : 0;
         double own = terrain[0] ? Math.max(0, points(rules, energy(ship.mass, excess)) - ploughed) : 0;
-        Map<Ship, double[]> rams = new LinkedHashMap<>();
+        Map<Ship, Double> rams = new LinkedHashMap<>();
         for (Ship other : struck) {
             double closing = impactSpeed(velocity.subtract(other.velocity), turn, radius) - rules.minSpeed();
             double share = points(rules, ramEnergy(ship.mass, other.mass, closing));
-            rams.put(other, new double[] {closing, share});
-            if (!terrain[0]) { own += share; excess = Math.max(excess, closing); }
+            rams.put(other, share);
+            if (!terrain[0]) own += share;
         }
-        int broken = damageHull(server, world, ship, pose, contacts, own, excess, velocity, rules, ejected);
+        int broken = damageHull(server, world, ship, pose, contacts, own, velocity, rules, ejected);
         if (damagesOthers(rules, ship)) for (Ship other : struck) {
-            double[] ram = rams.get(other);
             ShipManager.wake(server, other);
-            int rammed = damageHull(server, world, other, other.pose, cellsTouching(other, ship, pose), ram[1], ram[0], velocity.reverse(), rules, ejected);
+            int rammed = damageHull(server, world, other, other.pose, cellsTouching(other, ship, pose), rams.get(other), velocity.reverse(), rules, ejected);
             // A crew that rams a pirate earns credit for what it broke, as a cannon crew does.
             if (rammed > 0 && ship.kind == ShipKind.PLAYER && ship.pilot != null && other.kind != ShipKind.PLAYER)
                 dev.skydock.pirate.PirateDirector.credit(server, other, ship.pilot, rammed);
@@ -233,26 +232,23 @@ public final class ShipDamage {
     }
 
     private static int damageHull(MinecraftServer server, ServerLevel world, Ship ship, ShipPose pose, List<BlockPos> contacts,
-                                  double points, double excessSpeed, Vec3 direction, CollisionRules rules, boolean[] ejected) {
+                                  double points, Vec3 direction, CollisionRules rules, boolean[] ejected) {
         ServerLevel yard = server.getLevel(ShipManager.SHIPYARD);
         if (!(points > 0) || yard == null || contacts.isEmpty()) return 0;
         // The helm stays, so a damaged ship can always be flown home; an NPC hull's loot chest stays, so a hard landing keeps the loot.
         List<BlockPos> cells = crumple(ship.blocks, contacts, ShipPose.rotate(direction, -pose.yaw()), points, rules.maxBlocks(),
-                crashCost(rules, excessSpeed, spared(ship.kind), state -> state.is(SkydockBlocks.ARMOUR)));
+                crashCost(spared(ship.kind), state -> state.is(SkydockBlocks.ARMOUR)));
         for (BlockPos cell : cells) breakCell(server, world, yard, ship, pose, cell, ship.state(cell), direction, drops(ship), ejected);
         if (!cells.isEmpty()) ShipManager.refresh(server, ship);
         return cells.size();
     }
     /**
-     * What each cell costs a crash at {@code excessSpeed}: nothing can buy a spared cell (-1, passed over) or one too hard for the speed
-     * (it shields what is behind it); every other cell costs its {@link #toughness}.
+     * What each cell costs a crash: nothing can buy a spared cell (-1, passed over) or an unbreakable one (it shields what is behind
+     * it); every other cell costs its {@link #toughness}. The impact's energy alone decides what breaks, so a slow heavy hull grinds
+     * through iron that a fast light one shatters, and both pay the same price for it.
      */
-    static ToDoubleFunction<BlockState> crashCost(CollisionRules rules, double excessSpeed, Predicate<BlockState> spared, Predicate<BlockState> armour) {
-        return state -> {
-            if (spared.test(state)) return -1;
-            float hardness = state.getBlock().defaultDestroyTime();
-            return breaks(rules, excessSpeed, hardness) ? toughness(hardness, armour.test(state)) : Double.POSITIVE_INFINITY;
-        };
+    static ToDoubleFunction<BlockState> crashCost(Predicate<BlockState> spared, Predicate<BlockState> armour) {
+        return state -> spared.test(state) ? -1 : toughness(state.getBlock().defaultDestroyTime(), armour.test(state));
     }
 
     /** Whether a crash at {@code excessSpeed} breaks a terrain block: only one soft enough for the rules and the speed, and never one that holds anything. */
@@ -458,7 +454,20 @@ public final class ShipDamage {
         world.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, BlockPos.containing(center), Block.getId(state));
     }
 
-    /** Creatures caught by a moving hull are hurt in proportion to its speed and thrown clear. */
+    /** The least and most a hull's mass scales the harm it does a creature it runs down. */
+    static final double MIN_RAM_SCALE = .5, MAX_RAM_SCALE = 4;
+    /**
+     * The health a creature loses to a hull of {@code mass} kilograms moving {@code excessSpeed} over the safe speed: the rules' damage
+     * per speed, scaled by the square root of the mass over the rules' reference mass, so a dreadnought hits harder than a skiff
+     * at the same speed without one-shotting everything it brushes.
+     */
+    static double creatureDamage(CollisionRules rules, double mass, double excessSpeed) {
+        if (!(excessSpeed > 0) || !(mass > 0)) return 0;
+        double scale = Math.max(MIN_RAM_SCALE, Math.min(MAX_RAM_SCALE, Math.sqrt(mass / rules.entityMass())));
+        return excessSpeed * rules.entityDamagePerSpeed() * scale;
+    }
+
+    /** Creatures caught by a moving hull are hurt by its speed and mass (see {@link #creatureDamage}) and thrown clear. */
     static void ram(ServerLevel world, Ship ship) {
         CollisionRules rules = MassTable.collision();
         double excess = ship.velocity.length() * 20 - rules.minSpeed();
@@ -470,7 +479,7 @@ public final class ShipDamage {
             // Crew standing, seated or at the helm move with the hull and are never struck by it.
             if (((ShipAttachmentAccess) entity).skydock$attachment().is(ship.id) || entity.getUUID().equals(ship.pilot) || ship.seated.containsKey(entity.getUUID())) continue;
             if (ShipCollision.shapes(ship, ship.pose, entity.getBoundingBox().inflate(.05)).isEmpty()) continue;
-            if (entity.hurt(new DamageSource(type, pilot), (float) (excess * rules.entityDamagePerSpeed()))) {
+            if (entity.hurt(new DamageSource(type, pilot), (float) creatureDamage(rules, ship.mass, excess))) {
                 Vec3 push = ship.velocity.scale(1.5).add(0, .35, 0);
                 entity.push(push.x, push.y, push.z);
                 entity.hurtMarked = true;

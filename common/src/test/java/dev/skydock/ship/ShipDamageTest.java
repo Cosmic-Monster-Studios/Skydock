@@ -49,7 +49,7 @@ class ShipDamageTest {
     private static List<BlockPos> crash(Map<BlockPos, BlockState> hull, List<BlockPos> contacts, double mass, double speed) {
         double excess = speed - RULES.minSpeed();
         return ShipDamage.crumple(hull, contacts, new Vec3(0, 0, 1), ShipDamage.points(RULES, ShipDamage.energy(mass, excess)), RULES.maxBlocks(),
-                ShipDamage.crashCost(RULES, excess, s -> s.is(Blocks.LECTERN), s -> s.is(Blocks.NETHERITE_BLOCK)));
+                ShipDamage.crashCost(s -> s.is(Blocks.LECTERN), s -> s.is(Blocks.NETHERITE_BLOCK)));
     }
 
     @Test void theCrushWorksInwardFromTheContactBeforeItSpreads() {
@@ -70,10 +70,11 @@ class ShipDamageTest {
         Map<BlockPos, BlockState> keel = new HashMap<>();
         for (int z = 0; z <= 4; z++) keel.put(new BlockPos(0, 0, z), PLANK);
         List<BlockPos> nose = List.of(new BlockPos(0, 0, 4));
-        ToDoubleFunction<BlockState> cost = ShipDamage.crashCost(RULES, 6, s -> s.is(Blocks.LECTERN), s -> s.is(Blocks.NETHERITE_BLOCK));
+        ToDoubleFunction<BlockState> cost = ShipDamage.crashCost(s -> s.is(Blocks.LECTERN), s -> s.is(Blocks.NETHERITE_BLOCK));
         assertEquals(5, ShipDamage.crumple(keel, nose, new Vec3(0, 0, 1), 100, 100, cost).size());
         keel.put(new BlockPos(0, 0, 2), Blocks.OBSIDIAN.defaultBlockState());
-        assertEquals(List.of(new BlockPos(0, 0, 4), new BlockPos(0, 0, 3)), ShipDamage.crumple(keel, nose, new Vec3(0, 0, 1), 100, 100, cost), "obsidian holds at any speed");
+        assertEquals(List.of(new BlockPos(0, 0, 4), new BlockPos(0, 0, 3)), ShipDamage.crumple(keel, nose, new Vec3(0, 0, 1), 40, 100, cost), "obsidian holds against a blow that cannot pay for it");
+        assertEquals(5, ShipDamage.crumple(keel, nose, new Vec3(0, 0, 1), 100, 100, cost).size(), "and gives way to one that can");
         keel.put(new BlockPos(0, 0, 2), Blocks.LECTERN.defaultBlockState());
         List<BlockPos> pastHelm = ShipDamage.crumple(keel, nose, new Vec3(0, 0, 1), 100, 100, cost);
         assertEquals(4, pastHelm.size(), "the crush passes the helm"); assertFalse(pastHelm.contains(new BlockPos(0, 0, 2)), "and leaves it");
@@ -115,8 +116,27 @@ class ShipDamageTest {
         assertEquals(1, ShipDamage.ploughScale(9, 3, 5, 0));
     }
 
+    @Test void aSlowHeavyHullGrindsThroughIronThatSpeedAloneWouldNotBreak() {
+        // A one-wide iron ram, 1.5 b/s over the safe speed: far under the 7.5 iron's hardness would ask of terrain.
+        Map<BlockPos, BlockState> ram = new HashMap<>();
+        for (int z = 0; z <= 3; z++) ram.put(new BlockPos(0, 0, z), Blocks.IRON_BLOCK.defaultBlockState());
+        List<BlockPos> nose = List.of(new BlockPos(0, 0, 3));
+        assertEquals(0, crash(ram, nose, 5_000, 4.5).size(), "a scout's nudge cannot pay for iron");
+        assertEquals(2, crash(ram, nose, 50_000, 4.5).size(), "a dreadnought's at the same speed can: 14 points, iron at 5");
+        assertFalse(ShipDamage.breaks(RULES, 1.5, 5), "terrain still asks for speed");
+    }
+
+    @Test void creaturesTakeMoreFromAHeavierHullAtTheSameSpeed() {
+        assertEquals(5, ShipDamage.creatureDamage(RULES, RULES.entityMass(), 5), 1e-9, "the reference hull strikes at the rules' rate");
+        assertEquals(10, ShipDamage.creatureDamage(RULES, 4 * RULES.entityMass(), 5), 1e-9, "four times the mass, twice the harm");
+        assertEquals(2.5, ShipDamage.creatureDamage(RULES, 1, 5), 1e-9, "never under half");
+        assertEquals(20, ShipDamage.creatureDamage(RULES, 1e9, 5), 1e-9, "never over four times");
+        assertEquals(0, ShipDamage.creatureDamage(RULES, 50_000, 0));
+        assertEquals(0, ShipDamage.creatureDamage(RULES, 0, 5));
+    }
+
     @Test void harderBlocksNeedAFasterImpact() {
-        // Canvas lift cells (1) give way before planks (2), and those before engines (4).
+        // Terrain only. Canvas lift cells (1) give way before planks (2), and those before engines (4).
         assertTrue(ShipDamage.breaks(RULES, 1.5, 1));
         assertFalse(ShipDamage.breaks(RULES, 1.5, 2));
         assertTrue(ShipDamage.breaks(RULES, 3, 2));

@@ -21,6 +21,7 @@ public final class MassTable extends SimpleJsonResourceReloadListener {
     private static Map<String, Integer> caps = Map.of();
     private static CollisionRules collision = CollisionRules.DEFAULT;
     private static Map<ResourceLocation, WeaponRules> weapons = Map.of();
+    private static ExplosionRules explosion = ExplosionRules.DEFAULT;
     /** Whether a block id in a rule file names a real block; tests widen it for blocks that are not registered outside the game. */
     static Predicate<ResourceLocation> knownBlock = BuiltInRegistries.BLOCK::containsKey;
     public MassTable() { super(new Gson(), "skydock_mass"); }
@@ -50,6 +51,7 @@ public final class MassTable extends SimpleJsonResourceReloadListener {
         Map<ResourceLocation, WeaponRules> nextWeapons = new HashMap<>();
         double nextDefault = 10, nextLift = 1000; int nextSlice = 128;
         CollisionRules nextCollision = CollisionRules.DEFAULT;
+        ExplosionRules nextExplosion = ExplosionRules.DEFAULT;
         Map<ResourceLocation, JsonElement> ordered = new TreeMap<>(files);
         if (!ordered.containsKey(DEFAULT_FILE)) {
             JsonElement shipped = bundled.get();
@@ -81,6 +83,7 @@ public final class MassTable extends SimpleJsonResourceReloadListener {
                         fileLifts.put(id, positive(e.getValue().getAsDouble()));
                     }
                     CollisionRules fileCollision = json.has("collision") ? CollisionRules.parse(json.getAsJsonObject("collision"), nextCollision) : nextCollision;
+                    ExplosionRules fileExplosion = json.has("explosion") ? ExplosionRules.parse(json.getAsJsonObject("explosion"), nextExplosion) : nextExplosion;
                     if (json.has("dock_caps")) for (DockTier tier : DockTier.values()) {
                         if (json.getAsJsonObject("dock_caps").has(tier.key())) fileCaps.put(tier.key(),
                                 (int) Math.min(24576, positive(json.getAsJsonObject("dock_caps").get(tier.key()).getAsInt())));
@@ -91,7 +94,7 @@ public final class MassTable extends SimpleJsonResourceReloadListener {
                         fileWeapons.put(id, WeaponRules.parse(e.getValue().getAsJsonObject(), nextWeapons.getOrDefault(id, WeaponRules.DEFAULT)));
                     }
                     next.putAll(fileMasses); nextLifts.putAll(fileLifts); nextCaps.putAll(fileCaps); nextWeapons.putAll(fileWeapons);
-                    nextDefault = fileDefault; nextLift = fileLift; nextSlice = fileSlice; nextCollision = fileCollision;
+                    nextDefault = fileDefault; nextLift = fileLift; nextSlice = fileSlice; nextCollision = fileCollision; nextExplosion = fileExplosion;
                     break;
                 } catch (RuntimeException ex) {
                     Skydock.LOGGER.error("Invalid Skydock mass rules {}", file.getKey(), ex);
@@ -104,9 +107,10 @@ public final class MassTable extends SimpleJsonResourceReloadListener {
         }
         masses = Map.copyOf(next); lifts = Map.copyOf(nextLifts); caps = Map.copyOf(nextCaps);
         defaultMass = nextDefault; liftPerCell = nextLift; blocksPerCell = nextSlice; collision = nextCollision;
-        weapons = Map.copyOf(nextWeapons);
+        weapons = Map.copyOf(nextWeapons); explosion = nextExplosion;
     }
     public static CollisionRules collision() { return collision; }
+    public static ExplosionRules explosion() { return explosion; }
     /** The rules of the weapon {@code id} names; a weapon no file lists strikes as the deck cannon does. */
     public static WeaponRules weapon(ResourceLocation id) { return weapons.getOrDefault(id, WeaponRules.DEFAULT); }
     private static double positive(double value) {

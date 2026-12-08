@@ -49,7 +49,7 @@ class HarbourDocsTest {
     }
     @Test void theReadmeNamesThisVersionsJar() {
         Matcher version = Pattern.compile("(?m)^mod_version=(\\S+)$").matcher(read("gradle.properties"));
-        assertTrue(version.find()); assertEquals("0.4.0-alpha.17", version.group(1));
+        assertTrue(version.find()); assertEquals("0.4.0-alpha.18", version.group(1));
         assertTrue(read("README.md").contains("`neoforge/build/libs/skydock-neoforge-" + version.group(1) + ".jar`"));
     }
 }

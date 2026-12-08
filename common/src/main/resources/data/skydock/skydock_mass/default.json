@@ -64,9 +64,18 @@
     "energy_per_toughness": 4000.0,
     "max_blocks": 200,
     "entity_damage_per_speed": 1.0,
+    "entity_mass": 4000.0,
     "damage_other_ships": true,
     "terrain_hardness": 2.0,
     "terrain_blocks": 64
+  },
+  "explosion": {
+    "reach_per_power": 2.0,
+    "damage_per_power": 4.0,
+    "radius_per_power": 0.75,
+    "max_cells": 24,
+    "armour_dents": 1,
+    "shove_per_power": 3000.0
   },
   "weapons": {
     "skydock:aether_cannon": {

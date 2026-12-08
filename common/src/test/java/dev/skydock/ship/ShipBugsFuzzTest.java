@@ -85,7 +85,7 @@ class ShipBugsFuzzTest {
         Map<BlockPos, BlockState> hull = new java.util.HashMap<>();
         for (BlockPos p : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(5, 5, 5))) hull.put(p.immutable(), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
         Fuzz.check("ShipDamage.energy", 3000, (r, log) -> {
-            CollisionRules rules = new CollisionRules(3, 1.5, Fuzz.pick(r, 1e-3, 1.0, 4000.0, 1e6), 1 + r.nextInt(300), 1, true, 2, 64);
+            CollisionRules rules = new CollisionRules(3, 1.5, Fuzz.pick(r, 1e-3, 1.0, 4000.0, 1e6), 1 + r.nextInt(300), 1, 4000, true, 2, 64);
             double speed = r.nextDouble() * 40, mass = Fuzz.pick(r, 1e4, 1e8, 1e10, r.nextDouble() * DockTier.DREADNOUGHT.defaultCap * 1e9);
             log.append("energy_per_toughness=").append(rules.energyPerToughness()).append(" max_blocks=").append(rules.maxBlocks()).append(" speed=").append(speed).append(" mass=").append(mass);
             double points = ShipDamage.points(rules, ShipDamage.energy(mass, speed));

@@ -127,7 +127,9 @@ class DataParsingFuzzTest {
             assertTrue(w.damage() >= 0 && w.radius() >= 0 && w.radius() <= 4 && w.maxCells() >= 0 && w.maxCells() <= 64 && w.armourDents() >= 0 && w.armourDents() <= 4 && w.creatureDamage() >= 0, w.toString());
         }
         CollisionRules c = MassTable.collision();
-        assertTrue(c.minSpeed() > 0 && c.speedPerHardness() > 0 && c.energyPerToughness() > 0 && c.maxBlocks() >= 0 && c.maxBlocks() <= 4096 && c.entityDamagePerSpeed() >= 0 && c.terrainHardness() >= 0 && c.terrainBlocks() >= 0 && c.terrainBlocks() <= 1024);
+        assertTrue(c.minSpeed() > 0 && c.speedPerHardness() > 0 && c.energyPerToughness() > 0 && c.maxBlocks() >= 0 && c.maxBlocks() <= 4096 && c.entityDamagePerSpeed() >= 0 && c.entityMass() > 0 && c.terrainHardness() >= 0 && c.terrainBlocks() >= 0 && c.terrainBlocks() <= 1024);
+        ExplosionRules e = MassTable.explosion();
+        assertTrue(e.reachPerPower() >= 0 && e.reachPerPower() <= 8 && e.damagePerPower() >= 0 && e.radiusPerPower() >= 0 && e.radiusPerPower() <= 4 && e.maxCells() >= 0 && e.maxCells() <= 256 && e.armourDents() >= 0 && e.armourDents() <= 4 && e.shovePerPower() >= 0, e.toString());
     }
 
     @Test void damagedMassRulesNeverBreakAReload() {
@@ -148,11 +150,11 @@ class DataParsingFuzzTest {
     @Test void collisionOverridesAreValidatedOrRejected() {
         Fuzz.check("CollisionRules.parse", 6000, (r, log) -> {
             JsonObject json = new JsonObject();
-            for (String k : List.of("min_speed", "speed_per_hardness", "blocks_per_speed", "energy_per_toughness", "max_blocks", "entity_damage_per_speed", "damage_other_ships", "terrain_hardness", "terrain_blocks")) if (r.nextBoolean()) json.add(k, r.nextBoolean() ? JsonFuzz.number(r) : JsonFuzz.randomJson(r, 1));
+            for (String k : List.of("min_speed", "speed_per_hardness", "blocks_per_speed", "energy_per_toughness", "max_blocks", "entity_damage_per_speed", "entity_mass", "damage_other_ships", "terrain_hardness", "terrain_blocks")) if (r.nextBoolean()) json.add(k, r.nextBoolean() ? JsonFuzz.number(r) : JsonFuzz.randomJson(r, 1));
             log.append(json);
             CollisionRules c;
             try { c = CollisionRules.parse(json, CollisionRules.DEFAULT); } catch (RuntimeException rejected) { return; }
-            assertTrue(c.minSpeed() > 0 && c.minSpeed() <= 1e6 && c.speedPerHardness() > 0 && c.energyPerToughness() > 0 && c.maxBlocks() >= 0 && c.maxBlocks() <= 4096 && c.entityDamagePerSpeed() >= 0 && c.terrainHardness() >= 0 && c.terrainBlocks() >= 0 && c.terrainBlocks() <= 1024, c.toString());
+            assertTrue(c.minSpeed() > 0 && c.minSpeed() <= 1e6 && c.speedPerHardness() > 0 && c.energyPerToughness() > 0 && c.maxBlocks() >= 0 && c.maxBlocks() <= 4096 && c.entityDamagePerSpeed() >= 0 && c.entityMass() > 0 && c.entityMass() <= 1e6 && c.terrainHardness() >= 0 && c.terrainBlocks() >= 0 && c.terrainBlocks() <= 1024, c.toString());
         });
     }
 }

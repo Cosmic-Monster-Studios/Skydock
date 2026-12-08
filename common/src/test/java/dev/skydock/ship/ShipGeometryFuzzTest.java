@@ -249,7 +249,7 @@ class ShipGeometryFuzzTest {
 
     @Test void impactEnergyGrowsWithSpeedAndMass() {
         Fuzz.check("ShipDamage.energy", 20000, (r, log) -> {
-            dev.skydock.data.CollisionRules rules = new dev.skydock.data.CollisionRules(1 + r.nextDouble() * 5, .1 + r.nextDouble() * 5, .001 + r.nextDouble() * 1e5, r.nextInt(4097), r.nextDouble() * 5, r.nextBoolean(), r.nextDouble() * 5, r.nextInt(1025));
+            dev.skydock.data.CollisionRules rules = new dev.skydock.data.CollisionRules(1 + r.nextDouble() * 5, .1 + r.nextDouble() * 5, .001 + r.nextDouble() * 1e5, r.nextInt(4097), r.nextDouble() * 5, 1 + r.nextDouble() * 1e5, r.nextBoolean(), r.nextDouble() * 5, r.nextInt(1025));
             double speed = (r.nextDouble() - .2) * 40, mass = r.nextDouble() * Fuzz.pick(r, 1e3, 1e5, 2.5e6);
             log.append(rules).append(' ').append(speed).append(' ').append(mass);
             double points = ShipDamage.points(rules, ShipDamage.energy(mass, speed));
