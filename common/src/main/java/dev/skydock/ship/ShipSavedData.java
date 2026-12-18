@@ -21,6 +21,8 @@ public final class ShipSavedData extends SavedData {
     /** Ship records that threw on load, kept exactly as saved and written back, so one bad record neither costs the rest nor is destroyed. */
     public final List<CompoundTag> quarantined = new ArrayList<>();
     public int nextRegion;
+    /** Transient. Space out yard unloads when a whole fleet becomes idle together. */
+    long nextYardRelease;
     public static ShipSavedData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(ShipSavedData::new, ShipSavedData::load, null), "skydock_ships");
     }

@@ -56,6 +56,10 @@ public final class Ship {
     /** Transient: a dormant ship skips ticking and holds no chunk tickets. Never saved; every ship starts awake. */
     public boolean dormant;
     public long idleTicks;
+    /** A visible, moored hull can release just its idle shipyard. Neither field is persisted. */
+    boolean yardParked;
+    int yardIdleTicks;
+    public boolean yardParked() { return yardParked; }
     /** Transient: ticks with no player aboard or within {@link ShipSleep#ATTEND_RANGE} of the hull; cruise lapses at {@link ShipSleep#CRUISE_LAPSE}. */
     public long unattendedTicks;
     /** Transient: the overworld game time the ship last woke from dormancy; {@link Long#MIN_VALUE} for a ship awake since it loaded. */

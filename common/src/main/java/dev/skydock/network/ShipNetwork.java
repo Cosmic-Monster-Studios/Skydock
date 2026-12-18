@@ -150,7 +150,7 @@ public final class ShipNetwork {
             // A wider release range keeps a player on the boundary from receiving the whole hull again and again.
             double range = seen.containsKey(ship.id) ? UNTRACK_RANGE : TRACK_RANGE;
             if (ship.bounds().distanceToSqr(player.position()) > range * range) continue;
-            ShipManager.wake(player.getServer(), ship);
+            ShipManager.track(player.getServer(), ship);
             active.add(ship.id); CompoundTag id = new CompoundTag(); id.putUUID("Id", ship.id); manifest.add(id);
             Integer have = seen.get(ship.id);
             if (!Objects.equals(have, ship.revision)) {
@@ -195,7 +195,8 @@ public final class ShipNetwork {
         int previous = ship.revision; Map<BlockPos, BlockState> previousStates = null;
         if (cached != null && cached.revision != ship.revision) { previous = cached.revision; previousStates = cached.states; }
         else if (cached != null) { previous = cached.previous; previousStates = cached.previousStates; }
-        var yard = server.getLevel(ShipManager.SHIPYARD);
+        // Parked hulls only have passive block entities with no update data.
+        var yard = ship.yardParked() ? null : server.getLevel(ShipManager.SHIPYARD);
         Map<BlockPos, BlockState> changed = previousStates == null ? Map.of() : HullDiff.diff(previousStates, states, Blocks.AIR.defaultBlockState());
         HullParts hull = new HullParts(ship.revision, now, states, cellParts(server, yard, ship, states), previous, previousStates,
                 changed.size(), cellParts(server, yard, ship, changed));
@@ -210,7 +211,7 @@ public final class ShipNetwork {
             for (int i = part * 256; i < Math.min(blocks.size(), (part + 1) * 256); i++) {
                 var e = blocks.get(i); CompoundTag entry = new CompoundTag();
                 entry.putLong("Pos", e.getKey().asLong()); entry.putInt("State", Block.getId(e.getValue()));
-                var be = yard == null ? null : yard.getBlockEntity(ship.yard.offset(e.getKey()));
+                var be = yard == null || !e.getValue().hasBlockEntity() ? null : yard.getBlockEntity(ship.yard.offset(e.getKey()));
                 if (be != null) entry.put("Data", be.getUpdateTag(server.registryAccess()));
                 list.add(entry);
             }
