@@ -49,6 +49,7 @@ public final class Ship {
     private AABB cachedEnvelope, cachedHullWorld, hullWorldSource;
     private List<BlockPos> cachedEngines;
     private List<Surface> cachedSurface;
+    private AABB cachedSurfaceBounds;
     private int enginesRevision = -1, surfaceRevision = -1;
     public long lastInputTick;
     public boolean moored = true, blocked;
@@ -171,9 +172,17 @@ public final class Ship {
                 }
                 if (exposed) for (AABB box : shape.toAabbs()) boxes.add(new Surface(p, box.move(p.getX() - center.x, p.getY(), p.getZ() - center.z)));
             }
+            // Use the actual shapes here. Fences, for example, extend above their block cells.
+            cachedSurfaceBounds = null;
+            for (Surface surface : boxes)
+                cachedSurfaceBounds = cachedSurfaceBounds == null ? surface.box() : cachedSurfaceBounds.minmax(surface.box());
             cachedSurface = List.copyOf(boxes); surfaceRevision = revision;
         }
         return cachedSurface;
+    }
+    AABB surfaceBounds() {
+        surfaceCollisionBoxes();
+        return cachedSurfaceBounds;
     }
     public AABB hullBounds() {
         if (cachedHullBounds == null || hullRevision != revision) {

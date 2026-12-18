@@ -66,9 +66,10 @@ public final class ShipDamage {
         ShipPose.Transform transform = pose.transform();
         List<BlockPos> contacts = new ArrayList<>();
         Set<Ship> struck = new LinkedHashSet<>();
+        boolean terrain = ShipPhysics.mayTouchTerrain(world, ship, transform);
         for (Ship.Surface surface : ship.surfaceCollisionBoxes()) {
             AABB box = transform.toWorld(surface.box()).deflate(1e-5);
-            boolean hit = world.getBlockCollisions(null, box).iterator().hasNext();
+            boolean hit = terrain && world.getBlockCollisions(null, box).iterator().hasNext();
             for (Ship other : neighbors) if (other.hullWorldBounds().intersects(box) && !ShipCollision.shapes(other, other.pose, box).isEmpty()) {
                 hit = true;
                 struck.add(other);
