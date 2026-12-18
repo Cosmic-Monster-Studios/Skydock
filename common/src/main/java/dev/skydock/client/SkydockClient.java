@@ -65,46 +65,61 @@ public final class SkydockClient {
         ClientGuiEvent.RENDER_HUD.register((graphics, delta) -> {
             var mc = Minecraft.getInstance();
             if (mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) return;
-            Ship piloted = piloted(), seated = seatedShip(), ship = piloted != null ? piloted : seated != null ? seated : aboard();
-            if (ship == null) return;
-            List<String> status = new ArrayList<>(List.of(I18n.get("hud.skydock.title"), I18n.get("hud.skydock.speed", String.format(Locale.ROOT, "%.1f", ship.velocity.length() * 20)),
-                    I18n.get("hud.skydock.altitude", String.format(Locale.ROOT, "%.0f", ship.pose.y()))));
-            double heading = Math.floorMod(Math.round(ship.pose.yaw()), 360);
-            status.add(I18n.get("hud.skydock.heading", String.format(Locale.ROOT, "%.0f", heading), Navigation.compass(heading)));
-            if (!Double.isNaN(ship.holdAltitude)) status.add(I18n.get("hud.skydock.alt_hold", String.format(Locale.ROOT, "%.0f", ship.holdAltitude)));
-            if (!Double.isNaN(ship.headingLock)) status.add(I18n.get("hud.skydock.heading_lock", String.format(Locale.ROOT, "%.0f", ship.headingLock)));
-            if (ship == piloted || ship == seated) {
-                // The client knows the ship's reserved berth from its header; show the line only to those flying or seated aboard.
-                ShipPose home = ship.homePose();
-                Navigation.Berth berth = Navigation.berth(ship.pose, new Vec3(home.x(), home.y(), home.z()), home.yaw());
-                status.add(I18n.get("hud.skydock.berth", (Object[]) Navigation.berthText(berth)));
-                if (Navigation.redockReady(berth, ship.velocity.length())) status.add(I18n.get("hud.skydock.redock_ready"));
-                Optional<BlockPos> pad = Navigation.nearest(ship.pose, ClientCargo.destinations().stream().filter(d -> d.dimension().equals(mc.level.dimension())).map(dev.skydock.cargo.CargoNetwork.Destination::pad).toList());
-                if (pad.isPresent()) {
-                    Navigation.Berth cargo = Navigation.berth(ship.pose, Vec3.atCenterOf(pad.get()), 0);
-                    String[] text = Navigation.berthText(cargo);
-                    status.add(I18n.get("hud.skydock.cargo", text[0], text[1], Navigation.compass(cargo.bearing()), String.valueOf(Math.abs(Math.round(cargo.dy()))), I18n.get(cargo.dy() < 0 ? "hud.skydock.cargo_below" : "hud.skydock.cargo_above")));
-                }
-            }
-            if (ship.cruise) status.add(I18n.get("hud.skydock.cruise", String.format(Locale.ROOT, "%.1f", ship.cruiseSpeed * 20)));
-            if (ship.blocked) status.add(I18n.get("hud.skydock.obstructed"));
-            String view = ShipCamera.active() ? I18n.get("hud.skydock.zoom", keyLabel(ShipCamera.ZOOM_IN), keyLabel(ShipCamera.ZOOM_OUT))
-                    : I18n.get("hud.skydock.ship_view", keyLabel(mc.options.keyTogglePerspective));
-            List<String> controls = piloted != null
-                    ? List.of(I18n.get("hud.skydock.ctl_speed", thrustKeys()), I18n.get("hud.skydock.ctl_turn", turnKeys()), I18n.get("hud.skydock.ctl_altitude", altitudeKeys()), I18n.get("hud.skydock.ctl_cruise", cruiseKey()), I18n.get("hud.skydock.ctl_release", releaseKey()), view)
-                    : seated != null ? List.of(I18n.get("hud.skydock.ctl_stand", releaseKey()), I18n.get("hud.skydock.ctl_cruise", cruiseKey()), view)
-                    : List.of(I18n.get("hud.skydock.ctl_walk"), I18n.get("hud.skydock.ctl_cruise", cruiseKey()));
-            // Wrap between hints rather than running off narrow windows.
-            int maxWidth = graphics.guiWidth() - 28;
-            List<String> statusLines = wrap(mc.font, status, "  |  ", maxWidth), controlLines = wrap(mc.font, controls, "   ", maxWidth);
-            int width = 0, lines = statusLines.size() + controlLines.size();
-            for (String line : statusLines) width = Math.max(width, mc.font.width(line));
-            for (String line : controlLines) width = Math.max(width, mc.font.width(line));
+            if (mc.player == null || mc.level == null || SHIPS.isEmpty()) return;
+            if (hud == null || hud.guiWidth() != graphics.guiWidth()) hud = layoutHud(mc, graphics.guiWidth());
+            if (hud != null) hud.draw(graphics, mc.font);
+        });
+    }
+
+    // Pose and control data advance on client ticks. Reuse the formatted and measured text between them.
+    private static Hud hud;
+    private record Hud(int guiWidth, int width, List<String> status, List<String> controls) {
+        void draw(net.minecraft.client.gui.GuiGraphics graphics, net.minecraft.client.gui.Font font) {
+            int lines = status.size() + controls.size();
             graphics.fill(8, 8, width + 20, 14 + lines * 13, 0xCC101E28);
             int y = 14;
-            for (String line : statusLines) { graphics.drawString(mc.font, line, 14, y, 0xFF9AE4D2); y += 13; }
-            for (String line : controlLines) { graphics.drawString(mc.font, line, 14, y, 0xFFE3E6E8); y += 13; }
-        });
+            for (String line : status) { graphics.drawString(font, line, 14, y, 0xFF9AE4D2); y += 13; }
+            for (String line : controls) { graphics.drawString(font, line, 14, y, 0xFFE3E6E8); y += 13; }
+        }
+    }
+
+    private static Hud layoutHud(Minecraft mc, int guiWidth) {
+        Ship piloted = piloted(), seated = seatedShip(), ship = piloted != null ? piloted : seated != null ? seated : aboard();
+        if (ship == null) return null;
+        List<String> status = new ArrayList<>(List.of(I18n.get("hud.skydock.title"), I18n.get("hud.skydock.speed", String.format(Locale.ROOT, "%.1f", ship.velocity.length() * 20)),
+                I18n.get("hud.skydock.altitude", String.format(Locale.ROOT, "%.0f", ship.pose.y()))));
+        double heading = Math.floorMod(Math.round(ship.pose.yaw()), 360);
+        status.add(I18n.get("hud.skydock.heading", String.format(Locale.ROOT, "%.0f", heading), Navigation.compass(heading)));
+        if (!Double.isNaN(ship.holdAltitude)) status.add(I18n.get("hud.skydock.alt_hold", String.format(Locale.ROOT, "%.0f", ship.holdAltitude)));
+        if (!Double.isNaN(ship.headingLock)) status.add(I18n.get("hud.skydock.heading_lock", String.format(Locale.ROOT, "%.0f", ship.headingLock)));
+        if (ship == piloted || ship == seated) {
+            // The client knows the ship's reserved berth from its header; show the line only to those flying or seated aboard.
+            ShipPose home = ship.homePose();
+            Navigation.Berth berth = Navigation.berth(ship.pose, new Vec3(home.x(), home.y(), home.z()), home.yaw());
+            status.add(I18n.get("hud.skydock.berth", (Object[]) Navigation.berthText(berth)));
+            if (Navigation.redockReady(berth, ship.velocity.length())) status.add(I18n.get("hud.skydock.redock_ready"));
+            Optional<BlockPos> pad = Navigation.nearest(ship.pose, ClientCargo.destinations().stream().filter(d -> d.dimension().equals(mc.level.dimension())).map(dev.skydock.cargo.CargoNetwork.Destination::pad).toList());
+            if (pad.isPresent()) {
+                Navigation.Berth cargo = Navigation.berth(ship.pose, Vec3.atCenterOf(pad.get()), 0);
+                String[] text = Navigation.berthText(cargo);
+                status.add(I18n.get("hud.skydock.cargo", text[0], text[1], Navigation.compass(cargo.bearing()), String.valueOf(Math.abs(Math.round(cargo.dy()))), I18n.get(cargo.dy() < 0 ? "hud.skydock.cargo_below" : "hud.skydock.cargo_above")));
+            }
+        }
+        if (ship.cruise) status.add(I18n.get("hud.skydock.cruise", String.format(Locale.ROOT, "%.1f", ship.cruiseSpeed * 20)));
+        if (ship.blocked) status.add(I18n.get("hud.skydock.obstructed"));
+        String view = ShipCamera.active() ? I18n.get("hud.skydock.zoom", keyLabel(ShipCamera.ZOOM_IN), keyLabel(ShipCamera.ZOOM_OUT))
+                : I18n.get("hud.skydock.ship_view", keyLabel(mc.options.keyTogglePerspective));
+        List<String> controls = piloted != null
+                ? List.of(I18n.get("hud.skydock.ctl_speed", thrustKeys()), I18n.get("hud.skydock.ctl_turn", turnKeys()), I18n.get("hud.skydock.ctl_altitude", altitudeKeys()), I18n.get("hud.skydock.ctl_cruise", cruiseKey()), I18n.get("hud.skydock.ctl_release", releaseKey()), view)
+                : seated != null ? List.of(I18n.get("hud.skydock.ctl_stand", releaseKey()), I18n.get("hud.skydock.ctl_cruise", cruiseKey()), view)
+                : List.of(I18n.get("hud.skydock.ctl_walk"), I18n.get("hud.skydock.ctl_cruise", cruiseKey()));
+        // Wrap between hints rather than running off narrow windows.
+        int maxWidth = guiWidth - 28;
+        List<String> statusLines = wrap(mc.font, status, "  |  ", maxWidth), controlLines = wrap(mc.font, controls, "  ", maxWidth);
+        int width = 0;
+        for (String line : statusLines) width = Math.max(width, mc.font.width(line));
+        for (String line : controlLines) width = Math.max(width, mc.font.width(line));
+        return new Hud(guiWidth, width, statusLines, controlLines);
     }
     private static List<String> wrap(net.minecraft.client.gui.Font font, List<String> parts, String separator, int width) {
         List<String> lines = new ArrayList<>(); String line = "";
@@ -162,6 +177,7 @@ public final class SkydockClient {
                 && s.pose.toWorld(s.hullBounds()).inflate(1).contains(player.position())).findFirst().orElse(null);
     }
     private static void tick(Minecraft mc) {
+        hud = null;
         if (mc.level == null || mc.player == null) {
             // Every per-world client cache goes on disconnect, so nothing from this world shows in the next.
             if (inWorld) { SHIPS.clear(); levelShips = null; pending.clear(); pendingDeltas.clear(); stale.clear(); motions.clear(); ShipRenderer.clear(); DockView.clear(); ClientCargo.clear(); ShipCamera.reset(); }
