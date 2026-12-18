@@ -296,6 +296,8 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
             return;
         }
         int rows = visibleCostRows();
+        // Assembly collects every material up front. Chest stock now belongs to the next build.
+        boolean collected = snapshot.active() || snapshot.complete();
         for (int shown = 0; shown < rows; shown++) {
             int index = costScroll + shown;
             if (index >= snapshot.costs().size()) break;
@@ -303,12 +305,13 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
             int y = costsY + shown * 20 + 2;
             ItemStack stack = new ItemStack(cost.item());
             graphics.renderFakeItem(stack, costsX + 3, y);
-            int color = cost.missing() ? MISSING : INK;
-            String count = cost.available() + " / " + cost.required();
+            boolean missing = !collected && cost.missing();
+            int color = missing ? MISSING : INK;
+            String count = collected ? I18n.get("gui.skydock.collected", cost.required()) : cost.available() + " / " + cost.required();
             graphics.drawString(font, count, costsX + 23, y + 1, color, false);
             String clipped = font.plainSubstrByWidth(stack.getHoverName().getString(), costsW - 28);
             graphics.drawString(font, clipped, costsX + 23, y + 10, MUTED, false);
-            if (cost.missing()) graphics.fill(costsX, y + 17, costsX + costsW, y + 19, 0x66A33A32);
+            if (missing) graphics.fill(costsX, y + 17, costsX + costsW, y + 19, 0x66A33A32);
         }
         if (snapshot.costs().size() > rows) {
             int barH = Math.max(8, costsH * rows / snapshot.costs().size());
@@ -464,11 +467,11 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
 
         @Override
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-            int fill = !active ? 0x776D756E : selected ? TEAL : isHoveredOrFocused() ? BRASS : TIMBER;
+            int fill = !active ? 0xFF394B4A : selected ? TEAL : isHoveredOrFocused() ? BRASS : TIMBER;
             int border = selected ? PALE : INK;
             graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), border);
             graphics.fill(getX() + 1, getY() + 1, getX() + getWidth() - 1, getY() + getHeight() - 1, fill);
-            renderScrollingString(graphics, Minecraft.getInstance().font, 3, active ? PALE : 0xFFB8B4A8);
+            renderScrollingString(graphics, Minecraft.getInstance().font, 3, active || selected ? PALE : 0xFFCDD2C9);
         }
 
         @Override protected void updateWidgetNarration(NarrationElementOutput output) { defaultButtonNarrationText(output); }
