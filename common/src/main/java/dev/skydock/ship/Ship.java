@@ -94,6 +94,7 @@ public final class Ship {
     private List<NozzleState> cachedNetworkNozzles = List.of();
     private NozzleState cachedFittedNozzles = NozzleState.NONE;
     private List<Surface> cachedSurface;
+    private AABB cachedSurfaceBounds;
     private int surfaceRevision = -1;
     private List<Surface> cachedSkids;
     private int skidRevision = -1;
@@ -121,6 +122,10 @@ public final class Ship {
     /** Transient: a dormant ship skips ticking and holds no chunk tickets. Never saved; every ship starts awake. */
     public boolean dormant;
     public long idleTicks;
+    /** A visible, moored hull can release just its idle shipyard. Neither field is persisted. */
+    boolean yardParked;
+    int yardIdleTicks;
+    public boolean yardParked() { return yardParked; }
     /** Transient: ticks with no player aboard or within {@link ShipSleep#ATTEND_RANGE} of the hull; cruise lapses at {@link ShipSleep#CRUISE_LAPSE}. */
     public long unattendedTicks;
     /** Transient: the overworld game time the ship last woke from dormancy; {@link Long#MIN_VALUE} for a ship awake since it loaded. */
@@ -311,6 +316,10 @@ public final class Ship {
                 }
                 if (exposed) for (AABB box : shape.toAabbs()) boxes.add(new Surface(p, box.move(p.getX() - center.x, p.getY(), p.getZ() - center.z)));
             }
+            // Use the actual shapes here. Fences, for example, extend above their block cells.
+            cachedSurfaceBounds = null;
+            for (Surface surface : boxes)
+                cachedSurfaceBounds = cachedSurfaceBounds == null ? surface.box() : cachedSurfaceBounds.minmax(surface.box());
             cachedSurface = List.copyOf(boxes); surfaceRevision = revision;
         }
         return cachedSurface;
@@ -323,6 +332,11 @@ public final class Ship {
             cachedSkids = List.copyOf(skids); skidRevision = revision;
         }
         return cachedSkids;
+    }
+    /** The union of the surface collision boxes in hull space, null for a hull with none; cached with them. */
+    AABB surfaceBounds() {
+        surfaceCollisionBoxes();
+        return cachedSurfaceBounds;
     }
     public AABB hullBounds() {
         if (cachedHullBounds == null || hullRevision != revision) {

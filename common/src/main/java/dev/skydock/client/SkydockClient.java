@@ -147,6 +147,7 @@ public final class SkydockClient {
                 && s.pose.toWorld(s.hullBounds()).inflate(1).contains(player.position())).findFirst().orElse(null);
     }
     private static void tick(Minecraft mc) {
+        HudStatus.invalidate();
         if (mc.level == null || mc.player == null) {
             // Every per-world client cache goes on disconnect, so nothing from this world shows in the next.
             if (inWorld) { SHIPS.clear(); levelShips = null; pending.clear(); pendingDeltas.clear(); stale.clear(); motions.clear(); ShipRenderer.clear(); ClientShipState.clear(); DockView.clear(); ClientCargo.clear(); ClientCharts.clear(); ChartScreen.releaseTextures(); ShipCamera.reset(); CollisionForecast.syncMinSpeed(Double.NaN); EngineGhost.hide(); ClientRace.clear(); }

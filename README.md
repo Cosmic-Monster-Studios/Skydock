@@ -14,7 +14,7 @@ Set `JAVA_HOME` to a Java 21 JDK for the invocation, then run:
 ./gradlew :neoforge:runServer
 ```
 
-The installable mod is `neoforge/build/libs/skydock-neoforge-0.4.0-alpha.18.jar`. Do not install the `dev-shadow` or `sources` jars. Both client and server need Skydock and Architectury API. The development runs use `run/client` and `run/server`.
+The installable mod is `neoforge/build/libs/skydock-neoforge-0.4.0-alpha.19.jar`. Do not install the `dev-shadow` or `sources` jars. Both client and server need Skydock and Architectury API. The development runs use `run/client` and `run/server`.
 
 ## Build your first airship
 
@@ -382,7 +382,11 @@ Each launched ship owns a separated, chunk-ticketed region in `skydock:shipyard`
 
 Pirate ships live in shipyard regions of their own and are never saved as ships: only each live pirate's region, tier and stolen pods are kept, and the region is on disk as taken before a block goes into it. A restart removes every pirate, wipes its region and settles the pods it stole, as if they were lost. A freed region is reused only by a later pirate, never by a player's launch, and is never handed to two ships.
 
-A parked ship goes dormant after 30 seconds with no pilot, crew or boarding players, cruise off, telegraph at STOP, no movement, and either moored, landed on skids, buoyant, or sunk to rest on terrain, and no player within 288 blocks. A dormant ship skips physics and releases its chunk tickets until a player comes near or a command, launch, redock or boarding needs it. Dormancy is not saved; every ship starts awake.
+Moving ships keep their shipyards ticking. For large shipyards the server spreads background save checks across ticks, resuming at the next chunk each time. A pass targets 20 ticks when the server has time. Minecraft still decides which chunks to write and when to stop for the tick. Explicit saves, transfer writes and chunk unloads keep their normal behavior.
+
+A moored ship can release its shipyard chunks while its hull stays visible and solid. After about 10 seconds at rest with no crew and no player within 16 blocks of the hull, the server checks for a passive build. Ordinary hull blocks, engines, chests, barrels and idle furnaces qualify. Active furnaces, automation, cargo pods, loose entities and unrecognized blocks keep the yard ticking. The server spaces out releases across the fleet. Approaching within 12 blocks starts reloading the yard. Boarding or using the ship also wakes it.
+
+A parked ship goes dormant after 30 seconds with no pilot, crew or boarding players, cruise off, telegraph at STOP, no movement, and either moored, landed on skids, buoyant, or sunk to rest on terrain, and no player within 288 blocks. A dormant ship skips physics and releases its chunk tickets until a player comes near or a command, launch, redock or boarding needs it. A returning player can see a parked hull without reloading its idle yard. Neither sleep state is saved; every ship starts awake.
 
 The client receives chunked hull snapshots and interpolated poses. Poses travel as a compact binary payload that also carries the telegraph, engine output, the best burning tier and fuel endurance, so every player sees the same gauges and parts, and a hull update keeps them; after damage or repair a client that is one revision behind receives only the changed cells. Ordinary block faces are baked into reusable meshes; block-entity renderers and translucent blocks use a separate pass. Player/entity collision runs in each hull's own frame against the voxel collision boxes near the entity, with step-up and sneak-edge handling, so a doorway one block wide lets a player through at any heading. Deployed boarding ramps add stepped collision boxes for players and creatures, and a click on a tread stops there; ship flight collision still uses the hull alone, since ramps are down only while moored. Ship flight collision is conservative in yaw: rotated voxel shapes become enclosing axis-aligned boxes. Terrain collision stops a ship and, above the safe speed, breaks the hull blocks that struck; terrain itself is never destroyed. Docking ghosts, approach lines and collision warnings are computed on each client from the hulls it already holds; the only thing the server adds is its collision speed, sent so warnings match its damage rules.
 

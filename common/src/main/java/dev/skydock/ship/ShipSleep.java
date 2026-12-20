@@ -1,9 +1,20 @@
 package dev.skydock.ship;
 
+import dev.skydock.block.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
 /** When a parked ship may stop ticking and release its chunks. */
 public final class ShipSleep {
     /** Consecutive restful ticks (30 s) before a ship goes dormant. */
     public static final long SLEEP_AFTER = 600;
+    static final int PARK_AFTER = 200;
+    static final int YARD_RELEASE_INTERVAL = 8;
+    static final double PARK_RANGE = 16, APPROACH_RANGE = 12;
     /** Matches ShipNetwork's untrack range, so no client is tracking a ship when it sleeps. */
     public static final double WAKE_RANGE = 288;
     /** A ship with no player aboard or within this many blocks of its hull is unattended. */
@@ -15,6 +26,37 @@ public final class ShipSleep {
     /** Squared speed in blocks/tick: the 0.001 blocks/tick speed limit squared. */
     private static final double STILL = 1e-6;
     private ShipSleep() {}
+
+    /** Keep a buffer between parking and preloading so walking along a dock cannot churn tickets. */
+    static int nextYardIdle(int ticks, boolean moored, boolean restful, boolean nearby) {
+        return moored && restful && !nearby ? Math.min(PARK_AFTER, ticks + 20) : 0;
+    }
+
+    /** Only known passive building blocks and storage. Keep machinery, cargo and unknown blocks ticking. */
+    static boolean passive(BlockState state) {
+        if (state.isAir()) return true;
+        if (state.isRandomlyTicking() || !state.getFluidState().isEmpty()) return false;
+        Class<?> type = state.getBlock().getClass();
+        return type == Block.class || type == RotatedPillarBlock.class || type == StairBlock.class
+                || type == SlabBlock.class || type == FenceBlock.class || type == LadderBlock.class
+                || type == TrapDoorBlock.class || type == IronBarsBlock.class || type == TransparentBlock.class
+                || type == EngineBlock.class || type == DeviceBlock.class || type == LiftCellBlock.class
+                || type == DecorationBlock.class || type == DirectionalDecorationBlock.class
+                || state.is(Blocks.CHEST) || state.is(Blocks.BARREL);
+    }
+
+    static boolean idleYard(ServerLevel yard, Ship ship) {
+        for (var entry : ship.blocks.entrySet()) {
+            BlockState state = entry.getValue();
+            if (passive(state)) continue;
+            if (!state.is(Blocks.FURNACE) && !state.is(Blocks.SMOKER) && !state.is(Blocks.BLAST_FURNACE)) return false;
+            BlockPos at = ship.yard.offset(entry.getKey());
+            if (state.getValue(AbstractFurnaceBlock.LIT)
+                    || !(yard.getBlockEntity(at) instanceof AbstractFurnaceBlockEntity furnace)
+                    || !furnace.getItem(0).isEmpty()) return false;
+        }
+        return yard.getEntities((Entity) null, ShipManager.yardBox(ship)).isEmpty();
+    }
 
     /** Crewed means a pilot, seated crew, or a boarding player. A ship rests when nothing moves it and it will not sink: moored, buoyant, or already lying on terrain. */
     public static boolean restful(boolean crewed, boolean cruise, boolean driven, double speedSq, boolean moored, double lift, double mass, boolean grounded) {

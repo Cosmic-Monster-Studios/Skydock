@@ -139,7 +139,8 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
         }
         int actionW = Math.min(102, Math.max(74, (imageWidth - 28) / 4));
         cancel.setBounds(leftPos + imageWidth - 9 - actionW, footerY + 3, actionW, 20);
-        assemble.setBounds(cancel.getX() - actionW - 4, footerY + 3, actionW, 20);
+        // Build, launch and cancel are mutually exclusive on the designs page.
+        assemble.setBounds(cancel.getX(), footerY + 3, actionW, 20);
         int manualW = Math.max(70, (imageWidth - 26) / 3);
         inspect.setBounds(leftPos + 9, footerY + 3, manualW, 20);
         launch.setBounds(leftPos + 13 + manualW, footerY + 3, manualW, 20);
@@ -350,6 +351,8 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
             return;
         }
         int rows = visibleCostRows();
+        // Assembly collects every material up front. Chest stock now belongs to the next build.
+        boolean collected = snapshot.active() || snapshot.complete();
         for (int shown = 0; shown < rows; shown++) {
             int index = costScroll + shown;
             if (index >= snapshot.costs().size()) break;
@@ -357,12 +360,13 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
             int y = costsY + shown * 20 + 2;
             ItemStack stack = new ItemStack(cost.item());
             graphics.renderFakeItem(stack, costsX + 3, y);
-            int color = cost.missing() ? MISSING : INK;
-            String count = cost.available() + " / " + cost.required();
+            boolean missing = !collected && cost.missing();
+            int color = missing ? MISSING : INK;
+            String count = collected ? I18n.get("gui.skydock.collected", cost.required()) : cost.available() + " / " + cost.required();
             graphics.drawString(font, count, costsX + 23, y + 1, color, false);
             String clipped = font.plainSubstrByWidth(stack.getHoverName().getString(), costsW - 28);
             graphics.drawString(font, clipped, costsX + 23, y + 10, MUTED, false);
-            if (cost.missing()) graphics.fill(costsX, y + 17, costsX + costsW, y + 19, 0x66A33A32);
+            if (missing) graphics.fill(costsX, y + 17, costsX + costsW, y + 19, 0x66A33A32);
         }
         if (snapshot.costs().size() > rows) {
             int barH = Math.max(8, costsH * rows / snapshot.costs().size());
@@ -380,7 +384,8 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
         if (waiting) status = I18n.get("gui.skydock.updating");
         if (snapshot != null && snapshot.active() && snapshot.total() > 0)
             status += "  ·  " + snapshot.progress() + " / " + snapshot.total();
-        boolean bar = snapshot != null && snapshot.total() > 0;
+        // The bar shows only while assembly runs or after it finished; a plan waiting for materials has no progress yet.
+        boolean bar = snapshot != null && snapshot.total() > 0 && (snapshot.active() || snapshot.complete());
         int width = Math.max(40, statusRight - leftPos - 14);
         FooterStatus.Fit fit = FooterStatus.fit(status, width, FooterStatus.maxLines(bar), font::width);
         int top = y + FooterStatus.lineTop(fit.lines().size(), bar);
@@ -399,33 +404,39 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
     private void renderManual(GuiGraphics graphics) {
         // The name row sits above the text.
         int x = leftPos + 16, y = topPos + 58 + 26;
+        boolean compact = imageHeight < 260;
         graphics.enableScissor(leftPos + 7, topPos + 49, leftPos + imageWidth - 7, topPos + imageHeight - 32);
         graphics.drawString(font, I18n.get("gui.skydock.manual_title"), x, y, INK, false);
-        y += 18;
+        y += compact ? 13 : 18;
         y = paragraph(graphics, I18n.get("gui.skydock.manual_inspect"), x, y, imageWidth - 32);
-        y = paragraph(graphics, I18n.get("gui.skydock.manual_launch"), x, y + 7, imageWidth - 32);
-        y = paragraph(graphics, I18n.get("gui.skydock.manual_redock"), x, y + 7, imageWidth - 32);
-        y += 11;
+        int gap = compact ? 3 : 7;
+        y = paragraph(graphics, I18n.get("gui.skydock.manual_launch"), x, y + gap, imageWidth - 32);
+        y = paragraph(graphics, I18n.get("gui.skydock.manual_redock"), x, y + gap, imageWidth - 32);
+        y += compact ? 5 : 11;
         graphics.fill(x, y, leftPos + imageWidth - 16, y + 1, BRASS);
-        y += 10;
+        y += compact ? 5 : 10;
         graphics.drawString(font, I18n.get("gui.skydock.live_status"), x, y, INK, false);
-        y += 14;
+        y += compact ? 12 : 14;
         boolean complete = snapshot != null && snapshot.complete();
         boolean hullPresent = complete || snapshot != null && snapshot.manualHull();
         String status = snapshot == null ? I18n.get("gui.skydock.waiting_ledger") : complete ? I18n.get("gui.skydock.assembled_hint")
                 : snapshot.manualHull() ? I18n.get("gui.skydock.manual_hint") : Component.translatable(snapshot.status()).getString();
-        drawWrapped(graphics, status, x, y, imageWidth - 32, snapshot != null && (snapshot.spaceClear() || hullPresent) ? MUTED : MISSING, 3);
+        y = paragraph(graphics, status, x, y, imageWidth - 32, snapshot != null && (snapshot.spaceClear() || hullPresent) ? MUTED : MISSING);
         if (snapshot != null) {
             String berthState = I18n.get(complete ? "gui.skydock.berth_assembled" : snapshot.manualHull() ? "gui.skydock.berth_manual"
                     : snapshot.spaceClear() ? "gui.skydock.berth_clear" : "gui.skydock.berth_obstructed");
-            graphics.drawString(font, berthState, x, y + 34, snapshot.spaceClear() || hullPresent ? TEAL : MISSING, false);
+            graphics.drawString(font, berthState, x, y + 3, snapshot.spaceClear() || hullPresent ? INK : MISSING, false);
         }
         graphics.disableScissor();
     }
 
     private int paragraph(GuiGraphics graphics, String text, int x, int y, int width) {
+        return paragraph(graphics, text, x, y, width, MUTED);
+    }
+
+    private int paragraph(GuiGraphics graphics, String text, int x, int y, int width, int color) {
         List<FormattedCharSequence> lines = font.split(FormattedText.of(text), width);
-        for (FormattedCharSequence line : lines) { graphics.drawString(font, line, x, y, MUTED, false); y += 10; }
+        for (FormattedCharSequence line : lines) { graphics.drawString(font, line, x, y, color, false); y += 10; }
         return y;
     }
 
@@ -526,11 +537,11 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
 
         @Override
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-            int fill = !active ? 0x776D756E : selected ? TEAL : isHoveredOrFocused() ? BRASS : TIMBER;
+            int fill = !active ? 0xFF394B4A : selected ? TEAL : isHoveredOrFocused() ? BRASS : TIMBER;
             int border = selected ? PALE : INK;
             graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), border);
             graphics.fill(getX() + 1, getY() + 1, getX() + getWidth() - 1, getY() + getHeight() - 1, fill);
-            renderScrollingString(graphics, Minecraft.getInstance().font, 3, active ? PALE : 0xFFB8B4A8);
+            renderScrollingString(graphics, Minecraft.getInstance().font, 3, active || selected ? PALE : 0xFFCDD2C9);
         }
 
         @Override protected void updateWidgetNarration(NarrationElementOutput output) { defaultButtonNarrationText(output); }

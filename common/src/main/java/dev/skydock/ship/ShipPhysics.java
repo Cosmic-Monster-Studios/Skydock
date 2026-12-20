@@ -13,6 +13,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -388,10 +389,10 @@ public final class ShipPhysics {
         ShipPose.Transform transform = pose.transform();
         AABB bounds = transform.toWorld(ship.hullBounds());
         if (!inside && (bounds.minY < world.getMinBuildHeight() || bounds.maxY >= world.getMaxBuildHeight() || !world.getWorldBorder().isWithinBounds(bounds))) return true;
-        // Terrain is sampled around each surface cell rather than across the whole hull box.
+        // A clear broad query rules out every surface contact. It sees only solid blocks, so a ship that treats fluid as terrain keeps the per-surface checks.
         if (terrain) {
             boolean fluid = fluidIsTerrain(ship);
-            for (Ship.Surface surface : ship.surfaceCollisionBoxes()) {
+            if (fluid || mayTouchTerrain(world, ship, transform)) for (Ship.Surface surface : ship.surfaceCollisionBoxes()) {
                 AABB box = transform.toWorld(surface.box()).deflate(1e-5);
                 if (world.getBlockCollisions(null, box).iterator().hasNext() || fluid && world.containsAnyLiquid(box)) return true;
             }
@@ -402,5 +403,52 @@ public final class ShipPhysics {
                 if (!ShipCollision.hullShapes(ship, pose, box.bounds().deflate(1e-5)).isEmpty()) return true;
         }
         return false;
+    }
+
+    static boolean mayTouchTerrain(ServerLevel world, Ship ship, ShipPose.Transform transform) {
+        return mayTouchTerrain(ship, transform, bounds -> new TerrainScan(bounds).hasCandidate(world)
+                && world.getBlockCollisions(null, bounds).iterator().hasNext());
+    }
+
+    /** A nonempty section often contains only ground below the ship. One clear query rules out every
+     * surface contact. Keep the individual tests for gaps in the hull and for very sparse builds. */
+    static boolean mayTouchTerrain(Ship ship, ShipPose.Transform transform, Predicate<AABB> intersects) {
+        AABB local = ship.surfaceBounds();
+        if (local == null) return false;
+        AABB bounds = transform.toWorld(local);
+        // Limit the broad scan to a fraction of the padded block lookups per surface query.
+        double volume = bounds.getXsize() * bounds.getYsize() * bounds.getZsize();
+        return volume > 16.0 * ship.surfaceCollisionBoxes().size() || intersects.test(bounds);
+    }
+
+    /** Scan section palettes directly for clear air. Include the one-cell fringe used by vanilla
+     * BlockCollisions. Stop at the first candidate and leave shape resolution to the world. */
+    record TerrainScan(int x0, int y0, int z0, int x1, int y1, int z1) {
+        TerrainScan(AABB bounds) {
+            // The detailed queries deflate by 1e-5. Keep a margin around them even at exact block faces.
+            this(Mth.floor(bounds.minX + 1e-6) - 1, Mth.floor(bounds.minY + 1e-6) - 1, Mth.floor(bounds.minZ + 1e-6) - 1,
+                    Mth.floor(bounds.maxX - 1e-6) + 1, Mth.floor(bounds.maxY - 1e-6) + 1, Mth.floor(bounds.maxZ - 1e-6) + 1);
+        }
+        boolean candidate(int x, int y, int z, BlockState state) {
+            if (state.isAir()) return false;
+            boolean interior = x > x0 && x < x1 && y > y0 && y < y1 && z > z0 && z < z1;
+            return interior || state.hasLargeCollisionShape() || state.is(Blocks.MOVING_PISTON);
+        }
+        boolean hasCandidate(ServerLevel world) {
+            int start = Math.max(y0 >> 4, world.getMinSection()), end = Math.min(y1 >> 4, world.getMaxSection() - 1);
+            for (int cx = x0 >> 4; cx <= x1 >> 4; cx++) for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
+                LevelChunk chunk = world.getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null) return true;
+                for (int cy = start; cy <= end; cy++) {
+                    var section = chunk.getSection(chunk.getSectionIndexFromSectionY(cy));
+                    if (section.hasOnlyAir()) continue;
+                    for (int y = Math.max(y0, cy * 16); y <= Math.min(y1, cy * 16 + 15); y++)
+                        for (int z = Math.max(z0, cz * 16); z <= Math.min(z1, cz * 16 + 15); z++)
+                            for (int x = Math.max(x0, cx * 16); x <= Math.min(x1, cx * 16 + 15); x++)
+                                if (candidate(x, y, z, section.getBlockState(x & 15, y & 15, z & 15))) return true;
+                }
+            }
+            return false;
+        }
     }
 }

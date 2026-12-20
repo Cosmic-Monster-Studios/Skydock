@@ -30,6 +30,9 @@ public final class HudStatus {
     private static final List<Alerts> ALERTS = new ArrayList<>();
     private static int panelBottom = 8;
     private static boolean defaultsRegistered;
+    // Pose and control data advance on client ticks, so the panel's text is formatted and measured once a tick and reused between frames.
+    private record Panel(Ship ship, Role role, int guiWidth, int guiHeight, boolean sidebar, List<String> lines, Set<String> hints, int textWidth) {}
+    private static Panel panel;
     private HudStatus() {}
 
     /** Adds lines to a slot; the highest priority comes first, and an exclusive provider with lines replaces the rest of its slot. */
@@ -87,6 +90,9 @@ public final class HudStatus {
         return lines;
     }
 
+    /** Drops the cached panel text; called once every client tick. */
+    static void invalidate() { panel = null; }
+
     public static void render(GuiGraphics graphics, DeltaTracker delta) {
         var mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.getDebugOverlay().showDebugScreen() || mc.level == null || mc.player == null) return;
@@ -95,23 +101,29 @@ public final class HudStatus {
         Role role = ship == piloted ? Role.PILOT : ship == seated ? Role.SEATED : Role.ABOARD;
         View view = new View(ship, role, mc);
         boolean sidebar = GaugeCluster.sidebarShown(mc.level.getScoreboard(), mc.level.getScoreboard().getPlayersTeam(mc.player.getScoreboardName()));
-        int width = wrapWidth(graphics.guiWidth(), !sidebar);
+        Panel p = panel;
+        if (p == null || p.ship() != ship || p.role() != role || p.guiWidth() != graphics.guiWidth() || p.guiHeight() != graphics.guiHeight() || p.sidebar() != sidebar)
+            panel = p = layout(view, mc.font, graphics.guiWidth(), graphics.guiHeight(), sidebar);
+        panelBottom = p.lines().isEmpty() ? 8 : 14 + p.lines().size() * ROW;
+        if (!p.lines().isEmpty()) {
+            graphics.fill(8, 8, p.textWidth() + 20, panelBottom, 0xCC101E28);
+            int y = 14;
+            for (String line : p.lines()) { graphics.drawString(mc.font, line, 14, y, p.hints().contains(line) ? 0xFFE3E6E8 : 0xFF9AE4D2); y += ROW; }
+        }
+        GaugeCluster.render(graphics, mc, ship, role, currentAlert(view));
+    }
+    private static Panel layout(View view, Font font, int guiWidth, int guiHeight, boolean sidebar) {
+        int width = wrapWidth(guiWidth, !sidebar);
         EnumMap<Slot, List<String>> slots = new EnumMap<>(Slot.class);
         for (Slot slot : Slot.values()) {
             List<String> parts = slotLines(PROVIDERS.getOrDefault(slot, List.of()), view);
-            slots.put(slot, wrap(mc.font, parts, slot == Slot.HINTS ? "   " : "  |  ", width));
+            slots.put(slot, wrap(font, parts, slot == Slot.HINTS ? "  " : "  |  ", width));
         }
         Set<String> hints = new HashSet<>(slots.get(Slot.HINTS));
-        List<String> lines = compose(slots, sidebar ? maxLinesAbove(graphics.guiHeight()) : MAX_LINES);
-        panelBottom = lines.isEmpty() ? 8 : 14 + lines.size() * ROW;
-        if (!lines.isEmpty()) {
-            int textWidth = 0;
-            for (String line : lines) textWidth = Math.max(textWidth, mc.font.width(line));
-            graphics.fill(8, 8, textWidth + 20, panelBottom, 0xCC101E28);
-            int y = 14;
-            for (String line : lines) { graphics.drawString(mc.font, line, 14, y, hints.contains(line) ? 0xFFE3E6E8 : 0xFF9AE4D2); y += ROW; }
-        }
-        GaugeCluster.render(graphics, mc, ship, role, currentAlert(view));
+        List<String> lines = compose(slots, sidebar ? maxLinesAbove(guiHeight) : MAX_LINES);
+        int textWidth = 0;
+        for (String line : lines) textWidth = Math.max(textWidth, font.width(line));
+        return new Panel(view.ship(), view.role(), guiWidth, guiHeight, sidebar, List.copyOf(lines), hints, textWidth);
     }
 
     private static boolean crew(View view) { return view.role() != Role.ABOARD; }

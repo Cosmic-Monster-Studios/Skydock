@@ -31,7 +31,11 @@ public final class EngineScreen extends AbstractContainerScreen<EngineMenu> {
         g.drawString(font, I18n.get("gui.skydock.multiplier", String.format(java.util.Locale.ROOT, "%.1f", tier.thrustMultiplier)), 14, 40, 0xFFFFFFFF, false);
         g.drawString(font, I18n.get("gui.skydock.multiplier", String.format(java.util.Locale.ROOT, "%.2f", tier.fuelEfficiency)), 99, 40, 0xFFFFFFFF, false);
         g.drawString(font, I18n.get("gui.skydock.blocks_per_second", String.format(java.util.Locale.ROOT, "%.1f", tier.maxSpeed * 20)), 184, 40, 0xFFFFFFFF, false);
-        g.drawString(font, menu.burnTicks() > 0 ? I18n.get("gui.skydock.engine_burning", menu.burnTicks()) : I18n.get("gui.skydock.engine_idle"), 14, 54, menu.burnTicks() > 0 ? 0xFF8BE2C8 : 0xFFE7B98E, false);
+        int burn = menu.burnTicks();
+        boolean loaded = !menu.engine.isEmpty();
+        String fuel = burn > 0 ? I18n.get("gui.skydock.engine_burning", burn)
+                : loaded ? I18n.get("gui.skydock.engine_ready") : I18n.get("gui.skydock.engine_idle");
+        g.drawString(font, fuel, 14, 54, burn > 0 || loaded ? 0xFF8BE2C8 : 0xFFE7B98E, false);
         g.drawString(font, I18n.get("gui.skydock.inventory"), 60, 94, CANVAS, false);
         if (menu.bunkers() > 0) { String fed = menu.bunkers() == 1 ? I18n.get("gui.skydock.engine_fed_by_one") : I18n.get("gui.skydock.engine_fed_by", menu.bunkers()); g.drawString(font, fed, 268 - font.width(fed), 94, CANVAS, false); }
     }

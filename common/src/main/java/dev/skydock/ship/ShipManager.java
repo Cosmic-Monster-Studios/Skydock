@@ -904,12 +904,22 @@ public final class ShipManager {
             if (!ship.phase.equals("active")) continue;
             ServerLevel level = server.getLevel(ship.dimension); if (level == null) continue;
             if (ship.yardLost) { if (!ship.dormant) { releaseTickets(server, ship); ship.dormant = true; } continue; }
+            if (ship.yardParked && (!ship.moored || ship.cruise || ship.pilot != null || !ship.seated.isEmpty()))
+                wake(server, ship);
             // Spread the once-a-second work across ticks so a large fleet does not rescan all at once.
             if ((tick + Math.floorMod(ship.id.hashCode(), 20)) % 20 == 0) {
                 boolean near = playerWithin(server, ship.dimension, ship.bounds(), ShipSleep.WAKE_RANGE);
-                if (ship.dormant && near) wake(server, ship);
+                if (ship.dormant && near) track(server, ship);
                 if (!ship.dormant) {
-                    forceTickets(server, ship); refresh(server, ship);
+                    boolean approaching = ship.yardParked && playerWithin(server, ship.dimension, ship.hullWorldBounds(), ShipSleep.APPROACH_RANGE);
+                    if (approaching) {
+                        // Let the tickets bring the yard in before the next hull scan.
+                        wake(server, ship);
+                    } else {
+                        forceTickets(server, ship);
+                        if (!ship.yardParked) refresh(server, ship);
+                    }
+                    if (ship.yardLost) continue;
                     // A landed ship that never moves is not probed by physics; its ground may have gone.
                     if (ship.landed) ship.landed = Touchdown.stillLanded(ShipPhysics.skidClearances(level, ship, ship.pose));
                     // An unattended cruising ship would fly on for ever, loading chunks as it goes.
@@ -919,7 +929,8 @@ public final class ShipManager {
                         ShipSleep.lapseDrive(ship, false, false, ship.unattendedTicks);
                         if (ShipSleep.cruiseLapses(false, false, ship.unattendedTicks)) Autopilot.lapse(server, ship);
                     }
-                    Gardens.tick(server, yard, ship, tick);
+                    // A parked yard holds no growing gardens (they keep it from parking), and its chunks are not loaded.
+                    if (!ship.yardParked) Gardens.tick(server, yard, ship, tick);
                     if (lapses(ship)) {
                         boolean crewed = ship.pilot != null || !ship.seated.isEmpty() || BOARDING.values().stream().anyMatch(b -> b.ship.equals(ship.id));
                         // A sunk hull lying on the ground can fall no further. Only a ship that would otherwise sink is probed.
@@ -927,11 +938,12 @@ public final class ShipManager {
                         boolean restful = ShipSleep.restful(crewed, ship.cruise, ship.telegraph != Telegraph.STOP || ship.autopilotMode != 0, ship.velocity.lengthSqr(), ship.moored, ship.lift, ship.mass, grounded);
                         ship.idleTicks = ShipSleep.nextIdle(restful, near, ship.idleTicks);
                         if (ShipSleep.sleeps(restful, near, ship.idleTicks)) { releaseTickets(server, ship); ship.dormant = true; }
+                        else if (yard != null && !ship.yardParked) tryParkYard(data, yard, ship, tick, restful);
                     }
                 }
             }
             if (ship.dormant) continue;
-            awake = true;
+            if (!ship.yardParked) awake = true;
             ship.previousPose = ship.pose;
             if (ship.pilot != null) {
                 ServerPlayer pilot = server.getPlayerList().getPlayer(ship.pilot);
@@ -951,11 +963,11 @@ public final class ShipManager {
             ship.history.accept(tick, ship.pose, ship.velocity, ship.yawVelocity);
             carry(level, ship, ship.previousPose);
             ShipDamage.ram(level, ship);
-            if (yard != null && tick % 10 == 0) returnLoose(yard, level, ship);
+            if (!ship.yardParked && yard != null && tick % 10 == 0) returnLoose(yard, level, ship);
             if (tick % 2 == 0) {
                 // Hands, hoppers and shots change a cannon's charges in the shipyard; only the cannons that flipped are sent, so barrels glow.
                 // A live pirate's guns need no charges, so they always glow; its wreck's go dark.
-                if (yard != null) {
+                if (yard != null && !ship.yardParked) {
                     boolean primed = dev.skydock.gun.GunRules.primed(ship.kind, ship.wrecked);
                     Set<BlockPos> loaded = dev.skydock.gun.CannonBlockEntity.loaded(ship.cannonPositions(),
                             cell -> primed ? 1 : yard.getBlockEntity(ship.yard.offset(cell)) instanceof dev.skydock.gun.CannonBlockEntity cannon ? cannon.charges() : 0, ship.loadedCannons);
@@ -982,6 +994,16 @@ public final class ShipManager {
     /** Whether the drive lapses, the autopilot's end rules and sleep apply to {@code ship}: a player's ship, never an NPC one. */
     static boolean lapses(Ship ship) { return ship.kind == ShipKind.PLAYER; }
     private record SavedState(ShipPose pose, Vec3 velocity, String phase, boolean moored, boolean cruise, UUID pilot, int seated, int revision, double mass, double lift, double holdAltitude, double headingLock, double cruiseSpeed, int telegraph, boolean landed, BlockPos routeTable, int routeLeg) {}
+    private static void tryParkYard(ShipSavedData data, ServerLevel yard, Ship ship, long tick, boolean restful) {
+        ship.yardIdleTicks = ShipSleep.nextYardIdle(ship.yardIdleTicks, ship.moored, restful,
+                ship.moored && restful && playerWithin(yard.getServer(), ship.dimension, ship.hullWorldBounds(), ShipSleep.PARK_RANGE));
+        if (ship.yardIdleTicks < ShipSleep.PARK_AFTER || tick < data.nextYardRelease) return;
+        ship.yardIdleTicks = 0;
+        if (!ShipSleep.idleYard(yard, ship)) return;
+        releaseYard(yard, ship);
+        ship.yardParked = true;
+        data.nextYardRelease = tick + ShipSleep.YARD_RELEASE_INTERVAL;
+    }
     private static boolean playerWithin(MinecraftServer server, ResourceKey<Level> dimension, AABB box, double range) {
         for (ServerPlayer player : server.getPlayerList().getPlayers())
             if (player.level().dimension().equals(dimension) && box.distanceToSqr(player.position()) <= range * range) return true;
@@ -1010,11 +1032,21 @@ public final class ShipManager {
             if (ship.autopilot != null && Autopilot.lapses(ship.autopilot.mode()) && (id.equals(ship.pilot) || ShipSleep.cruiseLapses(rode, crewAboard(server, ship, id), 0))) Autopilot.end(server, ship, null);
         }
     }
-    /** Call before touching a ship's shipyard blocks: a dormant ship holds no chunk tickets, so reading them would load chunks synchronously. */
-    public static void wake(MinecraftServer server, Ship ship) {
-        // Cheap no-op for an awake ship; its idle count is left alone because a nearby player already prevents sleep.
+    /** Tracking a hull needs the real-world chunks. Only using it needs its parked shipyard. */
+    public static void track(MinecraftServer server, Ship ship) {
         if (!ship.dormant) return;
-        ship.dormant = false; ship.idleTicks = 0; ship.wokeAt = server.overworld().getGameTime(); forceTickets(server, ship);
+        ship.wokeAt = server.overworld().getGameTime();
+        ship.dormant = false;
+        ship.idleTicks = 0;
+        forceTickets(server, ship);
+    }
+    /** Call before touching a ship's shipyard blocks. A parked ship still has its world entities. */
+    public static void wake(MinecraftServer server, Ship ship) {
+        ship.yardIdleTicks = 0;
+        boolean parked = ship.yardParked;
+        ship.yardParked = false;
+        if (ship.dormant) track(server, ship);
+        else if (parked) forceTickets(server, ship);
     }
     /** Whether every cell that held a block at the last refresh now reads air: the yard was deleted, not edited. False for a hull with no blocks. */
     static boolean hullVanished(Map<BlockPos, BlockState> hull, java.util.function.Function<BlockPos, BlockState> now) {
@@ -1167,7 +1199,7 @@ public final class ShipManager {
     }
     static void forceTickets(MinecraftServer server, Ship ship) {
         ServerLevel yard = server.getLevel(SHIPYARD), world = server.getLevel(ship.dimension); if (yard == null || world == null) return;
-        for (ChunkPos cp : chunks(new AABB(ship.yard).expandTowards(ship.tier.width, ship.tier.height, ship.tier.length))) yard.getChunkSource().addRegionTicket(TICKET, cp, 2, ship.id);
+        if (!ship.yardParked) for (ChunkPos cp : yardChunks(ship)) yard.getChunkSource().addRegionTicket(TICKET, cp, 2, ship.id);
         // Lead along the velocity so a cruising hull finds its path already loaded.
         Set<ChunkPos> next = chunks(ship.bounds().inflate(16).expandTowards(ship.velocity.scale(40)));
         Set<ChunkPos> old = WORLD_TICKETS.getOrDefault(ship.id, Set.of());
@@ -1180,9 +1212,16 @@ public final class ShipManager {
         if (add) level.getChunkSource().addRegionTicket(TICKET, chunk, 2, key);
         else level.getChunkSource().removeRegionTicket(TICKET, chunk, 2, key);
     }
+    private static Set<ChunkPos> yardChunks(Ship ship) {
+        return chunks(new AABB(ship.yard).expandTowards(ship.tier.width, ship.tier.height, ship.tier.length));
+    }
+    private static void releaseYard(ServerLevel yard, Ship ship) {
+        for (ChunkPos cp : yardChunks(ship)) yard.getChunkSource().removeRegionTicket(TICKET, cp, 2, ship.id);
+    }
     public static void releaseTickets(MinecraftServer server, Ship ship) {
         ServerLevel yard = server.getLevel(SHIPYARD), world = server.getLevel(ship.dimension);
-        if (yard != null) for (ChunkPos cp : chunks(new AABB(ship.yard).expandTowards(ship.tier.width, ship.tier.height, ship.tier.length))) yard.getChunkSource().removeRegionTicket(TICKET, cp, 2, ship.id);
+        if (yard != null && !ship.yardParked) releaseYard(yard, ship);
+        ship.yardIdleTicks = 0;
         if (world != null) for (ChunkPos cp : WORLD_TICKETS.getOrDefault(ship.id, Set.of())) world.getChunkSource().removeRegionTicket(TICKET, cp, 2, ship.id);
         WORLD_TICKETS.remove(ship.id);
     }

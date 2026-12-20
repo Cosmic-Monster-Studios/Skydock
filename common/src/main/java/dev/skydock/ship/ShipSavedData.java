@@ -29,6 +29,8 @@ public final class ShipSavedData extends SavedData {
     static final int REGIONS = 1_000_000;
     /** An NPC ship's region, its hull tier (for the wipe's envelope) and the cargo pods it holds; callers pass a mutable {@code stolen}. */
     public record NpcRegion(UUID ship, int region, DockTier tier, List<dev.skydock.cargo.PodCargo> stolen) {}
+    /** Transient. Space out yard unloads when a whole fleet becomes idle together. */
+    long nextYardRelease;
     public static ShipSavedData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(ShipSavedData::new, ShipSavedData::load, null), "skydock_ships");
     }

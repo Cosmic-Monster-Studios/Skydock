@@ -4,6 +4,18 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShipSleepTest {
+    @Test void onlyUnattendedMooredShipsCanReleaseTheirYard() {
+        int idle = 0;
+        for (int second = 0; second < 9; second++) idle = ShipSleep.nextYardIdle(idle, true, true, false);
+        assertTrue(idle < ShipSleep.PARK_AFTER);
+        assertEquals(0, ShipSleep.nextYardIdle(idle, false, true, false), "hovering");
+        assertEquals(0, ShipSleep.nextYardIdle(idle, true, false, false), "crewed or moving");
+        assertEquals(0, ShipSleep.nextYardIdle(idle, true, true, true), "player near the hull");
+        assertEquals(ShipSleep.PARK_AFTER, ShipSleep.nextYardIdle(idle, true, true, false));
+        assertTrue(ShipSleep.PARK_RANGE > ShipSleep.APPROACH_RANGE);
+        assertTrue(ShipSleep.APPROACH_RANGE > 8, "start loading before interaction range");
+    }
+
     @Test void parkedMooredShipRests() { assertTrue(ShipSleep.restful(false, false, false, 0, true, 0, 5000, false)); }
     @Test void hoveringShipWithLiftRests() { assertTrue(ShipSleep.restful(false, false, false, 0, false, 6000, 5000, false)); }
     @Test void sinkingShipNeverRests() { assertFalse(ShipSleep.restful(false, false, false, 0, false, 4000, 5000, false)); }

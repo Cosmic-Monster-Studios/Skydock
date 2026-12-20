@@ -24,19 +24,25 @@ final class ShopPanel {
     private final ClientCargo.Listing[] bound = new ClientCargo.Listing[BUTTONS];
     private int scroll;
     private ItemStack hovered;
+    private List<ClientCargo.Listing> stock = List.of();
+    private final List<Row> rows = new ArrayList<>();
+    private int[] heights = new int[0];
 
     ShopPanel(Font font, Function<Runnable, DockScreen.ShipwrightButton> button, LongConsumer buy) {
         this.font = font;
         for (int i = 0; i < BUTTONS; i++) { int slot = i; buttons.add(button.apply(() -> { if (bound[slot] != null) buy.accept(dev.skydock.cargo.Shop.fingerprint(bound[slot].index(), bound[slot].entry())); })); }
     }
 
-    private static List<Row> rows() {
-        List<Row> rows = new ArrayList<>(); List<ClientCargo.Listing> stock = ClientCargo.shop();
+    /** Each sync replaces the immutable stock. Button placement and drawing share one layout. */
+    private void refreshRows() {
+        if (stock == ClientCargo.shop()) return;
+        stock = ClientCargo.shop();
+        rows.clear();
         stock.stream().mapToInt(l -> l.entry().rank()).distinct().sorted().forEach(rank -> {
             rows.add(new Row(rank, null));
             for (ClientCargo.Listing l : stock) if (l.entry().rank() == rank) rows.add(new Row(rank, l));
         });
-        return rows;
+        heights = rows.stream().mapToInt(Row::height).toArray();
     }
 
     void scroll(double delta) { scroll -= (int) Math.signum(delta); }
@@ -52,8 +58,9 @@ final class ShopPanel {
     void update(boolean on, int x, int y, int width, int height) {
         for (int i = 0; i < BUTTONS; i++) { bound[i] = null; buttons.get(i).visible = false; }
         if (!on) return;
-        List<Row> rows = rows(); int ry = y + 14, bottom = y + height;
-        scroll = Mth.clamp(scroll, 0, maxScroll(rows.stream().mapToInt(Row::height).toArray(), bottom - ry));
+        refreshRows();
+        int ry = y + 14, bottom = y + height;
+        scroll = Mth.clamp(scroll, 0, maxScroll(heights, bottom - ry));
         CargoProfile profile = ClientCargo.profile(); int slot = 0, rank = ClientCargo.rank(profile.reputation).level();
         for (int i = scroll; i < rows.size() && slot < BUTTONS; i++) {
             Row row = rows.get(i); if (ry + row.height() > bottom) break;
@@ -70,7 +77,6 @@ final class ShopPanel {
     void render(GuiGraphics graphics, int x, int y, int width, int height, int mouseX, int mouseY) {
         CargoProfile profile = ClientCargo.profile(); int rank = ClientCargo.rank(profile.reputation).level();
         graphics.drawString(font, I18n.get("gui.skydock.cargo.shop_balance", profile.balance()), x + 3, y + 3, TerminalScreen.INK, false);
-        List<Row> rows = rows();
         if (rows.isEmpty()) { graphics.drawString(font, I18n.get("gui.skydock.cargo.shop_empty"), x + 3, y + 18, TerminalScreen.MUTED, false); return; }
         int ry = y + 14, bottom = y + height, shown = 0;
         for (int i = scroll; i < rows.size(); i++) {

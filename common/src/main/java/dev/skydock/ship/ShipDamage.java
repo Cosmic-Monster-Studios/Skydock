@@ -207,9 +207,11 @@ public final class ShipDamage {
     static List<BlockPos> contacts(ServerLevel world, Ship ship, ShipPose pose, List<Ship> neighbors, Set<Ship> struck, boolean[] terrain) {
         ShipPose.Transform transform = pose.transform();
         List<BlockPos> contacts = new ArrayList<>();
+        // The same broad rejection as flight collision: one clear query rules out every surface touching terrain.
+        boolean nearTerrain = ShipPhysics.mayTouchTerrain(world, ship, transform);
         for (Ship.Surface surface : ship.surfaceCollisionBoxes()) {
             AABB box = transform.toWorld(surface.box()).deflate(1e-5);
-            boolean hit = world.getBlockCollisions(null, box).iterator().hasNext();
+            boolean hit = nearTerrain && world.getBlockCollisions(null, box).iterator().hasNext();
             if (hit) terrain[0] = true;
             for (Ship other : neighbors) if (other.hullWorldBounds().intersects(box) && !ShipCollision.hullShapes(other, other.pose, box).isEmpty()) {
                 hit = true;
