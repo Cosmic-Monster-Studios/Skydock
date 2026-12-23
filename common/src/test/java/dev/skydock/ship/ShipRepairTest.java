@@ -4,16 +4,13 @@ import dev.skydock.data.ShipPattern;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.Bootstrap;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.BundleContents;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.Items;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.Vec3;
@@ -186,20 +183,12 @@ class ShipRepairTest {
         assertTrue(ShipRepair.skipped(Items.OAK_PLANKS, true), "a creature stands there");
         assertFalse(ShipRepair.skipped(Items.OAK_PLANKS, false));
     }
-    @Test void anItemHoldingContentsIsNeverTakenAsMaterial() {
-        ItemStack empty = new ItemStack(Items.SHULKER_BOX), full = new ItemStack(Items.SHULKER_BOX), cleared = new ItemStack(Items.SHULKER_BOX);
-        full.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 64))));
-        cleared.set(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-        assertTrue(ShipRepair.usable(empty, Items.SHULKER_BOX), "an empty shulker box is a block like any other");
-        assertTrue(ShipRepair.usable(cleared, Items.SHULKER_BOX));
-        assertFalse(ShipRepair.usable(full, Items.SHULKER_BOX), "a loaded shulker box keeps its load");
-        assertFalse(ShipRepair.usable(empty, Items.CHEST), "another item never matches");
-        ItemStack bundle = new ItemStack(Items.BUNDLE);
-        bundle.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(List.of(new ItemStack(Items.EMERALD))));
-        assertFalse(ShipRepair.usable(bundle, Items.BUNDLE), "a bundle with contents");
-        assertTrue(ShipRepair.usable(new ItemStack(Items.BUNDLE), Items.BUNDLE));
-        ItemStack chest = new ItemStack(Items.CHEST); CompoundTag data = new CompoundTag(); data.putString("id", "minecraft:chest");
-        chest.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(data));
-        assertFalse(ShipRepair.usable(chest, Items.CHEST), "a chest carrying its block entity's data");
+
+    @Test void repairsDrawOnTodaysContainersAndOnTaggedStorage() {
+        var chest = new ChestBlockEntity(BlockPos.ZERO, Blocks.CHEST.defaultBlockState());
+        var furnace = new FurnaceBlockEntity(BlockPos.ZERO, Blocks.FURNACE.defaultBlockState());
+        var sign = new SignBlockEntity(BlockPos.ZERO, Blocks.OAK_SIGN.defaultBlockState());
+        assertTrue(ShipRepair.feeds(chest, false)); assertFalse(ShipRepair.feeds(furnace, true), "a machine is not a store, tagged or not");
+        assertTrue(ShipRepair.feeds(sign, true), "a tagged block with no container of its own"); assertFalse(ShipRepair.feeds(sign, false)); assertFalse(ShipRepair.feeds(null, true));
     }
 }

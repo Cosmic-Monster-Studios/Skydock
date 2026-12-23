@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "modern_industrialization:bronze_barrel", "required": false },
+    { "id": "modern_industrialization:iron_barrel", "required": false },
+    { "id": "modern_industrialization:steel_barrel", "required": false },
+    { "id": "modern_industrialization:aluminum_barrel", "required": false },
+    { "id": "modern_industrialization:stainless_steel_barrel", "required": false },
+    { "id": "modern_industrialization:titanium_barrel", "required": false },
+    { "id": "modern_industrialization:quantum_barrel", "required": false }
+  ]
+}

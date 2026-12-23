@@ -1,5 +1,6 @@
 package dev.skydock.client;
 
+import dev.skydock.Skydock;
 import dev.skydock.client.part.EngineRenderer;
 import dev.skydock.engine.EngineControllerBlock;
 import dev.skydock.part.RunningLightBlock;
@@ -8,6 +9,7 @@ import dev.skydock.ship.Ship;
 import dev.skydock.ship.ShipPose;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.*;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -40,6 +42,8 @@ public final class ShipRenderView implements BlockAndTintGetter {
     private final ShipPose.Transform transform;
     private final Vec3 center;
     private Map<BlockPos, Integer> blockLight;
+    /** Stand-ins for the block entities of other mods' blocks, which their models and tints may read. A vanilla or Skydock block draws from its state alone. */
+    private final Map<BlockPos, BlockEntity> entities = new HashMap<>();
     /** The block light a running light and a lit searchlight spread over the hull aboard, and how much it drops per block: a pool round each lamp. */
     static final int RUNNING_LIGHT_GLOW = 13, SEARCHLIGHT_GLOW = 15, LAMP_FALLOFF = 2;
     /** Whether the formed engines aboard light the hull ({@link EngineRenderer#litAboard}), as of when the view was taken. */
@@ -49,6 +53,12 @@ public final class ShipRenderView implements BlockAndTintGetter {
     public ShipRenderView(Ship ship, ClientLevel level) {
         blocks = ship.blocks; height = ship.tier.height; transform = ship.pose.transform(); center = ship.center();
         enginesLit = EngineRenderer.litAboard(ship);
+        ship.blockEntities.forEach((pos, data) -> {
+            BlockState state = blocks.get(pos);
+            if (state == null || !Skydock.anotherMods(BuiltInRegistries.BLOCK.getKey(state.getBlock()))) return;
+            BlockEntity entity = ShipRenderer.standIn(level, pos, state, data);
+            if (entity != null) entities.put(pos, entity);
+        });
         for (Direction direction : Direction.values()) {
             shades[direction.ordinal() * 2] = level.getShade(direction, false);
             shades[direction.ordinal() * 2 + 1] = level.getShade(direction, true);
@@ -58,7 +68,7 @@ public final class ShipRenderView implements BlockAndTintGetter {
     public Map<BlockPos, BlockState> blocks() { return blocks; }
     @Override public BlockState getBlockState(BlockPos p) { return blocks.getOrDefault(p, Blocks.AIR.defaultBlockState()); }
     @Override public FluidState getFluidState(BlockPos p) { return getBlockState(p).getFluidState(); }
-    @Override public BlockEntity getBlockEntity(BlockPos p) { return null; }
+    @Override public BlockEntity getBlockEntity(BlockPos p) { return entities.get(p); }
     @Override public int getHeight() { return height; }
     @Override public int getMinBuildHeight() { return 0; }
     @Override public float getShade(Direction direction, boolean shade) { return shades[direction.ordinal() * 2 + (shade ? 1 : 0)]; }

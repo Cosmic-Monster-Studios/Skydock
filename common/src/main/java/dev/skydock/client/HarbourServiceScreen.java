@@ -92,7 +92,7 @@ public final class HarbourServiceScreen extends AbstractContainerScreen<HarbourS
     /** An item id's display name; the id itself when it is not a known item. */
     private static String itemName(String id) {
         ResourceLocation key = ResourceLocation.tryParse(id);
-        return key == null || !BuiltInRegistries.ITEM.containsKey(key) ? id : I18n.get(BuiltInRegistries.ITEM.get(key).getDescriptionId());
+        return key == null || !BuiltInRegistries.ITEM.containsKey(key) ? id : dev.skydock.storage.Stores.name(BuiltInRegistries.ITEM.get(key)).getString();
     }
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) { super.render(g, mouseX, mouseY, partialTick); renderTooltip(g, mouseX, mouseY); }

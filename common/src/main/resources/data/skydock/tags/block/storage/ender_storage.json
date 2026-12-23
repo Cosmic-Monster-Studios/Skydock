@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "enderstorage:ender_chest", "required": false }
+  ]
+}

@@ -1,7 +1,12 @@
 package dev.skydock.ship;
 
+import dev.skydock.Skydock;
 import dev.skydock.block.*;
+import dev.skydock.network.ShipNetwork;
+import dev.skydock.storage.Stores;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.MinecraftServer;
@@ -11,16 +16,25 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
+import org.jetbrains.annotations.Nullable;
 import java.util.*;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.Function;
 
 public final class ShipInteractions {
     public record Hit(Ship ship, BlockHitResult localHit, double distance) {}
-    private record RemoteMenu(UUID ship, BlockPos pos, BlockState state, AbstractContainerMenu menu) {}
+    /**
+     * A screen open on the block at {@code pos} aboard. {@code cells}: what another mod's screen may look up through its player's level
+     * ({@link RemoteCells}), empty for a block that is not storage; null for a vanilla or Skydock block, whose screen looks nothing up.
+     */
+    record RemoteMenu(UUID ship, BlockPos pos, BlockState state, AbstractContainerMenu menu, @Nullable Set<BlockPos> cells) {}
     private static final Map<UUID, RemoteMenu> menus = new HashMap<>();
     private static final Map<UUID, Long> lastUse = new HashMap<>();
-    public static void clear() { menus.clear(); lastUse.clear(); dev.skydock.network.ShipNetwork.reset(); }
+    public static void clear() { menus.clear(); lastUse.clear(); ShipNetwork.reset(); }
 
     public static Hit pick(Player player) {
         Vec3 start = player.getEyePosition(), end = start.add(player.getLookAngle().scale(player.blockInteractionRange()));
@@ -144,7 +158,7 @@ public final class ShipInteractions {
         if (player.isShiftKeyDown() && kind != null) {
             AbstractContainerMenu before = player.containerMenu;
             dev.skydock.menu.DeviceMenu.openShip(player, ship, local, kind);
-            if (player.containerMenu != before) menus.put(player.getUUID(), new RemoteMenu(ship.id, local.immutable(), state, player.containerMenu));
+            if (player.containerMenu != before) menus.put(player.getUUID(), new RemoteMenu(ship.id, local.immutable(), state, player.containerMenu, null));
             return;
         }
         if (activate(player, ship, local, kind, hit.localHit.getLocation())) return;
@@ -265,18 +279,107 @@ public final class ShipInteractions {
         if (actual.getBlock() instanceof net.minecraft.world.level.block.BedBlock || actual.getBlock() instanceof net.minecraft.world.level.block.RespawnAnchorBlock) {
             ShipManager.tell(player, "message.skydock.bed_docked_only"); return;
         }
+        if (actual.is(SkydockBlocks.DOCKED_STORAGE)) { ShipManager.tell(player, "message.skydock.opens_docked_only"); return; }
         BlockHitResult remapped = new BlockHitResult(localHit.getLocation().add(Vec3.atLowerCornerOf(ship.yard)), localHit.getDirection(), at, localHit.isInside());
         AbstractContainerMenu before = player.containerMenu;
         // Use the real block, preserving its menu, slots and BE tick: the held item on it first (a bucket into a tank), then the block
         // alone. Item placement is deliberately absent: the one thing ever set down beside a hull block here is a garden crop.
         boolean held = !player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty();
         boolean garden = Gardening.open(player, ship);
-        useAboard(player.isSecondaryUseActive(), held, ShipEdits.editable(ship),
+        Runnable use = () -> useAboard(player.isSecondaryUseActive(), held, ShipEdits.editable(ship),
                 hand -> yard.getBlockState(at).useItemOn(player.getItemInHand(hand), yard, player, hand, remapped),
                 () -> yard.getBlockState(at).useWithoutItem(yard, player, remapped),
                 () -> garden && Gardening.pick(player, ship, yard, local), hand -> garden && Gardening.use(player, ship, yard, hand, remapped));
-        if (player.containerMenu != before) menus.put(player.getUUID(), new RemoteMenu(ship.id, local.immutable(), actual, player.containerMenu));
-        resyncAfterUse(ship, actual, yard.getBlockState(at), () -> { ShipManager.refresh(player.getServer(), ship); dev.skydock.network.ShipNetwork.syncPlayers(player.getServer()); });
+        if (yard.getBlockEntity(at) != null && Skydock.anotherMods(BuiltInRegistries.BLOCK.getKey(actual.getBlock()))) useModded(player, ship, yard, local, actual, use);
+        else {
+            use.run();
+            if (player.containerMenu != before) menus.put(player.getUUID(), new RemoteMenu(ship.id, local.immutable(), actual, player.containerMenu, null));
+        }
+        resyncAfterUse(ship, actual, yard.getBlockState(at), () -> { ShipManager.refresh(player.getServer(), ship); ShipNetwork.syncPlayers(player.getServer()); });
+    }
+    /**
+     * A use on another mod's block. The client is told which cells its screen will look up before the use can open one, and hears
+     * otherwise when none opened. A block that is not storage is used without them: its screen may not open aboard.
+     */
+    private static void useModded(ServerPlayer player, Ship ship, ServerLevel yard, BlockPos local, BlockState state, Runnable use) {
+        if (player.containerMenu != player.inventoryMenu) player.closeContainer();
+        Set<BlockPos> cells = Stores.isStorage(state) ? cells(ship.yard.offset(local), yard::getBlockState) : Set.of();
+        ShipNetwork.openCells(player, yard, cells);
+        try { inCells(player, ship, cells, use); }
+        finally {
+            if (player.containerMenu != player.inventoryMenu) menus.put(player.getUUID(), new RemoteMenu(ship.id, local.immutable(), state, player.containerMenu, cells));
+            else ShipNetwork.closeCells(player);
+            cells.forEach(HullWatch.SERVER::look);
+        }
+    }
+    /** The cells a screen opened on {@code at} looks up: that one and each neighbour of the same block, which is how a double chest finds its other half. */
+    static Set<BlockPos> cells(BlockPos at, Function<BlockPos, BlockState> states) {
+        Set<BlockPos> cells = new LinkedHashSet<>(List.of(at.immutable())); Block block = states.apply(at).getBlock();
+        for (Direction side : Direction.values()) if (states.apply(at.relative(side)).is(block)) cells.add(at.relative(side));
+        return cells;
+    }
+    /** Runs {@code body} with {@code cells} findable through the player's own level; true when it looked one up. */
+    private static boolean inCells(ServerPlayer player, Ship ship, Set<BlockPos> cells, Runnable body) {
+        if (cells.isEmpty()) { body.run(); return false; }
+        ServerLevel yard = player.getServer().getLevel(ShipManager.SHIPYARD);
+        return RemoteCells.run(new RemoteCells.Scope(player, player.level(), cells, yard::getBlockEntity, yard::getBlockState, at -> near(player, ship, at.subtract(ship.yard))), body);
+    }
+    /** Whether {@code player} is close enough to the block at {@code local} to keep its screen open. */
+    private static boolean near(Player player, Ship ship, BlockPos local) { return player.position().distanceToSqr(ship.blockToWorld(Vec3.atCenterOf(local))) < 64; }
+    /** Whether every cell a screen looks up still holds its block: a chest that lost its other half may show items that are gone. */
+    static boolean unbroken(Set<BlockPos> cells, Block block, Function<BlockPos, BlockState> states) { return cells.stream().allMatch(cell -> states.apply(cell).is(block)); }
+    /** What a mod's packet makes of the screen its player had open aboard. */
+    enum After { KEEP, ADOPT, CLEAR }
+    /**
+     * {@code was} is the screen that was open when the packet came, {@code open} the one open since, if any. {@code found}: the packet
+     * looked the ship's block up, as another tab of the same chest does to open. {@code now} differs from {@code was} when the packet was
+     * itself a use aboard, which put what it opened on record: on a slow connection a held use repeats before the first screen is seen.
+     */
+    static After after(RemoteMenu was, @Nullable RemoteMenu now, @Nullable AbstractContainerMenu open, boolean found) {
+        if (open == was.menu) return After.KEEP;
+        if (now != null && now != was) return now.cells == null ? After.CLEAR : After.KEEP;
+        return found && open != null ? After.ADOPT : After.CLEAR;
+    }
+    /**
+     * Runs a mod's packet from {@code player}. While they have a mod's screen open aboard its block stays findable, so its buttons work,
+     * and a screen the packet opens in its place is the ship's too if opening it took the ship's block. A screen that may no longer be
+     * open is closed first, and the packet then finds what it would anywhere.
+     */
+    public static void duringPacket(ServerPlayer player, Runnable packet) {
+        RemoteMenu remote = menus.get(player.getUUID());
+        if (remote == null || remote.cells == null || remote.menu != player.containerMenu || RemoteCells.running(player)) { packet.run(); return; }
+        if (!validRemoteMenu(player, remote.menu)) { player.closeContainer(); packet.run(); return; }
+        boolean found = false;
+        try { found = inCells(player, ShipManager.get(player.getServer(), remote.ship), remote.cells, packet); }
+        finally {
+            switch (after(remote, menus.get(player.getUUID()), player.containerMenu == player.inventoryMenu ? null : player.containerMenu, found)) {
+                case KEEP -> {}
+                case ADOPT -> menus.put(player.getUUID(), new RemoteMenu(remote.ship, remote.pos, remote.state, player.containerMenu, remote.cells));
+                case CLEAR -> { menus.remove(player.getUUID(), remote); ShipNetwork.closeCells(player); }
+            }
+        }
+    }
+    /**
+     * {@code menu} leaves {@code player}'s screen. Another mod's, opened aboard, puts its things away with its block still findable, is
+     * forgotten, and the client drops its stand-ins, unless a packet of theirs closed it: {@link #duringPacket} settles both once it knows
+     * what replaced it, as the next tab reads the stand-ins. Any other closes as always.
+     */
+    public static void closing(ServerPlayer player, AbstractContainerMenu menu) {
+        RemoteMenu remote = menus.get(player.getUUID());
+        if (remote == null || remote.menu != menu || remote.cells == null) { menu.removed(player); return; }
+        Ship ship = ShipManager.get(player.getServer(), remote.ship); boolean switching = RemoteCells.running(player);
+        try { inCells(player, ship, ship == null ? Set.of() : remote.cells, () -> menu.removed(player)); }
+        finally { remote.cells.forEach(HullWatch.SERVER::look); if (!switching) { menus.remove(player.getUUID(), remote); ShipNetwork.closeCells(player); } }
+    }
+    /** Closes every screen open on a block aboard {@code ship}: its blocks are about to move, or are stuck half-way. */
+    static void closeAboard(MinecraftServer server, UUID ship) { sweep(menus, (id, remote) -> !remote.ship.equals(ship), (id, remote) -> close(server, id, remote)); }
+    private static void close(MinecraftServer server, UUID id, RemoteMenu remote) {
+        ServerPlayer player = server.getPlayerList().getPlayer(id);
+        if (player != null && player.containerMenu == remote.menu) player.closeContainer();
+    }
+    /** Closes every entry of {@code open} that does not {@code stay}. Closing one may change the map, and an entry that was replaced meanwhile is kept. */
+    static <K, V> void sweep(Map<K, V> open, BiPredicate<K, V> stays, BiConsumer<K, V> close) {
+        Map.copyOf(open).forEach((key, value) -> { if (!stays.test(key, value)) { close.accept(key, value); open.remove(key, value); } });
     }
     /**
      * A use on a block aboard in vanilla's order, with {@link Gardening} standing in for the item's own use against the face: each
@@ -312,19 +415,18 @@ public final class ShipInteractions {
         if (ship == null || !ship.phase.equals("active") || !ship.dimension.equals(player.level().dimension()) || !(ship.kind == ShipKind.PLAYER ? ShipManager.permitted(player, ship) : ShipManager.mayLoot(player, ship))) return false;
         ShipManager.wake(player.getServer(), ship);
         ServerLevel yard = player.getServer().getLevel(ShipManager.SHIPYARD);
-        return yard != null && yard.getBlockState(ship.yard.offset(remote.pos)).is(remote.state.getBlock()) && player.isAlive()
-                && player.position().distanceToSqr(ship.blockToWorld(Vec3.atCenterOf(remote.pos))) < 64;
+        return yard != null && yard.getBlockState(ship.yard.offset(remote.pos)).is(remote.state.getBlock()) && player.isAlive() && near(player, ship, remote.pos)
+                && (remote.cells == null || unbroken(remote.cells, remote.state.getBlock(), yard::getBlockState));
     }
     public static boolean menuStillValid(Player player, AbstractContainerMenu menu) {
         RemoteMenu remote = menus.get(player.getUUID());
         return remote != null && remote.menu == menu ? validRemoteMenu(player, menu) : menu.stillValid(player);
     }
     public static void tick(MinecraftServer server) {
-        menus.entrySet().removeIf(entry -> {
-            ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
-            if (player == null || player.containerMenu != entry.getValue().menu) return true;
-            if (!validRemoteMenu(player, player.containerMenu)) { player.closeContainer(); return true; } return false;
-        });
+        sweep(menus, (id, remote) -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            return player != null && player.containerMenu == remote.menu && validRemoteMenu(player, remote.menu);
+        }, (id, remote) -> close(server, id, remote));
         // A seated player is carried to the seat every tick, so one far from the hull left by teleport or ender pearl.
         for (ServerLevel level : server.getAllLevels()) for (Ship ship : ShipManager.ships(level)) ship.seated.keySet().removeIf(id -> {
             ServerPlayer player = server.getPlayerList().getPlayer(id);

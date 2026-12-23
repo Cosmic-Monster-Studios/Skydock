@@ -2,6 +2,7 @@ package dev.skydock.ship;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HullWatchTest {
@@ -135,5 +137,57 @@ class HullWatchTest {
         assertEquals(List.of(), watch.apply(List.of(ship), yard::get, 20));
         yard.put(ship.yard.offset(LAMP), UNLIT); watch.changed(ship.yard.offset(LAMP));
         assertEquals(List.of(ship), watch.apply(List.of(ship), yard::get, 21));
+    }
+
+    /** What a storage block shows: its wood, its item, its count. */
+    private static CompoundTag look(int n) { CompoundTag look = new CompoundTag(); look.putInt("count", n); return look; }
+
+    @Test void aChangedLookMovesTheRevisionAndNamesItsCell() {
+        Ship ship = ship(3); HullWatch watch = new HullWatch(); BlockPos at = ship.yard.offset(LAMP);
+        watch.look(at);
+        assertEquals(List.of(ship), watch.apply(List.of(ship), pos -> LIT, pos -> look(1), 0));
+        assertEquals(1, ship.revision); assertEquals(Set.of(LAMP), ship.touched);
+    }
+    @Test void aLookThatIsWhatWasLastSentIsDropped() {
+        Ship ship = ship(3); HullWatch watch = new HullWatch(); BlockPos at = ship.yard.offset(LAMP);
+        watch.look(at); watch.apply(List.of(ship), pos -> LIT, pos -> look(1), 0);
+        watch.look(at);
+        assertEquals(List.of(), watch.apply(List.of(ship), pos -> LIT, pos -> look(1), HullWatch.LOOK_WINDOW)); assertEquals(1, ship.revision);
+    }
+    @Test void looksGoOutOnceASecondWithTheLatest() {
+        Ship ship = ship(3); HullWatch watch = new HullWatch(); BlockPos at = ship.yard.offset(LAMP); Map<BlockPos, CompoundTag> looks = new HashMap<>();
+        looks.put(at, look(1)); watch.look(at); watch.apply(List.of(ship), pos -> LIT, looks::get, 0); ship.touched.clear();
+        looks.put(at, look(2)); watch.look(at);
+        for (long tick = 5; tick < 20; tick++) assertEquals(List.of(), watch.apply(List.of(ship), pos -> LIT, looks::get, tick), "tick " + tick);
+        assertEquals(List.of(ship), watch.apply(List.of(ship), pos -> LIT, looks::get, 20));
+        assertEquals(look(2), ship.looks.get(LAMP)); assertEquals(Set.of(LAMP), ship.touched); assertEquals(2, ship.revision);
+    }
+    @Test void aLookAtABlockThatIsGoneIsForgotten() {
+        Ship ship = ship(3); HullWatch watch = new HullWatch(); BlockPos at = ship.yard.offset(LAMP);
+        watch.look(at);
+        assertEquals(List.of(), watch.apply(List.of(ship), pos -> Blocks.AIR.defaultBlockState(), pos -> look(1), 0));
+        assertEquals(0, ship.revision); assertEquals(Set.of(), ship.touched); assertEquals(0, watch.pending(3));
+    }
+    @Test void aCellSentForItsStateHasItsLookSentAgain() {
+        // A barrel that opened went out with the count it had then, so the count it goes back to is news though it was sent before.
+        Ship ship = ship(3); HullWatch watch = new HullWatch(); BlockPos at = ship.yard.offset(LAMP);
+        watch.look(at); watch.apply(List.of(ship), pos -> LIT, pos -> look(1), 0);
+        assertEquals(Set.of(LAMP), ship.carry(Set.of())); assertEquals(Set.of(), ship.touched, "carried once");
+        assertEquals(Set.of(), ship.carry(Set.of(LAMP)));
+        watch.look(at);
+        assertEquals(List.of(ship), watch.apply(List.of(ship), pos -> LIT, pos -> look(1), 20)); assertEquals(Set.of(LAMP), ship.touched);
+    }
+    @Test void aTagTheBlockGoesOnWritingIsNotTakenForWhatWasSent() {
+        Ship ship = ship(3); HullWatch watch = new HullWatch(); BlockPos at = ship.yard.offset(LAMP); CompoundTag live = look(1);
+        watch.look(at); watch.apply(List.of(ship), pos -> LIT, pos -> live, 0);
+        live.putInt("count", 2); watch.look(at);
+        assertEquals(List.of(ship), watch.apply(List.of(ship), pos -> LIT, pos -> live, 20));
+    }
+    @Test void aLampStillGoesOutWhileALookWaits() {
+        Ship ship = ship(3); HullWatch watch = new HullWatch(); BlockPos at = ship.yard.offset(LAMP), chest = BlockPos.ZERO;
+        watch.look(ship.yard.offset(chest)); watch.apply(List.of(ship), pos -> pos.equals(at) ? LIT : Blocks.OAK_PLANKS.defaultBlockState(), pos -> look(1), 0);
+        watch.look(ship.yard.offset(chest)); watch.changed(at);
+        assertEquals(List.of(ship), watch.apply(List.of(ship), pos -> pos.equals(at) ? UNLIT : Blocks.OAK_PLANKS.defaultBlockState(), pos -> look(2), 4));
+        assertEquals(UNLIT, ship.blocks.get(LAMP)); assertEquals(look(1), ship.looks.get(chest), "the look keeps to its second");
     }
 }

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "mekanism:basic_bin", "required": false },
+    { "id": "mekanism:advanced_bin", "required": false },
+    { "id": "mekanism:elite_bin", "required": false },
+    { "id": "mekanism:ultimate_bin", "required": false }
+  ]
+}

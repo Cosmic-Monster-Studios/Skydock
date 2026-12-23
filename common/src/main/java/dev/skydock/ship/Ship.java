@@ -38,6 +38,18 @@ public final class Ship {
     /** The hull as launched (non-air states, north frame): what the Shipwright's Hammer restores. Legacy ships get their hull at load. */
     public final Map<BlockPos, BlockState> blueprint = new LinkedHashMap<>();
     public final Map<BlockPos, CompoundTag> blockEntities = new HashMap<>();
+    /** What each storage block aboard showed when {@link HullWatch} last sent it, by hull cell. Never saved. */
+    public final Map<BlockPos, CompoundTag> looks = new HashMap<>();
+    /** The cells that show something new in the same state, for the next hull change to carry. Never saved. */
+    public final Set<BlockPos> touched = new HashSet<>();
+    /**
+     * Gives up {@link #touched} to the hull change that is about to go out, whose cells {@code sent} go out whole because their state
+     * changed: what those last showed is forgotten, so their look is sent again when next asked for.
+     */
+    public Set<BlockPos> carry(Set<BlockPos> sent) {
+        looks.keySet().removeAll(sent);
+        Set<BlockPos> carried = new HashSet<>(touched); touched.clear(); return carried;
+    }
     public double mass, lift;
     public int cells, engines, revision;
     /** Times the hull was moved other than by flying (a summon or a redock): a pod netted before such a move lets go. Saved. */

@@ -15,6 +15,13 @@ public final class HullDiff {
         before.forEach((pos, state) -> { if (!after.containsKey(pos) && !Objects.equals(state, removed)) changed.put(pos, removed); });
         return changed;
     }
+    /** {@code changed}, and beside it the cells of {@code touched} that {@code states} still holds: they show something new in the same state. */
+    public static <S> Map<BlockPos, S> with(Map<BlockPos, S> changed, Set<BlockPos> touched, Map<BlockPos, S> states) {
+        if (touched.isEmpty()) return changed;
+        Map<BlockPos, S> all = new LinkedHashMap<>(changed);
+        for (BlockPos pos : touched) if (states.containsKey(pos)) all.put(pos, states.get(pos));
+        return all;
+    }
     /** A delta needs the player's copy at the previous revision and at most a quarter of the hull changed. */
     public static Send plan(Integer seenRevision, int previousRevision, int currentRevision, int changed, int hullSize) {
         if (seenRevision != null && seenRevision == currentRevision) return Send.NONE;

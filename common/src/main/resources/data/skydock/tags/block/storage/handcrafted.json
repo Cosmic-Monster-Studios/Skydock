@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "#handcrafted:cupboards", "required": false },
+    { "id": "#handcrafted:drawers", "required": false },
+    { "id": "#handcrafted:counters", "required": false }
+  ]
+}

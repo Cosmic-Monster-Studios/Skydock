@@ -12,17 +12,45 @@ import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.*;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
 public final class ShipRenderer {
+    /** How a block entity takes the data the server sent for it. */
+    public interface Loader { void load(BlockEntity entity, CompoundTag data, HolderLookup.Provider registries); }
+    /** Set by the loader, whose way in lets a mod's block entity read what its own server side wrote. */
+    public static Loader loader = BlockEntity::loadWithComponents;
+    /** The block entity of a cell aboard as the client would have it had its chunk been sent, or null when the block has none or its mod cannot make it here. */
+    @Nullable static BlockEntity standIn(Level level, BlockPos pos, BlockState state, @Nullable CompoundTag data) {
+        return state.getBlock() instanceof EntityBlock block ? ModelGuard.make(state.getBlock(), () -> {
+            BlockEntity entity = block.newBlockEntity(pos, state);
+            if (entity == null) return null;
+            entity.setLevel(level);
+            if (data != null) loader.load(entity, data, level.registryAccess());
+            return entity;
+        }) : null;
+    }
+    /** How a block with a stand-in in {@code view} goes into the hull's mesh. */
+    public interface Mesher { void mesh(ShipRenderView view, BlockState state, BlockPos pos, PoseStack poses, VertexConsumer buffer, RandomSource random); }
+    /** Set by the loader, whose way in hands a mod's model what its block entity holds: the wood of a barrel, the item on its front. */
+    public static Mesher mesher = ShipRenderer::plain;
+    /** Meshes a block from its state alone. */
+    private static void plain(ShipRenderView view, BlockState state, BlockPos pos, PoseStack poses, VertexConsumer buffer, RandomSource random) {
+        var blocks = Minecraft.getInstance().getBlockRenderer();
+        blocks.getModelRenderer().tesselateBlock(view, blocks.getBlockModel(state), state, pos, poses, buffer, true, random, state.getSeed(pos), OverlayTexture.NO_OVERLAY);
+    }
     /** Uploaded geometry for one published hull; {@code ship} is the exact snapshot it was built from. */
     /** {@code enginesLit} is how the formed engines aboard lit the hull when it was meshed, null when it has none. */
     private record Mesh(Ship ship, List<Layer> layers, List<BlockPos> dynamic, Map<BlockPos, BlockEntity> entities, List<BlockPos> partCells, int[] partLight, double reach,
@@ -31,7 +59,7 @@ public final class ShipRenderer {
     }
     private record Layer(RenderType type, VertexBuffer buffer) {}
     /** Tessellated off the render thread; uploaded, or discarded, on it. */
-    private record Built(Ship ship, List<BuiltLayer> layers, List<BlockPos> dynamic, List<BlockPos> partCells, int[] partLight, double reach, Boolean enginesLit) {
+    private record Built(Ship ship, ShipRenderView view, List<BuiltLayer> layers, List<BlockPos> dynamic, List<BlockPos> partCells, int[] partLight, double reach, Boolean enginesLit) {
         void discard() { layers.forEach(BuiltLayer::close); }
     }
     private record BuiltLayer(RenderType type, ByteBufferBuilder bytes, MeshData data) {
@@ -141,7 +169,6 @@ public final class ShipRenderer {
         return current;
     }
     private static Built build(Ship ship, ShipRenderView view) {
-        Minecraft mc = Minecraft.getInstance();
         Map<RenderType, List<BlockPos>> byType = new LinkedHashMap<>();
         Set<BlockPos> dynamic = new LinkedHashSet<>();
         List<BlockPos> partCells = new ArrayList<>(), conduits = new ArrayList<>();
@@ -150,7 +177,8 @@ public final class ShipRenderer {
         for (var entry : view.blocks().entrySet()) {
             BlockState state = entry.getValue(); if (state.isAir()) continue;
             ShipRenderLayers.Classified classified = ShipRenderLayers.classify(state);
-            if (classified.inStaticMesh()) byType.computeIfAbsent(classified.layer(), key -> new ArrayList<>()).add(entry.getKey());
+            // A model that reads its block entity picks its own render types, which this mesh cannot split: cutout draws every one but see-through.
+            if (classified.inStaticMesh()) byType.computeIfAbsent(view.getBlockEntity(entry.getKey()) == null ? classified.layer() : RenderType.cutout(), key -> new ArrayList<>()).add(entry.getKey());
             else if (state.getRenderShape() == RenderShape.ENTITYBLOCK_ANIMATED || classified.layer() == RenderType.translucent()) dynamic.add(entry.getKey());
             dev.skydock.engine.EngineDesign design = dev.skydock.engine.EngineControllerBlock.design(state);
             if (design != null && design.era() == Era.AETHER) aether = true;
@@ -174,7 +202,8 @@ public final class ShipRenderer {
                 BufferBuilder buffer = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
                 for (BlockPos p : entry.getValue()) {
                     BlockState state = view.getBlockState(p); poses.pushPose(); poses.translate(p.getX() - cx, p.getY(), p.getZ() - cz);
-                    mc.getBlockRenderer().getModelRenderer().tesselateBlock(view, mc.getBlockRenderer().getBlockModel(state), state, p, poses, buffer, true, random, state.getSeed(p), OverlayTexture.NO_OVERLAY);
+                    if (view.getBlockEntity(p) == null) plain(view, state, p, poses, buffer, random);
+                    else ModelGuard.draw(state.getBlock(), () -> mesher.mesh(view, state, p, poses, buffer, random), () -> plain(view, state, p, poses, buffer, random));
                     poses.popPose();
                 }
                 MeshData data = buffer.build();
@@ -185,7 +214,7 @@ public final class ShipRenderer {
         int[] partLight = new int[partCells.size()];
         for (int i = 0; i < partLight.length; i++) partLight[i] = LightTexture.pack(view.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, partCells.get(i)), 15);
         Boolean enginesLit = ShipRenderView.hasFormedEngine(view.blocks()) ? view.enginesLit() : null;
-        return new Built(ship, layers, List.copyOf(dynamic), List.copyOf(partCells), partLight, reach, enginesLit);
+        return new Built(ship, view, layers, List.copyOf(dynamic), List.copyOf(partCells), partLight, reach, enginesLit);
     }
     private static Mesh upload(Minecraft mc, Built built) {
         List<Layer> layers = new ArrayList<>();
@@ -199,12 +228,10 @@ public final class ShipRenderer {
         Ship ship = built.ship();
         Set<BlockPos> dynamic = new LinkedHashSet<>(built.dynamic());
         Map<BlockPos, BlockEntity> entities = new HashMap<>();
-        for (var entry : ship.blocks.entrySet()) if (entry.getValue().getBlock() instanceof net.minecraft.world.level.block.EntityBlock block && ShipPartRenderers.get(entry.getValue()) == null) {
-            BlockEntity be = block.newBlockEntity(entry.getKey(), entry.getValue());
-            if (be == null) continue;
-            be.setLevel(mc.level);
-            if (ship.blockEntities.containsKey(entry.getKey())) be.loadWithComponents(ship.blockEntities.get(entry.getKey()), mc.level.registryAccess());
-            if (mc.getBlockEntityRenderDispatcher().getRenderer(be) == null) continue;
+        for (var entry : ship.blocks.entrySet()) if (entry.getValue().getBlock() instanceof EntityBlock && ShipPartRenderers.get(entry.getValue()) == null) {
+            BlockEntity be = built.view().getBlockEntity(entry.getKey());
+            if (be == null) be = standIn(mc.level, entry.getKey(), entry.getValue(), ship.blockEntities.get(entry.getKey()));
+            if (be == null || mc.getBlockEntityRenderDispatcher().getRenderer(be) == null) continue;
             entities.put(entry.getKey(), be);
             dynamic.add(entry.getKey());
         }

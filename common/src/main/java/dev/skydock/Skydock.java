@@ -26,6 +26,8 @@ public final class Skydock {
     public static final Logger LOGGER = LoggerFactory.getLogger(ID);
 
     public static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(ID, path); }
+    /** Whether {@code id} names something of another mod: neither Minecraft's own nor Skydock's. */
+    public static boolean anotherMods(ResourceLocation id) { return !id.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE) && !id.getNamespace().equals(ID); }
 
     public static void init() {
         SkydockBlocks.init();

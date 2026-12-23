@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "package": "dev.skydock.neoforge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": ["ServerPayloadContextMixin"],
+  "client": ["ClientPayloadHandlerMixin"],
+  "injectors": {"defaultRequire": 0}
+}

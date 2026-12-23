@@ -96,6 +96,10 @@ public final class SkydockBlocks {
     public static final TagKey<Block> ENGINE_PARTS = TagKey.create(Registries.BLOCK, Skydock.id("engine_parts"));
     public static final TagKey<Block> ENGINE_CONTROLLERS = TagKey.create(Registries.BLOCK, Skydock.id("engine_controllers"));
     public static final TagKey<Block> ENGINE_BODIES = TagKey.create(Registries.BLOCK, Skydock.id("engine_bodies"));
+    /** Chests, barrels and the like of any mod, whose items the dock and repairs may use. */
+    public static final TagKey<Block> STORAGE = TagKey.create(Registries.BLOCK, Skydock.id("storage"));
+    /** Storage that works only while the ship is docked. */
+    public static final TagKey<Block> DOCKED_STORAGE = TagKey.create(Registries.BLOCK, Skydock.id("docked_storage"));
     /** Rigging that holds a cargo pod caught in it to the hull. */
     public static final TagKey<Block> POD_NETS = TagKey.create(Registries.BLOCK, Skydock.id("pod_nets"));
     /** Crops that grow in place aboard a flying ship. */

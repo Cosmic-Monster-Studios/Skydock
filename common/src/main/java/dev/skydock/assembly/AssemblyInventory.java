@@ -1,114 +1,66 @@
 package dev.skydock.assembly;
 
+import dev.skydock.storage.ContainerStore;
+import dev.skydock.storage.Store;
+import dev.skydock.storage.Stores;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.TreeMap;
 
-/** Deterministic access to chests touching a dock controller, including one connected double-chest half. */
+/** Deterministic access to the storage touching a dock controller, any mod's, including one connected double-chest half. */
 public final class AssemblyInventory {
     private static final List<Direction> SEARCH_ORDER = List.of(
             Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST);
 
     private AssemblyInventory() {}
 
-    private record Located(BlockPos pos, Container container) {}
-    private record Removal(Located source, int slot, int count) {}
-
-    private static List<Located> sources(ServerLevel level, BlockPos dockPos) {
-        Set<BlockPos> positions = new LinkedHashSet<>();
+    /** The storage on the controller's six sides, each asked on the side facing it. A double chest of vanilla's kind brings its other half. */
+    private static List<Store> sources(ServerLevel level, BlockPos dockPos) {
+        Map<BlockPos, Store> sources = new TreeMap<>(Comparator.comparingLong(BlockPos::asLong));
         for (Direction direction : SEARCH_ORDER) {
-            BlockPos adjacent = dockPos.relative(direction);
-            if (!(level.getBlockEntity(adjacent) instanceof ChestBlockEntity)) continue;
-            positions.add(adjacent.immutable());
+            BlockPos adjacent = dockPos.relative(direction); Direction side = direction.getOpposite();
             BlockState state = level.getBlockState(adjacent);
-            if (state.getBlock() instanceof ChestBlock && state.hasProperty(ChestBlock.TYPE)
-                    && state.getValue(ChestBlock.TYPE) != net.minecraft.world.level.block.state.properties.ChestType.SINGLE) {
-                positions.add(adjacent.relative(ChestBlock.getConnectedDirection(state)).immutable());
+            if (level.getBlockEntity(adjacent) instanceof ChestBlockEntity chest) {
+                sources.put(adjacent, new ContainerStore(chest, side));
+                if (!(state.getBlock() instanceof ChestBlock) || !state.hasProperty(ChestBlock.TYPE) || state.getValue(ChestBlock.TYPE) == ChestType.SINGLE) continue;
+                BlockPos other = adjacent.relative(ChestBlock.getConnectedDirection(state));
+                if (level.getBlockEntity(other) instanceof ChestBlockEntity half) sources.put(other, new ContainerStore(half, side));
+            } else if (Stores.isStorage(state)) {
+                Store store = Stores.at(level, adjacent, side);
+                if (store != null) sources.put(adjacent, store);
             }
         }
-        List<Located> sources = new ArrayList<>();
-        positions.stream().sorted(Comparator.comparingLong(BlockPos::asLong)).forEach(pos -> {
-            BlockEntity entity = level.getBlockEntity(pos);
-            if (entity instanceof ChestBlockEntity chest) sources.add(new Located(pos, chest));
-        });
-        return sources;
+        return List.copyOf(sources.values());
     }
 
-    public static Map<Item, Integer> available(ServerLevel level, BlockPos dockPos) {
-        Map<Item, Integer> result = new HashMap<>();
-        for (Located source : sources(level, dockPos)) for (int slot = 0; slot < source.container.getContainerSize(); slot++) {
-            ItemStack stack = source.container.getItem(slot);
-            if (!stack.isEmpty()) result.merge(stack.getItem(), stack.getCount(), Integer::sum);
-        }
-        return Map.copyOf(result);
-    }
+    public static Map<Item, Integer> available(ServerLevel level, BlockPos dockPos) { return Map.copyOf(Stores.count(sources(level, dockPos))); }
 
-    /** Simulates the whole extraction before mutating any slot, then executes the same deterministic plan. */
+    /** Takes the whole cost, or nothing and returns an empty list ({@link Stores#take}). */
     public static List<ItemStack> extract(ServerLevel level, BlockPos dockPos, Map<Item, Integer> cost) {
-        List<Located> sources = sources(level, dockPos);
-        List<Removal> plan = new ArrayList<>();
-        for (Map.Entry<Item, Integer> requirement : cost.entrySet()) {
-            int remaining = requirement.getValue();
-            for (Located source : sources) for (int slot = 0; slot < source.container.getContainerSize() && remaining > 0; slot++) {
-                ItemStack stack = source.container.getItem(slot);
-                if (!stack.is(requirement.getKey())) continue;
-                int take = Math.min(remaining, stack.getCount());
-                plan.add(new Removal(source, slot, take));
-                remaining -= take;
-            }
-            if (remaining > 0) return List.of();
-        }
         List<ItemStack> escrow = new ArrayList<>();
-        for (Removal removal : plan) {
-            ItemStack removed = removal.source.container.removeItem(removal.slot, removal.count);
-            if (removed.getCount() != removal.count)
-                throw new IllegalStateException("Chest contents changed during dock assembly transaction");
-            removal.source.container.setChanged();
-            merge(escrow, removed);
-        }
+        for (ItemStack stack : Stores.take(sources(level, dockPos), cost, rest -> drop(level, dockPos, rest))) merge(escrow, stack);
         return escrow;
     }
 
     public static void refund(ServerLevel level, BlockPos dockPos, List<ItemStack> stacks) {
-        List<Located> sources = sources(level, dockPos);
-        for (ItemStack original : stacks) {
-            ItemStack remaining = original.copy();
-            for (Located source : sources) insert(source.container, remaining, true);
-            for (Located source : sources) insert(source.container, remaining, false);
-            if (!remaining.isEmpty()) Containers.dropItemStack(level, dockPos.getX() + .5, dockPos.getY() + 1, dockPos.getZ() + .5, remaining);
-        }
+        List<Store> sources = sources(level, dockPos);
+        for (ItemStack stack : stacks) Stores.put(sources, stack, rest -> drop(level, dockPos, rest));
     }
-
-    private static void insert(Container container, ItemStack incoming, boolean existingOnly) {
-        for (int slot = 0; slot < container.getContainerSize() && !incoming.isEmpty(); slot++) {
-            ItemStack current = container.getItem(slot);
-            if (existingOnly ? current.isEmpty() || !ItemStack.isSameItemSameComponents(current, incoming) : !current.isEmpty()) continue;
-            if (!container.canPlaceItem(slot, incoming)) continue;
-            int maximum = Math.min(container.getMaxStackSize(), incoming.getMaxStackSize());
-            int room = maximum - current.getCount();
-            if (room <= 0) continue;
-            int moved = Math.min(room, incoming.getCount());
-            if (current.isEmpty()) container.setItem(slot, incoming.copyWithCount(moved));
-            else current.grow(moved);
-            incoming.shrink(moved);
-            container.setChanged();
-        }
+    private static void drop(ServerLevel level, BlockPos dockPos, ItemStack stack) {
+        Containers.dropItemStack(level, dockPos.getX() + .5, dockPos.getY() + 1, dockPos.getZ() + .5, stack);
     }
 
     static void merge(List<ItemStack> into, ItemStack stack) {

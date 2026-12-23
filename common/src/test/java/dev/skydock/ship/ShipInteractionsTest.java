@@ -89,4 +89,57 @@ class ShipInteractionsTest {
         assertTrue(ShipInteractions.clearOfTerrain(WALL, eye, new Vec3(-.8, 64.6, .5), context), "1.4 blocks away, on the player's own side");
         assertTrue(ShipInteractions.clearOfTerrain(WALL, eye, eye, context), "the real eye itself");
     }
+
+    private static final net.minecraft.core.BlockPos CHEST = new net.minecraft.core.BlockPos(5, 1, 5);
+    /** Two chests side by side with a barrel on the first. */
+    private static net.minecraft.world.level.block.state.BlockState chests(net.minecraft.core.BlockPos pos) {
+        return (pos.equals(CHEST) || pos.equals(CHEST.east()) ? net.minecraft.world.level.block.Blocks.CHEST : pos.equals(CHEST.above()) ? net.minecraft.world.level.block.Blocks.BARREL
+                : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState();
+    }
+    @Test void aDoubleChestBringsItsOtherHalfAndNothingElse() {
+        assertEquals(java.util.Set.of(CHEST, CHEST.east()), ShipInteractions.cells(CHEST, ShipInteractionsTest::chests));
+        assertEquals(java.util.Set.of(CHEST, CHEST.east()), ShipInteractions.cells(CHEST.east(), ShipInteractionsTest::chests), "from either half");
+        assertEquals(java.util.Set.of(CHEST.above()), ShipInteractions.cells(CHEST.above(), ShipInteractionsTest::chests));
+    }
+    @Test void losingEitherHalfIsNoticed() {
+        var both = java.util.Set.of(CHEST, CHEST.east()); var chest = net.minecraft.world.level.block.Blocks.CHEST;
+        assertTrue(ShipInteractions.unbroken(both, chest, ShipInteractionsTest::chests));
+        assertFalse(ShipInteractions.unbroken(both, chest, pos -> pos.equals(CHEST) ? chests(pos) : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()), "the half nobody clicked");
+        assertTrue(ShipInteractions.unbroken(java.util.Set.of(), chest, pos -> net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()), "nothing to lose");
+    }
+    /** A screen on record as opened on {@link #CHEST} aboard. */
+    private static ShipInteractions.RemoteMenu screen(java.util.Set<net.minecraft.core.BlockPos> cells) {
+        var menu = new net.minecraft.world.inventory.AbstractContainerMenu(null, 1) {
+            @Override public net.minecraft.world.item.ItemStack quickMoveStack(net.minecraft.world.entity.player.Player player, int slot) { return net.minecraft.world.item.ItemStack.EMPTY; }
+            @Override public boolean stillValid(net.minecraft.world.entity.player.Player player) { return true; }
+        };
+        return new ShipInteractions.RemoteMenu(new java.util.UUID(0, 1), CHEST, chests(CHEST), menu, cells);
+    }
+    @Test void aScreenAPacketOpenedIsTheShipsOnlyWhenItFoundTheShipsBlock() {
+        var was = screen(java.util.Set.of(CHEST)); var other = screen(null).menu();
+        assertEquals(ShipInteractions.After.KEEP, ShipInteractions.after(was, was, was.menu(), true));
+        assertEquals(ShipInteractions.After.KEEP, ShipInteractions.after(was, was, was.menu(), false), "a sort button looks nothing up");
+        assertEquals(ShipInteractions.After.ADOPT, ShipInteractions.after(was, was, other, true), "a settings tab of the same chest");
+        assertEquals(ShipInteractions.After.CLEAR, ShipInteractions.after(was, was, other, false), "a screen that has nothing to do with the ship");
+        assertEquals(ShipInteractions.After.CLEAR, ShipInteractions.after(was, was, null, true), "closed");
+        assertEquals(ShipInteractions.After.CLEAR, ShipInteractions.after(was, null, null, true), "closed, and off the record");
+    }
+    /** On a slow connection a held use reaches the server again before its player sees the screen the first one opened, so it comes as a packet about that screen. */
+    @Test void aUseThatComesWhileAScreenIsOpenKeepsTheOneItOpened() {
+        var was = screen(java.util.Set.of(CHEST)); var again = screen(java.util.Set.of(CHEST)); var vanilla = screen(null);
+        assertEquals(ShipInteractions.After.KEEP, ShipInteractions.after(was, again, again.menu(), false), "the client already has what the new screen looks up");
+        assertEquals(ShipInteractions.After.KEEP, ShipInteractions.after(was, again, again.menu(), true));
+        assertEquals(ShipInteractions.After.CLEAR, ShipInteractions.after(was, vanilla, vanilla.menu(), false), "a vanilla chest's screen looks nothing up");
+        assertEquals(ShipInteractions.After.CLEAR, ShipInteractions.after(was, vanilla, vanilla.menu(), true), "and is no tab of the first");
+    }
+    @Test void closingAScreenDuringTheSweepDoesNotBreakIt() {
+        java.util.Map<String, Integer> open = new java.util.HashMap<>(java.util.Map.of("a", 1, "b", 2, "c", 3));
+        ShipInteractions.sweep(open, (k, v) -> v == 2, (k, v) -> open.remove(k));
+        assertEquals(java.util.Map.of("b", 2), open);
+    }
+    @Test void aScreenThatReplacedTheClosedOneIsKept() {
+        java.util.Map<String, Integer> open = new java.util.HashMap<>(java.util.Map.of("a", 1));
+        ShipInteractions.sweep(open, (k, v) -> false, (k, v) -> open.put(k, 5));
+        assertEquals(java.util.Map.of("a", 5), open);
+    }
 }

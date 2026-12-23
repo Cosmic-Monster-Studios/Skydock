@@ -2,7 +2,10 @@ package dev.skydock.ship;
 
 import dev.skydock.data.ShipPattern;
 import dev.skydock.engine.EngineControllerBlockEntity;
+import dev.skydock.storage.Store;
+import dev.skydock.storage.Stores;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -12,9 +15,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -66,7 +71,7 @@ public final class ShipRepair {
                 () -> hammer.hurtAndBreak(1, player, EquipmentSlot.MAINHAND), PER_USE);
         int restored = result.restored();
         if (restored > 0) ShipManager.tell(player, "message.skydock.repaired", restored);
-        else if (!result.lacking().isEmpty()) ShipManager.tell(player, "message.skydock.repair_needs_materials", result.lacking().get(0).getDescription());
+        else if (!result.lacking().isEmpty()) ShipManager.tell(player, "message.skydock.repair_needs_materials", Stores.name(result.lacking().get(0)));
         else ShipManager.tell(player, "message.skydock.repair_nothing");
         return restored;
     }
@@ -80,28 +85,11 @@ public final class ShipRepair {
         ServerLevel yard = server.getLevel(ShipManager.SHIPYARD), world = player.serverLevel();
         if (yard == null) return new Needs(0, Map.of(), Map.of(), 0);
         List<BlockPos> cells = cells(yard, world, ship, ship.worldToBlock(player.position()));
-        List<Container> stores = stores(yard, ship);
-        Map<Item, Integer> atHand = new LinkedHashMap<>();
-        for (BlockPos p : cells) atHand.putIfAbsent(ShipPattern.itemFor(ship.blueprint.get(p)), 0);
-        for (Container store : stores) for (int i = 0; i < store.getContainerSize(); i++) count(atHand, store.getItem(i));
-        for (ItemStack stack : player.getInventory().items) count(atHand, stack);
+        Map<Item, Integer> atHand = new LinkedHashMap<>(), aboard = Stores.count(stores(yard, ship));
+        for (BlockPos p : cells) atHand.computeIfAbsent(ShipPattern.itemFor(ship.blueprint.get(p)), item -> aboard.getOrDefault(item, 0));
+        for (ItemStack stack : player.getInventory().items)
+            if (atHand.containsKey(stack.getItem()) && Stores.usable(stack, stack.getItem())) atHand.merge(stack.getItem(), stack.getCount(), Stores::sum);
         return tally(cells, p -> ShipPattern.itemFor(ship.blueprint.get(p)), p -> ShipPattern.itemCount(ship.blueprint.get(p)), atHand);
-    }
-    private static void count(Map<Item, Integer> atHand, ItemStack stack) {
-        if (!stack.isEmpty() && atHand.containsKey(stack.getItem()) && usable(stack, stack.getItem())) atHand.merge(stack.getItem(), stack.getCount(), Integer::sum);
-    }
-
-    /**
-     * Whether {@code stack} may pay for a block of {@code item}: it is that item and holds nothing. A loaded shulker box, a filled bundle
-     * or a container item carrying its block entity's data is never spent on a hull, so its contents are never lost.
-     */
-    static boolean usable(ItemStack stack, Item item) {
-        if (!stack.is(item)) return false;
-        var contents = stack.get(net.minecraft.core.component.DataComponents.CONTAINER);
-        if (contents != null && contents.nonEmptyItems().iterator().hasNext()) return false;
-        var bundle = stack.get(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS);
-        if (bundle != null && !bundle.isEmpty()) return false;
-        return !stack.has(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA);
     }
 
     /**
@@ -170,10 +158,14 @@ public final class ShipRepair {
                 p -> skipped(ShipPattern.itemFor(ship.blueprint.get(p)), occupied(world, ship, p)), near, Integer.MAX_VALUE);
     }
 
-    /** The containers aboard that a restore takes materials from, before the player's inventory. */
-    private static List<Container> stores(ServerLevel yard, Ship ship) {
-        List<Container> stores = new ArrayList<>();
-        for (BlockPos p : ship.blocks.keySet()) if (yard.getBlockEntity(ship.yard.offset(p)) instanceof Container container && isStorage(container)) stores.add(container);
+    /** The storage aboard that a restore takes materials from, before the player's inventory: each gives what a hopper under it would get. */
+    private static List<Store> stores(ServerLevel yard, Ship ship) {
+        List<Store> stores = new ArrayList<>();
+        for (BlockPos p : ship.blocks.keySet()) {
+            BlockPos at = ship.yard.offset(p);
+            Store store = feeds(yard.getBlockEntity(at), Stores.isStorage(yard.getBlockState(at))) ? Stores.at(yard, at, Direction.DOWN) : null;
+            if (store != null) stores.add(store);
+        }
         return stores;
     }
 
@@ -182,7 +174,7 @@ public final class ShipRepair {
      * (an engine body only round a formed controller, else its part), then neighbours are updated, the ship refreshed and every engine
      * whose shape is whole again re-formed. {@code placed} runs after each block goes in (the hammer's wear).
      */
-    private static Result restoreCells(net.minecraft.server.MinecraftServer server, ServerLevel yard, Ship ship, ServerPlayer player, List<Container> stores,
+    private static Result restoreCells(net.minecraft.server.MinecraftServer server, ServerLevel yard, Ship ship, ServerPlayer player, List<Store> stores,
                                        List<BlockPos> cells, BooleanSupplier ready, Runnable placed, int limit) {
         Map<BlockPos, BlockState> done = new LinkedHashMap<>();
         Result result = restoreEach(cells, p -> ShipPattern.itemFor(ship.blueprint.get(p)), p -> ShipPattern.itemCount(ship.blueprint.get(p)), ready,
@@ -238,28 +230,25 @@ public final class ShipRepair {
         return true;
     }
     private static void give(ServerPlayer player, Item item) { if (!player.getInventory().add(new ItemStack(item))) player.drop(new ItemStack(item), false); }
-    /** Chests, barrels and the like; engine fuel slots, fuel bunkers and furnaces are machines, not stores. */
-    private static boolean isStorage(Container container) {
-        return !(container instanceof dev.skydock.block.EngineBlockEntity) && !(container instanceof EngineControllerBlockEntity) && !(container instanceof dev.skydock.part.FuelBunkerBlockEntity) && !(container instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity)
-                && !(container instanceof net.minecraft.world.level.block.entity.HopperBlockEntity) && !(container instanceof net.minecraft.world.level.block.entity.BrewingStandBlockEntity)
-                && !(container instanceof net.minecraft.world.level.block.entity.DispenserBlockEntity) && !(container instanceof net.minecraft.world.level.block.entity.CrafterBlockEntity);
+    /**
+     * Whether a restore may draw on {@code be}: any container but a machine's (engine fuel slots, fuel bunkers, furnaces and the like), or
+     * a block that has none of its own and is {@code tagged} as storage.
+     */
+    static boolean feeds(@Nullable BlockEntity be, boolean tagged) { return be instanceof Container container ? !machine(container) : be != null && tagged; }
+    private static boolean machine(Container container) {
+        return container instanceof dev.skydock.block.EngineBlockEntity || container instanceof EngineControllerBlockEntity || container instanceof dev.skydock.part.FuelBunkerBlockEntity
+                || container instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity || container instanceof net.minecraft.world.level.block.entity.HopperBlockEntity
+                || container instanceof net.minecraft.world.level.block.entity.BrewingStandBlockEntity || container instanceof net.minecraft.world.level.block.entity.DispenserBlockEntity
+                || container instanceof net.minecraft.world.level.block.entity.CrafterBlockEntity;
     }
     private static boolean occupied(ServerLevel world, Ship ship, BlockPos cell) {
         AABB box = ship.transform().toWorld(new AABB(cell).move(ship.center().scale(-1)));
         return !world.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && !e.isSpectator()).isEmpty();
     }
-    /** One of {@code item}, from containers aboard first and then the player's inventory. */
-    private static boolean take(List<Container> stores, ServerPlayer player, Item item) {
-        for (Container store : stores) if (take(store, item)) return true;
-        var items = player.getInventory().items;
-        for (ItemStack stack : items) if (usable(stack, item)) { stack.shrink(1); player.getInventory().setChanged(); return true; }
-        return false;
-    }
-    private static boolean take(Container store, Item item) {
-        for (int i = 0; i < store.getContainerSize(); i++) {
-            ItemStack stack = store.getItem(i);
-            if (usable(stack, item)) { stack.shrink(1); store.setChanged(); return true; }
-        }
+    /** One of {@code item}, from storage aboard first and then the player's inventory. */
+    private static boolean take(List<Store> stores, ServerPlayer player, Item item) {
+        if (!Stores.take(stores, Map.of(item, 1), stack -> { if (!player.getInventory().add(stack)) player.drop(stack, false); }).isEmpty()) return true;
+        for (ItemStack stack : player.getInventory().items) if (Stores.usable(stack, item)) { stack.shrink(1); player.getInventory().setChanged(); return true; }
         return false;
     }
 }

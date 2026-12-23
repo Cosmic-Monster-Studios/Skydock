@@ -442,7 +442,7 @@ public final class HarbourServices {
         switch (refusal) {
             case "" -> {}
             case "message.skydock.harbour_fee_short" -> { ShipManager.tell(player, "message.skydock.harbour_fee_short", quoted, profile.balance()); return false; }
-            case "message.skydock.gantry_needs" -> { ShipManager.tell(player, "message.skydock.gantry_needs", firstShort(needs).getDescription()); return false; }
+            case "message.skydock.gantry_needs" -> { ShipManager.tell(player, "message.skydock.gantry_needs", dev.skydock.storage.Stores.name(firstShort(needs))); return false; }
             default -> { ShipManager.tell(player, refusal); return false; }
         }
         if (!charge(profile, quoted)) { ShipManager.tell(player, "message.skydock.harbour_fee_short", quoted, profile.balance()); return false; }
@@ -458,7 +458,7 @@ public final class HarbourServices {
         boolean lacking = !result.lacking().isEmpty() || needs.restorable() < needs.missing();
         switch (afterRepair(result.restored(), lacking)) {
             case "message.skydock.gantry_needs" -> ShipManager.tell(player, "message.skydock.gantry_needs",
-                    (result.lacking().isEmpty() ? firstShort(needs) : result.lacking().get(0)).getDescription());
+                    dev.skydock.storage.Stores.name(result.lacking().isEmpty() ? firstShort(needs) : result.lacking().get(0)));
             case "message.skydock.gantry_failed" -> ShipManager.tell(player, "message.skydock.gantry_failed");
             default -> {}
         }

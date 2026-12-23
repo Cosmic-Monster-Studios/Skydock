@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:chest",
+    "minecraft:trapped_chest",
+    "minecraft:barrel",
+    "#minecraft:shulker_boxes",
+    { "id": "#c:chests", "required": false },
+    { "id": "#c:barrels", "required": false },
+    "#skydock:storage/sophisticated",
+    "#skydock:storage/cooking_for_blockheads",
+    "#skydock:storage/farmers_delight",
+    "#skydock:storage/handcrafted",
+    "#skydock:storage/refurbished",
+    "#skydock:storage/supplementaries",
+    "#skydock:storage/mekanism",
+    "#skydock:storage/modern_industrialization",
+    "#skydock:storage/ender_storage"
+  ]
+}

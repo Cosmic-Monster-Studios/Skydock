@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import java.util.*;
@@ -27,15 +28,17 @@ public final class ShipNetwork {
     public static final int CONTROL = 0, USE = 1, RELEASE = 2, HELLO = 3, CRUISE = 4, ALTITUDE_HOLD = 5, HEADING_LOCK = 6, TELEGRAPH = 7, SLIDE = 8, FIRE = 9, GLIDE = 10;
     public static Consumer<CompoundTag> clientReceiver = tag -> {};
     public static Consumer<ShipState> poseReceiver = state -> {};
+    public static Consumer<Cells> cellsReceiver = cells -> {};
     private static final Map<UUID, Map<UUID, Integer>> sent = new HashMap<>();
     /**
      * Hull payloads are built once per revision and shared by every player that needs them. Each keeps the states it was
      * built from and those of the revision before it, so a player holding {@code previous} gets only the {@code delta}.
      * With no earlier revision known, {@code previous} equals {@code revision} and every send is a full hull. The full hull's
      * parts are built only when a player needs them, so a hull whose cells change tick after tick is not serialised whole each time.
+     * {@code touched}: the cells the delta carries for what they show, kept so that a rebuild at the same revision carries them again.
      */
     private record HullParts(int revision, long built, Map<BlockPos, BlockState> states, java.util.function.Supplier<List<ListTag>> parts,
-                             int previous, Map<BlockPos, BlockState> previousStates, int changed, List<ListTag> delta) {}
+                             int previous, Map<BlockPos, BlockState> previousStates, Set<BlockPos> touched, int changed, List<ListTag> delta) {}
     private static final Map<UUID, HullParts> hulls = new HashMap<>();
     private record PoseSent(ShipState state, long tick) {}
     private static final Map<UUID, PoseSent> poses = new HashMap<>();
@@ -96,7 +99,34 @@ public final class ShipNetwork {
         });
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+    /**
+     * What another mod's screen aboard will look up on the client: each cell's block, and its block entity's data as any chunk would
+     * send it. {@code aboard} with no cells: the block in use is on a ship, and its screen will find nothing. Not {@code aboard}: the use is over.
+     */
+    public record Cells(boolean aboard, List<Cell> cells) implements CustomPacketPayload {
+        public record Cell(BlockPos pos, BlockState state, CompoundTag data) {}
+        public static final Type<Cells> TYPE = new Type<>(Skydock.id("cells"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Cells> CODEC = StreamCodec.of((b, p) -> {
+            b.writeBoolean(p.aboard);
+            b.writeCollection(p.cells, (to, cell) -> { to.writeBlockPos(cell.pos); to.writeVarInt(Block.getId(cell.state)); to.writeNbt(cell.data); });
+        }, b -> new Cells(b.readBoolean(), b.readList(from -> new Cell(from.readBlockPos(), Block.stateById(from.readVarInt()), from.readNbt()))));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+    /** Sent before a use of another mod's block aboard, so its screen finds {@code cells} of the shipyard on the client. An empty set still says the block is aboard. */
+    public static void openCells(ServerPlayer player, ServerLevel yard, Set<BlockPos> cells) {
+        List<Cells.Cell> sent = new ArrayList<>();
+        for (BlockPos at : cells) {
+            BlockEntity entity = yard.getBlockEntity(at);
+            if (entity != null) sent.add(new Cells.Cell(at, yard.getBlockState(at), entity.getUpdateTag(yard.registryAccess()).copy()));
+        }
+        NetworkManager.sendToPlayer(player, new Cells(true, sent));
+    }
+    /** Sent once that use, or the screen it opened, is over. */
+    public static void closeCells(ServerPlayer player) { NetworkManager.sendToPlayer(player, new Cells(false, List.of())); }
     public static void init() {
+        if (Platform.getEnvironment() == Env.CLIENT) NetworkManager.registerReceiver(NetworkManager.Side.S2C, Cells.TYPE, Cells.CODEC,
+                (packet, context) -> context.queue(() -> cellsReceiver.accept(packet)));
+        else NetworkManager.registerS2CPayloadType(Cells.TYPE, Cells.CODEC);
         if (Platform.getEnvironment() == Env.CLIENT) NetworkManager.registerReceiver(NetworkManager.Side.S2C, Snapshot.TYPE, Snapshot.CODEC,
                 (packet, context) -> context.queue(() -> clientReceiver.accept(packet.data)));
         else NetworkManager.registerS2CPayloadType(Snapshot.TYPE, Snapshot.CODEC);
@@ -269,8 +299,11 @@ public final class ShipNetwork {
         // Parked hulls only have passive block entities with no update data.
         var yard = ship.yardParked() ? null : server.getLevel(ShipManager.SHIPYARD);
         Map<BlockPos, BlockState> changed = previousStates == null ? Map.of() : HullDiff.diff(previousStates, states, Blocks.AIR.defaultBlockState());
+        Set<BlockPos> touched = ship.carry(changed.keySet());
+        if (cached != null && cached.revision == ship.revision) touched.addAll(cached.touched);
+        if (previousStates != null) changed = HullDiff.with(changed, touched, states);
         HullParts hull = new HullParts(ship.revision, now, states, com.google.common.base.Suppliers.memoize(() -> cellParts(server, yard, ship, states)), previous, previousStates,
-                changed.size(), cellParts(server, yard, ship, changed));
+                touched, changed.size(), cellParts(server, yard, ship, changed));
         hulls.put(ship.id, hull);
         return hull;
     }
@@ -283,7 +316,7 @@ public final class ShipNetwork {
                 var e = blocks.get(i); CompoundTag entry = new CompoundTag();
                 entry.putLong("Pos", e.getKey().asLong()); entry.putInt("State", Block.getId(e.getValue()));
                 var be = yard == null || !e.getValue().hasBlockEntity() ? null : yard.getBlockEntity(ship.yard.offset(e.getKey()));
-                if (be != null) entry.put("Data", be.getUpdateTag(server.registryAccess()));
+                if (be != null) entry.put("Data", be.getUpdateTag(server.registryAccess()).copy());
                 list.add(entry);
             }
             parts.add(list);

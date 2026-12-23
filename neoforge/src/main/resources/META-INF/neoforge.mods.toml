@@ -31,3 +31,6 @@ side="BOTH"
 
 [[mixins]]
 config="skydock.mixins.json"
+
+[[mixins]]
+config="skydock-neoforge.mixins.json"

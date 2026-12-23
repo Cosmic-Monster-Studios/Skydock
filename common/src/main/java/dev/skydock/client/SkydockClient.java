@@ -3,6 +3,7 @@ package dev.skydock.client;
 import dev.architectury.event.events.client.*;
 import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
 import dev.architectury.registry.menu.MenuRegistry;
+import dev.skydock.Skydock;
 import dev.skydock.block.SkydockBlocks;
 import dev.skydock.network.DockNetwork;
 import dev.skydock.network.PartNetwork;
@@ -14,6 +15,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.*;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import java.util.*;
 
@@ -40,6 +43,7 @@ public final class SkydockClient {
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> Minecraft.getInstance().execute(() -> { ShipRenderer.clear(); dev.skydock.client.part.PieceQuads.clear(); EngineGhost.invalidate(); }), dev.skydock.Skydock.id("hull_meshes"));
         ShipNetwork.clientReceiver = SkydockClient::receive;
         ShipNetwork.poseReceiver = SkydockClient::receivePose;
+        ShipNetwork.cellsReceiver = SkydockClient::receiveCells;
         DockNetwork.clientReceiver = DockView::receive;
         PartNetwork.clientReceiver = ClientPartEvents::receive;
         dev.skydock.cargo.CargoNetwork.clientReceiver = ClientCargo::receive;
@@ -150,7 +154,7 @@ public final class SkydockClient {
         HudStatus.invalidate();
         if (mc.level == null || mc.player == null) {
             // Every per-world client cache goes on disconnect, so nothing from this world shows in the next.
-            if (inWorld) { SHIPS.clear(); levelShips = null; pending.clear(); pendingDeltas.clear(); stale.clear(); motions.clear(); ShipRenderer.clear(); ClientShipState.clear(); DockView.clear(); ClientCargo.clear(); ClientCharts.clear(); ChartScreen.releaseTextures(); ShipCamera.reset(); CollisionForecast.syncMinSpeed(Double.NaN); EngineGhost.hide(); ClientRace.clear(); }
+            if (inWorld) { SHIPS.clear(); levelShips = null; pending.clear(); pendingDeltas.clear(); stale.clear(); motions.clear(); ShipRenderer.clear(); RemoteCells.clear(); ClientShipState.clear(); DockView.clear(); ClientCargo.clear(); ClientCharts.clear(); ChartScreen.releaseTextures(); ShipCamera.reset(); CollisionForecast.syncMinSpeed(Double.NaN); EngineGhost.hide(); ClientRace.clear(); }
             carriedYaw = 0;
             inWorld = false; return;
         }
@@ -244,6 +248,17 @@ public final class SkydockClient {
                 install(mc, id, ship, data);
             }
         }
+    }
+    /** Stands in for the cells another mod's screen aboard is about to look up. One that cannot be built is left out, and that screen finds nothing there. */
+    private static void receiveCells(ShipNetwork.Cells use) {
+        var level = Minecraft.getInstance().level;
+        if (level == null || !use.aboard()) { RemoteCells.clear(); return; }
+        Map<BlockPos, BlockEntity> entities = new HashMap<>(); Map<BlockPos, BlockState> states = new HashMap<>();
+        for (ShipNetwork.Cells.Cell cell : use.cells()) try {
+            BlockEntity entity = ShipRenderer.standIn(level, cell.pos(), cell.state(), cell.data());
+            if (entity != null) { entities.put(cell.pos(), entity); states.put(cell.pos(), cell.state()); }
+        } catch (RuntimeException ex) { Skydock.LOGGER.warn("Could not stand in for {} aboard", cell.state().getBlock(), ex); }
+        RemoteCells.show(level, entities, states);
     }
     private static void requestResync(UUID id) { if (stale.add(id)) ShipNetwork.input(3, 0, 0, 0); }
     /** A delta replaces only the cells it carries, so a cell's old block-entity data goes unless the delta brings new data. */

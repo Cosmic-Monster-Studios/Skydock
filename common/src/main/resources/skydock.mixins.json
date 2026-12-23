@@ -3,7 +3,7 @@
   "package": "dev.skydock.mixin",
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
-  "mixins": ["EntityCollisionMixin", "LivingEntityClimbMixin", "PlayerEdgeMixin", "PlayerMenuMixin", "ServerMenuMixin", "ServerMenuPacketMixin", "ServerFlightMixin", "ShipyardChangeMixin", "ExplosionMixin", "ChunkMapAccessor", "ShipyardChunkMapMixin"],
-  "client": ["CameraMixin", "ClientInteractionMixin", "KeyboardInputMixin", "LocalPlayerCameraMixin", "LocalPlayerMovementMixin", "EntityRenderDispatcherMixin"],
+  "mixins": ["EntityCollisionMixin", "LivingEntityClimbMixin", "PlayerEdgeMixin", "PlayerMenuMixin", "LevelCellsMixin", "ServerChunkCellsMixin", "PlayerReachMixin", "ServerCloseMixin", "ServerMenuMixin", "ServerMenuPacketMixin", "ServerFlightMixin", "ShipyardChangeMixin", "ExplosionMixin", "ChunkMapAccessor", "ShipyardChunkMapMixin"],
+  "client": ["CameraMixin", "ClientChunkCellsMixin", "ClientInteractionMixin", "KeyboardInputMixin", "LocalPlayerCameraMixin", "LocalPlayerMovementMixin", "EntityRenderDispatcherMixin"],
   "injectors": {"defaultRequire": 1}
 }

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "#farmersdelight:cabinets", "required": false },
+    { "id": "expandeddelight:cinnamon_cabinet", "required": false }
+  ]
+}

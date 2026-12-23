@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "sophisticatedcore:storage_uuid", "required": false },
+    { "id": "sophisticatedcore:linked_storage_endpoint", "required": false },
+    { "id": "mekanism:storage_id", "required": false },
+    { "id": "mekanism:items", "required": false },
+    { "id": "modern_industrialization:item_storage", "required": false }
+  ]
+}

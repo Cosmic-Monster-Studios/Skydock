@@ -14,10 +14,12 @@ import dev.skydock.part.BrassConduitBlock;
 import dev.skydock.part.FuelBunkerBlockEntity;
 import dev.skydock.part.SmokestackBlock;
 import net.minecraft.core.*;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.*;
 import net.minecraft.util.Mth;
@@ -25,7 +27,9 @@ import net.minecraft.world.CompoundContainer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import java.util.*;
@@ -144,12 +148,15 @@ public final class ShipManager {
         return data != null && data.transferProtects(level.dimension(), pos);
     }
     /**
-     * Closes every open menu backed by a container in either copy of a paused transfer's hull. New menus there are refused while it is
-     * paused, but one opened before would stay valid, and whatever it took would come back when the retry pastes the hull.
+     * Closes every open menu backed by a container in either copy of a paused transfer's hull, every screen open aboard it, and other
+     * mods' screens by its berth. New menus there are refused while it is paused, but one opened before would stay valid, and whatever
+     * it took would come back when the retry pastes the hull.
      */
     static void closeMenus(MinecraftServer server, Ship ship) {
+        ShipInteractions.closeAboard(server, ship.id);
         Set<Container> held = Collections.newSetFromMap(new IdentityHashMap<>());
         ServerLevel yard = server.getLevel(SHIPYARD), berth = ship.transferDimension == null ? null : server.getLevel(ship.transferDimension);
+        if (berth != null && ship.transferOrigin != null) closeBerth(berth, ShipTransfer.berthBox(ship.transferOrigin, DockFrame.rotation(ship.transferFacing), ship.tier));
         for (BlockPos p : ship.blocks.keySet()) {
             if (yard != null) heldContainer(yard, ship.yard.offset(p), held);
             if (berth != null && ship.transferOrigin != null) heldContainer(berth, DockFrame.toWorld(ship.transferOrigin, DockFrame.rotation(ship.transferFacing), p), held);
@@ -157,6 +164,20 @@ public final class ShipManager {
         if (held.isEmpty()) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers())
             if (player.containerMenu != player.inventoryMenu && backedBy(player.containerMenu.slots.stream().map(slot -> slot.container).toList(), held)) player.closeContainer();
+    }
+    /**
+     * Closes other mods' screens of players within 16 blocks of {@code berth}. Such a screen does not say which block it shows, so any
+     * near enough may show one of the hull's; the dock's own stays, and a chest's is known by its container.
+     */
+    private static void closeBerth(ServerLevel level, AABB berth) {
+        AABB near = berth.inflate(16);
+        for (ServerPlayer player : List.copyOf(level.players()))
+            if (player.containerMenu != player.inventoryMenu && near.contains(player.position()) && anotherMods(player.containerMenu)) player.closeContainer();
+    }
+    /** Whether {@code menu} is another mod's. One that names no type, as a horse's does, is not. */
+    static boolean anotherMods(AbstractContainerMenu menu) {
+        try { ResourceLocation type = BuiltInRegistries.MENU.getKey(menu.getType()); return type != null && Skydock.anotherMods(type); }
+        catch (UnsupportedOperationException untyped) { return false; }
     }
     private static void heldContainer(ServerLevel level, BlockPos at, Set<Container> held) {
         if (level.isLoaded(at) && level.getBlockEntity(at) instanceof Container container) held.add(container);
@@ -384,6 +405,8 @@ public final class ShipManager {
         MinecraftServer server = player.getServer(); ShipSavedData data = ShipSavedData.get(server);
         if (data.reserves(player.level().dimension(), pos, null)) { tell(player, "message.skydock.berth_reserved_launched"); return; }
         if (data.transferHolds(player.level().dimension(), pos, dock.frame().envelope())) { tell(player, "message.skydock.berth_transfer_pending"); return; }
+        // Before the hull is read: a barrel closes its lid, and nothing more goes in or out by a screen of the berth's copy.
+        closeBerth(player.serverLevel(), dock.frame().envelope());
         DockValidation result = DockValidation.scan(player.serverLevel(), dock);
         if (!result.valid()) { tell(player, result.summary()); return; }
         if (server.getLevel(SHIPYARD) == null) { tell(player, "message.skydock.shipyard_missing"); return; }
@@ -457,7 +480,8 @@ public final class ShipManager {
         Entity standing = world.getEntities((Entity) null, frame.envelope(), e -> e instanceof net.minecraft.world.entity.LivingEntity living && living.isAlive()
                 && !living.isSpectator() && !rides(e, ship) && inCells(solid, e.getBoundingBox())).stream().findFirst().orElse(null);
         if (standing != null) { tell(player, "message.skydock.berth_occupied", standing.getDisplayName(), standing.blockPosition().toShortString()); return false; }
-        // The berth receives the hull with its ramps stowed.
+        // The berth receives the hull with its ramps stowed and its storage shut.
+        ShipInteractions.closeAboard(player.getServer(), ship.id);
         Ramps.retract(player.getServer(), ship);
         Autopilot.end(player.getServer(), ship, null);
         refresh(player.getServer(), ship); ShipTransfer.snapshot(ship, player.getServer().getLevel(SHIPYARD), ship.yard, net.minecraft.world.level.block.Rotation.NONE);
@@ -984,7 +1008,8 @@ public final class ShipManager {
         // Region tickets load chunks, but an empty dimension otherwise stops BE ticks after 300 ticks.
         if (yard != null && awake) yard.resetEmptyTime();
         // A block change aboard that no use resynced (a lamp going out on a scheduled tick after its lever) reaches players now, not with the refresh.
-        boolean watched = yard != null && !HullWatch.SERVER.apply(data.ships.values(), yard::getBlockState, tick).isEmpty();
+        boolean watched = yard != null && !HullWatch.SERVER.apply(data.ships.values(), yard::getBlockState,
+                at -> yard.getBlockEntity(at) instanceof BlockEntity shown ? shown.getUpdateTag(server.registryAccess()) : null, tick).isEmpty();
         boolean hullsChanged = watched || struck;
         ShipInteractions.tick(server);
         if (tick % 20 == 0) ShipNetwork.syncPlayers(server);

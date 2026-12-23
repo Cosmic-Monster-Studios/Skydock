@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "supplementaries:sack", "required": false },
+    { "id": "supplementaries:safe", "required": false }
+  ]
+}
