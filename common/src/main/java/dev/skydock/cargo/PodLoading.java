@@ -24,9 +24,13 @@ public final class PodLoading {
     public static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
     private PodLoading() {}
 
+    /** Whether a hull cell lies in the space a {@code tier} dock launches from. */
+    public static boolean inside(DockTier tier, BlockPos cell) {
+        return cell.getX() >= 0 && cell.getY() >= 0 && cell.getZ() >= 0 && cell.getX() < tier.width && cell.getY() < tier.height && cell.getZ() < tier.length;
+    }
     /** Empty when a pod may go in {@code cell}, else the lang key saying why not. */
     public static String placeable(Map<BlockPos, BlockState> blocks, DockTier tier, BlockPos cell, int filled, int cap) {
-        if (cell.getX() < 0 || cell.getY() < 0 || cell.getZ() < 0 || cell.getX() >= tier.width || cell.getY() >= tier.height || cell.getZ() >= tier.length) return "message.skydock.pod_outside";
+        if (!inside(tier, cell)) return "message.skydock.pod_outside";
         BlockState there = blocks.get(cell);
         if (there != null && !there.isAir()) return "message.skydock.pod_occupied";
         boolean attached = false;

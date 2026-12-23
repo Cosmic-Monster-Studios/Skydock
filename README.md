@@ -14,7 +14,7 @@ Set `JAVA_HOME` to a Java 21 JDK for the invocation, then run:
 ./gradlew :neoforge:runServer
 ```
 
-The installable mod is `neoforge/build/libs/skydock-neoforge-0.4.0-alpha.19.jar`. Do not install the `dev-shadow` or `sources` jars. Both client and server need Skydock and Architectury API. The development runs use `run/client` and `run/server`.
+The installable mod is `neoforge/build/libs/skydock-neoforge-0.4.0-alpha.20.jar`. Do not install the `dev-shadow` or `sources` jars. Both client and server need Skydock and Architectury API. The development runs use `run/client` and `run/server`.
 
 ## Build your first airship
 
@@ -200,7 +200,7 @@ Each dock tier offers three built-in construction patterns, for a catalog of twe
 - **Dragonfly** (Scout, race prize): a slim turbine racer, the prize for a first gold race medal and never sold.
 - **Corsair** (Brig, pirate prize): a sleek steam pirate hunter with a cannon on each beam, the prize for the first pirate you help sink and never sold.
 
-The Nomad Ark's terraced fields are bare dirt: till and sow them in the berth before launch, and the crops grow in flight (see `skydockShipGardens` under [Gamerules](#gamerules)). It carries two blast furnaces, a smithing table, two anvils, six beds and two animal pens; the Warp Anchor will not warp it while animals are in the pens. Its build takes over five minutes, and snow settling or a fire from lightning inside the berth stops it as any stray block would, so build it in clear weather, where it does not snow.
+The Nomad Ark's terraced fields are bare dirt: till and sow them in the berth or in flight, and the crops grow as you fly (see [Gardening aboard](#gardening-aboard)). Beds that were moist at launch grow crops faster than beds tilled in flight. It carries two blast furnaces, a smithing table, two anvils, six beds and two animal pens; the Warp Anchor will not warp it while animals are in the pens. Its build takes over five minutes, and snow settling or a fire from lightning inside the berth stops it as any stray block would, so build it in clear weather, where it does not snow.
 
 The Celestial Liner's three smokestacks are funnels for the look: its aether drive makes no smoke, so they stay clear. Like the Ark, it takes over five minutes to build, so build it in clear weather too.
 
@@ -215,6 +215,23 @@ Normal use remains quick: use the helm, clamp, or seat normally to operate it. U
 Name a ship in the dock's Manual tab, before or after launch, up to 32 characters. Names are filtered like sign text. The helm HUD and `/skydock status` show the name; an empty name clears it. Every nameplate on the hull shows the name, in the berth and in flight, and a nameplate placed in a named dock's berth takes the name at once.
 
 See [the shipyard guide](docs/shipyard.md) for the complete construction and device reference.
+
+### Gardening aboard
+
+You can plant and tend a garden aboard a launched ship you may operate, moored or flying:
+
+- **Plant**: use wheat seeds, beetroot seeds, carrots or potatoes on farmland, nether wart on soul sand, or sweet berries on dirt, grass or farmland. Each crop takes one item and needs the same soil and light as on the ground.
+- **Pick**: use an empty hand, or almost anything you hold, on a ripe crop. The harvest goes into your inventory, or to your feet when that is full, and the crop starts again as a sprout for one seed out of the harvest. The tool in your main hand counts, so Fortune works. Sweet berry bushes are picked as on the ground.
+- **Feed**: use bone meal on a growing crop. It does nothing to saplings, grass or anything else aboard.
+- **Till**: use a hoe on dirt, grass or a dirt path.
+
+A garden needs no water in flight. Every bed keeps the moisture it had at launch: a moist bed never dries out, and a dry one, including any bed tilled in flight, never gets wet or turns back to dirt. Crops grow more than twice as fast on moist beds. To leave with moist beds, water them in the berth, take the water out again, because a ship with water in it will not launch, and launch within about 3 minutes, before the beds start to dry. Any moisture left is enough.
+
+Sneaking with something in hand still plants, feeds and tills, but does not pick. Creative mode uses nothing up, and Adventure mode cannot garden.
+
+A new crop must leave a ship its dock could launch again: inside the dock's space, within its block cap, and with lift to spare (a crop weighs 10 kg and counts as one structural block). It also cannot go where terrain or water is in the way. The action bar says which of these stopped it. An unripe crop can only be pulled up in the berth. Repairs restore the hull as it was launched, so a crop planted in flight and then lost has to be planted again.
+
+[Gamerules](#gamerules) covers how fast crops grow and how to turn ship gardens off.
 
 ## Commands
 
@@ -264,7 +281,7 @@ The `pirates` commands need permission level 2. `spawn` calls the first pirate o
 - `skydockCollisionDamage` (default `true`): crash damage, creatures hurt by moving hulls, and envelope fire, as described under step 7 of "Build your first airship". While it is `false`, cannon shots break no player hull and hurt nobody.
 - `skydockTerrainDamage` (default `false`): a player's ship crashing faster than the safe speed breaks the soft terrain blocks it hits, without drops; see step 7 of "Build your first airship". It needs `skydockCollisionDamage` on. Leave it off where bases stand near flight paths: it does not know about land claims.
 - `skydockAetherGrowth` (integer, default 4): a budding aether block grows a crystal cluster on 1 in N of its random ticks; see "Engines".
-- `skydockShipGardens` (default `true`): wheat, carrots, potatoes, beetroots, nether wart and sweet berry bushes aboard a launched ship grow at the world's `randomTickSpeed`, up to 40 (a faster rate grows them no faster). Growth runs in one pass every 10 seconds while a player is within 64 blocks of the hull, for up to 2,048 crops per ship. Nothing else aboard random-ticks: farmland stays as tilled and keeps the moisture it had at launch, copper never ages and leaves never decay. Wheat, carrots, potatoes, beetroots and berries need open sky above them or block light of 9 or more, as in the world; nether wart needs neither. Crops on dry farmland grow more slowly than on moist farmland, as in the world. Sow crops and harvest them in the berth, because blocks cannot be placed on or broken from a flying hull; ripe sweet berries can also be picked aboard in flight. Crops already aboard ships launched before this version start to grow. Set the rule to `false` to stop all growth aboard.
+- `skydockShipGardens` (default `true`): wheat, carrots, potatoes, beetroots, nether wart and sweet berry bushes aboard a launched ship grow at the world's `randomTickSpeed`, up to 40 (a faster rate grows them no faster). Growth runs in one pass every 10 seconds while a player is within 64 blocks of the hull, for up to 2,048 crops per ship. Nothing else aboard random-ticks: farmland stays as tilled and keeps the moisture it had at launch, copper never ages and leaves never decay. Wheat, carrots, potatoes, beetroots and berries need open sky above them or block light of 9 or more, as in the world; nether wart needs neither. Crops on dry farmland grow more slowly than on moist farmland, as in the world. Crops can also be planted, picked, fed and their beds tilled in flight; see [Gardening aboard](#gardening-aboard). Crops already aboard ships launched before this version start to grow. Set the rule to `false` to stop all growth and gardening aboard; ripe sweet berries can still be picked.
 - `skydockShipPvp` (default `false`): a player's cannons break another player's ship only when server PvP is on and this rule is `true`; your own ship and your team's are never broken. It also needs `skydockCollisionDamage` on.
 - `skydockPirates` (default `true`): pirates hunt ships carrying Mate or higher cargo 1,000 blocks or more from spawn; see "Sky pirates". No encounter starts while `skydockCollisionDamage` is `false`. Set it to `false` to stop new encounters; `/skydock pirates clear` removes the live ones.
 
@@ -344,7 +361,7 @@ A ship pattern with `"unlock": "shop"` is hidden and cannot be assembled until t
 
 ### Ship gardens
 
-`data/skydock/tags/block/ship_garden.json` lists the blocks that grow aboard. Only crop, nether wart and berry-bush blocks in the tag tick; anything else listed is ignored, because a block that grows into another cell (stems, saplings, sugar cane, bamboo) would place blocks outside the hull, and those are never drawn, never collided with and left behind in the shipyard on redock. A datapack change to `#skydock:ship_garden` reaches a flying ship's garden at its next hull change.
+`data/skydock/tags/block/ship_garden.json` lists the blocks that grow aboard, and that can be planted, picked and fed with bone meal in flight. A crop is planted with the item that places its block. Only crop, nether wart and berry-bush blocks in the tag count; anything else listed is ignored, because a block that grows into another cell (stems, saplings, sugar cane, bamboo) would place blocks outside the hull, and those are never drawn, never collided with and left behind in the shipyard on redock. A datapack change to `#skydock:ship_garden` reaches a flying ship's garden at its next hull change.
 
 ### Races
 
@@ -398,7 +415,7 @@ Every cargo terminal is an outpost or a harbour, and predictions, retired sites 
 
 Race gates, courses, boards and medals are kept in the `skydock_races` saved data, and each course's ghosts (at most 64) in its own `skydock_race_<course id>` file, which is emptied rather than deleted when its course is dropped.
 
-Ship uses are raycast and permission-checked on the server, remapped to shipyard coordinates, and dispatched to the actual block. Menu validity is checked against the moving ship, with ordinary container packets preserved. Players remain in the overworld. Building/breaking the flying hull is disabled.
+Ship uses are raycast and permission-checked on the server, remapped to shipyard coordinates, and dispatched to the actual block. Menu validity is checked against the moving ship, with ordinary container packets preserved. Players remain in the overworld. Building/breaking the flying hull is disabled; the only blocks a player ever adds to a launched hull are garden crops and, while it is moored, cargo pods.
 
 Vanilla storage and furnace-style block entities are the first compatibility target. Machines with ordinary block-entity ticks and menus can retain that behavior in the shipyard. This does not guarantee compatibility with every mod: cached world coordinates, custom menu checks, custom rendering data, world-position-dependent networks, and contraptions can need adapters. Create kinematics, general ship joints, water buoyancy, physical pitch and roll (the lean is drawn on each client only), and perfect ship collision are outside v1.
 

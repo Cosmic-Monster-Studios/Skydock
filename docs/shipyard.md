@@ -84,7 +84,7 @@ Each dock offers three patterns appropriate to its tier: a cutter, twin-hull shi
 - **Prospector** (Brig): a mining barge that lands at the dig on six skids.
 - **Lifeline Tender** (Cruiser): a rescue ship whose side and stern nets catch drifting pods.
 - **Horizon Surveyor** (Cruiser): a long-range explorer with two oil tanks; its steam twin feeds three bunkers from one hopper line.
-- **Nomad Ark** (Dreadnought): a flying homestead; till and sow its dirt fields in the berth, and empty the pens before using a Warp Anchor.
+- **Nomad Ark** (Dreadnought): a flying homestead; till and sow its dirt fields in the berth or in flight, and empty the pens before using a Warp Anchor.
 - **Celestial Liner** (Dreadnought): a passenger liner with a canopy-glass promenade and a ballroom.
 - **Ironclad Monitor** (Cruiser, shop: Commodore, 1,800): a low gunship in full armour with four cannons.
 - **Bastion** (Dreadnought, shop: Admiral, 5,000): a flagship in full armour with twelve cannons in four batteries.
@@ -93,7 +93,7 @@ Each dock offers three patterns appropriate to its tier: a cutter, twin-hull shi
 
 The pirate hulls (the Magpie, Black Kestrel, Grim Albatross and Leviathan) are never buildable: no dock lists them, no crate or shop unlocks them, and only the server spawns them.
 
-The Nomad Ark's crops grow in flight under the `skydockShipGardens` gamerule. Its build takes over five minutes, and snow or a fire from lightning inside the berth stops it as any stray block would, so build it in clear weather, where it does not snow. A datapack change to `#skydock:ship_garden` reaches a flying ship's garden at its next hull change.
+The Nomad Ark's crops grow in flight, and can be planted and tended there (see [Gardens](#gardens)). Its build takes over five minutes, and snow or a fire from lightning inside the berth stops it as any stray block would, so build it in clear weather, where it does not snow. A datapack change to `#skydock:ship_garden` reaches a flying ship's garden at its next hull change.
 
 Beds and bunks aboard these designs work only while the ship stands in its berth.
 
@@ -132,6 +132,12 @@ Rope nets and rope ladders are structural 3 kg rigging, not decorations, and can
 ### Glass and lights
 
 The **Brass Porthole** is a full 10 kg hull block with a round window on every side. **Canopy Glass** comes as a block, slab and stairs; it is toughened, so it survives bumps that break vanilla glass, and lets you see in and out aboard a launched ship, in the dock preview and in the world, with touching canopy pieces hiding the faces between them. A **Searchlight** is a 30 kg lamp on a turning mount that faces the way you face when you place it; use it to switch it on or off. The pilot aims every searchlight on the ship by looking, within 35° of where each lamp faces, and with nobody at the helm it points 20° below its facing. Its lens glows while it is lit. A lit searchlight throws a beam up to 64 blocks to the first block or hull it meets, glass included, so mount searchlights outside a canopy; a pool of light shows where it lands. The beam is faint by day and bright at night or under cover, and only the 8 nearest lit searchlights draw theirs. The light is only drawn: it neither stops mobs spawning nor brightens the world. A **Running Light** is a small domed lamp that hangs on any face; use it to cycle red, green and white. At night, or wherever the sky light at it is 7 or less, every running light glows and blinks together, one second on and half a second off, the same for every player; by day it shows an unlit coloured lens. It is a decoration: it adds no mass, counts toward the block cap and follows the decoration toggle. Recipes: four portholes from four copper ingots round a glass pane; four Canopy Glass from four glass round an amethyst shard; six slabs from three Canopy Glass in a row; four stairs from six Canopy Glass in a stair shape; a searchlight from three copper ingots over glass, glowstone and glass, with redstone below; two running lights from a glass pane over copper, glowstone dust and copper.
+
+### Gardens
+
+Aboard a launched ship you may operate, moored or flying, use seeds on farmland to plant them, an empty hand or almost any item on a ripe crop to pick it, bone meal on a growing crop to feed it, and a hoe on dirt, grass or a dirt path to till it. A picked crop replants itself for one seed out of the harvest. This covers wheat, carrots, potatoes, beetroots, nether wart (on soul sand) and sweet berries (on dirt, grass or farmland).
+
+Each crop you plant weighs 10 kg, counts as one structural block and one place in the dock's block cap, and must fit inside the dock's space. Beds keep the moisture they had at launch, so a garden needs no water aboard, but a bed tilled in flight stays dry and its crops take more than twice as long. For moist beds, water them in the berth, drain the water, because a ship with water in it will not launch, and launch within about 3 minutes. The `skydockShipGardens` gamerule turns growth and gardening off.
 
 ## Landing gear
 

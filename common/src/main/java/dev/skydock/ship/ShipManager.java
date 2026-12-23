@@ -610,7 +610,7 @@ public final class ShipManager {
         return true;
     }
     /** Terrain or fluid in the world block at a hull cell's centre. */
-    private static boolean groundAt(ServerLevel level, Ship ship, ShipPose pose, BlockPos cell) {
+    static boolean groundAt(ServerLevel level, Ship ship, ShipPose pose, BlockPos cell) {
         BlockPos at = BlockPos.containing(pose.toWorld(Vec3.atCenterOf(cell).subtract(ship.center())));
         BlockState there = level.getBlockState(at);
         return !there.getFluidState().isEmpty() || !there.getCollisionShape(level, at).isEmpty();
