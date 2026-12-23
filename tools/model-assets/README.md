@@ -7,7 +7,7 @@ Place each exported `<id>.json` and `<id>.bbmodel` in one scratch export directo
 Run it only after the complete approved export set exists:
 
 ```text
-node tools/model-assets/import-blockbench-exports.mjs C:\\Users\\messe\\AppData\\Local\\Temp\\skydock-20260909\\blockbench\\exports
+node tools/model-assets/import-blockbench-exports.mjs <export-directory>
 ```
 
 An optional `manifest.json` can set a global `palette`, limit `ids`, or override a model's raw JSON, `.bbmodel`, and palette paths:
