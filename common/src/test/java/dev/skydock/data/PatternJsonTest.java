@@ -173,7 +173,7 @@ class PatternJsonTest {
     }
 
     @Test void builtInCatalogRoundTrips() {
-        for (ShipPattern pattern : ShipPatterns.createTestCatalog()) {
+        for (ShipPattern pattern : BuiltInStandIns.catalog()) {
             ShipPattern parsed = PatternJson.parse(pattern.id(), PatternJson.write(pattern, BlockStateParser::serialize), STATES, HELM);
             assertEquals(pattern.name(), parsed.name());
             assertEquals(pattern.tier(), parsed.tier());

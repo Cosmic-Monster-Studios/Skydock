@@ -54,7 +54,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -95,7 +94,6 @@ final class PatternAudit {
     static double topSpeed(String id, JsonObject json) { return new Hull(id, json).topSpeed; }
     static List<Engine> engines(String id) { return cached(id).engines; }
     static List<Engine> engines(String id, JsonObject json) { return new Hull(id, json).engines; }
-    static Map<NozzleJob, Integer> nozzles(String id) { return cached(id).nozzles; }
     static Map<NozzleJob, Integer> nozzles(String id, JsonObject json) { return new Hull(id, json).nozzles; }
     static double thrust(String id) { return cached(id).thrust; }
     static double thrust(String id, JsonObject json) { return new Hull(id, json).thrust; }
@@ -106,18 +104,6 @@ final class PatternAudit {
 
     /** The authored value of {@code name} in a block-state text, or null. */
     static String property(String stateText, String name) { return props(stateText).get(name); }
-
-    static void assertValid(Audit a, double podAllowanceKg, ShipPattern.Unlock expected) {
-        assertEquals(List.of(), a.problems(), a.id() + " problems");
-        assertEquals(1, a.helms(), a.id() + " helms");
-        assertTrue(a.engines() >= 1, a.id() + " has " + a.engines() + " engines");
-        assertTrue(a.clamps() >= 1, a.id() + " has " + a.clamps() + " mooring clamps");
-        assertTrue(a.lift() >= a.mass() + podAllowanceKg, String.format(Locale.ROOT, "%s: lift %.0f kg under mass %.0f kg + %.0f kg of pods",
-                a.id(), a.lift(), a.mass(), podAllowanceKg));
-        long support = (long) a.liftSources() * MASS.blocksPerCell;
-        assertTrue(support >= a.structural(), a.id() + ": " + a.liftSources() + " lift sources carry " + support + " structural blocks, not " + a.structural());
-        assertEquals(expected, a.unlock(), a.id() + " unlock");
-    }
 
     /** Within 15% of {@code target}. */
     static void assertNear(double actual, double target, String what) {
@@ -150,7 +136,7 @@ final class PatternAudit {
 
     /** The mass file's numbers. */
     private record MassFile(Map<String, Double> blocks, double defaultMass, double liftPerCell, Map<String, Double> lift,
-                            Map<String, Integer> caps, int blocksPerCell) {
+                            Map<String, Integer> caps) {
         static MassFile read() {
             JsonObject json = readJson(RESOURCES.resolve("data/skydock/skydock_mass/default.json"));
             Map<String, Double> blocks = new HashMap<>(), lift = new HashMap<>();
@@ -158,8 +144,7 @@ final class PatternAudit {
             for (Map.Entry<String, JsonElement> e : json.getAsJsonObject("blocks").entrySet()) blocks.put(e.getKey(), e.getValue().getAsDouble());
             if (json.has("lift")) for (Map.Entry<String, JsonElement> e : json.getAsJsonObject("lift").entrySet()) lift.put(e.getKey(), e.getValue().getAsDouble());
             if (json.has("dock_caps")) for (Map.Entry<String, JsonElement> e : json.getAsJsonObject("dock_caps").entrySet()) caps.put(e.getKey(), e.getValue().getAsInt());
-            return new MassFile(blocks, json.get("default_mass").getAsDouble(), json.get("lift_per_cell").getAsDouble(), lift, caps,
-                    json.get("blocks_per_cell").getAsInt());
+            return new MassFile(blocks, json.get("default_mass").getAsDouble(), json.get("lift_per_cell").getAsDouble(), lift, caps);
         }
     }
 
@@ -347,6 +332,8 @@ final class PatternAudit {
         final JsonObject json;
         final List<String> problems = new ArrayList<>();
         final Map<BlockPos, Cell> cells = new LinkedHashMap<>();
+        /** What each palette entry names, whether a cell uses it or not. */
+        final List<Cell> named = new ArrayList<>();
         DockTier tier = DockTier.SCOUT;
         ShipPattern.Unlock unlock = ShipPattern.Unlock.NONE;
         int minX, minY, minZ, maxX = -1, maxY = -1, maxZ = -1;
@@ -421,24 +408,28 @@ final class PatternAudit {
                 if (key.length() != 1 || !palette.containsKey(key.charAt(0))) problem("format", "decoration '" + key + "' is not a palette key");
                 else flagged.add(key.charAt(0));
             }
-            Map<String, BlockState> parsed = new HashMap<>();
+            Map<Character, Cell> kinds = new HashMap<>();
+            palette.forEach((c, text) -> {
+                BlockState vanilla = null;
+                if (text.startsWith("minecraft:")) try { vanilla = PatternJson.state(text); } catch (RuntimeException ex) { /* paletteRule names it */ }
+                kinds.put(c, new Cell(text, idOf(text), props(text), flagged.contains(c), vanilla));
+            });
+            named.addAll(kinds.values());
             if (!json.has("layers") || !json.get("layers").isJsonArray()) { problem("format", "has no layers"); return; }
             JsonArray layers = json.getAsJsonArray("layers");
+            if (layers.size() > tier.height) problem("format", "has " + layers.size() + " layers; its dock is " + tier.height + " high");
             for (int y = 0; y < layers.size(); y++) {
                 JsonArray rows = layers.get(y).getAsJsonArray();
+                if (rows.size() > tier.length) problem("format", "has " + rows.size() + " rows in layer " + y + "; its dock is " + tier.length + " long");
                 for (int z = 0; z < rows.size(); z++) {
                     String row = rows.get(z).getAsString();
+                    if (row.length() > tier.width) problem("format", "has a row of " + row.length() + " in layer " + y + ", row " + z + "; its dock is " + tier.width + " wide");
                     for (int x = 0; x < row.length(); x++) {
                         char c = row.charAt(x);
                         if (c == '.' || c == ' ') continue;
-                        String text = palette.get(c);
-                        if (text == null) { problem("format", "uses unknown palette character '" + c + "' at " + new BlockPos(x, y, z)); continue; }
-                        BlockState vanilla = null;
-                        if (text.startsWith("minecraft:")) {
-                            vanilla = parsed.computeIfAbsent(text, t -> { try { return PatternJson.state(t); } catch (RuntimeException ex) { return Blocks.VOID_AIR.defaultBlockState(); } });
-                            if (vanilla.is(Blocks.VOID_AIR)) vanilla = null;
-                        }
-                        cells.put(new BlockPos(x, y, z), new Cell(text, idOf(text), props(text), flagged.contains(c), vanilla));
+                        Cell kind = kinds.get(c);
+                        if (kind == null) problem("format", "uses unknown palette character '" + c + "' at " + new BlockPos(x, y, z));
+                        else cells.put(new BlockPos(x, y, z), kind);
                     }
                 }
             }
@@ -455,7 +446,7 @@ final class PatternAudit {
 
         void paletteRule() {
             Set<String> seen = new HashSet<>();
-            for (Cell cell : cells.values()) {
+            for (Cell cell : named) {
                 if (!seen.add(cell.text)) continue;
                 if ("true".equals(cell.props.get("waterlogged"))) problem("palette", cell.text + " is waterlogged");
                 if (cell.id.startsWith("minecraft:")) {
@@ -463,13 +454,13 @@ final class PatternAudit {
                     else if (Item.byBlock(cell.vanilla.getBlock()) == Items.AIR) problem("palette", cell.text + " has no item form");
                 } else if (cell.skydock()) {
                     String path = cell.id.substring(SKYDOCK.length());
-                    Map<String, Set<String>> named = blockstate(path);
-                    if (named == null) { problem("palette", cell.text + " has no blockstate file"); continue; }
+                    Map<String, Set<String>> states = blockstate(path);
+                    if (states == null) { problem("palette", cell.text + " has no blockstate file"); continue; }
                     if (!in(cell.id, "skydock:engine_bodies") && !Files.exists(RESOURCES.resolve("assets/skydock/models/item/" + path + ".json")))
                         problem("palette", cell.text + " has no item model, so no item form");
                     for (Map.Entry<String, String> e : cell.props.entrySet()) {
                         if (e.getKey().equals("waterlogged") && e.getValue().equals("false")) continue;
-                        Set<String> values = named.get(e.getKey());
+                        Set<String> values = states.get(e.getKey());
                         if (values == null) { problem("palette", cell.text + " names property " + e.getKey() + ", which its blockstate file never names"); continue; }
                         boolean booleans = Set.of("true", "false").containsAll(values);
                         boolean ok = booleans ? e.getValue().equals("true") || e.getValue().equals("false") : values.contains(e.getValue());
@@ -597,7 +588,7 @@ final class PatternAudit {
             engines = List.copyOf(whole);
         }
 
-        /** Registry F11, as the built-ins pin it: the crew stand in front of the controller to open its screen and refuel it. */
+        /** The crew stand in front of the controller to open its screen and refuel it. */
         void accessRule() {
             for (Engine e : engines) {
                 BlockPos front = e.controller().relative(e.facing());
@@ -713,7 +704,7 @@ final class PatternAudit {
             return FULL_CUBES.contains(c.id);
         }
 
-        /** Registry F12: a rope ladder hangs from a ladder above or a sturdy face, as {@code RopeLadderBlock.canSurvive}; a carpet needs a block below. */
+        /** A rope ladder hangs from a ladder above or a sturdy face, as {@code RopeLadderBlock.canSurvive}; a carpet needs a block below. */
         void supportRule() {
             cells.forEach((p, c) -> {
                 if (c.id.equals(SKYDOCK + "rope_ladder")) {

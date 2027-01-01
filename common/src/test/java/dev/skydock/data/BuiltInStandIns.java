@@ -6,6 +6,7 @@ import dev.skydock.engine.EngineDesign;
 import dev.skydock.engine.EngineShape;
 import dev.skydock.engine.EngineShape.Role;
 import dev.skydock.engine.NozzleBlock;
+import dev.skydock.ship.HullStats;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
@@ -17,11 +18,13 @@ import net.minecraft.world.phys.AABB;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
+
+import static dev.skydock.ship.StandIns.CLASSIFIER;
 
 /**
- * The vanilla blocks the built-in test palette puts where the game puts engines, ducts, jets and fuel stores, written out here rather
- * than read from the code under test. None of them is a hull furnishing: each design has its own controller, each era its own body,
- * duct, jet and store blocks.
+ * The vanilla blocks that stand for engines, ducts, jets and fuel stores in tests, where no Skydock block is registered: each design has
+ * its own controller, each era its own body, duct, jet and store blocks.
  */
 final class BuiltInStandIns {
     static final Map<Block, EngineDesign> CONTROLLERS = Map.of(
@@ -35,9 +38,6 @@ final class BuiltInStandIns {
     static final Map<Era, Block> DUCTS = Map.of(Era.STEAM, Blocks.CHAIN, Era.TURBINE, Blocks.IRON_BARS, Era.AETHER, Blocks.LIGHTNING_ROD);
     static final Map<Era, Block> JETS = Map.of(Era.STEAM, Blocks.DISPENSER, Era.TURBINE, Blocks.DROPPER, Era.AETHER, Blocks.OBSERVER);
     static final Map<Era, Block> STORES = Map.of(Era.STEAM, Blocks.SMITHING_TABLE, Era.TURBINE, Blocks.CAULDRON, Era.AETHER, Blocks.CHISELED_BOOKSHELF);
-    /** The shipped masses of the duct, jet and store of each era ({@code skydock_mass/default.json}). */
-    private static final Map<Era, double[]> MASSES = Map.of(Era.STEAM, new double[] {20, 60, 60}, Era.TURBINE, new double[] {30, 80, 600},
-            Era.AETHER, new double[] {15, 60, 80});
 
     private BuiltInStandIns() {}
 
@@ -46,26 +46,6 @@ final class BuiltInStandIns {
     static Era eraOf(Map<Era, Block> blocks, BlockState s) {
         for (Map.Entry<Era, Block> e : blocks.entrySet()) if (s.is(e.getValue())) return e.getKey();
         return null;
-    }
-
-    static boolean body(BlockState s) {
-        for (Map<Role, Block> roles : BODIES.values()) if (roles.containsValue(s.getBlock())) return true;
-        return false;
-    }
-
-    /**
-     * A cell's mass as the game weighs it: a controller carries its whole engine's design mass and the body cells none, so the sum over
-     * a pattern is its mass whichever era's blocks stand in; ducts, jets and stores weigh as shipped; anything else as {@link MassTable}.
-     */
-    static double mass(BlockState s) {
-        EngineDesign design = CONTROLLERS.get(s.getBlock());
-        if (design != null) return design.mass();
-        if (body(s)) return 0;
-        Era era;
-        if ((era = eraOf(DUCTS, s)) != null) return MASSES.get(era)[0];
-        if ((era = eraOf(JETS, s)) != null) return MASSES.get(era)[1];
-        if ((era = eraOf(STORES, s)) != null) return MASSES.get(era)[2];
-        return MassTable.mass(s);
     }
 
     /** What the duct flood sees in the stand-ins: the same rules as the game's blocks. */
@@ -107,21 +87,16 @@ final class BuiltInStandIns {
         return found;
     }
 
-    /** The engines each built-in carries: its tier's, or two steam mediums on a Cruiser steam twin. */
-    static List<EngineDesign> expectedEngines(ShipPattern pattern) {
-        String path = pattern.id().getPath();
-        if (path.endsWith("_steam")) return List.of(design("steam_engine_medium"), design("steam_engine_medium"));
-        return List.of(switch (pattern.tier()) {
-            case SCOUT -> design("steam_engine_small");
-            case BRIG -> design("steam_engine_medium");
-            case CRUISER -> design("turbine_engine_large");
-            case DREADNOUGHT -> design("aether_engine_large");
-        });
+    private static final class Catalog {
+        private static final List<ShipPattern> ALL = ShipPatterns.BUILT_IN.stream().map(BuiltInStandIns::parseShipped).toList();
     }
+
+    /** The built-in ships in the dock's order, each parsed from its shipped file by {@link #parseShipped}. */
+    static List<ShipPattern> catalog() { return Catalog.ALL; }
 
     /**
      * A shipped pattern file with its Skydock blocks swapped for these stand-ins: each controller for its design's, each body cell for its
-     * role's, ducts, jets and stores for their era's, lift cells for wool, the helm for a lectern and anything else Skydock for stone.
+     * role's, ducts, jets and stores for their era's, lift cells for wool, the helm for a lectern and anything else of Skydock's for stone.
      */
     static ShipPattern parseShipped(String name) {
         com.google.gson.JsonObject json;
@@ -133,8 +108,13 @@ final class BuiltInStandIns {
         return PatternJson.parse(net.minecraft.resources.ResourceLocation.parse("skydock:" + name), json, PatternJson::state, s -> s.is(Blocks.LECTERN));
     }
 
+    /** Whether tests read a vanilla block as one of Skydock's. A ship that carries the block itself, a smoker in its galley, is parsed with plain stone there. */
+    private static boolean taken(BlockState s) {
+        return s.is(Blocks.LECTERN) || CLASSIFIER.liftCell(s) || CLASSIFIER.engine(s) || CLASSIFIER.machinery(s) || Stream.of(HullStats.Part.values()).anyMatch(part -> CLASSIFIER.counts(s, part));
+    }
+
     private static String standIn(String state) {
-        if (!state.startsWith("skydock:")) return state;
+        if (!state.startsWith("skydock:")) return taken(PatternJson.state(state)) ? "minecraft:stone" : state;
         String id = state.split("\\[")[0].substring("skydock:".length());
         Map<String, String> props = new java.util.HashMap<>();
         if (state.contains("[")) for (String kv : state.substring(state.indexOf('[') + 1, state.length() - 1).split(",")) props.put(kv.split("=")[0], kv.split("=")[1]);

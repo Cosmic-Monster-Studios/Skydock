@@ -82,9 +82,6 @@ public final class Skydock {
         TickEvent.SERVER_PRE.register(dev.skydock.part.EnvelopePops::tick);
         TickEvent.SERVER_PRE.register(dev.skydock.ship.Ramps::tick);
         TickEvent.SERVER_PRE.register(dev.skydock.chart.ChartSampler::tick);
-        dev.architectury.event.events.common.EntityEvent.LIVING_CHECK_SPAWN.register((entity, world, x, y, z, type, spawner) ->
-                world instanceof net.minecraft.server.level.ServerLevel level && AssemblyManager.suppressesSpawns(level, x, y, z, type)
-                        ? dev.architectury.event.EventResult.interruptFalse() : dev.architectury.event.EventResult.pass());
         TickEvent.SERVER_PRE.register(dev.skydock.cargo.CargoSavedData::tickWind);
         TickEvent.SERVER_PRE.register(dev.skydock.cargo.CargoService::tickExpiry);
         BlockEvent.BREAK.register((level, pos, state, player, xp) -> {

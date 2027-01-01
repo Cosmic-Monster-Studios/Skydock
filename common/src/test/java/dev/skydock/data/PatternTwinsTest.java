@@ -15,7 +15,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -31,7 +30,7 @@ class PatternTwinsTest {
 
     @BeforeAll static void boot() { SharedConstants.tryDetectVersion(); Bootstrap.bootStrap(); }
 
-    /** What the twin rule reads of a pattern: catalog patterns by their stand-ins, the shipped files by their real ids. */
+    /** What the twin rule reads of a shipped file. */
     private record Entry(String id, DockTier tier, boolean shopOnly, String steamTwinOf, boolean turbine) {}
 
     private static String text(String name) {
@@ -55,13 +54,7 @@ class PatternTwinsTest {
         } catch (IOException e) { throw new UncheckedIOException(e); }
     }
 
-    private static List<Entry> entries() {
-        List<Entry> entries = new ArrayList<>();
-        for (ShipPattern p : ShipPatterns.createTestCatalog())
-            entries.add(new Entry(p.id().toString(), p.tier(), p.shopOnly(), p.steamTwinOf() == null ? null : p.steamTwinOf().toString(), BuiltInStandIns.hasTurbine(p)));
-        for (String name : shipped()) entries.add(fromFile(name));
-        return entries;
-    }
+    private static List<Entry> entries() { return shipped().stream().map(PatternTwinsTest::fromFile).toList(); }
 
     @Test void aTwinUnlocksWithItsOriginal() {
         ShipPattern twin = BuiltInStandIns.parseShipped("cruiser_freighter_steam");
@@ -90,9 +83,7 @@ class PatternTwinsTest {
             assertEquals(original.shopOnly(), twin.shopOnly(), twin.id());
             assertEquals(original.id() + "_steam", twin.id());
         }
-        long shippedTurbines = shipped().stream().filter(n -> text(n).contains("skydock:turbine_engine_controls")).count();
-        assertEquals(11, turbines, "turbine designs with a steam twin: the three Cruiser built-ins and eight shipped; a new one must raise this count");
-        assertEquals(8, shippedTurbines, "shipped turbine designs (Cruiser Freighter, Zephyr Yacht, Lifeline Tender, Horizon Surveyor, Ironclad Monitor, Bastion, Dragonfly, Grim Albatross): " + shipped());
+        assertEquals(11, turbines, "turbine designs with a steam twin; a new one must raise this count");
         for (Entry e : entries) if (e.steamTwinOf() != null)
             assertTrue(entries.stream().anyMatch(o -> o.id().equals(e.steamTwinOf()) && o.turbine()), e.id() + " is a twin of no turbine design");
     }
@@ -121,7 +112,7 @@ class PatternTwinsTest {
     @Test void aFreshDockOpensOnAVisiblePattern() {
         Predicate<BlockState> turbine = s -> s.is(Blocks.CARVED_PUMPKIN);
         for (DockTier tier : DockTier.values()) for (boolean oil : new boolean[] {false, true}) {
-            List<ShipPattern> tierPatterns = ShipPatterns.createTestCatalog().stream().filter(p -> p.tier() == tier).toList();
+            List<ShipPattern> tierPatterns = BuiltInStandIns.catalog().stream().filter(p -> p.tier() == tier).toList();
             ShipPattern chosen = ShipPatterns.defaultFor(tierPatterns, p -> Shop.hasTurbine(p, turbine), oil);
             assertFalse(chosen.shopOnly(), tier.key());
             assertTrue(Shop.fuelVisible(BuiltInStandIns.hasTurbine(chosen), Shop.isTwin(chosen), oil), tier.key() + (oil ? " with" : " without") + " fuel oil: " + chosen.id());

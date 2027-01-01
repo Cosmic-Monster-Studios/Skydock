@@ -84,6 +84,22 @@ class PatternAuditTest {
         }
     }
 
+    /** The game reads every palette entry, used or not, and drops the whole file over one it does not know. */
+    @Test void aPaletteEntryNothingUsesIsReadToo() {
+        for (String bad : List.of("skydock:no_such_block", "minecraft:no_such_block"))
+            assertTrue(has(tiny(Map.of('x', bad), LANTERN, LAYERS), "palette"), bad);
+        assertEquals(List.of(), tiny(Map.of('x', "minecraft:oak_planks"), LANTERN, LAYERS).problems());
+    }
+
+    /** A layer, a row or a cell past the dock's size drops the file even where it holds nothing. */
+    @Test void nothingReachesPastTheDock() {
+        JsonObject tall = hull(PALETTE, LANTERN, LAYERS), lengthy = hull(PALETTE, LANTERN, LAYERS), wide = hull(PALETTE, LANTERN, LAYERS);
+        while (tall.getAsJsonArray("layers").size() <= DockTier.SCOUT.height) tall.getAsJsonArray("layers").add(new JsonArray());
+        while (lengthy.getAsJsonArray("layers").get(0).getAsJsonArray().size() <= DockTier.SCOUT.length) lengthy.getAsJsonArray("layers").get(0).getAsJsonArray().add("");
+        wide.getAsJsonArray("layers").get(0).getAsJsonArray().set(0, new JsonPrimitive(".".repeat(DockTier.SCOUT.width + 1)));
+        for (JsonObject json : List.of(tall, lengthy, wide)) assertTrue(has(PatternAudit.audit("tiny", json), "format"));
+    }
+
     @Test void unlockValuesTheLoaderRejectsAreProblems() {
         for (JsonElement value : List.of(new JsonPrimitive("none"), new JsonPrimitive("Shop"), new JsonPrimitive(3))) {
             JsonObject json = hull(PALETTE, LANTERN, LAYERS);

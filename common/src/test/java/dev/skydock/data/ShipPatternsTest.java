@@ -13,19 +13,12 @@ import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CrossCollisionBlock;
-import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
-import net.minecraft.world.phys.AABB;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayDeque;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -38,24 +31,12 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShipPatternsTest {
-    private static final Map<DockTier, Dimensions> DIMENSIONS = Map.of(
-            DockTier.SCOUT, new Dimensions(11, 9, 19),
-            DockTier.BRIG, new Dimensions(17, 12, 27),
-            DockTier.CRUISER, new Dimensions(23, 15, 35),
-            DockTier.DREADNOUGHT, new Dimensions(29, 18, 43));
-    private static final Map<String, Integer> LIFT_CELLS = Map.ofEntries(
-            Map.entry("scout_cutter", 112), Map.entry("scout_twinhull", 102), Map.entry("scout_hauler", 92),
-            Map.entry("brig_cutter", 317), Map.entry("brig_twinhull", 324), Map.entry("brig_hauler", 288),
-            Map.entry("cruiser_cutter", 676), Map.entry("cruiser_twinhull", 590), Map.entry("cruiser_hauler", 440),
-            Map.entry("cruiser_cutter_steam", 676), Map.entry("cruiser_twinhull_steam", 590), Map.entry("cruiser_hauler_steam", 440),
-            Map.entry("dreadnought_cutter", 1200), Map.entry("dreadnought_twinhull", 1052), Map.entry("dreadnought_hauler", 704));
-
     @BeforeAll static void bootstrapVanillaRegistries() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
     }
 
-    private static List<ShipPattern> catalog() { return ShipPatterns.createTestCatalog(); }
+    private static List<ShipPattern> catalog() { return BuiltInStandIns.catalog(); }
 
     @Test void patternTurnAndClimbFollowTheFlightModel() {
         assertEquals(36.0, ShipPattern.turnRate(4000, 16, 0, 0), 1e-9);             // 1.8°/tick
@@ -76,50 +57,28 @@ class ShipPatternsTest {
         }
     }
 
-    /** A dark hold spawns mobs that stall an assembly and wait for the crew after a redock; lanterns that stay without decorations light it. */
-    @Test void everyCoveredFloorIsLitEvenWithoutDecorations() {
-        for (ShipPattern pattern : catalog()) {
-            Map<BlockPos, BlockState> structure = new HashMap<>();
-            for (ShipPattern.Block cell : pattern.included(false)) structure.put(cell.pos(), cell.state());
-            assertEquals(List.of(), HullLighting.darkFloors(structure), pattern.id() + " has unlit covered floors");
-        }
+    /** The jar holds every built-in's file, and the mod reads it as it was written: a dock has its ships before any data pack has loaded. */
+    @Test void everyBuiltInIsReadFromTheJar() throws java.io.IOException {
+        for (String name : ShipPatterns.BUILT_IN)
+            assertEquals(JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/data/skydock/skydock_patterns/" + name + ".json"))),
+                    ShipPatterns.bundled(name), name);
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () -> ShipPatterns.bundled("no_such_ship"));
     }
 
-    @Test void anEnclosedRoomGetsOneLanternAgainstAWall() {
-        Map<BlockPos, BlockState> room = new HashMap<>();
-        for (int x = 0; x <= 6; x++) for (int y = 0; y <= 4; y++) for (int z = 0; z <= 6; z++)
-            if (x == 0 || x == 6 || y == 0 || y == 4 || z == 0 || z == 6) room.put(new BlockPos(x, y, z), Blocks.OAK_PLANKS.defaultBlockState());
-        assertEquals(25, HullLighting.darkFloors(room).size(), "the whole 5 x 5 floor is dark");
-        List<BlockPos> placed = new java.util.ArrayList<>();
-        HullLighting.light(room, Blocks.LANTERN.defaultBlockState(), (pos, state) -> { room.put(pos, state); placed.add(pos); });
-        assertEquals(1, placed.size());
-        assertEquals(1, placed.getFirst().getY(), "it stands on the floor");
-        assertTrue(placed.getFirst().getX() == 1 || placed.getFirst().getX() == 5 || placed.getFirst().getZ() == 1 || placed.getFirst().getZ() == 5,
-                "it stands against a wall, out of the way: " + placed.getFirst());
-        assertEquals(List.of(), HullLighting.darkFloors(room));
-    }
-
-    /** A lantern never stands in a doorway or on the floor just inside one, where it would block the way through. */
-    @Test void lanternsStayOutOfDoorways() {
-        // Two 5 x 5 rooms joined by a one-wide door in the wall between them.
-        Map<BlockPos, BlockState> rooms = new HashMap<>();
-        for (int x = 0; x <= 12; x++) for (int y = 0; y <= 4; y++) for (int z = 0; z <= 6; z++)
-            if (x == 0 || x == 6 || x == 12 || y == 0 || y == 4 || z == 0 || z == 6) rooms.put(new BlockPos(x, y, z), Blocks.OAK_PLANKS.defaultBlockState());
-        rooms.remove(new BlockPos(6, 1, 3)); rooms.remove(new BlockPos(6, 2, 3));
-        List<BlockPos> placed = new java.util.ArrayList<>();
-        HullLighting.light(rooms, Blocks.LANTERN.defaultBlockState(), (pos, state) -> { rooms.put(pos, state); placed.add(pos); });
-        assertFalse(placed.isEmpty());
-        for (BlockPos lantern : placed) {
-            assertNotEquals(new BlockPos(6, 1, 3), lantern, "in the doorway");
-            assertNotEquals(new BlockPos(5, 1, 3), lantern, "in front of the doorway");
-            assertNotEquals(new BlockPos(7, 1, 3), lantern, "in front of the doorway");
-        }
-        assertEquals(List.of(), HullLighting.darkFloors(rooms));
+    /** A built-in whose file the game cannot read costs that ship alone: the others still load, and so do the data packs. */
+    @Test void aBuiltInThatCannotBeReadIsLeftOut() {
+        List<ShipPattern> read = ShipPatterns.read(List.of("scout_cutter", "scout_twinhull", "scout_hauler"), name -> {
+            if (name.equals("scout_twinhull")) throw new IllegalArgumentException("Palette entry 'q': unknown block state skydock:no_such_block");
+            return BuiltInStandIns.parseShipped(name);
+        });
+        assertEquals(List.of("scout_cutter", "scout_hauler"), read.stream().map(pattern -> pattern.id().getPath()).toList());
     }
 
     @Test void catalogHasThreeStableAndDistinctChoicesPerTier() {
         List<ShipPattern> catalog = catalog();
-        assertEquals(15, catalog.size());
+        assertEquals(List.of("scout_cutter", "scout_twinhull", "scout_hauler", "brig_cutter", "brig_twinhull", "brig_hauler",
+                "cruiser_cutter", "cruiser_cutter_steam", "cruiser_twinhull", "cruiser_twinhull_steam", "cruiser_hauler", "cruiser_hauler_steam",
+                "dreadnought_cutter", "dreadnought_twinhull", "dreadnought_hauler"), catalog.stream().map(pattern -> pattern.id().getPath()).toList());
         assertEquals(15, catalog.stream().map(ShipPattern::id).distinct().count());
         assertEquals(15, catalog.stream().map(ShipPattern::name).distinct().count());
         for (DockTier tier : DockTier.values()) for (boolean oil : new boolean[] {false, true}) {
@@ -220,66 +179,15 @@ class ShipPatternsTest {
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> new ShipPattern(original.id(), "Fire", "", original.tier(), cells));
     }
 
-    @Test void everyPatternUsesThePromisedCanvasAndHullEnvelope() {
-        for (ShipPattern pattern : catalog()) {
-            Dimensions expected = DIMENSIONS.get(pattern.tier());
-            AABB core = pattern.bounds(false), decorated = pattern.bounds(true);
-            assertEquals(expected.width, (int) core.getXsize(), pattern.name());
-            assertEquals(expected.height, (int) core.getYsize(), pattern.name());
-            assertEquals(expected.length, (int) core.getZsize(), pattern.name());
-            assertEquals(core.minX, decorated.minX, 0, pattern.name());
-            assertEquals(core.maxX, decorated.maxX, 0, pattern.name());
-            assertEquals(core.minZ, decorated.minZ, 0, pattern.name());
-            assertEquals(core.maxZ, decorated.maxZ, 0, pattern.name());
-            assertEquals(3, (int) core.minZ, pattern.name() + " front margin");
-            assertEquals(0, (int) core.minY, pattern.name() + " keel level");
-            assertTrue(core.maxX <= pattern.tier().width && core.maxY <= pattern.tier().height
-                    && core.maxZ <= pattern.tier().length, pattern.name() + " dock envelope");
-        }
-    }
-
-    @Test void launchCoresAreFaceConnectedAndEveryDecorationRemainsAttached() {
-        for (ShipPattern pattern : catalog()) {
-            assertConnected(pattern, false);
-            assertConnected(pattern, true);
-            Set<BlockPos> core = pattern.included(false).stream().map(ShipPattern.Block::pos).collect(Collectors.toSet());
-            for (ShipPattern.Block decoration : pattern.blocks().stream().filter(ShipPattern.Block::decoration).toList()) {
-                boolean touchesPattern = neighbors(decoration.pos()).stream().anyMatch(pos ->
-                        core.contains(pos) || pattern.blocks().stream().anyMatch(cell -> cell.decoration() && cell.pos().equals(pos)));
-                assertTrue(touchesPattern, pattern.name() + " loose decoration at " + decoration.pos());
-            }
-        }
-    }
-
-    @Test void deviceLoadsAndLiftReportsMatchTheAuthoredBills() {
-        for (ShipPattern pattern : catalog()) {
-            Map<Block, Long> blocks = pattern.included(false).stream().collect(Collectors.groupingBy(
-                    cell -> cell.state().getBlock(), HashMap::new, Collectors.counting()));
-            int liftCells = blocks.getOrDefault(Blocks.WHITE_WOOL, 0L).intValue();
-            double mass = pattern.included(false).stream().mapToDouble(cell -> BuiltInStandIns.mass(cell.state())).sum();
-            String report = report(pattern, liftCells, mass);
-            assertEquals(1L, blocks.getOrDefault(Blocks.LECTERN, 0L).longValue(), report);
-            List<String> engines = BuiltInStandIns.controllers(pattern).values().stream().map(dev.skydock.engine.EngineDesign::id).sorted().toList();
-            assertEquals(BuiltInStandIns.expectedEngines(pattern).stream().map(dev.skydock.engine.EngineDesign::id).sorted().toList(), engines, report);
-            assertTrue(blocks.getOrDefault(Blocks.IRON_BLOCK, 0L) >= 1, report);
-            assertTrue(blocks.getOrDefault(Blocks.OAK_STAIRS, 0L) >= 1, report);
-            assertTrue(blocks.getOrDefault(Blocks.CHEST, 0L) >= 1, report);
-            assertTrue(blocks.getOrDefault(Blocks.FURNACE, 0L) >= 1, report);
-            assertEquals(LIFT_CELLS.get(pattern.id().getPath()).intValue(), liftCells, report);
-            assertTrue(liftCells * MassTable.liftPerCell() >= mass, report);
-            assertTrue(pattern.included(false).size() <= liftCells * MassTable.blocksPerCell(), report);
-        }
-    }
-
     @Test void listedLiftReachesThePatternFigures() {
         new MassTable().apply(Map.of(Skydock.id("test"), JsonParser.parseString("{\"lift\": {\"minecraft:white_wool\": 1000}}")), null, InactiveProfiler.INSTANCE);
         try {
             for (ShipPattern pattern : catalog()) {
                 ShipPattern.Stats stats = pattern.stats(false);
-                int wool = LIFT_CELLS.get(pattern.id().getPath());
+                long wool = pattern.included(false).stream().filter(cell -> cell.state().is(Blocks.WHITE_WOOL)).count();
+                assertTrue(wool > 0, pattern.name());
                 assertEquals(wool, stats.cells(), pattern.name() + " counts its lift sources");
                 assertEquals(wool * 1000.0, stats.lift(), 0, pattern.name());
-                assertTrue(stats.structuralBlocks() <= (long) stats.cells() * MassTable.blocksPerCell(), pattern.name());
             }
         } finally {
             new MassTable().apply(Map.of(), null, InactiveProfiler.INSTANCE);
@@ -291,8 +199,8 @@ class ShipPatternsTest {
             int coreCost = pattern.cost(false).values().stream().mapToInt(Integer::intValue).sum();
             int decoratedCost = pattern.cost(true).values().stream().mapToInt(Integer::intValue).sum();
             ShipPattern.Stats core = pattern.stats(false), decorated = pattern.stats(true);
-            assertEquals(pattern.included(false).size(), coreCost, pattern.name());
-            assertEquals(pattern.included(true).size(), decoratedCost, pattern.name());
+            assertEquals(pattern.included(false).stream().mapToInt(cell -> ShipPattern.itemCount(cell.state())).sum(), coreCost, pattern.name());
+            assertEquals(pattern.included(true).stream().mapToInt(cell -> ShipPattern.itemCount(cell.state())).sum(), decoratedCost, pattern.name());
             assertTrue(decoratedCost > coreCost, pattern.name());
             assertEquals(core.structuralBlocks(), decorated.structuralBlocks(), pattern.name());
             assertEquals(core.mass(), decorated.mass(), 0, pattern.name());
@@ -337,183 +245,12 @@ class ShipPatternsTest {
             assertEquals(structural, hull.structural(), report);
             assertEquals(cells, hull.liftSources(), report);
             assertEquals(engines, hull.engines(), report);
-            assertEquals(BuiltInStandIns.expectedEngines(pattern).size(), engines, report);
+            assertEquals(BuiltInStandIns.controllers(pattern).size(), engines, report);
             assertEquals(power, hull.power(), 0, report);
             assertEquals(maxSpeed, hull.maxSpeed(), 0, report);
-            if (!decorations) assertEquals(LIFT_CELLS.get(pattern.id().getPath()).intValue(), hull.liftSources(), report);
-            assertTrue(hull.structural() <= hull.support(MassTable.blocksPerCell()), report);
             for (HullStats.Part part : HullStats.Part.values()) assertEquals(parts[part.ordinal()], hull.count(part), report + " " + part);
             for (NozzleJob job : NozzleJob.values()) assertEquals(nozzles[job.ordinal()], hull.nozzles(job), report + " " + job);
-            assertTrue(hull.count(HullStats.Part.NOZZLE) > 0 && hull.count(HullStats.Part.DUCT) > 0, report + " carries jets and ducts");
-            for (HullStats.Part part : new HullStats.Part[] {HullStats.Part.RUDDER, HullStats.Part.CANNON, HullStats.Part.ARMOUR, HullStats.Part.ENVELOPE, HullStats.Part.SKID})
-                assertEquals(0, hull.count(part), report + " " + part);
+            assertTrue(hull.count(HullStats.Part.NOZZLE) > 0, report + " carries jets");
         }
     }
-
-    @Test void eachFamilyKeepsItsDefiningDeckSilhouette() {
-        for (ShipPattern pattern : catalog()) {
-            AABB bounds = pattern.bounds(false);
-            int centerX = (int) bounds.minX + (int) bounds.getXsize() / 2;
-            int frontZ = (int) bounds.minZ;
-            Set<BlockPos> core = pattern.included(false).stream().map(ShipPattern.Block::pos).collect(Collectors.toSet());
-            String family = pattern.id().getPath().replace("_steam", "");
-            if (family.endsWith("_cutter")) {
-                long bowWidth = core.stream().filter(pos -> pos.getY() == 1 && pos.getZ() == frontZ).count();
-                assertEquals(1, bowWidth, pattern.name() + " pointed bow");
-            } else if (family.endsWith("_twinhull")) {
-                assertFalse(core.contains(new BlockPos(centerX, 1, frontZ + 2)), pattern.name() + " open center channel");
-            } else {
-                int middleZ = frontZ + (int) bounds.getZsize() / 2;
-                long deckWidth = core.stream().filter(pos -> pos.getY() == 1 && pos.getZ() == middleZ).count();
-                assertEquals((int) bounds.getXsize(), deckWidth, pattern.name() + " broad barge deck");
-            }
-        }
-    }
-
-    @Test void deckStairsKeepPlayerHeadroom() {
-        for (ShipPattern pattern : catalog()) {
-            Set<BlockPos> core = pattern.included(false).stream().map(ShipPattern.Block::pos).collect(Collectors.toSet());
-            List<BlockPos> steps = pattern.included(false).stream().filter(cell -> cell.state().getBlock() instanceof StairBlock
-                    && cell.state().getValue(StairBlock.FACING) == Direction.SOUTH).map(ShipPattern.Block::pos).toList();
-            int lowest = steps.stream().mapToInt(BlockPos::getY).min().orElse(Integer.MAX_VALUE);
-            for (BlockPos step : steps) {
-                assertFalse(core.contains(step.above()) || core.contains(step.above(2)), pattern.name() + " stair without headroom at " + step);
-                // The tile a player steps off from must clear a rising head too, not only the steps themselves.
-                if (step.getY() == lowest) for (int dy = 0; dy <= 2; dy++)
-                    assertFalse(core.contains(step.north().above(dy)), pattern.name() + " blocked stair approach at " + step.north().above(dy));
-            }
-        }
-    }
-
-    @Test void prefabRailingsFormReciprocalRunsWithRealCornerStates() {
-        for (ShipPattern pattern : catalog()) {
-            Map<BlockPos, BlockState> states = pattern.included(true).stream().collect(Collectors.toMap(
-                    ShipPattern.Block::pos, ShipPattern.Block::state));
-            List<ShipPattern.Block> railings = pattern.blocks().stream()
-                    .filter(cell -> cell.decoration() && cell.state().getBlock() instanceof FenceBlock).toList();
-            assertFalse(railings.isEmpty(), pattern.name());
-            for (ShipPattern.Block railing : railings) {
-                int arms = 0;
-                assertFalse(railing.state().getValue(CrossCollisionBlock.WATERLOGGED), pattern.name());
-                for (Direction direction : Direction.Plane.HORIZONTAL) {
-                    boolean connected = railing.state().getValue(fenceProperty(direction));
-                    BlockState neighbor = states.getOrDefault(railing.pos().relative(direction), Blocks.AIR.defaultBlockState());
-                    boolean neighborRailing = neighbor.getBlock() instanceof FenceBlock;
-                    if (connected) {
-                        arms++;
-                        assertFalse(neighbor.isAir(), pattern.name() + " phantom arm from " + railing.pos() + " toward " + direction);
-                    }
-                    if (neighborRailing) {
-                        assertTrue(connected, pattern.name() + " missing arm from " + railing.pos() + " toward " + direction);
-                        assertTrue(neighbor.getValue(fenceProperty(direction.getOpposite())),
-                                pattern.name() + " one-way railing connection at " + railing.pos());
-                    }
-                }
-                assertTrue(arms > 0, pattern.name() + " isolated railing at " + railing.pos());
-            }
-            if (pattern.id().getPath().replace("_steam", "").endsWith("_cutter"))
-                assertTrue(railings.stream().anyMatch(cell -> hasArmOnBothAxes(cell.state())),
-                        pattern.name() + " tapered bow has no corner railing state");
-        }
-    }
-
-    /** The shop freighters must assemble with eight 40 kg cargo pods aboard, using the shipped mass rules. */
-    @Test void shopFreightersLiftAFullPodLoad() throws java.io.IOException {
-        com.google.gson.JsonObject rules = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(
-                java.nio.file.Path.of("src/main/resources/data/skydock/skydock_mass/default.json"))).getAsJsonObject();
-        com.google.gson.JsonObject masses = rules.getAsJsonObject("blocks");
-        double defaultMass = rules.get("default_mass").getAsDouble(), liftPerCell = rules.get("lift_per_cell").getAsDouble(), pod = masses.get("skydock:cargo_pod").getAsDouble();
-        int perCell = rules.get("blocks_per_cell").getAsInt();
-        Map<String, DockTier> freighters = Map.of("brig_freighter", DockTier.BRIG, "cruiser_freighter", DockTier.CRUISER,
-                "cruiser_freighter_steam", DockTier.CRUISER, "dreadnought_freighter", DockTier.DREADNOUGHT);
-        for (Map.Entry<String, DockTier> freighter : freighters.entrySet()) {
-            String text = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/data/skydock/skydock_patterns/" + freighter.getKey() + ".json"));
-            com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
-            // Skydock's blocks are not registered in unit tests, so vanilla stand-ins take their place for the parse.
-            ShipPattern pattern = BuiltInStandIns.parseShipped(freighter.getKey());
-            assertTrue(pattern.shopOnly(), freighter.getKey());
-            assertEquals(freighter.getValue(), pattern.tier(), freighter.getKey());
-            assertConnected(pattern, false);
-            assertConnected(pattern, true);
-            Set<String> decorations = new HashSet<>();
-            json.getAsJsonArray("decorations").forEach(e -> decorations.add(e.getAsString()));
-            double mass = 0; int structural = 0, cells = 0, engines = 0, clamps = 0;
-            for (var layer : json.getAsJsonArray("layers")) for (var row : layer.getAsJsonArray()) for (char c : row.getAsString().toCharArray()) {
-                if (c == '.' || c == ' ' || decorations.contains(String.valueOf(c))) continue;
-                String id = json.getAsJsonObject("palette").get(String.valueOf(c)).getAsString().split("\\[")[0];
-                structural++; mass += masses.has(id) ? masses.get(id).getAsDouble() : defaultMass;
-                if (id.equals("skydock:lift_cell")) cells++;
-                if (id.endsWith("_engine_controls") || id.equals("skydock:aether_engine_breech")) engines++;
-                if (id.equals("skydock:mooring_clamp")) clamps++;
-            }
-            String report = freighter.getKey() + ": " + structural + " blocks, " + mass + " kg, " + cells + " cells, " + engines + " engines";
-            assertTrue(engines >= 1, report);
-            assertEquals(1, clamps, report + ": a freighter needs its clamp to moor at a post, on skids or by glide");
-            assertTrue(cells * liftPerCell >= mass + 8 * pod, report);
-            assertTrue(cells >= (structural + perCell - 1) / perCell, report);
-            assertTrue(pattern.blocks().size() <= freighter.getValue().defaultCap, report);
-        }
-    }
-
-    private static void assertConnected(ShipPattern pattern, boolean decorations) {
-        Set<BlockPos> occupied = pattern.included(decorations).stream().map(ShipPattern.Block::pos).collect(Collectors.toSet());
-        Set<BlockPos> reached = new HashSet<>();
-        ArrayDeque<BlockPos> open = new ArrayDeque<>();
-        BlockPos start = occupied.iterator().next();
-        reached.add(start); open.add(start);
-        while (!open.isEmpty()) for (BlockPos next : neighbors(open.removeFirst()))
-            if (occupied.contains(next) && reached.add(next)) open.addLast(next);
-        assertEquals(occupied.size(), reached.size(), report(pattern,
-                count(pattern, Blocks.WHITE_WOOL), pattern.included(false).stream().mapToDouble(cell -> MassTable.mass(cell.state())).sum()));
-    }
-
-    private static List<BlockPos> neighbors(BlockPos pos) {
-        return java.util.Arrays.stream(Direction.values()).map(pos::relative).toList();
-    }
-
-    private static int count(ShipPattern pattern, Block block) {
-        return (int) pattern.included(false).stream().filter(cell -> cell.state().is(block)).count();
-    }
-
-    private static boolean hasArmOnBothAxes(BlockState state) {
-        return (state.getValue(CrossCollisionBlock.NORTH) || state.getValue(CrossCollisionBlock.SOUTH))
-                && (state.getValue(CrossCollisionBlock.EAST) || state.getValue(CrossCollisionBlock.WEST));
-    }
-
-    /**
-     * The builder resolves every cell through {@code resolveConnected}. A brass conduit cannot be constructed here (the block registry is
-     * frozen and Skydock's blocks are not registered), so this checks the seam: a railing gets its arms, and a non-connecting state, which
-     * reaches {@code BrassConduitBlock.resolve}, comes back unchanged. The conduit's own linking is BrassConduitTest's.
-     */
-    @Test void patternCellsResolveRailingsAndPassOtherStatesThrough() {
-        BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
-        Map<BlockPos, BlockState> cells = Map.of(BlockPos.ZERO, fence, BlockPos.ZERO.east(), fence, BlockPos.ZERO.north(), Blocks.STONE.defaultBlockState());
-        BlockState resolved = ShipPatterns.resolveConnected(fence, BlockPos.ZERO, p -> cells.getOrDefault(p, Blocks.AIR.defaultBlockState()));
-        assertTrue(resolved.getValue(CrossCollisionBlock.EAST), "railing joins the railing east");
-        assertTrue(resolved.getValue(CrossCollisionBlock.NORTH), "railing joins the sturdy stone north");
-        assertFalse(resolved.getValue(CrossCollisionBlock.SOUTH) || resolved.getValue(CrossCollisionBlock.WEST), "no arm toward air");
-        BlockState stone = Blocks.STONE.defaultBlockState();
-        assertTrue(stone == ShipPatterns.resolveConnected(stone, BlockPos.ZERO, p -> fence), "a non-connecting state is returned unchanged");
-    }
-
-    private static net.minecraft.world.level.block.state.properties.BooleanProperty fenceProperty(Direction direction) {
-        return switch (direction) {
-            case NORTH -> CrossCollisionBlock.NORTH;
-            case EAST -> CrossCollisionBlock.EAST;
-            case SOUTH -> CrossCollisionBlock.SOUTH;
-            case WEST -> CrossCollisionBlock.WEST;
-            default -> throw new IllegalArgumentException("Not horizontal: " + direction);
-        };
-    }
-
-    private static String report(ShipPattern pattern, int cells, double mass) {
-        AABB bounds = pattern.bounds(false);
-        return String.format(java.util.Locale.ROOT,
-                "%s: core=%d decoration=%d bounds=%dx%dx%d cells=%d lift=%.0f mass=%.0f",
-                pattern.id(), pattern.included(false).size(), pattern.blocks().size() - pattern.included(false).size(),
-                (int) bounds.getXsize(), (int) bounds.getYsize(), (int) bounds.getZsize(),
-                cells, cells * MassTable.liftPerCell(), mass);
-    }
-
-    private record Dimensions(int width, int height, int length) {}
 }

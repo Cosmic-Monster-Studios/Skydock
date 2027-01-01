@@ -92,6 +92,46 @@ class GlassLightsPartFilesTest {
             assertChild("running_light_glow_" + colour, "running_light_glow", "skydock:block/glass/glow_white", "skydock:block/glass/glow_" + colour);
         }
     }
+    /** The lens is a solid dome: a face that shows a clear corner of the round lens tile leaves the tile floating as a loose disc. */
+    @Test void aRunningLightsGlassShowsNoClearTexel() throws IOException {
+        for (String part : List.of("lens_clear", "lens_red", "lens_green", "glow_white", "glow_red", "glow_green")) {
+            BufferedImage tile = ImageIO.read(RESOURCES.resolve("assets/skydock/textures/block/glass/" + part + ".png").toFile());
+            boolean glow = part.startsWith("glow");
+            int faces = 0;
+            for (JsonObject box : glassBoxes(glow ? "running_light_glow" : "running_light_white", glow ? "skydock:block/glass/glow_white" : "skydock:block/glass/lens_clear"))
+                for (var face : box.getAsJsonObject("faces").entrySet()) {
+                    double[] uv = numbers(face.getValue().getAsJsonObject(), "uv");
+                    String at = part + " " + box.get("name").getAsString() + " " + face.getKey();
+                    for (int v = (int) Math.min(uv[1], uv[3]); v < Math.max(uv[1], uv[3]); v++) for (int u = (int) Math.min(uv[0], uv[2]); u < Math.max(uv[0], uv[2]); u++)
+                        assertEquals(255, tile.getRGB(u, v) >>> 24, at + " shows the clear texel (" + u + ", " + v + ")");
+                    faces++;
+                }
+            assertTrue(faces > 0, part + " is on a face");
+        }
+    }
+    /** The glow is drawn over the lens, so it is the same dome a tenth of a pixel larger: none of the unlit glass shows through it. */
+    @Test void aRunningLightsGlowCoversItsWholeLens() throws IOException {
+        List<JsonObject> lens = glassBoxes("running_light_white", "skydock:block/glass/lens_clear"), glow = glassBoxes("running_light_glow", "skydock:block/glass/glow_white");
+        assertTrue(lens.size() > 1, "the dome is stepped, not one flat box");
+        assertEquals(lens.size(), glow.size(), "a glow box for every lens box");
+        for (int i = 0; i < lens.size(); i++) for (int axis = 0; axis < 3; axis++) {
+            assertEquals(numbers(lens.get(i), "from")[axis] - .1, numbers(glow.get(i), "from")[axis], 1e-6, "box " + i + " from " + axis);
+            assertEquals(numbers(lens.get(i), "to")[axis] + .1, numbers(glow.get(i), "to")[axis], 1e-6, "box " + i + " to " + axis);
+        }
+    }
+    /** The elements of a block model whose faces all show {@code texture}. */
+    private static List<JsonObject> glassBoxes(String model, String texture) throws IOException {
+        JsonObject json = json("assets/skydock/models/block/" + model + ".json");
+        JsonObject textures = json.getAsJsonObject("textures");
+        List<JsonObject> boxes = new java.util.ArrayList<>();
+        for (JsonElement e : json.getAsJsonArray("elements"))
+            if (e.getAsJsonObject().getAsJsonObject("faces").entrySet().stream().allMatch(f -> textures.get(f.getValue().getAsJsonObject().get("texture").getAsString().substring(1)).getAsString().equals(texture)))
+                boxes.add(e.getAsJsonObject());
+        return boxes;
+    }
+    private static double[] numbers(JsonObject json, String key) {
+        return json.getAsJsonArray(key).asList().stream().mapToDouble(JsonElement::getAsDouble).toArray();
+    }
     private static void assertChild(String id, String parent, String from, String to) throws IOException {
         JsonObject child = json("assets/skydock/models/block/" + id + ".json");
         assertEquals("skydock:block/" + parent, child.get("parent").getAsString(), id + " parent");
