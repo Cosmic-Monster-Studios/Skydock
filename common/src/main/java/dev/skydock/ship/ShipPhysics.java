@@ -13,7 +13,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,6 +31,9 @@ import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class ShipPhysics {
+    /** The furthest any part of a hull moves between two looks at what is in its way, in blocks: she is stopped at the first look that finds something. */
+    public static final double STEP = .2;
+
     public static void step(MinecraftServer server, ServerLevel world, Ship ship) {
         if (ship.moored) { idle(ship); return; }
         double buoyancy = ship.mass <= 0 ? 0 : (buoyantLift(ship) - ship.mass) / ship.mass;
@@ -124,11 +126,11 @@ public final class ShipPhysics {
         ship.output = powered ? Math.clamp(ship.appliedThrottle, -1, 1) : 0;
         // A hovering hull cannot move into terrain, so skip the full-envelope collision scan.
         if (velocity.lengthSqr() < 1e-8 && Math.abs(turn) < 1e-6) { ship.velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.blocked = false; return; }
-        AABB hull = ship.hullBounds();
+        AABB hull = ship.reach();
         double arc = ShipDamage.turnArc(turn, ShipDamage.hullRadius(ship));
         // One box covers the whole tick: both end poses, widened by the arc any hull point sweeps while turning.
         ShipPose end = new ShipPose(ship.pose.x() + velocity.x, ship.pose.y() + velocity.y, ship.pose.z() + velocity.z, ship.pose.yaw() + turn);
-        AABB swept = ship.hullWorldBounds().minmax(end.transform().toWorld(hull)).inflate(arc + .05);
+        AABB swept = ship.transform().toWorld(hull).minmax(end.transform().toWorld(hull)).inflate(arc + .05);
         Terrain terrain = terrain(world, swept);
         if (terrain == Terrain.UNLOADED) {
             // Hold at the edge of loaded terrain instead of flying into chunks that could load around the hull.
@@ -138,23 +140,26 @@ public final class ShipPhysics {
         }
         List<Ship> neighbors = ShipManager.ships(world).stream().filter(other -> other != ship && other.hullWorldBounds().intersects(swept)).toList();
         boolean inside = swept.minY >= world.getMinBuildHeight() && swept.maxY < world.getMaxBuildHeight() && world.getWorldBorder().isWithinBounds(swept);
-        boolean clear = terrain == Terrain.EMPTY && neighbors.isEmpty() && inside;
-        int steps = clear ? 1 : Math.max(1, (int) Math.ceil((velocity.length() + arc) / .2));
+        // One look at the blocks serves every step of the tick: one she plows away meanwhile only costs a test too many.
+        TerrainScan ground = terrain == Terrain.SOLID ? ground(world, ship, swept) : TerrainScan.NONE;
+        boolean clear = ground.isEmpty() && neighbors.isEmpty() && inside;
+        int steps = clear ? 1 : Math.max(1, (int) Math.ceil((velocity.length() + arc) / STEP));
         ship.blocked = false;
         for (int i = 0; i < steps; i++) {
             ShipPose next = new ShipPose(ship.pose.x() + velocity.x / steps, ship.pose.y() + velocity.y / steps,
                     ship.pose.z() + velocity.z / steps, ship.pose.yaw() + turn / steps);
-            if (!clear && collides(world, ship, next, terrain == Terrain.SOLID, neighbors, inside)) {
+            if (!clear && collides(world, ship, next, ground, neighbors, inside)) {
+                if (i == 0 && slipOff(world, ship, ground, neighbors)) break;
                 // With terrain damage on, a fast hull breaks the soft blocks it meets; if that clears the way it flies on, slower.
-                double ploughed = terrain == Terrain.SOLID ? ShipDamage.plough(world, ship, next, velocity, turn) : 0;
-                if (ploughed > 0 && !collides(world, ship, next, true, neighbors, inside)) {
+                double ploughed = ground.isEmpty() ? 0 : ShipDamage.plough(world, ship, next, velocity, turn);
+                if (ploughed > 0 && !collides(world, ship, next, ground, neighbors, inside)) {
                     velocity = ShipDamage.ploughed(ship, velocity, turn, ploughed);
                     ship.pose = next;
                     continue;
                 }
                 Vec3 impact = velocity;
                 // Classified before the resets; ship.pose is still the pose the ship comes to rest at.
-                List<BlockPos> skids = skidContacts(world, ship, next, impact, arc, neighbors);
+                List<BlockPos> skids = skidContacts(world, ship, next, impact, arc, ground, neighbors);
                 ship.blocked = true; velocity = Vec3.ZERO; ship.yawVelocity = 0; ship.cruise = false; ship.appliedThrottle = 0;
                 ship.telegraph = Telegraph.STOP;
                 ship.holdAltitude = ship.headingLock = Double.NaN;
@@ -167,17 +172,29 @@ public final class ShipPhysics {
         ship.velocity = velocity;
     }
     /**
+     * Lifts or lowers a hull that stands in something by half a block, if that frees her. Older versions noticed the fences she came down on, or the
+     * roof her own ran into, only once they stood almost half a block deep, and left her there.
+     */
+    private static boolean slipOff(ServerLevel world, Ship ship, TerrainScan ground, List<Ship> neighbors) {
+        if (!collides(world, ship, ship.pose, ground, neighbors, false)) return false;
+        for (double up : new double[] {.5, -.5}) {
+            ShipPose off = new ShipPose(ship.pose.x(), ship.pose.y() + up, ship.pose.z(), ship.pose.yaw());
+            if (!collides(world, ship, off, ground, neighbors, false)) { ship.pose = off; return true; }
+        }
+        return false;
+    }
+    /**
      * The contact cells when the stop at {@code pose} is a touchdown on landing skids, else null. Only hulls with skids moving
      * within both landing limits pay for the contact scan; the turn counts as {@link ShipDamage} counts it, by the arc swept.
      */
-    private static List<BlockPos> skidContacts(ServerLevel world, Ship ship, ShipPose pose, Vec3 impact, double arc, List<Ship> neighbors) {
+    private static List<BlockPos> skidContacts(ServerLevel world, Ship ship, ShipPose pose, Vec3 impact, double arc, TerrainScan ground, List<Ship> neighbors) {
         if (ship.skidSurfaces().isEmpty()) return null;
         double vertical = Math.abs(impact.y) * 20, horizontal = (impact.horizontalDistance() + arc) * 20;
         if (!(vertical <= Touchdown.MAX_VERTICAL_BPS && horizontal <= Touchdown.MAX_HORIZONTAL_BPS)) return null;
         Set<Ship> struck = new LinkedHashSet<>();
-        List<BlockPos> contacts = ShipDamage.contacts(world, ship, pose, neighbors, struck);
+        List<BlockPos> contacts = ShipDamage.contacts(world, ship, pose, ground, neighbors, struck, new boolean[1]);
         List<BlockState> states = contacts.stream().map(ship::state).toList();
-        boolean touchdown = Touchdown.touchdown(states, state -> state.is(SkydockBlocks.SKIDS), vertical, horizontal, !struck.isEmpty());
+        boolean touchdown = Touchdown.touchdown(states, state -> state.is(SkydockBlocks.LANDING_CONTACTS), vertical, horizontal, !struck.isEmpty());
         return Touchdown.landsOn(touchdown, skidClearances(world, ship, ship.pose)) ? contacts : null;
     }
     /** A thud at the bottom centre of the hull, and dust from the ground under up to eight of the touching skids. */
@@ -358,9 +375,9 @@ public final class ShipPhysics {
     static UUID flyer(Ship ship) { return ship.pilot != null ? ship.pilot : ship.owner; }
     static ServerPlayer flyerOnline(MinecraftServer server, Ship ship) { UUID id = flyer(ship); return id == null ? null : server.getPlayerList().getPlayer(id); }
     private enum Terrain { EMPTY, SOLID, UNLOADED }
-    /** Classifies the chunk sections under a box without touching individual blocks; open sky is the common case. */
+    /** Classifies the chunk sections under a box without touching individual blocks; open sky is the common case. The block below counts too: a fence stands half a block out of its cell. */
     private static Terrain terrain(ServerLevel world, AABB box) {
-        int minSection = Math.max(world.getMinSection(), SectionPos.blockToSectionCoord(Mth.floor(box.minY)));
+        int minSection = Math.max(world.getMinSection(), SectionPos.blockToSectionCoord(Mth.floor(box.minY) - 1));
         int maxSection = Math.min(world.getMaxSection() - 1, SectionPos.blockToSectionCoord(Mth.floor(box.maxY)));
         boolean solid = false;
         for (int x = SectionPos.blockToSectionCoord(Mth.floor(box.minX)); x <= SectionPos.blockToSectionCoord(Mth.floor(box.maxX)); x++)
@@ -379,25 +396,37 @@ public final class ShipPhysics {
     }
     /** Whether terrain, or the bottom of the world, stops the hull a quarter block below its pose: a sunk ship lying on the ground. */
     static boolean grounded(ServerLevel world, Ship ship) {
-        return collides(world, ship, new ShipPose(ship.pose.x(), ship.pose.y() - .25, ship.pose.z(), ship.pose.yaw()), true, List.of(), false);
+        ShipPose below = new ShipPose(ship.pose.x(), ship.pose.y() - .25, ship.pose.z(), ship.pose.yaw());
+        return collides(world, ship, below, ground(world, ship, below), List.of(), false);
     }
     /** Whether water and lava stop the hull as terrain does: an NPC ship never flies into the sea, and its wreck comes to rest on it. */
     static boolean fluidIsTerrain(Ship ship) { return ship.kind != ShipKind.PLAYER; }
     /** The lift that holds the ship up: none for a wreck, which sinks whatever its envelopes would carry. */
     static double buoyantLift(Ship ship) { return ship.wrecked ? 0 : ship.lift; }
-    static boolean collides(ServerLevel world, Ship ship, ShipPose pose, boolean terrain, List<Ship> neighbors, boolean inside) {
+    /** The cells one scan may read for each surface it can save a test. One test takes as long as reading some 170 cells, and a ship under way tests hers several times a tick. */
+    private static final double SCAN_PER_SURFACE = 256;
+
+    /** The blocks in {@code area} that may stop the ship. A few surfaces far apart are cheaper to test one by one than all the space between them is to read. */
+    static TerrainScan ground(ServerLevel world, Ship ship, AABB area) {
+        double cells = area.getXsize() * area.getYsize() * area.getZsize();
+        return cells > SCAN_PER_SURFACE * ship.surfaceCollisionBoxes().size() ? TerrainScan.UNREAD : TerrainScan.of(world, area, fluidIsTerrain(ship), true);
+    }
+    /** The blocks that may stop the ship at {@code pose} alone. */
+    static TerrainScan ground(ServerLevel world, Ship ship, ShipPose pose) { return ground(world, ship, pose.transform().toWorld(ship.reach())); }
+
+    /** Whether the ship cannot be at {@code pose}: a block of {@code ground}, another ship or, unless it is known to be {@code inside}, the edge of the world is in the way. */
+    static boolean collides(ServerLevel world, Ship ship, ShipPose pose, TerrainScan ground, List<Ship> neighbors, boolean inside) {
         ShipPose.Transform transform = pose.transform();
         AABB bounds = transform.toWorld(ship.hullBounds());
         if (!inside && (bounds.minY < world.getMinBuildHeight() || bounds.maxY >= world.getMaxBuildHeight() || !world.getWorldBorder().isWithinBounds(bounds))) return true;
-        // A clear broad query rules out every surface contact. It sees only solid blocks, so a ship that treats fluid as terrain keeps the per-surface checks.
-        if (terrain) {
+        if (!ground.isEmpty()) {
             boolean fluid = fluidIsTerrain(ship);
-            if (fluid || mayTouchTerrain(world, ship, transform)) for (Ship.Surface surface : ship.surfaceCollisionBoxes()) {
+            for (Ship.Surface surface : ship.surfaceCollisionBoxes()) {
                 AABB box = transform.toWorld(surface.box()).deflate(1e-5);
-                if (world.getBlockCollisions(null, box).iterator().hasNext() || fluid && world.containsAnyLiquid(box)) return true;
+                if (ground.meets(box) && (world.getBlockCollisions(null, box).iterator().hasNext() || fluid && world.containsAnyLiquid(box))) return true;
             }
         }
-        for (Ship other : neighbors) if (other.hullWorldBounds().intersects(bounds)) {
+        for (Ship other : neighbors) if (other.hullWorldBounds().intersects(bounds) && near(ship.hullBounds(), pose, other.hullBounds(), other.pose)) {
             AABB overlap = other.hullWorldBounds().intersect(bounds);
             for (VoxelShape box : ShipCollision.hullShapes(other, other.pose, overlap))
                 if (!ShipCollision.hullShapes(ship, pose, box.bounds().deflate(1e-5)).isEmpty()) return true;
@@ -405,50 +434,17 @@ public final class ShipPhysics {
         return false;
     }
 
-    static boolean mayTouchTerrain(ServerLevel world, Ship ship, ShipPose.Transform transform) {
-        return mayTouchTerrain(ship, transform, bounds -> new TerrainScan(bounds).hasCandidate(world)
-                && world.getBlockCollisions(null, bounds).iterator().hasNext());
+    /**
+     * Whether two hulls come within a block of each other in plan, seen along the sides of either one: the box round a turned cell reaches
+     * half a block past it on each hull. Ships side by side at an angle overlap in their boxes along the world's axes without coming near,
+     * and testing them cell by cell is slow.
+     */
+    static boolean near(AABB hull, ShipPose pose, AABB other, ShipPose otherPose) {
+        return beside(hull, pose, other, otherPose) && beside(other, otherPose, hull, pose);
     }
-
-    /** A nonempty section often contains only ground below the ship. One clear query rules out every
-     * surface contact. Keep the individual tests for gaps in the hull and for very sparse builds. */
-    static boolean mayTouchTerrain(Ship ship, ShipPose.Transform transform, Predicate<AABB> intersects) {
-        AABB local = ship.surfaceBounds();
-        if (local == null) return false;
-        AABB bounds = transform.toWorld(local);
-        // Limit the broad scan to a fraction of the padded block lookups per surface query.
-        double volume = bounds.getXsize() * bounds.getYsize() * bounds.getZsize();
-        return volume > 16.0 * ship.surfaceCollisionBoxes().size() || intersects.test(bounds);
-    }
-
-    /** Scan section palettes directly for clear air. Include the one-cell fringe used by vanilla
-     * BlockCollisions. Stop at the first candidate and leave shape resolution to the world. */
-    record TerrainScan(int x0, int y0, int z0, int x1, int y1, int z1) {
-        TerrainScan(AABB bounds) {
-            // The detailed queries deflate by 1e-5. Keep a margin around them even at exact block faces.
-            this(Mth.floor(bounds.minX + 1e-6) - 1, Mth.floor(bounds.minY + 1e-6) - 1, Mth.floor(bounds.minZ + 1e-6) - 1,
-                    Mth.floor(bounds.maxX - 1e-6) + 1, Mth.floor(bounds.maxY - 1e-6) + 1, Mth.floor(bounds.maxZ - 1e-6) + 1);
-        }
-        boolean candidate(int x, int y, int z, BlockState state) {
-            if (state.isAir()) return false;
-            boolean interior = x > x0 && x < x1 && y > y0 && y < y1 && z > z0 && z < z1;
-            return interior || state.hasLargeCollisionShape() || state.is(Blocks.MOVING_PISTON);
-        }
-        boolean hasCandidate(ServerLevel world) {
-            int start = Math.max(y0 >> 4, world.getMinSection()), end = Math.min(y1 >> 4, world.getMaxSection() - 1);
-            for (int cx = x0 >> 4; cx <= x1 >> 4; cx++) for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
-                LevelChunk chunk = world.getChunkSource().getChunkNow(cx, cz);
-                if (chunk == null) return true;
-                for (int cy = start; cy <= end; cy++) {
-                    var section = chunk.getSection(chunk.getSectionIndexFromSectionY(cy));
-                    if (section.hasOnlyAir()) continue;
-                    for (int y = Math.max(y0, cy * 16); y <= Math.min(y1, cy * 16 + 15); y++)
-                        for (int z = Math.max(z0, cz * 16); z <= Math.min(z1, cz * 16 + 15); z++)
-                            for (int x = Math.max(x0, cx * 16); x <= Math.min(x1, cx * 16 + 15); x++)
-                                if (candidate(x, y, z, section.getBlockState(x & 15, y & 15, z & 15))) return true;
-                }
-            }
-            return false;
-        }
+    private static boolean beside(AABB hull, ShipPose pose, AABB other, ShipPose otherPose) {
+        Vec3 at = pose.toLocal(new Vec3(otherPose.x(), otherPose.y(), otherPose.z()));
+        AABB seen = new ShipPose(at.x, at.y, at.z, otherPose.yaw() - pose.yaw()).transform().toWorld(other);
+        return seen.minX < hull.maxX + 1 && seen.maxX > hull.minX - 1 && seen.minZ < hull.maxZ + 1 && seen.maxZ > hull.minZ - 1;
     }
 }

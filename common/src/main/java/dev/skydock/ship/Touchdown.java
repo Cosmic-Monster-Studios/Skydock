@@ -13,11 +13,11 @@ public final class Touchdown {
     public static final double MAX_VERTICAL_BPS = 5, MAX_HORIZONTAL_BPS = 2, LANDED_SPEED_CAP = .1, PROBE = .25;
     private Touchdown() {}
 
-    /** Only skids touch, no other ship is struck, and both speeds are within the limits; no contact at all is not a touchdown. */
-    public static boolean touchdown(List<BlockState> contacts, Predicate<BlockState> skid, double verticalBps, double horizontalBps, boolean touchesShip) {
+    /** Nothing touches but what {@code gear} lets touch, no other ship is struck, and both speeds are within the limits; no contact at all is not a touchdown. */
+    public static boolean touchdown(List<BlockState> contacts, Predicate<BlockState> gear, double verticalBps, double horizontalBps, boolean touchesShip) {
         if (contacts.isEmpty() || touchesShip) return false;
         if (!(verticalBps <= MAX_VERTICAL_BPS && horizontalBps <= MAX_HORIZONTAL_BPS)) return false;
-        for (BlockState state : contacts) if (!skid.test(state)) return false;
+        for (BlockState state : contacts) if (!gear.test(state)) return false;
         return true;
     }
     /** A touchdown with ground under a skid; a runner that only grazes a wall in mid-air lands on nothing. */

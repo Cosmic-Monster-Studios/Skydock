@@ -105,7 +105,9 @@ public final class SkydockCommands {
         root.then(cargoCommands());
         root.then(raceCommands());
         root.then(pirateCommands());
-        root.then(literal("harbour").requires(s -> s.hasPermission(2)).then(literal("list").executes(ctx -> dev.skydock.harbour.Harbours.list(ctx.getSource()))));
+        // "harbour" was this command's first spelling; command blocks and scripts may still use it.
+        for (String spelling : java.util.List.of("harbor", "harbour"))
+            root.then(literal(spelling).requires(s -> s.hasPermission(2)).then(literal("list").executes(ctx -> dev.skydock.harbour.Harbours.list(ctx.getSource()))));
         dispatcher.register(root);
     }
 

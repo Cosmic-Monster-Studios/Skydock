@@ -144,7 +144,7 @@ public final class DockNetwork {
         sendSnapshot(player, menu, dock);
     }
 
-    /** Logical IDs used by both vanilla menu packets and Marionette's /screen/button endpoint. */
+    /** The dock screen's buttons by number, as vanilla's own menu packets send them. */
     public static boolean handleMenuButton(ServerPlayer player, DockMenu menu, int button) {
         if (player.containerMenu != menu || !menu.stillValid(player)
                 || !(player.level().getBlockEntity(menu.pos) instanceof DockBlockEntity dock)) return false;
@@ -187,7 +187,7 @@ public final class DockNetwork {
         ShipPattern pattern = AssemblyManager.selected(dock);
         boolean decorations = dock.assemblyJob() == null ? dock.decorations() : dock.assemblyJob().decorations;
         Map<Item, Integer> cost = pattern.cost(decorations);
-        Map<Item, Integer> available = AssemblyInventory.available(player.serverLevel(), dock.getBlockPos());
+        Map<Item, Integer> available = AssemblyInventory.available(player, dock.getBlockPos());
         AssemblyManager.Check space = AssemblyManager.validate(player.serverLevel(), dock, pattern, decorations);
         if (space.clear() && (dock.assemblyComplete() || dock.manualHull())) dock.clearHullMarker("status.skydock.ready");
         boolean resources = player.isCreative() || cost.entrySet().stream().allMatch(entry -> available.getOrDefault(entry.getKey(), 0) >= entry.getValue());

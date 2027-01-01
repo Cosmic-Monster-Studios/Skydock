@@ -8,6 +8,8 @@ public final class ShipMotion {
     private record Sample(long tick, ShipPose pose, Vec3 velocity, double yawVelocity) {}
     private final ArrayDeque<Sample> samples = new ArrayDeque<>();
     private double cursor;
+    /** Since when the ship has stood where the oldest sample has her: that sample's tick, or earlier when she rested longer than the buffer reaches. */
+    private long restedSince;
     public double time() { return cursor; }
     public long latestTick(long fallback) { return samples.isEmpty() ? fallback : samples.getLast().tick; }
     /**
@@ -15,7 +17,11 @@ public final class ShipMotion {
      * ticks, and by up to twelve once a stall on either side has let the cursor fall behind.
      */
     public ShipPose latest(ShipPose fallback) { return samples.isEmpty() ? fallback : samples.getLast().pose; }
-    public boolean contains(double time) { return !samples.isEmpty() && time >= samples.getFirst().tick && time <= samples.getLast().tick + 2; }
+    /**
+     * Whether the pose at this time is known. A resting ship is sent only once every 20 ticks, so a player on a slow connection sees her
+     * as she was before the oldest sample; as long as she has not moved since, that is still where she is.
+     */
+    public boolean contains(double time) { return !samples.isEmpty() && time >= restedSince && time <= samples.getLast().tick + 2; }
     /** A move this far between samples is a jump (a summon), not flight; interpolating it would streak the hull across the map. */
     static final double JUMP = 32;
     public void accept(long tick, ShipPose pose, Vec3 velocity, double yawVelocity) {
@@ -25,8 +31,12 @@ public final class ShipMotion {
             if (Math.abs(pose.x() - last.x()) + Math.abs(pose.y() - last.y()) + Math.abs(pose.z() - last.z()) > JUMP) samples.clear();
         }
         if (samples.isEmpty() || cursor < tick - 12 || cursor > tick + 3) cursor = tick - 3;
+        if (samples.isEmpty()) restedSince = tick;
         samples.addLast(new Sample(tick, pose, velocity, yawVelocity));
-        while (samples.size() > 20) samples.removeFirst();
+        while (samples.size() > 20) {
+            ShipPose dropped = samples.removeFirst().pose;
+            if (!dropped.equals(samples.getFirst().pose)) restedSince = samples.getFirst().tick;
+        }
     }
     public ShipPose advance() {
         if (samples.isEmpty()) throw new IllegalStateException("No ship motion samples");

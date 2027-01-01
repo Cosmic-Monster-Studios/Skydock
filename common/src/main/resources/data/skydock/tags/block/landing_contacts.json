@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#skydock:skids",
+    "skydock:rope_ladder",
+    "skydock:rope_net"
+  ]
+}

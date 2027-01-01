@@ -84,8 +84,8 @@ public final class DuctBlock extends Block {
     @Override protected BlockState mirror(BlockState state, Mirror mirror) { return withArms(state, mirrored(arms(state), mirror)); }
 
     /**
-     * Re-joins a duct to its neighbours as {@code at} reads them; any other state comes back unchanged. Public for the shipyard refresh
-     * and the pattern builder, which resolve connections outside normal placement updates. Reads no registry supplier.
+     * Re-joins a duct to its neighbors as {@code at} reads them; any other state comes back unchanged. Public for the shipyard refresh,
+     * which resolves connections outside normal placement updates. Reads no registry supplier.
      */
     public static BlockState resolve(BlockState state, BlockPos pos, Function<BlockPos, BlockState> at) {
         if (!(state.getBlock() instanceof DuctBlock)) return state;

@@ -77,8 +77,8 @@ public final class BrassConduitBlock extends Block implements EntityBlock {
 
     /**
      * Re-links a conduit from its neighbours as {@code at} reads them; any other state comes back unchanged. Public for the shipyard
-     * refresh and the pattern builder, which resolve connections outside normal placement updates. Reads no registry supplier, so it
-     * runs where Skydock's blocks are not registered.
+     * refresh, which resolves connections outside normal placement updates. Reads no registry supplier, so it runs where Skydock's
+     * blocks are not registered.
      */
     public static BlockState resolve(BlockState state, BlockPos pos, Function<BlockPos, BlockState> at) {
         if (!(state.getBlock() instanceof BrassConduitBlock)) return state;

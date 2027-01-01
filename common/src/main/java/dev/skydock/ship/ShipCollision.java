@@ -61,12 +61,13 @@ public final class ShipCollision {
         ShipPose.Transform transform = pose == ship.pose ? ship.transform() : pose.transform();
         AABB hull = pose == ship.pose ? ship.hullWorldBounds() : transform.toWorld(ship.hullBounds());
         if (!hull.inflate(.05).intersects(worldQuery)) return List.of();
+        // A turned hull leaves most of the box around it empty: only the part of the query over the hull itself has cells to look at.
+        AABB local = transform.toLocal(worldQuery).inflate(1);
+        if (!local.intersects(ship.hullBounds())) return List.of();
+        AABB cells = local.intersect(ship.hullBounds()).move(ship.center());
         List<VoxelShape> result = new ArrayList<>();
-        AABB local = transform.toLocal(worldQuery).move(ship.center()).inflate(1);
         ShipBlockView view = new ShipBlockView(ship);
-        for (BlockPos p : BlockPos.betweenClosed(
-                new BlockPos(Math.max(0, Mth.floor(local.minX)), Math.max(0, Mth.floor(local.minY)), Math.max(0, Mth.floor(local.minZ))),
-                new BlockPos(Math.min(ship.tier.width - 1, Mth.floor(local.maxX)), Math.min(ship.tier.height - 1, Mth.floor(local.maxY)), Math.min(ship.tier.length - 1, Mth.floor(local.maxZ))))) {
+        for (BlockPos p : BlockPos.betweenClosed(Mth.floor(cells.minX), Mth.floor(cells.minY), Mth.floor(cells.minZ), Mth.floor(cells.maxX), Mth.floor(cells.maxY), Mth.floor(cells.maxZ))) {
             BlockState state = ship.state(p); if (state.isAir()) continue;
             for (AABB box : state.getCollisionShape(view, p).toAabbs()) {
                 AABB rotated = transform.toWorld(box.move(p.getX() - ship.center().x, p.getY(), p.getZ() - ship.center().z));
@@ -174,16 +175,18 @@ public final class ShipCollision {
     private static Vec3 toLocal(ShipPose.Transform t, Vec3 v) { return new Vec3(t.cos() * v.x + t.sin() * v.z, v.y, -t.sin() * v.x + t.cos() * v.z); }
     /**
      * The motion every hull in {@code frames} and the {@code terrain} allow {@code box}. Each hull resolves the motion in its own
-     * frame, then terrain clips what is left. A clip can turn a slide along a turned wall into that wall, so the hulls see the
-     * clipped motion once more, and a motion terrain clips a second time keeps only its vertical part.
+     * frame, then terrain clips what is left. A clip can turn a slide along one wall into another, so a motion that terrain or one
+     * of several hulls changed is looked at once more, and one that changes a second time keeps only its vertical part.
      */
     static Vec3 resolveFrames(AABB box, Vec3 requested, List<Frame> frames, List<VoxelShape> terrain, double maxUpStep, boolean onGround) {
         Vec3 motion = requested;
         for (int pass = 0; pass < 3; pass++) {
             if (pass == 2) motion = new Vec3(0, motion.y, 0);
+            Vec3 asked = motion;
             for (Frame frame : frames) motion = inFrame(box, motion, frame, maxUpStep, onGround);
+            boolean settled = frames.size() < 2 || same(motion, asked);
             Vec3 clipped = terrain.isEmpty() ? motion : resolve(box, motion, terrain);
-            if (clipped.equals(motion)) return motion;
+            if (settled && same(clipped, motion)) return clipped;
             motion = clipped;
         }
         return motion;
@@ -193,7 +196,7 @@ public final class ShipCollision {
         ShipPose.Transform t = frame.transform();
         Vec3 local = toLocal(t, motion);
         Vec3 result = resolveMotion(localBox(t, box), local, frame.shapes(), frame.landing() ? frame.shapes() : List.of(), maxUpStep, onGround);
-        return result.equals(local) ? motion : new Vec3(t.cos() * result.x - t.sin() * result.z, result.y, t.sin() * result.x + t.cos() * result.z);
+        return same(result, local) ? motion : new Vec3(t.cos() * result.x - t.sin() * result.z, result.y, t.sin() * result.x + t.cos() * result.z);
     }
     /**
      * The motion one frame allows {@code box}, given every shape near it and the shapes of hulls
@@ -236,6 +239,8 @@ public final class ShipCollision {
         for (VoxelShape shape : obstacles) for (AABB part : shape.toAabbs()) if (overlaps(part, raised)) return 0;
         return lift;
     }
+    /** Whether two motions differ by no more than the hair's breadth a collision drops, which a turn into a hull's frame and back gives an exact stride. */
+    private static boolean same(Vec3 a, Vec3 b) { return Math.abs(a.x - b.x) <= EPSILON && Math.abs(a.y - b.y) <= EPSILON && Math.abs(a.z - b.z) <= EPSILON; }
     private static boolean overlaps(AABB a, AABB b) {
         return a.minX < b.maxX - EPSILON && a.maxX > b.minX + EPSILON && a.minY < b.maxY - EPSILON && a.maxY > b.minY + EPSILON
                 && a.minZ < b.maxZ - EPSILON && a.maxZ > b.minZ + EPSILON;

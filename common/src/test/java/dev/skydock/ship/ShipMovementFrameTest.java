@@ -38,6 +38,14 @@ class ShipMovementFrameTest {
                 new Vec3(Double.POSITIVE_INFINITY, 1, 2)));
     }
 
+    @Test void aStepAboardARestingShipIsAcceptedHoweverOldTheView() {
+        ShipMotion history = new ShipMotion();
+        ShipPose rest = new ShipPose(10, 0, 5, 0);
+        for (int i = 0; i < 60; i++) history.accept(i, rest, Vec3.ZERO, 0);
+        assertEquals(new Vec3(12, 1, 2), ShipMovementFrame.rebase(new ShipMovementFrame.Frame(7, SHIP, 30, new Vec3(2, 1, -3), false),
+                SHIP, 6, history, rest, Vec3.ZERO, new Vec3(12, 1, 2)));
+    }
+
     @Test void receiveSequenceDropsReplayEvenWhenShipTimeRepeats() {
         ShipAttachment attachment = new ShipAttachment();
         ShipMovementFrame.Frame newest = new ShipMovementFrame.Frame(9, SHIP, 10, new Vec3(1, 1, 1), false);

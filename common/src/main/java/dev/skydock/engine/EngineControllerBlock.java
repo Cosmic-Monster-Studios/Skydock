@@ -20,6 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -83,14 +84,15 @@ public final class EngineControllerBlock extends HorizontalDirectionalBlock impl
 
     /**
      * Whether the block standing in a cell is the one planned there: the same state, except that an engine controller's {@code LIT} is
-     * not compared, as its fuel check may have changed it since it was placed.
+     * not compared, as its fuel check may have changed it since it was placed, and that a rail counts whichever way it lies, as it turns
+     * toward each rail that is placed beside it.
      */
     public static boolean sameCell(BlockState actual, BlockState planned) {
         return sameCell(actual, planned, s -> s.getBlock() instanceof EngineControllerBlock);
     }
 
     static boolean sameCell(BlockState actual, BlockState planned, java.util.function.Predicate<BlockState> controller) {
-        if (actual.equals(planned)) return true;
+        if (actual.equals(planned) || planned.getBlock() instanceof BaseRailBlock && actual.is(planned.getBlock())) return true;
         return controller.test(planned) && actual.getBlock() == planned.getBlock() && unlit(actual, controller).equals(unlit(planned, controller));
     }
 

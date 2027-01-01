@@ -79,7 +79,7 @@ public final class Harbours {
     }
 
     /**
-     * {@code /skydock harbour list}: the known harbours within {@link #SYNC_RADIUS} of the caller, nearest first, the first {@link #LISTED}
+     * {@code /skydock harbor list}: the known harbors within {@link #SYNC_RADIUS} of the caller, nearest first, the first {@link #LISTED}
      * printed. Around a player it first walks the harbour regions, which records their predictions; the console lists from 0, 0 in the
      * overworld without walking. Returns how many are known.
      */

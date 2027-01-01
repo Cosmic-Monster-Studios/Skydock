@@ -28,6 +28,9 @@ final class FooterStatus {
         return bar ? Math.max(7, centred) : centred;
     }
 
+    /** The top of a ship's three lines of text above the footer: {@code usual}, or higher where the progress bar would cover the last line. */
+    static int textTop(int usual, int screenBottom) { return Math.min(usual, screenBottom - 52); }
+
     /** Wraps {@code text} at spaces into lines no wider than {@code width}, breaking a word only when it alone is too wide. */
     static Fit fit(String text, int width, int maxLines, ToIntFunction<String> widthOf) {
         List<String> lines = new ArrayList<>();

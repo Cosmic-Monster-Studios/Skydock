@@ -346,10 +346,12 @@ public final class Ship {
         return cachedSkids;
     }
     /** The union of the surface collision boxes in hull space, null for a hull with none; cached with them. */
-    AABB surfaceBounds() {
+    public AABB surfaceBounds() {
         surfaceCollisionBoxes();
         return cachedSurfaceBounds;
     }
+    /** The hull's bounds with what stands out of its cells: a fence on top reaches half a block over them. */
+    public AABB reach() { return surfaceBounds() == null ? hullBounds() : hullBounds().minmax(surfaceBounds()); }
     public AABB hullBounds() {
         if (cachedHullBounds == null || hullRevision != revision) {
             AABB box = null;

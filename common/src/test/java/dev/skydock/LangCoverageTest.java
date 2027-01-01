@@ -21,6 +21,14 @@ class LangCoverageTest {
     private static final Pattern KEY = Pattern.compile("\"((?:message|status|error|hud|gui|key)\\.skydock\\.[a-z0-9_.]+|pattern\\.skydock\\.[a-z0-9_]+\\.(?:name|description))\"");
     private static final Pattern LITERAL = Pattern.compile("Component\\.literal\\(|\\btell\\([^,()]+,\\s*\"(?!(?:message|status|error)\\.skydock\\.)");
 
+    /** A British spelling. The texts are in American English; ids keep the spelling they were given, because saved worlds and data packs hold them. */
+    private static final Pattern BRITISH = Pattern.compile("(?i)\\b\\w*(?:"
+            + "(?:arm|behavi|col|endeav|fav|flav|harb|hon|hum|lab|neighb|od|parl|rum|sav|vap)our|calibre|centr(?:e|ing)|fibre|litre|metre|sabre|theatre"
+            + "|(?:apolog|author|custom|equal|initial|local|magnet|material|maxim|memor|minim|neutral|normal|optim|organ|pressur|priorit|random|real|recogn"
+            + "|serial|special|stabil|summar|synchron|util|visual|voxel)is(?:e|ed|er|ers|es|ing|ation)\\b|(?:anal|catal|paral)ys(?:e|ed|ing)\\b"
+            + "|(?:barrel|bevel|cancel|channel|chisel|dial|fuel|funnel|jewel|label|level|marvel|model|panel|shovel|signal|swivel|travel|tunnel)l(?:ed|er|ers|ing)\\b"
+            + "|chequer|defence|draught|grey|kerb|licence|manoeuv|mould|offence|plough|storey|tonne|tyre|whilst|whirrs?\\b)\\w*");
+
     private static List<Path> sources() throws IOException {
         try (Stream<Path> files = Files.walk(MAIN.resolve("java"))) { return files.filter(p -> p.toString().endsWith(".java")).sorted().toList(); }
     }
@@ -79,6 +87,23 @@ class LangCoverageTest {
         }
         for (String suffix : List.of("assembly_entities", "assembly_ship")) if (!lang.has("status.skydock.paused_" + suffix)) missing.add("status.skydock.paused_" + suffix);
         assertTrue(missing.isEmpty(), "Derived status keys missing: " + missing);
+    }
+
+    @Test void gameTextsAreInAmericanEnglish() throws IOException {
+        TreeSet<String> british = new TreeSet<>();
+        lang().entrySet().forEach(e -> { if (BRITISH.matcher(e.getValue().getAsString()).find()) british.add(e.getKey() + ": " + e.getValue().getAsString()); });
+        assertTrue(british.isEmpty(), "British spelling: " + british);
+    }
+
+    /** The README and the guides as they are read: code, ids and link targets keep their spelling. */
+    @Test void docsAreInAmericanEnglish() throws IOException {
+        TreeSet<String> british = new TreeSet<>();
+        for (String file : List.of("README.md", "docs/shipyard.md", "docs/DESIGN.md", "assets-source/blockbench/README.md",
+                "assets-source/blockbench/engines-multiblock.README.md", "tools/model-assets/README.md")) {
+            Matcher matcher = BRITISH.matcher(Files.readString(Path.of("..", file)).replaceAll("(?s)```.*?```|`[^`\n]*`|\\]\\([^)\n]*\\)", " "));
+            while (matcher.find()) british.add(file + ": " + matcher.group());
+        }
+        assertTrue(british.isEmpty(), "British spelling: " + british);
     }
 
     @Test void noLiteralPlayerText() throws IOException {

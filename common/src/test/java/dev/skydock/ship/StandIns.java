@@ -15,10 +15,10 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Vanilla blocks standing in for Skydock's, which tests never register: the built-in test palette plus three parts. The old engines
- * stand as pistons, blast furnaces and smokers; the multiblock engines of the built-ins as one controller block per design (a loom, a
- * stonecutter, a beehive, a carved pumpkin, a jack o'lantern) with per-era body blocks, and their ducts, jets and fuel stores as the
- * blocks {@code ShipPatterns}' test palette names.
+ * Vanilla blocks standing in for Skydock's, which tests never register: the blocks a shipped ship is parsed with in a test, plus three
+ * parts. The old engines stand as pistons, blast furnaces and smokers; the multiblock engines of the built-ins as one controller block per
+ * design (a loom, a stonecutter, a beehive, a carved pumpkin, a jack o'lantern) with per-era body blocks, and their ducts, jets and fuel
+ * stores as the blocks {@code BuiltInStandIns} names.
  */
 public final class StandIns {
     public static final BlockState WOOL = Blocks.WHITE_WOOL.defaultBlockState(), PLANKS = Blocks.OAK_PLANKS.defaultBlockState(),

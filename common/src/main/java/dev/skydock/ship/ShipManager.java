@@ -628,7 +628,7 @@ public final class ShipManager {
         if (!level.hasChunksAt(Mth.floor(box.minX), Mth.floor(box.minZ), Mth.floor(box.maxX), Mth.floor(box.maxZ))) return false;
         if (!level.getEntities((Entity) null, box, e -> !e.isSpectator() && !looseInCell(e.getClass()) && !carriedWith(ship, e)).isEmpty()) return false;
         List<Ship> others = ships(level).stream().filter(s -> s != ship).toList();
-        if (ShipPhysics.collides(level, ship, pose, true, others, false)) return false;
+        if (ShipPhysics.collides(level, ship, pose, ShipPhysics.ground(level, ship, pose), others, false)) return false;
         // Surface boxes only see the shell; this also catches terrain or water inside the hull.
         for (var entry : ship.blocks.entrySet()) if (!entry.getValue().isAir() && groundAt(level, ship, pose, entry.getKey())) return false;
         return true;

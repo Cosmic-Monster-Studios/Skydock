@@ -46,7 +46,7 @@ public final class SmokestackBlock extends Block {
 
     /**
      * Re-resolves {@link #UP} from the cell above as {@code at} reads it; any other state comes back unchanged. Public for the shipyard
-     * refresh and the pattern builder. Reads no registry supplier, so it runs where Skydock's blocks are not registered.
+     * refresh. Reads no registry supplier, so it runs where Skydock's blocks are not registered.
      */
     public static BlockState resolve(BlockState state, BlockPos pos, Function<BlockPos, BlockState> at) {
         if (!(state.getBlock() instanceof SmokestackBlock)) return state;

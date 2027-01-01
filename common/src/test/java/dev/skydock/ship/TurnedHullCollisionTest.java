@@ -72,4 +72,43 @@ class TurnedHullCollisionTest {
         assertEquals(.05, moved.x, 1e-6);
         assertEquals(0, moved.y, 1e-6, "still on the deck");
     }
+    private static ShipCollision.Frame frame(Ship ship, AABB box) {
+        return new ShipCollision.Frame(ship.transform(), ShipCollision.localShapes(ship, ShipCollision.localBox(ship.transform(), box).inflate(2)), false);
+    }
+    /** A solid hull 7 x 3 x 15 whose starboard side ({@code side} -1) or port side (1) runs from close to (0, 0) out along its own heading. */
+    private static Ship flank(int side, double yaw) {
+        Ship ship = new Ship(); ship.tier = DockTier.SCOUT; ship.yard = BlockPos.ZERO;
+        for (int x = 0; x < 7; x++) for (int y = 0; y < 3; y++) for (int z = 0; z < 15; z++) ship.blocks.put(new BlockPos(x, y, z), Blocks.STONE.defaultBlockState());
+        ship.initializePivot();
+        Vec3 at = ShipPose.rotate(new Vec3(side * 3.6, 0, 7.5), yaw);
+        ship.pose = new ShipPose(at.x, 70, at.z, yaw);
+        return ship;
+    }
+    /** Two hulls moored at an angle leave a wedge between their sides. Each side turns a stride along itself and so into the other. */
+    @Test void aPlayerPushingIntoTheWedgeBetweenTwoHullsEndsInsideNeither() {
+        for (double angle : new double[] {10, 30, 45, 60, 75}) for (double yaw : HEADINGS) {
+            List<Ship> hulls = List.of(flank(-1, yaw + angle / 2), flank(1, yaw - angle / 2));
+            Vec3 feet = ShipPose.rotate(new Vec3(0, 0, 11), yaw).add(0, 70, 0);
+            for (int tick = 0; tick < 240; tick++) {
+                AABB box = player(feet);
+                Vec3 push = ShipPose.rotate(new Vec3(0, 0, -.1), yaw + (tick / 40 % 2 == 0 ? 20 : -20));
+                feet = feet.add(ShipCollision.resolveFrames(box, push, hulls.stream().map(hull -> frame(hull, box)).toList(), List.of(), STEP, true));
+                for (Ship hull : hulls) assertFalse(ShipCollision.localBox(hull.transform(), player(feet)).deflate(1e-3).intersects(hull.hullBounds()),
+                        "inside a hull after " + tick + " ticks, hulls " + angle + " degrees apart, heading " + yaw);
+            }
+            assertTrue(feet.subtract(0, 70, 0).length() < 9, "still walks in as far as there is room, hulls " + angle + " degrees apart: " + feet);
+        }
+    }
+    /** Beside a parked hull, looking exactly along an axis: the hull's frame gives the stride back with a rounding error, which is no wall. */
+    @Test void aPlayerOnTheGroundWalksStraightPastAParkedHull() {
+        List<VoxelShape> ground = List.of(Shapes.create(new AABB(80, 69, -60, 120, 70, -20)));
+        for (double yaw : new double[] {0, 90, 180, 270}) for (Vec3 stride : List.of(new Vec3(.2, -.08, 0), new Vec3(-.2, -.08, 0), new Vec3(0, -.08, .2), new Vec3(0, -.08, -.2))) {
+            Ship ship = ship(yaw);
+            AABB box = player(ship.blockToWorld(new Vec3(9, 0, 3.5)));
+            List<VoxelShape> hull = ShipCollision.localShapes(ship, ShipCollision.localBox(ship.transform(), box).inflate(2));
+            assertFalse(hull.isEmpty(), "the hull is near");
+            Vec3 moved = ShipCollision.resolveFrames(box, stride, List.of(new ShipCollision.Frame(ship.transform(), hull, false)), ground, STEP, true);
+            assertEquals(0, moved.distanceTo(new Vec3(stride.x, 0, stride.z)), 1e-6, "a stride of " + stride + " beside a hull at yaw " + yaw + " went " + moved);
+        }
+    }
 }

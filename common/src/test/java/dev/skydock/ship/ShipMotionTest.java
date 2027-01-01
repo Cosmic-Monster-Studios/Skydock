@@ -81,6 +81,35 @@ class ShipMotionTest {
         motion.accept(2, new ShipPose(-100, 0, 0, 0), Vec3.ZERO, 0);
         assertEquals(37, motion.sample(37).x());
     }
+    /** A resting ship is sent once every 20 ticks; what a slow connection's player clicks on is then seen as it was up to 22 ticks and the lag ago. */
+    @Test void aRestingShipIsClickableAtAnyLag() {
+        for (int lag = 0; lag <= 40; lag++) {
+            ShipMotion server = new ShipMotion(), client = new ShipMotion();
+            ShipPose rest = new ShipPose(12.5, 80, -3, 90);
+            for (int tick = 0; tick < 200; tick++) {
+                server.accept(tick, rest, Vec3.ZERO, 0);
+                if (tick >= lag && (tick - lag) % 20 == 0) client.accept(tick - lag, rest, Vec3.ZERO, 0);
+                if (tick < lag) continue;
+                client.advance();
+                if (tick < 60) continue; // she has only just come to rest
+                assertTrue(server.contains(client.time()), "lag " + lag + ", tick " + tick + ", seen at " + client.time());
+                assertEquals(rest, server.sample(client.time()));
+            }
+        }
+    }
+    @Test void onlyAnUnbrokenRestIsRemembered() {
+        ShipMotion motion = new ShipMotion();
+        ShipPose rest = new ShipPose(0, 64, 0, 0), away = new ShipPose(1, 64, 0, 0);
+        for (int i = 0; i < 100; i++) motion.accept(i, i == 50 ? away : rest, Vec3.ZERO, 0);
+        assertFalse(motion.contains(40), "she was elsewhere since"); assertFalse(motion.contains(50.5));
+        assertTrue(motion.contains(51)); assertEquals(rest, motion.sample(51));
+        for (int i = 100; i < 105; i++) motion.accept(i, new ShipPose(i - 99, 64, 0, 0), new Vec3(1, 0, 0), 0);
+        assertTrue(motion.contains(60), "her rest is still in the buffer"); assertEquals(rest, motion.sample(60));
+        for (int i = 105; i < 125; i++) motion.accept(i, new ShipPose(i - 99, 64, 0, 0), new Vec3(1, 0, 0), 0);
+        assertFalse(motion.contains(60), "she has been under way for the whole buffer"); assertFalse(motion.contains(104)); assertTrue(motion.contains(105));
+        for (int i = 125; i < 150; i++) motion.accept(i, new ShipPose(500, 64, 0, 0), Vec3.ZERO, 0);
+        assertFalse(motion.contains(124), "a jump forgets everything before it"); assertTrue(motion.contains(125));
+    }
     @Test void cruiseConvergesInBothDirectionsWithoutOscillation() {
         for (double target : new double[]{-.3, .18, .35}) {
             double speed = 0, throttle = 0;

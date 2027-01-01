@@ -22,13 +22,18 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.AABB;
+import java.io.BufferedOutputStream;
+import java.io.DataOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.channels.FileChannel;
 import java.nio.file.*;
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.zip.Deflater;
+import java.util.zip.GZIPOutputStream;
 
 /** Journal is flushed before either world is edited, marked after each side is saved, and advanced only once both are. Interrupted transfers can be replayed. */
 public final class ShipTransfer {
@@ -73,10 +78,19 @@ public final class ShipTransfer {
         catch (IOException e) { throw new UncheckedIOException("Could not write the Skydock journal", e); }
         data.setDirty(false);
     }
+    /**
+     * Writes {@code tag} as {@link NbtIo#readCompressed} reads it, packed at the quickest level: each launch and redock writes the whole
+     * journal several times while the game waits, and packing large hulls tighter is most of that wait.
+     */
+    public static void compress(CompoundTag tag, OutputStream out) throws IOException {
+        try (DataOutputStream data = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(out) {{ def.setLevel(Deflater.BEST_SPEED); }}))) {
+            NbtIo.write(tag, data);
+        }
+    }
     /** Fallback writer: temp file beside the target, fsynced, then atomically moved over it. */
     private static void writeDurably(CompoundTag tag, Path file) throws IOException {
         Path temp = file.resolveSibling(file.getFileName() + ".tmp");
-        NbtIo.writeCompressed(tag, temp);
+        try (OutputStream out = Files.newOutputStream(temp)) { compress(tag, out); }
         try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.WRITE)) { channel.force(true); }
         try { Files.move(temp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }
         catch (AtomicMoveNotSupportedException e) { Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING); }

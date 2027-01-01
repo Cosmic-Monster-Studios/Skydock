@@ -172,4 +172,16 @@ class ShipTransferTest {
         assertFalse(ShipTransfer.inBerth(origin, east, tier, origin.offset(0, -1, 0)));
         assertFalse(ShipTransfer.inBerth(origin, east, tier, origin.offset(-32, 0, 0)));
     }
+    /** Every launch waits for the journal, so it is packed at the quickest level; the game's own reader must still read it. */
+    @Test void theJournalIsPackedQuicklyAndReadsBack() throws java.io.IOException {
+        var tag = new net.minecraft.nbt.CompoundTag(); var hull = new int[20_000]; var random = new java.util.Random(7);
+        for (int i = 0; i < hull.length; i++) hull[i] = i % 5 == 0 ? random.nextInt(60) : i % 7;
+        tag.putIntArray("Hull", hull); tag.putString("Name", "Skua");
+        var packed = new java.io.ByteArrayOutputStream();
+        ShipTransfer.compress(tag, packed);
+        assertEquals(tag, net.minecraft.nbt.NbtIo.readCompressed(new java.io.ByteArrayInputStream(packed.toByteArray()), net.minecraft.nbt.NbtAccounter.unlimitedHeap()));
+        var tight = new java.io.ByteArrayOutputStream();
+        net.minecraft.nbt.NbtIo.writeCompressed(tag, tight);
+        assertTrue(packed.size() > tight.size(), packed.size() + " bytes, the game's own writer " + tight.size());
+    }
 }

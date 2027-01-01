@@ -282,7 +282,7 @@ public final class DockScreen extends AbstractContainerScreen<DockMenu> {
             graphics.drawString(font, font.plainSubstrByWidth(heading, 76), leftPos + 12, bodyY + 3, INK, false);
             if (snapshot != null) {
                 DockView.Pattern selected = snapshot.patterns().stream().filter(p -> p.id().equals(snapshot.selected())).findFirst().orElse(null);
-                if (selected != null) drawWrapped(graphics, I18n.get(selected.description()), leftPos + 12, bodyY + 162, 110, MUTED, 3);
+                if (selected != null) drawWrapped(graphics, I18n.get(selected.description()), leftPos + 12, FooterStatus.textTop(bodyY + 162, topPos + imageHeight), 110, MUTED, 3);
             }
         }
         panel(graphics, previewX, previewY, previewW, previewH, INK);

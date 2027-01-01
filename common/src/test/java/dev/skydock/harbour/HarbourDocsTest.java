@@ -23,8 +23,8 @@ class HarbourDocsTest {
     }
 
     @Test void theHarbourSectionStatesEveryRule() {
-        String readme = read("README.md"), harbours = section(readme, "### Sky harbours");
-        assertTrue(readme.indexOf("### Sky pirates") < readme.indexOf("### Sky harbours"), "after Sky pirates");
+        String readme = read("README.md"), harbours = section(readme, "### Sky harbors");
+        assertTrue(readme.indexOf("### Sky pirates") < readme.indexOf("### Sky harbors"), "after Sky pirates");
         for (String rule : List.of("y = 232", "1,300 blocks", "y = 200", "17 × 17", "within 32 blocks of the pump", "within 32 blocks of the gantry",
                 "24,000 ticks", "20 minutes", "4,800 ticks", "at least 2", "1.5×", "up to four", "within 64 blocks of its pad", "16 nearest",
                 "6,000 blocks", "five minutes", "512 blocks", "192 blocks", "Oil is bought at the pump", "never sells aether crystals"))
@@ -33,23 +33,23 @@ class HarbourDocsTest {
         assertTrue(harbours.contains("pumped fuel goes into the ship's stores"));
     }
     @Test void theHarbourParagraphsReadInOrder() {
-        String harbours = section(read("README.md"), "### Sky harbours");
+        String harbours = section(read("README.md"), "### Sky harbors");
         int last = -1;
-        for (String opening : List.of("Sky harbours are stations", "A sky harbour's own blocks", "A harbour's Fuel Pump", "A harbour's Repair Gantry",
-                "Using a Fuel Pump or the Repair Gantry", "At a harbour master", "A harbour becomes known", "Harbours are safe water")) {
+        for (String opening : List.of("Sky harbors are stations", "A sky harbor's own blocks", "A harbor's Fuel Pump", "A harbor's Repair Gantry",
+                "Using a Fuel Pump or the Repair Gantry", "At a harbor master", "A harbor becomes known", "Harbors are safe water")) {
             int at = harbours.indexOf("\n" + opening); assertTrue(at > last, opening); last = at;
         }
     }
     @Test void theShipyardGuideAndDesignNotesKnowHarbours() {
         String shipyard = read("docs/shipyard.md"), cargo = section(shipyard, "## Cargo");
         assertTrue(shipyard.indexOf("## Cargo") < shipyard.indexOf("## Pirates"));
-        assertTrue(cargo.toLowerCase(java.util.Locale.ROOT).contains("sky harbour") && cargo.contains("README.md#sky-harbours"), "a harbour paragraph pointing to the README");
+        assertTrue(cargo.toLowerCase(java.util.Locale.ROOT).contains("sky harbor") && cargo.contains("README.md#sky-harbors"), "a harbor paragraph pointing to the README");
         assertTrue(section(shipyard, "## Engines and fuel").contains("into the ship's stores"), "pumped fuel is ordinary fuel aboard");
         assertFalse(read("docs/DESIGN.md").contains("world-generated berths"), "harbours are the world-generated berths");
     }
     @Test void theReadmeNamesThisVersionsJar() {
         Matcher version = Pattern.compile("(?m)^mod_version=(\\S+)$").matcher(read("gradle.properties"));
-        assertTrue(version.find()); assertEquals("0.4.0-alpha.21", version.group(1));
+        assertTrue(version.find()); assertEquals("0.4.0-alpha.26", version.group(1));
         assertTrue(read("README.md").contains("`neoforge/build/libs/skydock-neoforge-" + version.group(1) + ".jar`"));
     }
 }

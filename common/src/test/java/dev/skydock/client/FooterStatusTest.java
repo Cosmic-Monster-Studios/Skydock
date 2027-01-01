@@ -66,6 +66,15 @@ class FooterStatusTest {
         assertEquals(2, FooterStatus.maxLines(true));
         assertEquals(3, FooterStatus.maxLines(false));
     }
+    @Test void aShipsTextStaysClearOfTheProgressBarOnAShortScreen() {
+        // The text stands 213 px down, under the Decorations button's foot at 207; its third line ends 28 px below its top. The bar starts 24 px above the edge.
+        for (int height = 260; height <= 326; height++) {
+            int top = FooterStatus.textTop(213, height);
+            assertTrue(top + 28 <= height - 24, height + " px: the last line ends at " + (top + 28) + ", the bar starts at " + (height - 24));
+            assertTrue(top > 207, height + " px: clear of the button above");
+            if (height >= 265) assertEquals(213, top, height + " px: nothing moves where there is room");
+        }
+    }
     @Test void anEmptyMessageDrawsNothing() {
         assertEquals(List.of(), FooterStatus.fit("  ", 100, 3, SIX).lines());
     }

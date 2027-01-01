@@ -87,6 +87,8 @@ public final class SkydockBlocks {
     public static final TagKey<Block> FUEL_BUNKERS = TagKey.create(Registries.BLOCK, Skydock.id("fuel_bunkers"));
     public static final TagKey<Block> ENVELOPES = TagKey.create(Registries.BLOCK, Skydock.id("envelopes"));
     public static final TagKey<Block> SKIDS = TagKey.create(Registries.BLOCK, Skydock.id("skids"));
+    /** What may touch the ground when a ship lands: her skids, and rope hanging down beside them. */
+    public static final TagKey<Block> LANDING_CONTACTS = TagKey.create(Registries.BLOCK, Skydock.id("landing_contacts"));
     public static final TagKey<Block> CANNONS = TagKey.create(Registries.BLOCK, Skydock.id("cannons"));
     public static final TagKey<Block> ARMOUR = TagKey.create(Registries.BLOCK, Skydock.id("armour"));
     public static final TagKey<Block> OIL_TANKS = TagKey.create(Registries.BLOCK, Skydock.id("oil_tanks"));

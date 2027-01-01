@@ -8,7 +8,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RailShape;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -133,5 +135,15 @@ class PatternCellsTest {
         assertFalse(EngineControllerBlock.sameCell(smoker, litSmoker, IS_CONTROLLER), "another block's lit flag still counts");
         assertFalse(EngineControllerBlock.sameCell(smoker, UNFORMED, IS_CONTROLLER), "another block never stands for a controller");
         assertTrue(EngineControllerBlock.sameCell(smoker, smoker, IS_CONTROLLER));
+    }
+
+    /** A rail turns toward the rails beside it when it is placed and when they are, so while a dock lays a bend it may lie straight. */
+    @Test void anAssemblyCheckTakesARailWhicheverWayItLies() {
+        BlockState straight = Blocks.RAIL.defaultBlockState(), bend = straight.setValue(RailBlock.SHAPE, RailShape.NORTH_EAST);
+        assertTrue(EngineControllerBlock.sameCell(straight, bend));
+        assertTrue(EngineControllerBlock.sameCell(bend, straight));
+        assertFalse(EngineControllerBlock.sameCell(Blocks.POWERED_RAIL.defaultBlockState(), bend), "another kind of rail");
+        assertFalse(EngineControllerBlock.sameCell(Blocks.AIR.defaultBlockState(), bend), "gone");
+        assertFalse(EngineControllerBlock.sameCell(bend, Blocks.STONE.defaultBlockState()), "a rail in place of a wall");
     }
 }
