@@ -10,6 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
@@ -23,6 +24,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -35,10 +37,16 @@ public final class Stores {
     public interface Finder { @Nullable Store find(ServerLevel level, BlockPos pos, Direction side); }
     /** Set by the loader, which knows how other mods show their items. */
     public static Finder handlers = (level, pos, side) -> null;
+    /** Whether a mod that guards land lets a player open the block at a position. */
+    public interface Guard { boolean mayOpen(ServerPlayer player, BlockPos pos); }
+    /** Set by the loader, which knows whether such a mod is there. */
+    public static Guard guard = (player, pos) -> true;
     /** The components that mark an item as packed with others, beside the vanilla ones {@link #usable} reads itself. */
     private static final TagKey<DataComponentType<?>> HOLDS_ITEMS = TagKey.create(Registries.DATA_COMPONENT_TYPE, Skydock.id("holds_items"));
     private record Removal(Store store, int slot, Item item, int count) {}
     private record Taken(Store store, int slot, ItemStack stack) {}
+    /** A store that materials came out of, and how many of each. */
+    public record Payer(Store store, Map<Item, Integer> paid) {}
     private Stores() {}
 
     /** Whether {@code state} is storage: chests, barrels and the like of any mod, by {@code #skydock:storage}. */
@@ -91,7 +99,9 @@ public final class Stores {
      * first, so a cost they cannot meet touches none. A store that then gives less than it showed, or something else, ends the taking:
      * each stack goes back to the slot it came from, then wherever it fits, and what fits nowhere goes to {@code spill}.
      */
-    public static List<ItemStack> take(List<Store> stores, Map<Item, Integer> cost, Consumer<ItemStack> spill) {
+    public static List<ItemStack> take(List<Store> stores, Map<Item, Integer> cost, Consumer<ItemStack> spill) { return take(stores, cost, spill, (store, stack) -> {}); }
+    /** {@link #take}, telling {@code paid} which store each stack came out of once all of it is taken. */
+    public static List<ItemStack> take(List<Store> stores, Map<Item, Integer> cost, Consumer<ItemStack> spill, BiConsumer<Store, ItemStack> paid) {
         List<Removal> plan = new ArrayList<>();
         for (Map.Entry<Item, Integer> need : cost.entrySet()) {
             int left = need.getValue(); Set<ItemStack> seen = seen();
@@ -110,22 +120,63 @@ public final class Stores {
             if (!usable(stack, removal.item) || stack.getCount() > left) { giveBack(stores, taken, spill); return List.of(); }
             left -= stack.getCount();
         }
+        for (Taken stack : taken) paid.accept(stack.store, stack.stack);
         return taken.stream().map(Taken::stack).toList();
     }
     private static void giveBack(List<Store> stores, List<Taken> taken, Consumer<ItemStack> spill) {
         for (Taken back : taken) {
-            ItemStack rest = back.store.put(back.slot, back.stack);
+            ItemStack rest = fill(back.store, back.slot, back.stack);
             if (!rest.isEmpty()) put(stores, rest, spill);
         }
     }
 
-    /** Puts a copy of {@code stack} into {@code stores}: onto stacks of the same item first, then into empty slots, and what is left to {@code spill}. */
+    /**
+     * Puts a copy of {@code stack} into the first of {@code stores}, onto stacks of the same item and then into empty slots, what does not
+     * fit there into the next, and what is left to {@code spill}.
+     */
     public static void put(List<Store> stores, ItemStack stack, Consumer<ItemStack> spill) {
         ItemStack rest = stack.copy();
-        for (boolean empty : new boolean[] {false, true}) for (Store store : stores) for (int slot = 0; !rest.isEmpty() && slot < store.size(); slot++) {
+        for (Store store : stores) for (boolean empty : new boolean[] {false, true}) for (int slot = 0; !rest.isEmpty() && slot < store.size(); slot++) {
             ItemStack held = store.peek(slot);
-            if (empty ? held.isEmpty() : ItemStack.isSameItemSameComponents(held, rest)) rest = store.put(slot, rest);
+            if (empty ? held.isEmpty() : ItemStack.isSameItemSameComponents(held, rest)) rest = fill(store, slot, rest);
         }
         if (!rest.isEmpty()) spill.accept(rest);
+    }
+    /** {@link Store#put}, where a slot that destroys what does not fit gets only what it has room for. */
+    private static ItemStack fill(Store store, int slot, ItemStack stack) {
+        if (!store.voids(slot, stack)) return store.put(slot, stack);
+        // With the item in another slot too, or one that stacks to fewer than its limit is told for, there is no knowing that room.
+        int held = store.peek(slot).getCount(), room = Math.min(stack.getCount(), store.limit(slot) - held);
+        if (room <= 0 || stack.getMaxStackSize() < 64 || holds(store, stack) != held) return stack;
+        store.put(slot, stack.copyWithCount(1));
+        if (holds(store, stack) == held) return stack; // it destroys all it is given, that one too
+        if (room > 1) store.put(slot, stack.copyWithCount(room - 1));
+        return stack.copyWithCount(stack.getCount() - room);
+    }
+    private static int holds(Store store, ItemStack stack) {
+        int count = 0;
+        for (int slot = 0; slot < store.size(); slot++) if (ItemStack.isSameItemSameComponents(store.peek(slot), stack)) count = sum(count, store.peek(slot).getCount());
+        return count;
+    }
+
+    /**
+     * Gives {@code stacks} back to the stores that paid them: to each its own first, and what a store has no more room for, once all have
+     * theirs, to the first of them that has. What fits in none goes to {@code spill}.
+     */
+    public static void refund(List<Payer> payers, List<ItemStack> stacks, Consumer<ItemStack> spill) {
+        List<Map<Item, Integer>> owed = payers.stream().map(payer -> (Map<Item, Integer>) new HashMap<>(payer.paid)).toList();
+        List<ItemStack> homeless = new ArrayList<>();
+        for (ItemStack stack : stacks) {
+            int left = stack.getCount();
+            for (int i = 0; i < payers.size() && left > 0; i++) {
+                int own = Math.min(left, owed.get(i).getOrDefault(stack.getItem(), 0));
+                if (own <= 0) continue;
+                owed.get(i).merge(stack.getItem(), -own, Integer::sum); left -= own;
+                put(List.of(payers.get(i).store), stack.copyWithCount(own), homeless::add);
+            }
+            if (left > 0) homeless.add(stack.copyWithCount(left));
+        }
+        List<Store> stores = payers.stream().map(Payer::store).toList();
+        for (ItemStack stack : homeless) put(stores, stack, spill);
     }
 }

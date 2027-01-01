@@ -2,7 +2,9 @@ package dev.skydock.assembly;
 
 import dev.skydock.data.ShipPattern;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -14,8 +16,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /** The durable receipt for an in-progress build: exact cells, spent prefix, and unspent escrow. */
 public final class AssemblyJob {
@@ -23,35 +28,43 @@ public final class AssemblyJob {
         public Cell { pos = pos.immutable(); }
     }
 
+    /** A storage block the builder could take from when the build began, the side it was asked on, and what it paid. */
+    public record Source(BlockPos pos, Direction side, Map<Item, Integer> paid) {}
+
     public final UUID id;
     public final ResourceLocation pattern;
     public final boolean decorations;
     public final List<Cell> cells;
     public final List<ItemStack> escrow;
     public final List<ItemStack> spent;
+    /** Nearest first; empty for a build begun before this was kept. */
+    public final List<Source> sources;
     /** Started by a Creative player: blocks are placed without spending escrow, and nothing is refunded. */
     public final boolean free;
     public int placed;
     public long lastStep;
+    /** Whether the berth was looked over for {@link #unpaid} blocks since this job was begun or loaded. */
+    private boolean settled;
 
     public AssemblyJob(ResourceLocation pattern, boolean decorations, List<ShipPattern.Block> blocks, List<ItemStack> escrow) {
-        this(pattern, decorations, blocks, escrow, false);
+        this(pattern, decorations, blocks, escrow, List.of(), false);
     }
 
-    public AssemblyJob(ResourceLocation pattern, boolean decorations, List<ShipPattern.Block> blocks, List<ItemStack> escrow, boolean free) {
+    public AssemblyJob(ResourceLocation pattern, boolean decorations, List<ShipPattern.Block> blocks, List<ItemStack> escrow, List<Source> sources, boolean free) {
         this(UUID.randomUUID(), pattern, decorations,
                 blocks.stream().map(cell -> new Cell(cell.pos(), cell.state(), cell.decoration())).toList(),
-                new ArrayList<>(escrow), new ArrayList<>(), free, 0, 0);
+                new ArrayList<>(escrow), new ArrayList<>(), sources, free, 0, 0);
     }
 
     private AssemblyJob(UUID id, ResourceLocation pattern, boolean decorations, List<Cell> cells,
-                        List<ItemStack> escrow, List<ItemStack> spent, boolean free, int placed, long lastStep) {
+                        List<ItemStack> escrow, List<ItemStack> spent, List<Source> sources, boolean free, int placed, long lastStep) {
         this.id = id;
         this.pattern = pattern;
         this.decorations = decorations;
         this.cells = List.copyOf(cells);
         this.escrow = escrow;
         this.spent = spent;
+        this.sources = List.copyOf(sources);
         this.free = free;
         this.placed = Math.clamp(placed, 0, cells.size());
         this.lastStep = lastStep;
@@ -59,6 +72,16 @@ public final class AssemblyJob {
 
     public int total() { return cells.size(); }
     public boolean complete() { return placed >= cells.size(); }
+
+    /**
+     * The cells past the laid ones that already stand as planned, asked once after a load. A server that was killed may have saved the hull's
+     * chunks after the dock's: what it laid in between is there, and its material still in escrow.
+     */
+    List<Cell> unpaid(Predicate<Cell> stands) {
+        if (settled) return List.of();
+        settled = true;
+        return cells.subList(placed, cells.size()).stream().filter(stands).toList();
+    }
 
     public boolean spend(Item item) {
         if (free) return true;
@@ -97,6 +120,16 @@ public final class AssemblyJob {
         tag.put("Cells", cellTags);
         tag.put("Escrow", saveStacks(escrow, registries));
         tag.put("Spent", saveStacks(spent, registries));
+        ListTag sourceTags = new ListTag();
+        for (Source source : sources) {
+            CompoundTag entry = new CompoundTag(), paid = new CompoundTag();
+            source.paid().forEach((item, count) -> paid.putInt(BuiltInRegistries.ITEM.getKey(item).toString(), count));
+            entry.putLong("Pos", source.pos().asLong());
+            entry.putInt("Side", source.side().get3DDataValue());
+            entry.put("Paid", paid);
+            sourceTags.add(entry);
+        }
+        tag.put("Sources", sourceTags);
         return tag;
     }
 
@@ -112,7 +145,14 @@ public final class AssemblyJob {
         }
         List<ItemStack> items = loadStacks(tag.getList("Escrow", Tag.TAG_COMPOUND), registries);
         List<ItemStack> spent = loadStacks(tag.getList("Spent", Tag.TAG_COMPOUND), registries);
-        return new AssemblyJob(id, pattern, tag.getBoolean("Decorations"), cells, items, spent,
+        List<Source> sources = new ArrayList<>();
+        for (Tag raw : tag.getList("Sources", Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) raw, paid = entry.getCompound("Paid");
+            Map<Item, Integer> counts = new HashMap<>();
+            for (String item : paid.getAllKeys()) BuiltInRegistries.ITEM.getOptional(ResourceLocation.tryParse(item)).ifPresent(known -> counts.put(known, paid.getInt(item)));
+            sources.add(new Source(BlockPos.of(entry.getLong("Pos")), Direction.from3DDataValue(entry.getInt("Side")), counts));
+        }
+        return new AssemblyJob(id, pattern, tag.getBoolean("Decorations"), cells, items, spent, sources,
                 tag.getBoolean("Free"), tag.getInt("Placed"), tag.getLong("LastStep"));
     }
 

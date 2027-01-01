@@ -13,4 +13,8 @@ public interface Store {
     ItemStack take(int slot, int count);
     /** Puts {@code stack} into {@code slot} and returns what did not fit; {@code stack} itself is left as it was. */
     ItemStack put(int slot, ItemStack stack);
+    /** Whether {@code slot} says it takes any amount of {@code stack}, since it destroys what does not fit, as a void upgrade does. */
+    default boolean voids(int slot, ItemStack stack) { return false; }
+    /** How many items that stack to 64 {@code slot} holds; asked only of one that {@link #voids}. */
+    default int limit(int slot) { return 0; }
 }

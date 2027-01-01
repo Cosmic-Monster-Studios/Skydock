@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BundleContents;
@@ -20,6 +21,9 @@ import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
@@ -111,9 +115,67 @@ class StoresTest {
         assertEquals(64, slots[0].getCount());
     }
     @Test void aRefundFillsMatchingStacksFirst() {
-        FakeStore empty = new FakeStore(ItemStack.EMPTY), partly = new FakeStore(new ItemStack(Items.IRON_INGOT, 60));
-        Stores.put(List.of(empty, partly), new ItemStack(Items.IRON_INGOT, 6), spilled::add);
-        assertEquals(64, partly.peek(0).getCount()); assertEquals(2, empty.peek(0).getCount());
+        FakeStore chest = new FakeStore(ItemStack.EMPTY, new ItemStack(Items.IRON_INGOT, 60));
+        Stores.put(List.of(chest), new ItemStack(Items.IRON_INGOT, 6), spilled::add);
+        assertEquals(64, chest.peek(1).getCount()); assertEquals(2, chest.peek(0).getCount());
+    }
+    @Test void aRefundFillsTheNearestStoreBeforeTheNext() {
+        FakeStore near = new FakeStore(ItemStack.EMPTY), far = new FakeStore(new ItemStack(Items.IRON_INGOT, 20), ItemStack.EMPTY);
+        Stores.put(List.of(near, far), many(Items.IRON_INGOT, 70), spilled::add);
+        assertEquals(64, near.peek(0).getCount()); assertEquals(26, far.peek(0).getCount()); assertEquals(List.of(), spilled);
+    }
+    private static ItemStack many(Item item, int count) { ItemStack stack = new ItemStack(item); stack.setCount(count); return stack; }
+
+    @Test void aTakeTellsWhichStorePaidWhat() {
+        FakeStore a = new FakeStore(new ItemStack(Items.IRON_INGOT, 40), new ItemStack(Items.OAK_PLANKS, 8)), b = new FakeStore(new ItemStack(Items.IRON_INGOT, 64)), c = new FakeStore(new ItemStack(Items.DIRT, 1));
+        Map<Store, Map<Item, Integer>> paid = new IdentityHashMap<>();
+        Stores.take(List.of(a, b, c), Map.of(Items.IRON_INGOT, 50, Items.OAK_PLANKS, 8), spilled::add,
+                (store, stack) -> paid.computeIfAbsent(store, key -> new HashMap<>()).merge(stack.getItem(), stack.getCount(), Integer::sum));
+        assertEquals(Map.of(Items.IRON_INGOT, 40, Items.OAK_PLANKS, 8), paid.get(a)); assertEquals(Map.of(Items.IRON_INGOT, 10), paid.get(b)); assertNull(paid.get(c));
+        paid.clear(); b.gives = 5;
+        Stores.take(List.of(a, b), Map.of(Items.IRON_INGOT, 20), spilled::add, (store, stack) -> paid.put(store, Map.of()));
+        assertEquals(Map.of(), paid, "nobody paid when the whole of it went back");
+    }
+    /** Two players' rows of chests may touch, and a sorted wall may stand behind a chest of odds and ends: each store gets its own back. */
+    @Test void aRefundGoesBackToTheStoresThatPaidIt() {
+        FakeStore odds = new FakeStore(ItemStack.EMPTY, new ItemStack(Items.IRON_INGOT, 4)), planks = new FakeStore(new ItemStack(Items.OAK_PLANKS, 14)), iron = new FakeStore(ItemStack.EMPTY);
+        Stores.refund(List.of(new Stores.Payer(odds, Map.of()), new Stores.Payer(planks, Map.of(Items.OAK_PLANKS, 50)), new Stores.Payer(iron, Map.of(Items.IRON_INGOT, 64))),
+                List.of(new ItemStack(Items.IRON_INGOT, 64), new ItemStack(Items.OAK_PLANKS, 50)), spilled::add);
+        assertEquals(64, iron.peek(0).getCount()); assertEquals(64, planks.peek(0).getCount()); assertEquals(List.of(), spilled);
+        assertTrue(odds.peek(0).isEmpty()); assertEquals(4, odds.peek(1).getCount());
+    }
+    @Test void whatAPayerHasNoMoreRoomForWaitsUntilEveryOtherHasItsOwn() {
+        FakeStore refilled = new FakeStore(new ItemStack(Items.DIRT, 64)), planks = new FakeStore(ItemStack.EMPTY, ItemStack.EMPTY);
+        Stores.refund(List.of(new Stores.Payer(refilled, Map.of(Items.IRON_INGOT, 64)), new Stores.Payer(planks, Map.of(Items.OAK_PLANKS, 100))),
+                List.of(new ItemStack(Items.IRON_INGOT, 64), new ItemStack(Items.OAK_PLANKS, 64), new ItemStack(Items.OAK_PLANKS, 36)), spilled::add);
+        assertEquals(100, planks.peek(0).getCount() + planks.peek(1).getCount()); assertTrue(planks.peek(0).is(Items.OAK_PLANKS) && planks.peek(1).is(Items.OAK_PLANKS));
+        assertEquals(64, total(spilled)); assertTrue(spilled.getFirst().is(Items.IRON_INGOT));
+    }
+    /** A void upgrade says it took what it destroyed: what does not fit, or all of it. */
+    private static FakeStore voiding(boolean everything, ItemStack... slots) {
+        return new FakeStore(slots) {
+            @Override public ItemStack put(int slot, ItemStack stack) { if (!everything) super.put(slot, stack); return ItemStack.EMPTY; }
+            @Override public boolean voids(int slot, ItemStack stack) { return stack.is(Items.IRON_INGOT); }
+            @Override public int limit(int slot) { return 64; }
+        };
+    }
+    @Test void aStoreThatDestroysWhatDoesNotFitGetsOnlyWhatItHasRoomFor() {
+        FakeStore full = voiding(false, new ItemStack(Items.IRON_INGOT, 64)), some = voiding(false, new ItemStack(Items.IRON_INGOT, 60)), none = voiding(false, new ItemStack(Items.IRON_INGOT, 60), ItemStack.EMPTY), chest = new FakeStore(ItemStack.EMPTY);
+        Stores.put(List.of(full, some, none, chest), many(Items.IRON_INGOT, 80), spilled::add);
+        assertEquals(64, some.peek(0).getCount()); assertEquals(64, none.peek(0).getCount());
+        assertTrue(none.peek(1).isEmpty(), "with the item in one slot such an upgrade destroys what goes into an empty one");
+        assertEquals(64, chest.peek(0).getCount()); assertEquals(8, total(spilled));
+    }
+    @Test void aStoreThatDestroysAllItIsGivenGetsNothing() {
+        FakeStore pit = voiding(true, ItemStack.EMPTY, new ItemStack(Items.IRON_INGOT, 5)), chest = new FakeStore(ItemStack.EMPTY);
+        Stores.put(List.of(pit, chest), many(Items.IRON_INGOT, 70), spilled::add);
+        assertEquals(5, pit.peek(1).getCount()); assertEquals(64, chest.peek(0).getCount()); assertEquals(6, total(spilled));
+    }
+    @Test void whatATakeGivesUpOnIsNotDestroyedEither() {
+        FakeStore some = voiding(false, new ItemStack(Items.IRON_INGOT, 64)), gold = new FakeStore(new ItemStack(Items.GOLD_INGOT, 64)); gold.gives = 10;
+        Map<Item, Integer> ironFirst = new LinkedHashMap<>(); ironFirst.put(Items.IRON_INGOT, 40); ironFirst.put(Items.GOLD_INGOT, 64);
+        assertEquals(List.of(), Stores.take(List.of(some, gold), ironFirst, spilled::add));
+        assertEquals(64, some.peek(0).getCount()); assertEquals(List.of(), spilled);
     }
     @Test void whatFitsNowhereIsSpilled() {
         FakeStore full = new FakeStore(new ItemStack(Items.DIRT, 64));

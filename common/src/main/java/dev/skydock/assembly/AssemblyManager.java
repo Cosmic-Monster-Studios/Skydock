@@ -104,7 +104,12 @@ public final class AssemblyManager {
         Map<BlockPos, BlockState> allowed = new HashMap<>();
         if (dock.assemblyJob() != null) {
             AssemblyJob job = dock.assemblyJob();
-            for (int i = 0; i < job.placed; i++) allowed.put(frame.toWorld(job.cells.get(i).pos()), placed(frame, job.cells.get(i)));
+            for (int i = 0; i < job.placed; i++) {
+                BlockPos at = frame.toWorld(job.cells.get(i).pos());
+                // Blown away, or never saved by a server that was killed. The ship cannot be finished without it, so the build ends here.
+                if (level.getBlockState(at).isAir()) return new Check(false, "error.skydock.assembly_mismatch");
+                allowed.put(at, placed(frame, job.cells.get(i)));
+            }
         }
         int minX = (int) Math.floor(footprint.minX), minY = (int) Math.floor(footprint.minY), minZ = (int) Math.floor(footprint.minZ);
         int maxX = (int) Math.ceil(footprint.maxX) - 1, maxY = (int) Math.ceil(footprint.maxY) - 1, maxZ = (int) Math.ceil(footprint.maxZ) - 1;
@@ -174,23 +179,26 @@ public final class AssemblyManager {
         // A Creative player builds for free; everyone else pays the full cost from the chests.
         boolean free = player.isCreative();
         Map<Item, Integer> cost = free ? Map.of() : pattern.cost(dock.decorations());
-        Map<Item, Integer> available = AssemblyInventory.available(level, dock.getBlockPos());
+        Map<Item, Integer> available = AssemblyInventory.available(player, dock.getBlockPos());
         for (Map.Entry<Item, Integer> requirement : cost.entrySet()) if (available.getOrDefault(requirement.getKey(), 0) < requirement.getValue()) {
             dock.setStatus("status.skydock.resources_missing");
             ShipManager.tell(player, dock.status());
             return false;
         }
-        List<ItemStack> escrow = AssemblyInventory.extract(level, dock.getBlockPos(), cost);
-        if (escrow.isEmpty() && !cost.isEmpty()) {
+        AssemblyInventory.Payment paid = AssemblyInventory.extract(player, dock.getBlockPos(), cost);
+        if (paid.stacks().isEmpty() && !cost.isEmpty()) {
             dock.setStatus("status.skydock.chest_changed");
             ShipManager.tell(player, dock.status());
             return false;
         }
-        dock.beginAssembly(new AssemblyJob(pattern.id(), dock.decorations(), pattern.included(dock.decorations()), escrow, free));
+        dock.beginAssembly(new AssemblyJob(pattern.id(), dock.decorations(), pattern.included(dock.decorations()), paid.stacks(), paid.sources(), free));
         register(level, dock);
         ShipManager.tell(player, "message.skydock.assembly_started", Component.translatable(pattern.name()));
         return true;
     }
+
+    /** Whether the next step may be taken. A last step still to come was taken before the clock went back, as it does when a server is killed. */
+    static boolean due(long now, long lastStep) { return now < lastStep || now - lastStep >= STEP_TICKS; }
 
     /** A job may only continue while its pattern is still loaded; a datapack reload can remove it. */
     public static boolean stillValid(ResourceLocation pattern, Predicate<ResourceLocation> loaded) { return loaded.test(pattern); }
@@ -201,7 +209,7 @@ public final class AssemblyManager {
         // Checked lazily here rather than from the reload listener, whose apply may run off the server thread.
         if (!stillValid(job.pattern, id -> ShipPatterns.get(id).isPresent())) { cancel(level, dock, "status.skydock.cancelled_pattern_removed"); return; }
         register(level, dock);
-        if (level.getGameTime() - job.lastStep < STEP_TICKS) return;
+        if (!due(level.getGameTime(), job.lastStep)) return;
         job.lastStep = level.getGameTime();
         ShipPattern pattern = selected(dock);
         DockFrame frame = dock.frame();
@@ -225,6 +233,7 @@ public final class AssemblyManager {
             recovered = true;
         }
         if (recovered) dock.markAssemblyProgress();
+        clearUnpaid(level, frame, job);
         Check check = validate(level, dock, pattern, job.decorations);
         if (!check.clear()) { fail(level, dock, check.message()); return; }
         int placedThisStep = 0;
@@ -268,6 +277,12 @@ public final class AssemblyManager {
         rollback(level, dock, STATUS + "cancelled_" + reason.substring(E.length()));
     }
 
+    /** Takes down what a killed server had laid past its journal: those blocks are not paid for, and would block the berth. */
+    private static void clearUnpaid(ServerLevel level, DockFrame frame, AssemblyJob job) {
+        for (AssemblyJob.Cell cell : job.unpaid(cell -> same(level.getBlockState(frame.toWorld(cell.pos())), frame, cell)))
+            level.setBlock(frame.toWorld(cell.pos()), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+    }
+
     private static void rollback(ServerLevel level, DockBlockEntity dock, String reason) {
         AssemblyJob job = dock.assemblyJob();
         if (job == null) return;
@@ -278,6 +293,7 @@ public final class AssemblyManager {
         // Each placed cell is taken back as itself: a formed engine must not turn its other cells into loose parts as one goes.
         rollingBack = true;
         try {
+            clearUnpaid(level, frame, job);
             for (int i = 0; i < job.placed; i++) {
                 AssemblyJob.Cell cell = job.cells.get(i);
                 BlockPos worldPos = frame.toWorld(cell.pos());
@@ -294,7 +310,7 @@ public final class AssemblyManager {
         for (Map.Entry<BlockPos, Block> entry : removed) level.updateNeighborsAt(entry.getKey(), entry.getValue());
         dock.finishAssembly(reason);
         unregister(level, dock);
-        AssemblyInventory.refund(level, dock.getBlockPos(), refund);
+        AssemblyInventory.refund(level, dock.getBlockPos(), job.sources, refund);
     }
 
     /** A wild monster or bat that would despawn anyway; a named, tamed-for-keeps or otherwise persistent mob still pauses the build. */
