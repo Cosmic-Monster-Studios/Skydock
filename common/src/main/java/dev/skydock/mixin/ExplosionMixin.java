@@ -1,7 +1,9 @@
 package dev.skydock.mixin;
 
+import dev.skydock.gun.AircraftFire;
 import dev.skydock.ship.ShipBlast;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Final;
@@ -22,6 +24,13 @@ public abstract class ExplosionMixin {
         Explosion self = (Explosion) (Object) this;
         Explosion.BlockInteraction interaction = self.getBlockInteraction();
         boolean breaks = interaction == Explosion.BlockInteraction.DESTROY || interaction == Explosion.BlockInteraction.DESTROY_WITH_DECAY;
-        ShipBlast.explode(world, self.center(), self.radius(), breaks, self.getIndirectSourceEntity());
+        Entity cause = self.getIndirectSourceEntity();
+        // An aircraft's bomb names nobody and may be set to spare terrain; it strikes ships as its pilot's, and only pushes once they are gone.
+        AircraftFire.Round bomb = AircraftFire.of(self.getDirectSourceEntity());
+        if (bomb != null) {
+            cause = AircraftFire.pilot(world, bomb);
+            breaks = cause != null;
+        }
+        ShipBlast.explode(world, self.center(), self.radius(), breaks, cause);
     }
 }

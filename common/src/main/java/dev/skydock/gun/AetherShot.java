@@ -140,11 +140,7 @@ public final class AetherShot extends Entity {
             point = hit.location();
             if (!orphaned && GunRules.mayBreak(collision, server.isPvpAllowed(), rules.getBoolean(GunRules.PVP_RULE), target.kind != ShipKind.PLAYER,
                     player != null && ShipManager.permitted(player, target), hunted != null, target.id.equals(hunted), target.wrecked)) {
-                // A pirate credits the cells a player's shot removed, not the armour it only dented.
-                boolean credits = player != null && target.kind != ShipKind.PLAYER;
-                int before = credits ? dev.skydock.pirate.PirateDirector.cells(target) : 0;
-                ShipDamage.strike(server, world, target, hit.cell(), delta.normalize(), ShipDamage.strikeRules(target, dev.skydock.data.MassTable.weapon(weapon)));
-                if (credits) dev.skydock.pirate.PirateDirector.credit(server, target, player.getUUID(), before - dev.skydock.pirate.PirateDirector.cells(target));
+                strike(world, hit, delta.normalize(), player, dev.skydock.data.MassTable.weapon(weapon));
             }
             GunNetwork.send(world, point, new GunNetwork.Impact(target.id, target.worldToBlock(point), GunNetwork.HULL));
         } else if (kind == 2) {
@@ -161,6 +157,16 @@ public final class AetherShot extends Entity {
         if (hunted != null) dev.skydock.pirate.PirateDirector.shotLanded(world, hunted, point);
         world.playSound(null, point.x, point.y, point.z, SkydockSounds.SHOT_IMPACT.get(), SoundSource.NEUTRAL, 1f, .9f + world.random.nextFloat() * .2f);
         discard();
+    }
+
+    /** Strikes the hull at {@code hit}, crediting {@code player} (null for a pirate's shot). A pirate credits the cells a shot removed, not the armour it only dented. */
+    static void strike(ServerLevel world, ShipRaycast.Hit hit, Vec3 direction, ServerPlayer player, dev.skydock.data.WeaponRules rules) {
+        MinecraftServer server = world.getServer();
+        Ship target = hit.ship();
+        boolean credits = player != null && target.kind != ShipKind.PLAYER;
+        int before = credits ? dev.skydock.pirate.PirateDirector.cells(target) : 0;
+        ShipDamage.strike(server, world, target, hit.cell(), direction, ShipDamage.strikeRules(target, rules));
+        if (credits) dev.skydock.pirate.PirateDirector.credit(server, target, player.getUUID(), before - dev.skydock.pirate.PirateDirector.cells(target));
     }
 
     /** The firing ship's crew: attached to it, at its helm or seated at one of its stations, as a ram spares them. */

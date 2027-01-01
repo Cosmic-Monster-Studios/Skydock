@@ -113,6 +113,8 @@ public final class MassTable extends SimpleJsonResourceReloadListener {
     public static ExplosionRules explosion() { return explosion; }
     /** The rules of the weapon {@code id} names; a weapon no file lists strikes as the deck cannon does. */
     public static WeaponRules weapon(ResourceLocation id) { return weapons.getOrDefault(id, WeaponRules.DEFAULT); }
+    /** The rules of the weapon {@code id} names, or {@code unlisted} when no file lists it. */
+    public static WeaponRules weapon(ResourceLocation id, WeaponRules unlisted) { return weapons.getOrDefault(id, unlisted); }
     private static double positive(double value) {
         if (!Double.isFinite(value) || value <= 0 || value > 1e9) throw new IllegalArgumentException("Value must be finite, positive, and at most 1,000,000,000");
         return value;

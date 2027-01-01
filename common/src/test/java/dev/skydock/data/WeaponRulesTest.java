@@ -3,6 +3,7 @@ package dev.skydock.data;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.skydock.gun.AircraftFire;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 import java.util.Map;
@@ -32,6 +33,17 @@ class WeaponRulesTest {
             assertEquals(WeaponRules.DEFAULT, MassTable.weapon(ResourceLocation.parse("pack:unlisted")));
             assertEquals(200, MassTable.collision().maxBlocks());
             assertEquals(4000, MassTable.collision().energyPerToughness());
+        } finally { MassTable.apply(Map.of(), () -> null); }
+    }
+
+    @Test void aircraftGunsHaveTheirOwnRulesListedOrNotAndNeverTheDeckCannons() {
+        try {
+            for (boolean shipped : new boolean[] {true, false}) {
+                MassTable.apply(Map.of(), () -> shipped ? MassTable.bundledDefault() : null);
+                assertEquals(WeaponRules.LIGHT, AircraftFire.rules(ResourceLocation.parse("immersive_aircraft:rotary_cannon")));
+                assertEquals(WeaponRules.BOLT, AircraftFire.rules(AircraftFire.CROSSBOW));
+                assertEquals(WeaponRules.LIGHT, AircraftFire.rules(ResourceLocation.parse("pack:gun")));
+            }
         } finally { MassTable.apply(Map.of(), () -> null); }
     }
 

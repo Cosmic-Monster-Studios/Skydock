@@ -84,6 +84,18 @@
       "max_cells": 3,
       "armour_dents": 1,
       "creature_damage": 8.0
+    },
+    "immersive_aircraft:rotary_cannon": {
+      "damage": 0.1,
+      "radius": 0.0,
+      "max_cells": 1,
+      "armour_dents": 0
+    },
+    "immersive_aircraft:heavy_crossbow": {
+      "damage": 2.0,
+      "radius": 0.0,
+      "max_cells": 1,
+      "armour_dents": 0
     }
   }
 }

@@ -16,6 +16,10 @@ import com.google.gson.JsonObject;
 public record WeaponRules(double damage, double radius, int maxCells, int armourDents, double creatureDamage) {
     /** The deck cannon: three planks, or an engine and a plank. */
     public static final WeaponRules DEFAULT = new WeaponRules(6, 1.5, 3, 1, 8);
+    /** An aircraft's light round: a tenth of a point, so a plank lasts about twenty and a lift cell ten. Any aircraft gun no file lists strikes like this. */
+    public static final WeaponRules LIGHT = new WeaponRules(.1, 0, 1, 0, 8);
+    /** An aircraft's heavy crossbow bolt: a plank each. */
+    public static final WeaponRules BOLT = new WeaponRules(2, 0, 1, 0, 8);
 
     /** Reads overrides on top of {@code base}; throws on any invalid value so a bad file changes nothing. */
     static WeaponRules parse(JsonObject json, WeaponRules base) {

@@ -157,7 +157,7 @@ public final class ShipDamage {
         if (speed <= rules.minSpeed()) return;
         Set<Ship> struck = new LinkedHashSet<>();
         boolean[] terrain = {false};
-        List<BlockPos> contacts = contacts(world, ship, pose, breakableNeighbours(ship, neighbors, dev.skydock.race.Races::rivals), struck, terrain);
+        List<BlockPos> contacts = contacts(world, ship, pose, ShipPhysics.ground(world, ship, pose), breakableNeighbours(ship, neighbors, dev.skydock.race.Races::rivals), struck, terrain);
         if (contacts.isEmpty()) return;
         long now = world.getGameTime();
         struck.removeIf(other -> {
@@ -199,19 +199,16 @@ public final class ShipDamage {
     static List<Ship> breakableNeighbours(Ship ship, List<Ship> neighbors, java.util.function.BiPredicate<Ship, Ship> rivals) {
         return neighbors.stream().filter(other -> !rivals.test(ship, other)).toList();
     }
-    /** The hull cells touching terrain or another ship at {@code pose}, in surface order; the ships touched are added to {@code struck}. */
-    static List<BlockPos> contacts(ServerLevel world, Ship ship, ShipPose pose, List<Ship> neighbors, Set<Ship> struck) {
-        return contacts(world, ship, pose, neighbors, struck, new boolean[1]);
-    }
-    /** As above; {@code terrain[0]} is set when any of the cells touches terrain rather than a ship. */
-    static List<BlockPos> contacts(ServerLevel world, Ship ship, ShipPose pose, List<Ship> neighbors, Set<Ship> struck, boolean[] terrain) {
+    /**
+     * The hull cells touching a block of {@code ground} or another ship at {@code pose}, in surface order. The ships touched are added to
+     * {@code struck}; {@code terrain[0]} is set when any of the cells touches terrain rather than a ship.
+     */
+    static List<BlockPos> contacts(ServerLevel world, Ship ship, ShipPose pose, TerrainScan ground, List<Ship> neighbors, Set<Ship> struck, boolean[] terrain) {
         ShipPose.Transform transform = pose.transform();
         List<BlockPos> contacts = new ArrayList<>();
-        // The same broad rejection as flight collision: one clear query rules out every surface touching terrain.
-        boolean nearTerrain = ShipPhysics.mayTouchTerrain(world, ship, transform);
         for (Ship.Surface surface : ship.surfaceCollisionBoxes()) {
             AABB box = transform.toWorld(surface.box()).deflate(1e-5);
-            boolean hit = nearTerrain && world.getBlockCollisions(null, box).iterator().hasNext();
+            boolean hit = ground.meets(box) && world.getBlockCollisions(null, box).iterator().hasNext();
             if (hit) terrain[0] = true;
             for (Ship other : neighbors) if (other.hullWorldBounds().intersects(box) && !ShipCollision.hullShapes(other, other.pose, box).isEmpty()) {
                 hit = true;
@@ -392,6 +389,8 @@ public final class ShipDamage {
      * A shot striking {@code cell} of {@code ship}, travelling along {@code direction} (world space). Breaks, ejects or dents
      * the cells {@link #strikeCells} picks and returns how many; the ship's flight is left as it is.
      */
+    /** What breaking {@code cell} costs a shot at {@code ship}, in points; infinite for one no shot breaks. */
+    public static double strikeCost(Ship ship, BlockPos cell) { return toughness(strikeHardness(ship.state(cell), spared(ship.kind)), false); }
     public static int strike(MinecraftServer server, ServerLevel world, Ship ship, BlockPos cell, Vec3 direction, StrikeRules rules) {
         // A ship moving between berth and shipyard, or whose shipyard is lost, is never broken or woken.
         if (!ShipEdits.editable(ship)) return 0;
