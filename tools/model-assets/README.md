@@ -58,9 +58,9 @@ The figurehead is a part set of three designs: `eagle`, `dragon` and `automaton`
 
 The rope net and rope ladder are plain horizontal ids, imported with the four-facing blockstate and their own item models. They carry no `palette` either: their textures resolve by folder (`deck/rope_net`, `deck/cable`, `deck/rung`, and the ladder's `palette_v2/edge` seizings), and each names `deck/cable` as its particle.
 
-The running light is a part set with one part: `white` under `running_light.parts`, exported as `running_light_white`, which is also the item model's parent. Its 18-variant blockstate (every colour and facing) and the `running_light_red` and `running_light_green` child models are hand-written, and the importer never writes them. Its `running_light_glow` piece is a plain id marked `"piece": true`; the red and green glow pieces are hand-written child models with one-variant blockstates. Like the searchlight, these entries carry no `palette`.
+The running light is a part set with one part: `white` under `running_light.parts`, exported as `running_light_white`, which is also the item model's parent. Its 18-variant blockstate (every color and facing) and the `running_light_red` and `running_light_green` child models are hand-written, and the importer never writes them. Its `running_light_glow` piece is a plain id marked `"piece": true`; the red and green glow pieces are hand-written child models with one-variant blockstates. Like the searchlight, these entries carry no `palette`.
 
-The armour plate is a part set of its four dent states: `dent0`, `dent1`, `dent2` and `dent3` under `armour_plate.parts`, exported as `armour_plate_dent0` to `armour_plate_dent3`, with the item model's parent `skydock:block/armour_plate_dent0`. Its `dents` blockstate (one variant per dent count) is hand-written and never written by the importer. The plate's tiles resolve by folder (`textures/gun/armour_plate_dent<n>.png` becomes `skydock:block/gun/armour_plate_dent<n>`).
+The armor plate is a part set of its four dent states: `dent0`, `dent1`, `dent2` and `dent3` under `armour_plate.parts`, exported as `armour_plate_dent0` to `armour_plate_dent3`, with the item model's parent `skydock:block/armour_plate_dent0`. Its `dents` blockstate (one variant per dent count) is hand-written and never written by the importer. The plate's tiles resolve by folder (`textures/gun/armour_plate_dent<n>.png` becomes `skydock:block/gun/armour_plate_dent<n>`).
 
 ## Pieces
 
@@ -87,7 +87,7 @@ It first deletes each engine's old cell models and pieces, then writes, below `c
 
 Textures are the engine tiles, `skydock:block/engine/<tile>`, by material (`brass`, `edge` → `brass_plate`, `dark` → `gunmetal`, `iron` → `iron_plate`, `teal` → `teal_plate`, and so on) or by a cube's per-face `tile`. A fixed UV region on a face cut at a cell boundary keeps only its share of the region.
 
-Roles: the controller is the cell at x = ⌊width ÷ 2⌋, y = 0 on the south face; a north-layer cell holding an `outlet` cube is an outlet; a cell with at least 40% of its volume in `working` cubes is working; every other cell is casing. Collision is the cell's body cubes voxelised at 2 px and merged, or their bounding box when that takes more than eight boxes, and nothing below 1 px³. The slicer stops with an error if a sliced size differs from the design or any element falls outside model bounds.
+Roles: the controller is the cell at x = ⌊width ÷ 2⌋, y = 0 on the south face; a north-layer cell holding an `outlet` cube is an outlet; a cell with at least 40% of its volume in `working` cubes is working; every other cell is casing. Collision is the cell's body cubes voxelized at 2 px and merged, or their bounding box when that takes more than eight boxes, and nothing below 1 px³. The slicer stops with an error if a sliced size differs from the design or any element falls outside model bounds.
 
 | Engine | Size (x × y × z) | Cubes | Cells | Casing | Working | Outlet | Controller | Pieces |
 |---|---|---|---|---|---|---|---|---|

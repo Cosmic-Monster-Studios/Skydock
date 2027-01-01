@@ -31,11 +31,13 @@
  *   multiples of 22.5 degrees, so the item's drum dips 22.5 degrees where the idle beam dips 20.
  *
  * Running light, authored facing up on the cell floor (the blockstate turns it to the other five faces, as end_rod):
- * - running_light_white: a brass cup 6 x 5 x 6 (foot, body with four ribs, lip, four foot screws) and a 4 x 2 x 4 domed lens in
- *   glass/lens_clear on top (y 5-7), the lens tile scaled onto the dome's top and its top half onto each side. running_light_red
- *   and _green are child models that swap the lens texture for glass/lens_red and glass/lens_green.
- * - running_light_glow: the dome inflated by 0.1 px in glass/glow_white (opaque, SOLID); _glow_red and _glow_green are child
- *   models on glass/glow_red and glass/glow_green.
+ * - running_light_white: a brass cup 6 x 5 x 6 (foot, body with four ribs, lip, four foot screws) and a domed lens 4 px across in
+ *   glass/lens_clear on top (y 5-7): three octagons that step in as they rise. The lens tile is round with clear corners, so it is
+ *   projected through the dome, not stretched over each face: straight down onto the tops, and its top half straight onto each
+ *   side. No face reaches a clear texel, or the lens would show as loose discs. running_light_red and _green are
+ *   child models that swap the lens texture for glass/lens_red and glass/lens_green.
+ * - running_light_glow: the same dome, each box inflated by 0.1 px, in glass/glow_white (opaque, SOLID); _glow_red and _glow_green
+ *   are child models on glass/glow_red and glass/glow_green.
  */
 const round = n => Math.round(n * 100000) / 100000;
 const q4 = n => Math.round(n * 4) / 4;
@@ -210,8 +212,21 @@ model('searchlight_inventory', () => {
 });
 
 // -------------------------------------------------------------------------------------------------------- running light
-const SIDE_HALF = [0, 0, 16, 8];
-const DOME_UV = { up: FULL, north: SIDE_HALF, south: SIDE_HALF, east: SIDE_HALF, west: SIDE_HALF };
+// The dome's octagons: radius, bottom and top. Each is five strips across z, as oct's.
+const DOME = [[2, 5, 5.9], [1.6, 5.9, 6.6], [1, 6.6, 7]];
+/**
+ * The lens dome in a round tile, shown at {@code scale} texels a pixel about the tile's middle, each box grown by {@code grow} on
+ * every side. A face between two strips of one octagon never shows, so it goes.
+ */
+const dome = (name, material, scale, grow = 0) => DOME.forEach(([r, y0, y1], step) => CUTS.forEach(([a, b, w], i) => {
+  const x0 = 8 - r * w, x1 = 8 + r * w, z0 = 8 + r * a, z1 = 8 + r * b;
+  const u = n => 8 + (n - 8) * scale, v = y => 8 - (y - 5) * scale;   // the tile projected straight down, and its top half straight onto each side
+  const across = { north: [u(16 - x1), u(16 - x0)], south: [u(x0), u(x1)], east: [u(16 - z1), u(16 - z0)], west: [u(z0), u(z1)] };
+  const uv = { up: [u(x0), u(z0), u(x1), u(z1)] };
+  for (const [d, [u0, u1]] of Object.entries(across)) uv[d] = [u0, v(y1), u1, v(y0)];
+  box(`${name} ${step + 1}.${i + 1}`, material, [x0 - grow, y0 - grow, z0 - grow], [x1 + grow, y1 + grow, z1 + grow],
+    { uv, drop: ['down', ...(i < 2 ? ['south'] : i > 2 ? ['north'] : [])] });
+}));
 model('running_light_white', () => {
   box('cup foot', 'brass', [5, 0, 5], [11, 1, 11]);
   for (const [x, z] of [[5.1, 5.1], [10.4, 5.1], [5.1, 10.4], [10.4, 10.4]]) box(`foot screw ${x} ${z}`, 'dark', [x, 1, z], [x + .5, 1.4, z + .5]);
@@ -219,9 +234,9 @@ model('running_light_white', () => {
   box('rib north', 'edge', [7.75, 1, 5.25], [8.25, 4, 5.5]); box('rib south', 'edge', [7.75, 1, 10.5], [8.25, 4, 10.75]);
   box('rib west', 'edge', [5.25, 1, 7.75], [5.5, 4, 8.25]); box('rib east', 'edge', [10.5, 1, 7.75], [10.75, 4, 8.25]);
   box('cup lip', 'edge', [5, 4, 5], [11, 5, 11]);
-  box('dome', 'glass/lens_clear', [6, 5, 6], [10, 7, 10], { uv: DOME_UV, drop: ['down'] });
+  dome('dome', 'glass/lens_clear', 2.25);   // inside the tile's dark rim, so the steps read as one piece of glass
 });
-model('running_light_glow', () => box('glow', 'glass/glow_white', [5.9, 4.9, 5.9], [10.1, 7.1, 10.1], { uv: DOME_UV, drop: ['down'] }), true);
+model('running_light_glow', () => dome('glow', 'glass/glow_white', 3.5, .1), true);
 
 // ---------------------------------------------------------------------------------------------------------------- checks
 const PIECES = ['searchlight_yoke', 'searchlight_head', 'searchlight_lens', 'running_light_glow'];

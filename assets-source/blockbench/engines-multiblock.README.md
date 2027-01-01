@@ -23,7 +23,7 @@ Run it after every change to the source, and commit the source together with the
 | `emitters` | Engine id to its particle points: `{name, kind, at, dir, rate}`. `kind` is `smoke`, `steam`, `spark`, `drip`, `mote` or `draw`; `rate` is the chance per tick at full output. |
 | `ids` | Engine id to the body block it forms into, for example `engine_steam_small` to `steam_engine_small`. |
 
-Units are model pixels, 16 to a block, in the engine frame: x runs along the engine, y up, z across it, and south (+z) is the working face. Outlets sit on the north face (z 0); the controller is the cell at the centre of the south face, bottom row.
+Units are model pixels, 16 to a block, in the engine frame: x runs along the engine, y up, z across it, and south (+z) is the working face. Outlets sit on the north face (z 0); the controller is the cell at the center of the south face, bottom row.
 
 ## Roles
 
@@ -38,6 +38,6 @@ Cubes drawn inside `role('working', ...)` or `role('outlet', ...)` carry that ro
 
 - Unrotated cubes sit on the 0.5 px grid and are at least 1 px thick. A recessed face (a bore or a window) may be thinner when it is marked with `inset()`, because only its front shows.
 - A rotated cube turns about one axis only, by at most 45 degrees in 22.5 degree steps.
-- Every cube stays inside the engine's footprint. A cube that pokes into a neighbouring block adds a cell to the engine.
+- Every cube stays inside the engine's footprint. A cube that pokes into a neighboring block adds a cell to the engine.
 - Fine detail such as rivets, seams, tread and dial faces belongs in the 16×16 textures, not in the geometry.
 - Materials map to the engine tiles; `skin()` overrides the tile on single faces.
